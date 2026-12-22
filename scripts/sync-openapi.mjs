@@ -167,27 +167,6 @@ function assertNoEmptyPropertySchemas(value, location) {
   }
 }
 
-// Upstream agent-mailer discovery.ts emits one("link") => #/components/schemas/Link
-// on POST /v1/{,dashboard/}conversation-links; normalize to ConversationLink until fixed upstream.
-const BROKEN_SCHEMA_REF_ALIASES = {
-  "#/components/schemas/Link": "#/components/schemas/ConversationLink",
-};
-
-function rewriteKnownSchemaRefAliases(value) {
-  if (!value || typeof value !== "object") return;
-  if (
-    typeof value.$ref === "string" &&
-    Object.hasOwn(BROKEN_SCHEMA_REF_ALIASES, value.$ref)
-  ) {
-    value.$ref = BROKEN_SCHEMA_REF_ALIASES[value.$ref];
-  }
-  for (const child of Object.values(value)) {
-    rewriteKnownSchemaRefAliases(child);
-  }
-}
-
-rewriteKnownSchemaRefAliases(document);
-
 const discovered = new Set();
 for (const [path, pathItem] of Object.entries(document.paths ?? {})) {
   for (const method of ["get", "post", "put", "patch", "delete"]) {

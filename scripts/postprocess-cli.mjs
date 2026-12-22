@@ -1,16 +1,104 @@
-import { copyFile, readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+
+const HTTP_METHODS = new Set([
+  "get",
+  "post",
+  "put",
+  "patch",
+  "delete",
+  "options",
+  "head",
+  "trace",
+]);
+const SCHEMA_REF_PREFIX = "#/components/schemas/";
+
+function collectSchemaRefs(node, target) {
+  if (!node || typeof node !== "object") return;
+  if (Array.isArray(node)) {
+    for (const item of node) collectSchemaRefs(item, target);
+    return;
+  }
+  if (typeof node.$ref === "string" && node.$ref.startsWith(SCHEMA_REF_PREFIX)) {
+    target.add(node.$ref.slice(SCHEMA_REF_PREFIX.length));
+  }
+  for (const value of Object.values(node)) {
+    collectSchemaRefs(value, target);
+  }
+}
+
+function filterPublicPaths(rawPaths) {
+  const paths = {};
+  for (const [path, pathItem] of Object.entries(rawPaths ?? {})) {
+    const kept = filterPathItem(pathItem);
+    if (kept) paths[path] = kept;
+  }
+  return paths;
+}
+
+function filterPathItem(pathItem) {
+  if (!pathItem || typeof pathItem !== "object") return null;
+  const kept = {};
+  let hasOperation = false;
+  for (const [key, value] of Object.entries(pathItem)) {
+    if (HTTP_METHODS.has(key) && value?.["x-fern-ignore"] === true) continue;
+    if (HTTP_METHODS.has(key)) hasOperation = true;
+    kept[key] = value;
+  }
+  return hasOperation ? kept : null;
+}
+
+function enqueueReachableRefs(node, allSchemas, reachable, queue) {
+  const refs = new Set();
+  collectSchemaRefs(node, refs);
+  for (const name of refs) {
+    if (reachable.has(name) || !Object.hasOwn(allSchemas, name)) continue;
+    reachable.add(name);
+    queue.push(name);
+  }
+}
+
+function pruneUnreachableSchemas(paths, allSchemas) {
+  const reachable = new Set();
+  const queue = [];
+  enqueueReachableRefs(paths, allSchemas, reachable, queue);
+  while (queue.length > 0) {
+    enqueueReachableRefs(allSchemas[queue.shift()], allSchemas, reachable, queue);
+  }
+  const schemas = {};
+  for (const [name, schema] of Object.entries(allSchemas)) {
+    if (reachable.has(name)) schemas[name] = schema;
+  }
+  return schemas;
+}
+
+function projectPublicOpenApi(spec) {
+  const paths = filterPublicPaths(spec.paths);
+  const schemas = pruneUnreachableSchemas(paths, spec.components?.schemas ?? {});
+  return {
+    ...spec,
+    paths,
+    components: {
+      ...spec.components,
+      schemas,
+    },
+  };
+}
 
 const cliRoot = resolve("cli");
 const cargoPath = resolve(cliRoot, "Cargo.toml");
 const readmePath = resolve(cliRoot, "README.md");
 const mainPath = resolve(cliRoot, "cli/agentmailer/main.rs");
 
-// The CLI discovers commands dynamically. Embed the reviewed public contract,
-// including its current authorization and rate-limit metadata.
-await copyFile(
-  resolve("fern/openapi/openapi.json"),
+// The CLI discovers commands dynamically. Embed only the public (non-ignored)
+// contract projection and schemas reachable from kept paths.
+const sourceSpec = JSON.parse(
+  await readFile(resolve("fern/openapi/openapi.json"), "utf8"),
+);
+const cliSpec = projectPublicOpenApi(sourceSpec);
+await writeFile(
   resolve(cliRoot, "cli/agentmailer/openapi0.json"),
+  `${JSON.stringify(cliSpec, null, 2)}\n`,
 );
 
 const replaceRequired = (source, from, to, label) => {

@@ -14,7 +14,7 @@ DEFAULT_TOLERANCE_SECONDS = 300
 _BASE64_PATTERN = re.compile(
     r"^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
 )
-_INTEGER_SECONDS_PATTERN = re.compile(r"^\d+$")
+_INTEGER_SECONDS_PATTERN = re.compile(r"^[0-9]+$")
 _MAX_SAFE_INTEGER = (1 << 53) - 1
 _REQUIRED_ENVELOPE_STRINGS = (
     "id",
@@ -77,8 +77,12 @@ def parse_webhook_event(
         tolerance_seconds=tolerance_seconds,
         now_seconds=now_seconds,
     )
-    text = payload if isinstance(payload, str) else _to_payload_bytes(payload).decode("utf-8")
     try:
+        text = (
+            payload
+            if isinstance(payload, str)
+            else _to_payload_bytes(payload).decode("utf-8")
+        )
         parsed = json.loads(text)
     except (json.JSONDecodeError, UnicodeDecodeError) as error:
         raise WebhookSignatureError(

@@ -201,6 +201,20 @@ class WebhookVerificationTest(unittest.TestCase):
                 now_seconds=NOW,
             ),
         )
+        arabic_indic_ts = "١٧٠٠٠٠٠٠٠٠"
+        self.assert_error_code(
+            "invalid_timestamp",
+            lambda: verify_webhook_signature(
+                payload=EVENT_PAYLOAD,
+                headers={
+                    "svix-id": "msg_unicode_ts",
+                    "svix-timestamp": arabic_indic_ts,
+                    "svix-signature": sign("msg_unicode_ts", arabic_indic_ts, EVENT_PAYLOAD),
+                },
+                secret=SECRET,
+                now_seconds=NOW,
+            ),
+        )
 
     def test_rejects_missing_headers_and_invalid_secrets(self) -> None:
         self.assert_error_code(
@@ -242,7 +256,7 @@ class WebhookVerificationTest(unittest.TestCase):
         self.assertEqual(event["type"], "message.received")
         self.assertEqual(event["data"], {"messageId": "msg_789", "subject": "Hello"})
 
-        for bad_payload in ("{not-json", json.dumps({"id": "evt_1"})):
+        for bad_payload in ("{not-json", json.dumps({"id": "evt_1"}), b"\xff\xfe"):
             self.assert_error_code(
                 "invalid_payload",
                 lambda p=bad_payload: parse_webhook_event(
