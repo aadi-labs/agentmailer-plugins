@@ -18,10 +18,12 @@ from ..types.reply_compose_to_item import ReplyComposeToItem
 from .raw_client import AsyncRawMessagesClient, RawMessagesClient
 from .types.forward_messages_response import ForwardMessagesResponse
 from .types.get_messages_response import GetMessagesResponse
+from .types.list_messages_request_direction import ListMessagesRequestDirection
 from .types.list_messages_response import ListMessagesResponse
 from .types.reply_all_messages_response import ReplyAllMessagesResponse
 from .types.reply_messages_response import ReplyMessagesResponse
 from .types.send_messages_response import SendMessagesResponse
+from .types.update_state_messages_response import UpdateStateMessagesResponse
 
 # this is used as the default value for optional parameters
 OMIT = typing.cast(typing.Any, ...)
@@ -53,9 +55,15 @@ class MessagesClient:
         query: typing.Optional[str] = None,
         before: typing.Optional[dt.datetime] = None,
         after: typing.Optional[dt.datetime] = None,
+        direction: typing.Optional[ListMessagesRequestDirection] = None,
+        unread_only: typing.Optional[bool] = None,
+        starred_only: typing.Optional[bool] = None,
+        include_archived: typing.Optional[bool] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ListMessagesResponse:
         """
+        List or search messages
+
         Parameters
         ----------
         inbox_id : str
@@ -73,6 +81,17 @@ class MessagesClient:
         before : typing.Optional[dt.datetime]
 
         after : typing.Optional[dt.datetime]
+
+        direction : typing.Optional[ListMessagesRequestDirection]
+
+        unread_only : typing.Optional[bool]
+            Alias: unreadOnly
+
+        starred_only : typing.Optional[bool]
+            Alias: starredOnly
+
+        include_archived : typing.Optional[bool]
+            Alias: includeArchived
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -102,6 +121,10 @@ class MessagesClient:
             query=query,
             before=before,
             after=after,
+            direction=direction,
+            unread_only=unread_only,
+            starred_only=starred_only,
+            include_archived=include_archived,
             request_options=request_options,
         )
         return _response.data
@@ -110,6 +133,7 @@ class MessagesClient:
         self,
         inbox_id: str,
         *,
+        idempotency_key: str,
         to: typing.Sequence[MessageComposeToItem],
         cc: typing.Optional[typing.Sequence[MessageComposeCcItem]] = OMIT,
         bcc: typing.Optional[typing.Sequence[MessageComposeBccItem]] = OMIT,
@@ -119,12 +143,18 @@ class MessagesClient:
         html: typing.Optional[str] = OMIT,
         headers: typing.Optional[typing.Dict[str, str]] = OMIT,
         attachments: typing.Optional[typing.Sequence[MessageComposeAttachmentsItem]] = OMIT,
+        include_signature: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SendMessagesResponse:
         """
+        Send a message
+
         Parameters
         ----------
         inbox_id : str
+
+        idempotency_key : str
+            Stable caller-generated key used to make retries safe without duplicating the operation.
 
         to : typing.Sequence[MessageComposeToItem]
 
@@ -144,6 +174,8 @@ class MessagesClient:
 
         attachments : typing.Optional[typing.Sequence[MessageComposeAttachmentsItem]]
 
+        include_signature : typing.Optional[bool]
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -161,11 +193,13 @@ class MessagesClient:
         )
         client.messages.send(
             inbox_id="inboxId",
+            idempotency_key="Idempotency-Key",
             to=["to"],
         )
         """
         _response = self._raw_client.send(
             inbox_id,
+            idempotency_key=idempotency_key,
             to=to,
             cc=cc,
             bcc=bcc,
@@ -175,6 +209,7 @@ class MessagesClient:
             html=html,
             headers=headers,
             attachments=attachments,
+            include_signature=include_signature,
             request_options=request_options,
         )
         return _response.data
@@ -183,6 +218,8 @@ class MessagesClient:
         self, inbox_id: str, message_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> GetMessagesResponse:
         """
+        Get a message
+
         Parameters
         ----------
         inbox_id : str
@@ -216,6 +253,8 @@ class MessagesClient:
         self, inbox_id: str, message_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> None:
         """
+        Delete a message
+
         Parameters
         ----------
         inbox_id : str
@@ -244,11 +283,67 @@ class MessagesClient:
         _response = self._raw_client.delete(inbox_id, message_id, request_options=request_options)
         return _response.data
 
+    def update_state(
+        self,
+        inbox_id: str,
+        message_id: str,
+        *,
+        is_read: typing.Optional[bool] = OMIT,
+        is_starred: typing.Optional[bool] = OMIT,
+        archived: typing.Optional[bool] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> UpdateStateMessagesResponse:
+        """
+        Update message read, star, or archive state
+
+        Parameters
+        ----------
+        inbox_id : str
+
+        message_id : str
+
+        is_read : typing.Optional[bool]
+
+        is_starred : typing.Optional[bool]
+
+        archived : typing.Optional[bool]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        UpdateStateMessagesResponse
+            Updated message
+
+        Examples
+        --------
+        from agentmailer import AgentMailer
+
+        client = AgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+        client.messages.update_state(
+            inbox_id="inboxId",
+            message_id="messageId",
+        )
+        """
+        _response = self._raw_client.update_state(
+            inbox_id,
+            message_id,
+            is_read=is_read,
+            is_starred=is_starred,
+            archived=archived,
+            request_options=request_options,
+        )
+        return _response.data
+
     def reply(
         self,
         inbox_id: str,
         message_id: str,
         *,
+        idempotency_key: str,
         to: typing.Optional[typing.Sequence[ReplyComposeToItem]] = OMIT,
         cc: typing.Optional[typing.Sequence[ReplyComposeCcItem]] = OMIT,
         bcc: typing.Optional[typing.Sequence[ReplyComposeBccItem]] = OMIT,
@@ -258,14 +353,20 @@ class MessagesClient:
         html: typing.Optional[str] = OMIT,
         headers: typing.Optional[typing.Dict[str, str]] = OMIT,
         attachments: typing.Optional[typing.Sequence[ReplyComposeAttachmentsItem]] = OMIT,
+        include_signature: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ReplyMessagesResponse:
         """
+        Reply to a message
+
         Parameters
         ----------
         inbox_id : str
 
         message_id : str
+
+        idempotency_key : str
+            Stable caller-generated key used to make retries safe without duplicating the operation.
 
         to : typing.Optional[typing.Sequence[ReplyComposeToItem]]
 
@@ -284,6 +385,8 @@ class MessagesClient:
         headers : typing.Optional[typing.Dict[str, str]]
 
         attachments : typing.Optional[typing.Sequence[ReplyComposeAttachmentsItem]]
+
+        include_signature : typing.Optional[bool]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -303,11 +406,13 @@ class MessagesClient:
         client.messages.reply(
             inbox_id="inboxId",
             message_id="messageId",
+            idempotency_key="Idempotency-Key",
         )
         """
         _response = self._raw_client.reply(
             inbox_id,
             message_id,
+            idempotency_key=idempotency_key,
             to=to,
             cc=cc,
             bcc=bcc,
@@ -317,6 +422,7 @@ class MessagesClient:
             html=html,
             headers=headers,
             attachments=attachments,
+            include_signature=include_signature,
             request_options=request_options,
         )
         return _response.data
@@ -326,6 +432,7 @@ class MessagesClient:
         inbox_id: str,
         message_id: str,
         *,
+        idempotency_key: str,
         to: typing.Optional[typing.Sequence[ReplyComposeToItem]] = OMIT,
         cc: typing.Optional[typing.Sequence[ReplyComposeCcItem]] = OMIT,
         bcc: typing.Optional[typing.Sequence[ReplyComposeBccItem]] = OMIT,
@@ -335,14 +442,20 @@ class MessagesClient:
         html: typing.Optional[str] = OMIT,
         headers: typing.Optional[typing.Dict[str, str]] = OMIT,
         attachments: typing.Optional[typing.Sequence[ReplyComposeAttachmentsItem]] = OMIT,
+        include_signature: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ReplyAllMessagesResponse:
         """
+        Reply all to a message
+
         Parameters
         ----------
         inbox_id : str
 
         message_id : str
+
+        idempotency_key : str
+            Stable caller-generated key used to make retries safe without duplicating the operation.
 
         to : typing.Optional[typing.Sequence[ReplyComposeToItem]]
 
@@ -362,6 +475,8 @@ class MessagesClient:
 
         attachments : typing.Optional[typing.Sequence[ReplyComposeAttachmentsItem]]
 
+        include_signature : typing.Optional[bool]
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -380,11 +495,13 @@ class MessagesClient:
         client.messages.reply_all(
             inbox_id="inboxId",
             message_id="messageId",
+            idempotency_key="Idempotency-Key",
         )
         """
         _response = self._raw_client.reply_all(
             inbox_id,
             message_id,
+            idempotency_key=idempotency_key,
             to=to,
             cc=cc,
             bcc=bcc,
@@ -394,6 +511,7 @@ class MessagesClient:
             html=html,
             headers=headers,
             attachments=attachments,
+            include_signature=include_signature,
             request_options=request_options,
         )
         return _response.data
@@ -403,6 +521,7 @@ class MessagesClient:
         inbox_id: str,
         message_id: str,
         *,
+        idempotency_key: str,
         to: typing.Sequence[MessageComposeToItem],
         cc: typing.Optional[typing.Sequence[MessageComposeCcItem]] = OMIT,
         bcc: typing.Optional[typing.Sequence[MessageComposeBccItem]] = OMIT,
@@ -412,14 +531,20 @@ class MessagesClient:
         html: typing.Optional[str] = OMIT,
         headers: typing.Optional[typing.Dict[str, str]] = OMIT,
         attachments: typing.Optional[typing.Sequence[MessageComposeAttachmentsItem]] = OMIT,
+        include_signature: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ForwardMessagesResponse:
         """
+        Forward a message
+
         Parameters
         ----------
         inbox_id : str
 
         message_id : str
+
+        idempotency_key : str
+            Stable caller-generated key used to make retries safe without duplicating the operation.
 
         to : typing.Sequence[MessageComposeToItem]
 
@@ -439,6 +564,8 @@ class MessagesClient:
 
         attachments : typing.Optional[typing.Sequence[MessageComposeAttachmentsItem]]
 
+        include_signature : typing.Optional[bool]
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -457,12 +584,14 @@ class MessagesClient:
         client.messages.forward(
             inbox_id="inboxId",
             message_id="messageId",
+            idempotency_key="Idempotency-Key",
             to=["to"],
         )
         """
         _response = self._raw_client.forward(
             inbox_id,
             message_id,
+            idempotency_key=idempotency_key,
             to=to,
             cc=cc,
             bcc=bcc,
@@ -472,6 +601,7 @@ class MessagesClient:
             html=html,
             headers=headers,
             attachments=attachments,
+            include_signature=include_signature,
             request_options=request_options,
         )
         return _response.data
@@ -503,9 +633,15 @@ class AsyncMessagesClient:
         query: typing.Optional[str] = None,
         before: typing.Optional[dt.datetime] = None,
         after: typing.Optional[dt.datetime] = None,
+        direction: typing.Optional[ListMessagesRequestDirection] = None,
+        unread_only: typing.Optional[bool] = None,
+        starred_only: typing.Optional[bool] = None,
+        include_archived: typing.Optional[bool] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ListMessagesResponse:
         """
+        List or search messages
+
         Parameters
         ----------
         inbox_id : str
@@ -523,6 +659,17 @@ class AsyncMessagesClient:
         before : typing.Optional[dt.datetime]
 
         after : typing.Optional[dt.datetime]
+
+        direction : typing.Optional[ListMessagesRequestDirection]
+
+        unread_only : typing.Optional[bool]
+            Alias: unreadOnly
+
+        starred_only : typing.Optional[bool]
+            Alias: starredOnly
+
+        include_archived : typing.Optional[bool]
+            Alias: includeArchived
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -560,6 +707,10 @@ class AsyncMessagesClient:
             query=query,
             before=before,
             after=after,
+            direction=direction,
+            unread_only=unread_only,
+            starred_only=starred_only,
+            include_archived=include_archived,
             request_options=request_options,
         )
         return _response.data
@@ -568,6 +719,7 @@ class AsyncMessagesClient:
         self,
         inbox_id: str,
         *,
+        idempotency_key: str,
         to: typing.Sequence[MessageComposeToItem],
         cc: typing.Optional[typing.Sequence[MessageComposeCcItem]] = OMIT,
         bcc: typing.Optional[typing.Sequence[MessageComposeBccItem]] = OMIT,
@@ -577,12 +729,18 @@ class AsyncMessagesClient:
         html: typing.Optional[str] = OMIT,
         headers: typing.Optional[typing.Dict[str, str]] = OMIT,
         attachments: typing.Optional[typing.Sequence[MessageComposeAttachmentsItem]] = OMIT,
+        include_signature: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SendMessagesResponse:
         """
+        Send a message
+
         Parameters
         ----------
         inbox_id : str
+
+        idempotency_key : str
+            Stable caller-generated key used to make retries safe without duplicating the operation.
 
         to : typing.Sequence[MessageComposeToItem]
 
@@ -601,6 +759,8 @@ class AsyncMessagesClient:
         headers : typing.Optional[typing.Dict[str, str]]
 
         attachments : typing.Optional[typing.Sequence[MessageComposeAttachmentsItem]]
+
+        include_signature : typing.Optional[bool]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -624,6 +784,7 @@ class AsyncMessagesClient:
         async def main() -> None:
             await client.messages.send(
                 inbox_id="inboxId",
+                idempotency_key="Idempotency-Key",
                 to=["to"],
             )
 
@@ -632,6 +793,7 @@ class AsyncMessagesClient:
         """
         _response = await self._raw_client.send(
             inbox_id,
+            idempotency_key=idempotency_key,
             to=to,
             cc=cc,
             bcc=bcc,
@@ -641,6 +803,7 @@ class AsyncMessagesClient:
             html=html,
             headers=headers,
             attachments=attachments,
+            include_signature=include_signature,
             request_options=request_options,
         )
         return _response.data
@@ -649,6 +812,8 @@ class AsyncMessagesClient:
         self, inbox_id: str, message_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> GetMessagesResponse:
         """
+        Get a message
+
         Parameters
         ----------
         inbox_id : str
@@ -690,6 +855,8 @@ class AsyncMessagesClient:
         self, inbox_id: str, message_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> None:
         """
+        Delete a message
+
         Parameters
         ----------
         inbox_id : str
@@ -726,11 +893,75 @@ class AsyncMessagesClient:
         _response = await self._raw_client.delete(inbox_id, message_id, request_options=request_options)
         return _response.data
 
+    async def update_state(
+        self,
+        inbox_id: str,
+        message_id: str,
+        *,
+        is_read: typing.Optional[bool] = OMIT,
+        is_starred: typing.Optional[bool] = OMIT,
+        archived: typing.Optional[bool] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> UpdateStateMessagesResponse:
+        """
+        Update message read, star, or archive state
+
+        Parameters
+        ----------
+        inbox_id : str
+
+        message_id : str
+
+        is_read : typing.Optional[bool]
+
+        is_starred : typing.Optional[bool]
+
+        archived : typing.Optional[bool]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        UpdateStateMessagesResponse
+            Updated message
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmailer import AsyncAgentMailer
+
+        client = AsyncAgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.messages.update_state(
+                inbox_id="inboxId",
+                message_id="messageId",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.update_state(
+            inbox_id,
+            message_id,
+            is_read=is_read,
+            is_starred=is_starred,
+            archived=archived,
+            request_options=request_options,
+        )
+        return _response.data
+
     async def reply(
         self,
         inbox_id: str,
         message_id: str,
         *,
+        idempotency_key: str,
         to: typing.Optional[typing.Sequence[ReplyComposeToItem]] = OMIT,
         cc: typing.Optional[typing.Sequence[ReplyComposeCcItem]] = OMIT,
         bcc: typing.Optional[typing.Sequence[ReplyComposeBccItem]] = OMIT,
@@ -740,14 +971,20 @@ class AsyncMessagesClient:
         html: typing.Optional[str] = OMIT,
         headers: typing.Optional[typing.Dict[str, str]] = OMIT,
         attachments: typing.Optional[typing.Sequence[ReplyComposeAttachmentsItem]] = OMIT,
+        include_signature: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ReplyMessagesResponse:
         """
+        Reply to a message
+
         Parameters
         ----------
         inbox_id : str
 
         message_id : str
+
+        idempotency_key : str
+            Stable caller-generated key used to make retries safe without duplicating the operation.
 
         to : typing.Optional[typing.Sequence[ReplyComposeToItem]]
 
@@ -766,6 +1003,8 @@ class AsyncMessagesClient:
         headers : typing.Optional[typing.Dict[str, str]]
 
         attachments : typing.Optional[typing.Sequence[ReplyComposeAttachmentsItem]]
+
+        include_signature : typing.Optional[bool]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -790,6 +1029,7 @@ class AsyncMessagesClient:
             await client.messages.reply(
                 inbox_id="inboxId",
                 message_id="messageId",
+                idempotency_key="Idempotency-Key",
             )
 
 
@@ -798,6 +1038,7 @@ class AsyncMessagesClient:
         _response = await self._raw_client.reply(
             inbox_id,
             message_id,
+            idempotency_key=idempotency_key,
             to=to,
             cc=cc,
             bcc=bcc,
@@ -807,6 +1048,7 @@ class AsyncMessagesClient:
             html=html,
             headers=headers,
             attachments=attachments,
+            include_signature=include_signature,
             request_options=request_options,
         )
         return _response.data
@@ -816,6 +1058,7 @@ class AsyncMessagesClient:
         inbox_id: str,
         message_id: str,
         *,
+        idempotency_key: str,
         to: typing.Optional[typing.Sequence[ReplyComposeToItem]] = OMIT,
         cc: typing.Optional[typing.Sequence[ReplyComposeCcItem]] = OMIT,
         bcc: typing.Optional[typing.Sequence[ReplyComposeBccItem]] = OMIT,
@@ -825,14 +1068,20 @@ class AsyncMessagesClient:
         html: typing.Optional[str] = OMIT,
         headers: typing.Optional[typing.Dict[str, str]] = OMIT,
         attachments: typing.Optional[typing.Sequence[ReplyComposeAttachmentsItem]] = OMIT,
+        include_signature: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ReplyAllMessagesResponse:
         """
+        Reply all to a message
+
         Parameters
         ----------
         inbox_id : str
 
         message_id : str
+
+        idempotency_key : str
+            Stable caller-generated key used to make retries safe without duplicating the operation.
 
         to : typing.Optional[typing.Sequence[ReplyComposeToItem]]
 
@@ -851,6 +1100,8 @@ class AsyncMessagesClient:
         headers : typing.Optional[typing.Dict[str, str]]
 
         attachments : typing.Optional[typing.Sequence[ReplyComposeAttachmentsItem]]
+
+        include_signature : typing.Optional[bool]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -875,6 +1126,7 @@ class AsyncMessagesClient:
             await client.messages.reply_all(
                 inbox_id="inboxId",
                 message_id="messageId",
+                idempotency_key="Idempotency-Key",
             )
 
 
@@ -883,6 +1135,7 @@ class AsyncMessagesClient:
         _response = await self._raw_client.reply_all(
             inbox_id,
             message_id,
+            idempotency_key=idempotency_key,
             to=to,
             cc=cc,
             bcc=bcc,
@@ -892,6 +1145,7 @@ class AsyncMessagesClient:
             html=html,
             headers=headers,
             attachments=attachments,
+            include_signature=include_signature,
             request_options=request_options,
         )
         return _response.data
@@ -901,6 +1155,7 @@ class AsyncMessagesClient:
         inbox_id: str,
         message_id: str,
         *,
+        idempotency_key: str,
         to: typing.Sequence[MessageComposeToItem],
         cc: typing.Optional[typing.Sequence[MessageComposeCcItem]] = OMIT,
         bcc: typing.Optional[typing.Sequence[MessageComposeBccItem]] = OMIT,
@@ -910,14 +1165,20 @@ class AsyncMessagesClient:
         html: typing.Optional[str] = OMIT,
         headers: typing.Optional[typing.Dict[str, str]] = OMIT,
         attachments: typing.Optional[typing.Sequence[MessageComposeAttachmentsItem]] = OMIT,
+        include_signature: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ForwardMessagesResponse:
         """
+        Forward a message
+
         Parameters
         ----------
         inbox_id : str
 
         message_id : str
+
+        idempotency_key : str
+            Stable caller-generated key used to make retries safe without duplicating the operation.
 
         to : typing.Sequence[MessageComposeToItem]
 
@@ -936,6 +1197,8 @@ class AsyncMessagesClient:
         headers : typing.Optional[typing.Dict[str, str]]
 
         attachments : typing.Optional[typing.Sequence[MessageComposeAttachmentsItem]]
+
+        include_signature : typing.Optional[bool]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -960,6 +1223,7 @@ class AsyncMessagesClient:
             await client.messages.forward(
                 inbox_id="inboxId",
                 message_id="messageId",
+                idempotency_key="Idempotency-Key",
                 to=["to"],
             )
 
@@ -969,6 +1233,7 @@ class AsyncMessagesClient:
         _response = await self._raw_client.forward(
             inbox_id,
             message_id,
+            idempotency_key=idempotency_key,
             to=to,
             cc=cc,
             bcc=bcc,
@@ -978,6 +1243,7 @@ class AsyncMessagesClient:
             html=html,
             headers=headers,
             attachments=attachments,
+            include_signature=include_signature,
             request_options=request_options,
         )
         return _response.data

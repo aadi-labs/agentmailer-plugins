@@ -280,7 +280,7 @@ impl OpenApiBinding {
         let mut doc_owned;
         let doc = if self.inner.needs_server_var_resolution(&prepared.doc) {
             doc_owned = prepared.doc.clone();
-            self.inner.apply_server_vars(&mut doc_owned, matches);
+            self.inner.apply_server_vars(&mut doc_owned, matches)?;
             &doc_owned
         } else {
             &prepared.doc
@@ -400,6 +400,140 @@ impl Binding for OpenApiBinding {
         self.inner.builder_global_parameters = merged;
     }
 
+    fn parameter_specs(&self) -> Vec<crate::profiles::commands::ParameterSpec> {
+        // Best-effort: a spec that fails to prepare yields an empty
+        // vocabulary, which disables `--set` validation rather than making
+        // `profiles create` fail on an unrelated parse error.
+        let Ok(prepared) = self.ensure_prepared() else {
+            return Vec::new();
+        };
+        let mut specs = Vec::new();
+        collect_parameter_specs(&prepared.doc.parameters, &mut specs);
+        collect_parameter_specs_from_resources(&prepared.doc.resources, &mut specs);
+        specs
+    }
+
+    fn invoke_operation<'a>(
+        &'a self,
+        op_path: &'a [String],
+        params: &'a serde_json::Value,
+        root_matches: &'a clap::ArgMatches,
+        profile: Option<&'a crate::profiles::ResolvedProfile>,
+    ) -> BoxFuture<'a, Result<Option<serde_json::Value>, CliError>> {
+        Box::pin(async move {
+            let prepared = self.ensure_prepared()?;
+            let mut doc_owned;
+            let doc = if self.inner.needs_server_var_resolution(&prepared.doc) {
+                doc_owned = prepared.doc.clone();
+                self.inner
+                    .apply_server_vars_for(&mut doc_owned, root_matches, profile)?;
+                &doc_owned
+            } else {
+                &prepared.doc
+            };
+            // Same rung order as a selected profile: flag > profile > env.
+            let base_url = match profile.and_then(|p| p.base_url.clone()) {
+                Some(url) if root_matches.get_one::<String>("base-url").is_none() => Some(url),
+                _ => crate::cli_args::resolve_base_url_override(root_matches, &self.inner.name)?,
+            };
+            let base_url =
+                self.inner
+                    .substitute_base_url_vars(base_url, &prepared.doc, root_matches, profile)?;
+            // Strip the namespace prefix the same way `dispatch` does, so a
+            // caller names the operation as it appears on the command line.
+            let effective: &[String] = match &self.command_namespace {
+                Some(ns) if op_path.first().map(String::as_str) == Some(ns.as_str()) => &op_path[1..],
+                Some(_) if !op_path.is_empty() => return Ok(None),
+                _ => op_path,
+            };
+            let Some(method) = resolve_method_by_path(doc, effective) else {
+                // Not ours — the caller tries the next binding.
+                return Ok(None);
+            };
+
+            let params_json = serde_json::to_string(params)
+                .map_err(|e| CliError::Validation(format!("Failed to serialize params: {e}")))?;
+            let params_json = params
+                .as_object()
+                .is_some_and(|o| !o.is_empty())
+                .then_some(params_json.as_str());
+
+            // Quiet: the caller decides what to print. Everything else is
+            // the default request shape — no pagination, no dry run, no
+            // output file.
+            let pipeline = crate::formatter::OutputPipeline {
+                quiet: true,
+                ..Default::default()
+            };
+            executor::execute_method(
+                doc,
+                method,
+                params_json,
+                None,
+                &prepared.auth_provider,
+                None,
+                None,
+                None,
+                None,
+                false,
+                &executor::PaginationConfig::default(),
+                &pipeline,
+                true,
+                base_url.as_deref(),
+                &prepared.http_config,
+                false,
+                false,
+                true,
+                false,
+                &[],
+                &[],
+            )
+            .await
+            // A bodiless success (`204` on a delete) is still a success:
+            // `None` is reserved for "not my path", so it must not leak
+            // through here or the caller would try the next binding.
+            .map(|value| Some(value.unwrap_or(serde_json::Value::Null)))
+        })
+    }
+
+    fn parameter_pattern(&self, op_path: &[String], name: &str) -> Option<String> {
+        let prepared = self.ensure_prepared().ok()?;
+        let effective: &[String] = match &self.command_namespace {
+            Some(ns) if op_path.first().map(String::as_str) == Some(ns.as_str()) => &op_path[1..],
+            Some(_) if !op_path.is_empty() => return None,
+            _ => op_path,
+        };
+        resolve_method_by_path(&prepared.doc, effective)?
+            .parameters
+            .get(name)?
+            .pattern
+            .clone()
+    }
+
+    fn tenant_key_candidates(&self) -> Vec<String> {
+        let Ok(prepared) = self.ensure_prepared() else {
+            return Vec::new();
+        };
+        tenant_key_candidates(&prepared.doc)
+    }
+
+    fn server_variable_names(&self) -> Vec<String> {
+        let Ok(prepared) = self.ensure_prepared() else {
+            return Vec::new();
+        };
+        let mut names: std::collections::BTreeSet<String> = self
+            .inner
+            .server_var_names()
+            .into_iter()
+            .collect();
+        names.extend(
+            crate::openapi::app::collect_spec_server_variables(&prepared.doc)
+                .into_iter()
+                .map(|variable| variable.name),
+        );
+        names.into_iter().collect()
+    }
+
     fn validate_auth(&self) -> Result<(), CliError> {
         // Only validate when root-level auth is being used (auth_bindings
         // is non-empty). If the binding has no auth bindings at all, it's
@@ -456,13 +590,18 @@ impl Binding for OpenApiBinding {
 
     fn build_command(&self) -> Result<clap::Command, CliError> {
         let prepared = self.ensure_prepared()?;
-        let cli = commands::build_cli(&prepared.doc)
+        let placeholders = self.inner.completion_placeholders();
+        let cli = commands::build_cli_with_placeholders(&prepared.doc, &placeholders)
             .subcommand(crate::openapi::skill_emitter::generate_skills_command());
         let mut cli = self.inner.decorate_command(&prepared.doc, cli);
 
         // Register global --<name> flags for CLI-bound auth sources
         // so clap knows about them before parsing.
         let cli_auth_args = crate::auth::collect_binding_cli_args(&self.inner.auth_bindings);
+        // Reject before registering: an id the root already owns would be
+        // dropped by the merge and the credential would then resolve to the
+        // root flag's value. See `reject_reserved_auth_arg_ids`.
+        crate::app::reject_reserved_auth_arg_ids(&cli_auth_args)?;
         for arg_name in &cli_auth_args {
             let kebab = arg_name.replace('_', "-");
             cli = cli.arg(
@@ -536,7 +675,7 @@ impl Binding for OpenApiBinding {
             let mut doc_owned;
             let doc = if self.inner.needs_server_var_resolution(&prepared.doc) {
                 doc_owned = prepared.doc.clone();
-                self.inner.apply_server_vars(&mut doc_owned, root_matches);
+                self.inner.apply_server_vars(&mut doc_owned, root_matches)?;
                 &doc_owned
             } else {
                 &prepared.doc
@@ -569,6 +708,30 @@ impl Binding for OpenApiBinding {
                     params_override,
                 )
             })?;
+            // In a terminal, ask for required inputs the user left out rather
+            // than failing on them. Skipped when any input is read from stdin
+            // (`--json -`, `@-`), which the prompts would otherwise consume.
+            if super::app::interactive_terminal() && !super::app::args_read_stdin(matched_args) {
+                let globals = super::app::build_global_parameter_overrides(
+                    matched_args,
+                    doc,
+                    method,
+                    &params,
+                )?;
+                let exempt: std::collections::HashSet<&str> =
+                    globals.iter().map(|g| g.target.as_str()).collect();
+                let missing =
+                    super::app::missing_required_params(matched_args, method, &params, &exempt);
+                if !missing.is_empty() {
+                    super::app::prompt_for_params(
+                        &missing,
+                        method,
+                        &mut params,
+                        &mut std::io::stdin().lock(),
+                        &mut std::io::stderr(),
+                    )?;
+                }
+            }
             // Collect multipart/form-data parts from CLI flags for operations
             // that declare a `multipart/form-data` body. `None` for all others.
             // Runs before `params` is serialized: multipart fields live in
@@ -595,6 +758,27 @@ impl Binding for OpenApiBinding {
 
             let no_extract = matched_args.get_flag("no-extract");
             let no_retry = matched_args.get_flag("no-retry");
+            // `--retries` is resolved here rather than via clap's `.env()` /
+            // `default_value` because the flag is registered per operation, in
+            // `build_resource_command`, which has no access to the CLI name
+            // needed for `<PREFIX>_RETRIES`. Same precedence either way:
+            // flag > selected profile > env > whatever the spec declared.
+            crate::openapi::discovery::set_retries_override(
+                matched_args
+                    .try_get_one::<u32>("retries")
+                    .ok()
+                    .flatten()
+                    .copied()
+                    .or_else(crate::profiles::retries)
+                    .or_else(|| {
+                        std::env::var(format!(
+                            "{}_RETRIES",
+                            crate::text::env_var_prefix(&self.inner.name)
+                        ))
+                        .ok()
+                        .and_then(|raw| raw.trim().parse::<u32>().ok())
+                    }),
+            );
             let no_stream = matched_args
                 .try_get_one::<bool>("no-stream")
                 .ok()
@@ -661,8 +845,12 @@ impl Binding for OpenApiBinding {
             )?;
 
             // --base-url flag wins; otherwise {NAME}_BASE_URL env var.
-            let base_url_override_owned =
-                crate::cli_args::resolve_base_url_override(root_matches, &self.inner.name)?;
+            let base_url_override_owned = self.inner.substitute_base_url_vars(
+                crate::cli_args::resolve_base_url_override(root_matches, &self.inner.name)?,
+                &prepared.doc,
+                root_matches,
+                None,
+            )?;
             let base_url_override = base_url_override_owned.as_deref();
 
             // --user-agent-suffix flag wins; otherwise {NAME}_USER_AGENT_SUFFIX
@@ -697,11 +885,8 @@ impl Binding for OpenApiBinding {
                 output_path_buf.as_deref().and_then(|p| p.to_str())
             };
 
-            let pipeline = crate::formatter::OutputPipeline::from_matches(
-                root_matches,
-                &self.inner.name,
-            )
-            .map_err(|e| CliError::Validation(e.to_string()))?;
+            let pipeline =
+                operation_pipeline(root_matches, &self.inner.name, method, matched_args)?;
 
             if pipeline.is_raw() && pagination.page_all {
                 return Err(CliError::Validation(
@@ -723,7 +908,8 @@ impl Binding for OpenApiBinding {
                 && std::io::stdout().is_terminal();
             let capture_output = !pipeline.is_raw() && !pipeline.is_http() && !use_pager;
 
-            let result = executor::execute_method(
+            let mut success_status = None;
+            let result = executor::execute_method_with_status(
                 doc,
                 method,
                 params_json,
@@ -745,14 +931,52 @@ impl Binding for OpenApiBinding {
                 debug,
                 &global_header_overrides,
                 &global_param_overrides,
+                &mut success_status,
             )
             .await?;
 
+            let confirmation = success_status
+                .filter(|_| capture_output && !dry_run)
+                .and_then(|status| executor::success_confirmation(method, status, &pipeline));
+            if let Some(confirmation) = confirmation {
+                let Some(value) = result else {
+                    // Bodiless success (`204` on a delete): nothing else to print.
+                    eprintln!("{confirmation}");
+                    return Ok(DispatchResult::Handled);
+                };
+                let pipeline = crate::formatter::OutputPipeline {
+                    confirmation: Some(confirmation),
+                    ..pipeline
+                };
+                return Ok(DispatchResult::ValueWithPipeline(value, pipeline));
+            }
+
             match result {
+                Some(value) if dry_run => Ok(DispatchResult::Record(value)),
+                Some(value) if crate::table_columns::effective_spec(method).is_some() => {
+                    Ok(DispatchResult::ValueWithPipeline(value, pipeline))
+                }
                 Some(value) => Ok(DispatchResult::Value(value)),
                 None => Ok(DispatchResult::Handled),
             }
         })
+    }
+
+    fn output_pipeline(
+        &self,
+        root_matches: &clap::ArgMatches,
+    ) -> Option<crate::formatter::OutputPipeline> {
+        let prepared = self.ensure_prepared().ok()?;
+        let resolve_from = match &self.command_namespace {
+            Some(ns) => root_matches
+                .subcommand_matches(ns.as_str())
+                .unwrap_or(root_matches),
+            None => root_matches,
+        };
+        let (method, matched_args) =
+            super::resolve_method_from_matches(&prepared.doc, resolve_from).ok()?;
+        crate::table_columns::effective_spec(method)?;
+        operation_pipeline(root_matches, &self.inner.name, method, matched_args).ok()
     }
 
     fn binding_context(
@@ -767,8 +991,12 @@ impl Binding for OpenApiBinding {
             .copied()
             .unwrap_or(false);
         let debug = matches.get_flag("debug");
-        let base_url_override =
-            crate::cli_args::resolve_base_url_override(matches, &self.inner.name)?;
+        let base_url_override = self.inner.substitute_base_url_vars(
+            crate::cli_args::resolve_base_url_override(matches, &self.inner.name)?,
+            &self.ensure_prepared()?.doc,
+            matches,
+            None,
+        )?;
         let http_config = entry.http_config.with_user_agent_suffix_override(
             crate::cli_args::resolve_user_agent_suffix_override(matches),
         );
@@ -797,8 +1025,15 @@ impl Binding for OpenApiBinding {
             .copied()
             .unwrap_or(false);
         let debug = matches.get_flag("debug");
-        let base_url_override =
+        let prepared = self.ensure_prepared()?;
+        let raw_base_url_override =
             crate::cli_args::resolve_base_url_override(matches, &self.inner.name)?;
+        // Fill on top of what earlier bindings already resolved, so a binding
+        // whose spec lacks `{region}` can't put the literal template back.
+        let resolve_base_url = |partial: Option<String>| {
+            self.inner
+                .substitute_base_url_vars(partial, &prepared.doc, matches, None)
+        };
         let entry = super::app::BindingEntry {
             http_config: entry.http_config.with_user_agent_suffix_override(
                 crate::cli_args::resolve_user_agent_suffix_override(matches),
@@ -811,7 +1046,8 @@ impl Binding for OpenApiBinding {
                     ctx.add_entry(entry);
                     ctx.debug = debug;
                     ctx.quiet = quiet;
-                    ctx.base_url_override = base_url_override;
+                    ctx.base_url_override =
+                        resolve_base_url(ctx.base_url_override.take().or(raw_base_url_override))?;
                     Ok(Some(ctx as Box<dyn std::any::Any + Send + Sync>))
                 }
                 Err(original) => {
@@ -824,7 +1060,7 @@ impl Binding for OpenApiBinding {
                         entry.global_headers,
                         entry.global_params,
                     ).with_quiet(quiet)
-                     .with_base_url_override(base_url_override)
+                     .with_base_url_override(resolve_base_url(raw_base_url_override)?)
                      .with_debug(debug);
                     let _ = original;
                     Ok(Some(Box::new(ctx)))
@@ -838,7 +1074,7 @@ impl Binding for OpenApiBinding {
                     entry.global_headers,
                     entry.global_params,
                 ).with_quiet(quiet)
-                 .with_base_url_override(base_url_override)
+                 .with_base_url_override(resolve_base_url(raw_base_url_override)?)
                  .with_debug(debug);
                 Ok(Some(Box::new(ctx)))
             }
@@ -852,6 +1088,153 @@ impl Binding for OpenApiBinding {
 /// `Command::new(namespace)` wrapper, returning a rebuilt command whose
 /// sole subcommand is the namespace node. Global args, about, and
 /// after_help are preserved on the outer command.
+/// Walk `op_path` to the operation it names: every segment but the last is a
+/// resource, the last is the method.
+///
+/// The by-name counterpart to `resolve_method_from_matches`, which needs a
+/// parsed `ArgMatches` the direct-invocation path does not have.
+fn resolve_method_by_path<'a>(
+    doc: &'a crate::openapi::discovery::RestDescription,
+    op_path: &[String],
+) -> Option<&'a crate::openapi::discovery::RestMethod> {
+    let (method_name, resource_path) = op_path.split_last()?;
+    let mut resources = &doc.resources;
+    let mut current = None;
+    for segment in resource_path {
+        let resource = resources.get(segment)?;
+        resources = &resource.resources;
+        current = Some(resource);
+    }
+    current?.methods.get(method_name)
+}
+
+/// A path parameter has to appear in at least this share of operations, in a
+/// non-terminal position, to be offered as a profile field.
+///
+/// Two thirds rather than a bare majority: a tenant key is on *nearly* every
+/// path (Twilio's `AccountSid` is on ~87%), and the cost of a false positive
+/// — a flag on `profiles create` that nobody wants — is higher than the cost
+/// of a miss, which just leaves `--set` as the way in.
+const TENANT_KEY_MIN_SHARE: f64 = 0.66;
+
+/// Parameters that look like a tenant key, derived from the spec alone.
+///
+/// The signal is **non-terminal path position**, not raw frequency. A tenant
+/// key is structurally a prefix — `/Accounts/{AccountSid}/Messages` — with
+/// more path after it. Raw frequency alone misfires on the `{id}` of a plain
+/// REST API (`/users/{id}`, `/posts/{id}`): frequent, but always terminal,
+/// because it addresses the object rather than scoping it.
+///
+/// Known false positive: a templated API version (`/{version}/users`) is
+/// structurally identical to a tenant key and will be offered. That is
+/// tolerable only because the caller *proposes* these as flags rather than
+/// filling anything in — an unwanted flag costs nothing but its own help
+/// line, whereas silently populating a profile from a guess would not be
+/// recoverable.
+pub(crate) fn tenant_key_candidates(
+    doc: &crate::openapi::discovery::RestDescription,
+) -> Vec<String> {
+    let mut paths: Vec<&str> = Vec::new();
+    collect_method_paths(&doc.resources, &mut paths);
+    if paths.is_empty() {
+        return Vec::new();
+    }
+
+    let mut non_terminal: std::collections::BTreeMap<&str, usize> = Default::default();
+    for path in &paths {
+        let segments: Vec<&str> = path.split('/').filter(|s| !s.is_empty()).collect();
+        // A `{name}` segment with more path after it. Deduplicated per path so
+        // one operation cannot vote twice for the same parameter.
+        let mut seen: std::collections::BTreeSet<&str> = Default::default();
+        for (index, segment) in segments.iter().enumerate() {
+            if index + 1 >= segments.len() {
+                continue;
+            }
+            if let Some(name) = segment
+                .strip_prefix('{')
+                .and_then(|rest| rest.strip_suffix('}'))
+            {
+                if seen.insert(name) {
+                    *non_terminal.entry(name).or_default() += 1;
+                }
+            }
+        }
+    }
+
+    let threshold = (paths.len() as f64) * TENANT_KEY_MIN_SHARE;
+    non_terminal
+        .into_iter()
+        .filter(|(_, count)| (*count as f64) >= threshold)
+        .map(|(name, _)| name.to_string())
+        .collect()
+}
+
+fn collect_method_paths<'a>(
+    resources: &'a std::collections::HashMap<String, crate::openapi::discovery::RestResource>,
+    out: &mut Vec<&'a str>,
+) {
+    for resource in resources.values() {
+        for method in resource.methods.values() {
+            out.push(method.path.as_str());
+        }
+        collect_method_paths(&resource.resources, out);
+    }
+}
+
+/// Collect both spellings of every parameter: the **wire** name (the map
+/// key, which is what `--schema` reports) and the **flag** name the user
+/// actually reads in `--help`.
+///
+/// Both are needed because they can differ. `x-fern-parameter-name` renames
+/// `filter_term` to `--search-query`; a user setting a profile default has
+/// only ever seen the latter, so rejecting it would be wrong — and accepting
+/// it silently without listing it would make the "did you mean" useless.
+///
+/// `enum_values` rides along so `profiles create --set user_type=admin` is
+/// rejected at write time rather than breaking every command that takes
+/// `--user-type`. `item_enum_values` is deliberately *not* consulted: those
+/// constrain an array's *elements*, and a profile default is a single
+/// scalar clap value.
+fn collect_parameter_specs(
+    parameters: &std::collections::HashMap<String, crate::openapi::discovery::MethodParameter>,
+    out: &mut Vec<crate::profiles::commands::ParameterSpec>,
+) {
+    use crate::profiles::commands::ParameterSpec;
+    for (wire_name, parameter) in parameters {
+        let accepted = commands::enum_accepted_values(parameter);
+        let spec = |name: String| match &accepted {
+            Some(values) => ParameterSpec::with_values(name, values.clone()),
+            None => ParameterSpec::unconstrained(name),
+        };
+        out.push(spec(wire_name.clone()));
+        if let Some(flag) = commands::resolve_param_flag_name(parameter, wire_name) {
+            if &flag != wire_name {
+                out.push(spec(flag));
+            }
+        }
+    }
+}
+
+/// Walk the resource tree collecting every operation's parameters.
+fn collect_parameter_specs_from_resources(
+    resources: &std::collections::HashMap<String, crate::openapi::discovery::RestResource>,
+    out: &mut Vec<crate::profiles::commands::ParameterSpec>,
+) {
+    for resource in resources.values() {
+        for method in resource.methods.values() {
+            collect_parameter_specs(&method.parameters, out);
+            // Multipart fields are not in `parameters` but do surface as
+            // per-field flags, so a profile may reasonably default one.
+            for field in &method.multipart_fields {
+                out.push(crate::profiles::commands::ParameterSpec::unconstrained(
+                    field.wire_name.clone(),
+                ));
+            }
+        }
+        collect_parameter_specs_from_resources(&resource.resources, out);
+    }
+}
+
 fn wrap_subcommands_under_namespace(cmd: clap::Command, namespace: &str) -> clap::Command {
     let subs: Vec<clap::Command> = cmd.get_subcommands().cloned().collect();
 
@@ -921,9 +1304,153 @@ fn prefix_schema_operations(value: serde_json::Value, namespace: &str) -> serde_
     }
 }
 
+/// Attach an operation's `x-fern-cli-table` columns to `pipeline`.
+///
+/// `--columns` asks for a table, so it switches the default format (JSON
+/// when piped, or `<NAME>_OUTPUT`) to `table`. It is rejected next to an
+/// explicit non-table `--format` or a `--query`, which already picks fields.
+///
+/// Every other operation that returns JSON gets `--properties` instead (see
+/// [`apply_field_picker`]).
+fn operation_pipeline(
+    root_matches: &clap::ArgMatches,
+    app_name: &str,
+    method: &super::discovery::RestMethod,
+    matched_args: &clap::ArgMatches,
+) -> Result<crate::formatter::OutputPipeline, CliError> {
+    let pipeline = crate::formatter::OutputPipeline::from_matches(root_matches, app_name)
+        .map_err(|e| CliError::Validation(e.to_string()))?;
+    let Some(mut spec) = crate::table_columns::effective_spec(method) else {
+        return Ok(pipeline);
+    };
+    // `--no-extract` prints the full response, not the `x-fern-sdk-return-value`
+    // subvalue the known fields describe.
+    let no_extract = matched_args
+        .try_get_one::<bool>("no-extract")
+        .ok()
+        .flatten()
+        .copied()
+        .unwrap_or(false);
+    if no_extract && spec.known_fields.is_some() {
+        spec.to_mut().known_fields = None;
+    }
+    let selection = matched_args
+        .try_get_one::<String>(commands::TABLE_COLUMNS_ARG_ID)
+        .ok()
+        .flatten()
+        .map(String::as_str);
+    if spec.fields_mode {
+        return apply_field_picker(pipeline, &spec, selection);
+    }
+    apply_table_spec(
+        pipeline,
+        &spec,
+        selection,
+        root_matches.value_source("format") == Some(clap::parser::ValueSource::CommandLine),
+    )
+}
+
+fn apply_table_spec(
+    mut pipeline: crate::formatter::OutputPipeline,
+    spec: &crate::table_columns::TableSpec,
+    selection: Option<&str>,
+    format_is_explicit: bool,
+) -> Result<crate::formatter::OutputPipeline, CliError> {
+    use crate::formatter::OutputFormat;
+    if selection.is_some() {
+        if pipeline.query.is_some() {
+            return Err(CliError::Validation(
+                "--columns can't be combined with --query; use one or the other".to_string(),
+            ));
+        }
+        if pipeline.format != OutputFormat::Table {
+            if format_is_explicit {
+                return Err(CliError::Validation(
+                    "--columns only applies to --format table".to_string(),
+                ));
+            }
+            pipeline.format = OutputFormat::Table;
+        }
+    }
+    let columns = spec.select(selection).map_err(CliError::Validation)?;
+    Ok(pipeline.with_table_columns(columns))
+}
+
+/// `--properties`: `table` shows the default fields; a selection trims every
+/// structured format. Rejected next to `--query`, which already picks
+/// fields, and `raw`/`http`, which print the response as received.
+fn apply_field_picker(
+    mut pipeline: crate::formatter::OutputPipeline,
+    spec: &crate::table_columns::TableSpec,
+    selection: Option<&str>,
+) -> Result<crate::formatter::OutputPipeline, CliError> {
+    use crate::formatter::OutputFormat;
+    let flag = crate::table_columns::PICKER_FLAG;
+    if selection.is_some() {
+        if pipeline.query.is_some() {
+            return Err(CliError::Validation(format!(
+                "--{flag} can't be combined with --query; use one or the other"
+            )));
+        }
+        if matches!(pipeline.format, OutputFormat::Raw | OutputFormat::Http) {
+            return Err(CliError::Validation(format!(
+                "--{flag} doesn't apply to --format raw or http, which print the response as received"
+            )));
+        }
+    }
+    let columns = spec.select(selection).map_err(CliError::Validation)?;
+    if selection.is_some() {
+        pipeline.projection = columns.clone();
+    }
+    Ok(pipeline.with_table_columns(columns))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn spec_with_tag(tag: &str, description: &str) -> String {
+        serde_json::json!({
+            "openapi": "3.0.0",
+            "info": { "title": "T", "version": "1" },
+            "tags": [{ "name": tag, "description": description }],
+            "paths": { "/things": { "get": {
+                "operationId": "listThings",
+                "tags": [tag],
+                "responses": { "200": { "description": "ok" } }
+            } } }
+        })
+        .to_string()
+    }
+
+    #[test]
+    fn top_level_completion_lists_unparsed_specs_by_prefix() {
+        let binding = || {
+            let mut b = OpenApiBinding::new()
+                .spec_under("alpha/v1", &spec_with_tag("Things", "All the things."))
+                .spec_under("beta", &spec_with_tag("Beta", "Beta products."));
+            b.set_cli_name("my-cli");
+            b
+        };
+        let full = binding().build_command().unwrap();
+        let _focus = crate::completions::set_completion_focus(crate::completions::CompletionFocus {
+            word: None,
+            outside_specs: false,
+        });
+        let fast = binding().build_command().unwrap();
+
+        let tops = |c: &clap::Command| -> Vec<(String, String)> {
+            c.get_subcommands()
+                .map(|s| (s.get_name().to_string(), s.get_about().map(|a| a.to_string()).unwrap_or_default()))
+                .collect()
+        };
+        assert_eq!(tops(&fast), tops(&full));
+        // `alpha` was listed from its prefix; `beta` has a matching tag, so
+        // its spec was parsed for the description.
+        let alpha = fast.find_subcommand("alpha").unwrap();
+        assert_eq!(alpha.get_subcommands().count(), 0);
+        assert!(fast.find_subcommand("beta").unwrap().get_subcommands().count() > 0);
+    }
 
     #[test]
     fn prefix_schema_operations_array() {

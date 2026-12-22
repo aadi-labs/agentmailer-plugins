@@ -38,10 +38,12 @@ func NewClient(options *core.RequestOptions) *Client {
 	}
 }
 
+// List inboxes
+//
 // Example:
 //
 //	request := &_go.ListInboxesRequest{}
-//	client.Inboxes.List(
+//	_, err := client.Inboxes.List(
 //	    context.TODO(),
 //	    request,
 //	)
@@ -61,10 +63,12 @@ func (c *Client) List(
 	return response.Body, nil
 }
 
+// Create an inbox
+//
 // Example:
 //
 //	request := &_go.InboxCreate{}
-//	client.Inboxes.Create(
+//	_, err := client.Inboxes.Create(
 //	    context.TODO(),
 //	    request,
 //	)
@@ -84,9 +88,11 @@ func (c *Client) Create(
 	return response.Body, nil
 }
 
+// Get an inbox
+//
 // Example:
 //
-//	client.Inboxes.Get(
+//	_, err := client.Inboxes.Get(
 //	    context.TODO(),
 //	    "inboxId",
 //	)
@@ -106,9 +112,11 @@ func (c *Client) Get(
 	return response.Body, nil
 }
 
+// Delete an inbox
+//
 // Example:
 //
-//	client.Inboxes.Delete(
+//	err := client.Inboxes.Delete(
 //	    context.TODO(),
 //	    "inboxId",
 //	)
@@ -128,10 +136,12 @@ func (c *Client) Delete(
 	return nil
 }
 
+// Update an inbox
+//
 // Example:
 //
 //	request := &_go.InboxUpdate{}
-//	client.Inboxes.Update(
+//	_, err := client.Inboxes.Update(
 //	    context.TODO(),
 //	    "inboxId",
 //	    request,
@@ -154,9 +164,11 @@ func (c *Client) Update(
 	return response.Body, nil
 }
 
+// Issue new IMAP and SMTP credentials
+//
 // Example:
 //
-//	client.Inboxes.IssueCredentials(
+//	_, err := client.Inboxes.IssueCredentials(
 //	    context.TODO(),
 //	    "inboxId",
 //	)

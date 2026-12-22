@@ -19,6 +19,11 @@ var (
 	attachmentFieldExpiresAt   = big.NewInt(1 << 5)
 )
 
+// attachmentNullableFields maps the wire names of Attachment's nullable fields (required or optional) to their field bits.
+var attachmentNullableFields = map[string]*big.Int{
+	"expiresAt": attachmentFieldExpiresAt,
+}
+
 type Attachment struct {
 	ID          string           `json:"id" url:"id"`
 	Filename    string           `json:"filename" url:"filename"`
@@ -84,10 +89,12 @@ func (a *Attachment) GetExtraProperties() map[string]interface{} {
 }
 
 func (a *Attachment) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
 	}
-	a.explicitFields.Or(a.explicitFields, field)
+	next.Or(next, field)
+	a.explicitFields = next
 }
 
 // SetID sets the ID field and marks it as non-optional;
@@ -150,6 +157,13 @@ func (a *Attachment) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	a.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, attachmentNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		a.require(presentFields)
+	}
 	a.rawJSON = json.RawMessage(data)
 	return nil
 }
@@ -236,10 +250,12 @@ func (c *CompleteAttachmentsResponse) GetExtraProperties() map[string]interface{
 }
 
 func (c *CompleteAttachmentsResponse) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetAttachment sets the Attachment field and marks it as non-optional;
@@ -329,10 +345,12 @@ func (d *DownloadAttachmentsResponse) GetExtraProperties() map[string]interface{
 }
 
 func (d *DownloadAttachmentsResponse) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetURL sets the URL field and marks it as non-optional;
@@ -417,10 +435,12 @@ type AttachmentUploadCreate struct {
 }
 
 func (a *AttachmentUploadCreate) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
 	}
-	a.explicitFields.Or(a.explicitFields, field)
+	next.Or(next, field)
+	a.explicitFields = next
 }
 
 // SetFilename sets the Filename field and marks it as non-optional;

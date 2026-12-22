@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../../AgentMailer"
+
 module AgentMailer
   module Types
     class A2ATaskStatusMessage < Internal::Types::Model
@@ -13,7 +15,7 @@ module AgentMailer
 
       field :parts, -> { Internal::Types::Array[AgentMailer::Types::A2ATaskStatusMessagePartsItem] }, optional: false, nullable: false
 
-      field :metadata, -> { Internal::Types::Hash[String, Object] }, optional: true, nullable: false
+      field :metadata, -> { Internal::Types::Hash[String, AgentMailer::Types::A2ATaskSchema0] }, optional: true, nullable: false
 
       field :extensions, -> { Internal::Types::Array[String] }, optional: true, nullable: false
 

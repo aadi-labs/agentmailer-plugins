@@ -35,7 +35,7 @@ module AgentMailer
           @default_headers = {
             "X-Fern-Language": "Ruby",
             "X-Fern-SDK-Name": "agentmailer",
-            "X-Fern-SDK-Version": "0.0.1"
+            "X-Fern-SDK-Version": AgentMailer::VERSION
           }.merge(headers)
           @overridable_headers = overridable_headers.to_set { |name| name.to_s.downcase }
         end
@@ -47,6 +47,7 @@ module AgentMailer
           # Resolve auth headers once per request (not per retry) so token-based
           # providers refresh at most once here; static providers are cheap.
           auth_headers = resolve_auth_headers
+          timeout = request_timeout(request)
           attempt = 0
           response = nil
 
@@ -60,12 +61,12 @@ module AgentMailer
             )
 
             conn = connect(url)
-            conn.open_timeout = @timeout
-            conn.read_timeout = @timeout
-            conn.write_timeout = @timeout
-            conn.continue_timeout = @timeout
+            conn.open_timeout = timeout
+            conn.read_timeout = timeout
+            conn.write_timeout = timeout
+            conn.continue_timeout = timeout
 
-            response = conn.request(http_request)
+            response = wrap_transport_errors { conn.request(http_request) }
 
             break unless should_retry?(response, attempt)
 
@@ -75,6 +76,35 @@ module AgentMailer
           end
 
           response
+        end
+
+        # Socket-level `Errno` failures. Other `SystemCallError`s, such as file errors raised by a
+        # custom HTTP client, are not connection failures and propagate unchanged.
+        NETWORK_ERRNOS = [
+          Errno::ECONNREFUSED, Errno::ECONNRESET, Errno::ECONNABORTED, Errno::EPIPE,
+          Errno::EHOSTUNREACH, Errno::ENETUNREACH, Errno::ENETDOWN, Errno::EHOSTDOWN,
+          Errno::EADDRNOTAVAIL
+        ].freeze
+
+        # Runs a single request attempt, re-raising transport failures as SDK errors so that
+        # rescuing `Errors::ApiError` covers them. The original exception is kept as `cause`.
+        # These failures are not retried: the server may already have processed the request.
+        # @return [Net::HTTPResponse] The HTTP response.
+        def wrap_transport_errors
+          yield
+        rescue Net::OpenTimeout, Net::ReadTimeout, Net::WriteTimeout, Errno::ETIMEDOUT => e
+          raise AgentMailer::Errors::TimeoutError, e.message
+        rescue EOFError, SocketError, OpenSSL::SSL::SSLError, *NETWORK_ERRNOS,
+               Net::ProtocolError, Net::HTTPBadResponse, Net::HTTPHeaderSyntaxError => e
+          raise AgentMailer::Errors::ConnectionError, e.message
+        end
+
+        # @param request [AgentMailer::Internal::Http::BaseRequest] The HTTP request.
+        # @return [Float] The request's `timeout_in_seconds` option, or the client-level timeout.
+        def request_timeout(request)
+          options = request.request_options || {}
+          timeout = options.key?(:timeout_in_seconds) ? options[:timeout_in_seconds] : options["timeout_in_seconds"]
+          (timeout.nil? ? @timeout : timeout).to_f
         end
 
         # The client-level header names that `additional_headers` must not replace: every default
@@ -146,7 +176,8 @@ module AgentMailer
         # @param request [AgentMailer::Internal::Http::BaseRequest] The HTTP request.
         # @return [URI::Generic] The URL.
         def build_url(request)
-          encoded_query = request.encode_query
+          # A nil value means the parameter is omitted (e.g. the cursor of a first page), not sent as a bare key.
+          encoded_query = request.encode_query&.compact
 
           # If the path is already an absolute URL, use it directly
           if request.path.start_with?("http://", "https://")
@@ -207,7 +238,7 @@ module AgentMailer
           )
 
           request_headers = @default_headers.merge(auth_headers).merge(headers)
-          request_headers.each { |name, value| request[name] = value }
+          request_headers.each { |name, value| request[name] = value == false ? "false" : value }
           request.body = body if body
 
           # Net::HTTP disables its transparent gzip/deflate decoding as soon as an

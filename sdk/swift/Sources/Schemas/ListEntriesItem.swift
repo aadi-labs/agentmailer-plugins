@@ -1,13 +1,13 @@
 import Foundation
 
 public struct ListEntriesItem: Codable, Hashable, Sendable {
-    public let addressPattern: JSONValue
+    public let addressPattern: String
     public let note: String?
     /// Additional properties that are not explicitly defined in the schema
     public let additionalProperties: [String: JSONValue]
 
     public init(
-        addressPattern: JSONValue,
+        addressPattern: String,
         note: String? = nil,
         additionalProperties: [String: JSONValue] = .init()
     ) {
@@ -18,7 +18,7 @@ public struct ListEntriesItem: Codable, Hashable, Sendable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.addressPattern = try container.decode(JSONValue.self, forKey: .addressPattern)
+        self.addressPattern = try container.decode(String.self, forKey: .addressPattern)
         self.note = try container.decodeIfPresent(String.self, forKey: .note)
         self.additionalProperties = try decoder.decodeAdditionalProperties(using: CodingKeys.self)
     }

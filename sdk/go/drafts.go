@@ -44,10 +44,12 @@ type DraftCreate struct {
 }
 
 func (d *DraftCreate) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetTo sets the To field and marks it as non-optional;
@@ -135,12 +137,18 @@ func (d *DraftCreate) SetSendAt(sendAt *time.Time) {
 }
 
 func (d *DraftCreate) UnmarshalJSON(data []byte) error {
-	type unmarshaler DraftCreate
-	var body unmarshaler
+	type embed DraftCreate
+	var body = struct {
+		embed
+		SendAt *internal.DateTime `json:"sendAt,omitempty"`
+	}{
+		embed: embed(*d),
+	}
 	if err := json.Unmarshal(data, &body); err != nil {
 		return err
 	}
-	*d = DraftCreate(body)
+	*d = DraftCreate(body.embed)
+	d.SendAt = body.SendAt.TimePtr()
 	return nil
 }
 
@@ -152,6 +160,64 @@ func (d *DraftCreate) MarshalJSON() ([]byte, error) {
 	}{
 		embed:  embed(*d),
 		SendAt: internal.NewOptionalDateTime(d.SendAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, d.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
+	draftSendFieldIdempotencyKey  = big.NewInt(1 << 0)
+	draftSendFieldExpectedVersion = big.NewInt(1 << 1)
+)
+
+type DraftSend struct {
+	// Stable caller-generated key used to make retries safe without duplicating the operation.
+	IdempotencyKey  string `json:"-" url:"-"`
+	ExpectedVersion *int   `json:"expectedVersion,omitempty" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (d *DraftSend) require(field *big.Int) {
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
+	}
+	next.Or(next, field)
+	d.explicitFields = next
+}
+
+// SetIdempotencyKey sets the IdempotencyKey field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DraftSend) SetIdempotencyKey(idempotencyKey string) {
+	d.IdempotencyKey = idempotencyKey
+	d.require(draftSendFieldIdempotencyKey)
+}
+
+// SetExpectedVersion sets the ExpectedVersion field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DraftSend) SetExpectedVersion(expectedVersion *int) {
+	d.ExpectedVersion = expectedVersion
+	d.require(draftSendFieldExpectedVersion)
+}
+
+func (d *DraftSend) UnmarshalJSON(data []byte) error {
+	type unmarshaler DraftSend
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*d = DraftSend(body)
+	return nil
+}
+
+func (d *DraftSend) MarshalJSON() ([]byte, error) {
+	type embed DraftSend
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*d),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, d.explicitFields)
 	return json.Marshal(explicitMarshaler)
@@ -172,10 +238,17 @@ var (
 	draftFieldSendAt           = big.NewInt(1 << 11)
 	draftFieldID               = big.NewInt(1 << 12)
 	draftFieldInboxID          = big.NewInt(1 << 13)
-	draftFieldCreatedAt        = big.NewInt(1 << 14)
-	draftFieldUpdatedAt        = big.NewInt(1 << 15)
-	draftFieldSendStatus       = big.NewInt(1 << 16)
+	draftFieldVersion          = big.NewInt(1 << 14)
+	draftFieldCreatedAt        = big.NewInt(1 << 15)
+	draftFieldUpdatedAt        = big.NewInt(1 << 16)
+	draftFieldSendStatus       = big.NewInt(1 << 17)
 )
+
+// draftNullableFields maps the wire names of Draft's nullable fields (required or optional) to their field bits.
+var draftNullableFields = map[string]*big.Int{
+	"sendAt":     draftFieldSendAt,
+	"sendStatus": draftFieldSendStatus,
+}
 
 type Draft struct {
 	To               []*DraftToItem          `json:"to" url:"to"`
@@ -192,6 +265,7 @@ type Draft struct {
 	SendAt           *time.Time              `json:"sendAt,omitempty" url:"sendAt,omitempty"`
 	ID               string                  `json:"id" url:"id"`
 	InboxID          string                  `json:"inboxId" url:"inboxId"`
+	Version          *int                    `json:"version,omitempty" url:"version,omitempty"`
 	CreatedAt        time.Time               `json:"createdAt" url:"createdAt"`
 	UpdatedAt        time.Time               `json:"updatedAt" url:"updatedAt"`
 	SendStatus       *DraftSendStatus        `json:"sendStatus,omitempty" url:"sendStatus,omitempty"`
@@ -301,6 +375,13 @@ func (d *Draft) GetInboxID() string {
 	return d.InboxID
 }
 
+func (d *Draft) GetVersion() *int {
+	if d == nil {
+		return nil
+	}
+	return d.Version
+}
+
 func (d *Draft) GetCreatedAt() time.Time {
 	if d == nil {
 		return time.Time{}
@@ -330,10 +411,12 @@ func (d *Draft) GetExtraProperties() map[string]interface{} {
 }
 
 func (d *Draft) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetTo sets the To field and marks it as non-optional;
@@ -434,6 +517,13 @@ func (d *Draft) SetInboxID(inboxID string) {
 	d.require(draftFieldInboxID)
 }
 
+// SetVersion sets the Version field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *Draft) SetVersion(version *int) {
+	d.Version = version
+	d.require(draftFieldVersion)
+}
+
 // SetCreatedAt sets the CreatedAt field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (d *Draft) SetCreatedAt(createdAt time.Time) {
@@ -477,6 +567,13 @@ func (d *Draft) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	d.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, draftNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		d.require(presentFields)
+	}
 	d.rawJSON = json.RawMessage(data)
 	return nil
 }
@@ -535,6 +632,38 @@ func (d *DraftAttachmentsItem) GetDraftAttachmentsItemAttachmentID() *DraftAttac
 }
 
 func (d *DraftAttachmentsItem) UnmarshalJSON(data []byte) error {
+	if internal.MatchesObjectKeys(data, []string{"filename", "contentType", "content", "contentId", "disposition"}, []string{"filename", "contentType", "content", "disposition"}) {
+		valueDraftAttachmentsItemContent := new(DraftAttachmentsItemContent)
+		if err := json.Unmarshal(data, &valueDraftAttachmentsItemContent); err == nil {
+			d.typ = "DraftAttachmentsItemContent"
+			d.DraftAttachmentsItemContent = valueDraftAttachmentsItemContent
+			return nil
+		}
+	}
+	if internal.MatchesObjectKeys(data, []string{"attachmentId", "contentId", "disposition"}, []string{"attachmentId", "disposition"}) {
+		valueDraftAttachmentsItemAttachmentID := new(DraftAttachmentsItemAttachmentID)
+		if err := json.Unmarshal(data, &valueDraftAttachmentsItemAttachmentID); err == nil {
+			d.typ = "DraftAttachmentsItemAttachmentID"
+			d.DraftAttachmentsItemAttachmentID = valueDraftAttachmentsItemAttachmentID
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"filename", "contentType", "content", "disposition"}) {
+		valueDraftAttachmentsItemContent := new(DraftAttachmentsItemContent)
+		if err := json.Unmarshal(data, &valueDraftAttachmentsItemContent); err == nil {
+			d.typ = "DraftAttachmentsItemContent"
+			d.DraftAttachmentsItemContent = valueDraftAttachmentsItemContent
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"attachmentId", "disposition"}) {
+		valueDraftAttachmentsItemAttachmentID := new(DraftAttachmentsItemAttachmentID)
+		if err := json.Unmarshal(data, &valueDraftAttachmentsItemAttachmentID); err == nil {
+			d.typ = "DraftAttachmentsItemAttachmentID"
+			d.DraftAttachmentsItemAttachmentID = valueDraftAttachmentsItemAttachmentID
+			return nil
+		}
+	}
 	valueDraftAttachmentsItemContent := new(DraftAttachmentsItemContent)
 	if err := json.Unmarshal(data, &valueDraftAttachmentsItemContent); err == nil {
 		d.typ = "DraftAttachmentsItemContent"
@@ -622,10 +751,12 @@ func (d *DraftAttachmentsItemAttachmentID) GetExtraProperties() map[string]inter
 }
 
 func (d *DraftAttachmentsItemAttachmentID) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetAttachmentID sets the AttachmentID field and marks it as non-optional;
@@ -723,7 +854,7 @@ var (
 
 type DraftAttachmentsItemContent struct {
 	Filename    string                                 `json:"filename" url:"filename"`
-	ContentType any                                    `json:"contentType" url:"contentType"`
+	ContentType string                                 `json:"contentType" url:"contentType"`
 	Content     string                                 `json:"content" url:"content"`
 	ContentID   *string                                `json:"contentId,omitempty" url:"contentId,omitempty"`
 	Disposition DraftAttachmentsItemContentDisposition `json:"disposition" url:"disposition"`
@@ -742,9 +873,9 @@ func (d *DraftAttachmentsItemContent) GetFilename() string {
 	return d.Filename
 }
 
-func (d *DraftAttachmentsItemContent) GetContentType() any {
+func (d *DraftAttachmentsItemContent) GetContentType() string {
 	if d == nil {
-		return nil
+		return ""
 	}
 	return d.ContentType
 }
@@ -778,10 +909,12 @@ func (d *DraftAttachmentsItemContent) GetExtraProperties() map[string]interface{
 }
 
 func (d *DraftAttachmentsItemContent) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetFilename sets the Filename field and marks it as non-optional;
@@ -793,7 +926,7 @@ func (d *DraftAttachmentsItemContent) SetFilename(filename string) {
 
 // SetContentType sets the ContentType field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (d *DraftAttachmentsItemContent) SetContentType(contentType any) {
+func (d *DraftAttachmentsItemContent) SetContentType(contentType string) {
 	d.ContentType = contentType
 	d.require(draftAttachmentsItemContentFieldContentType)
 }
@@ -911,6 +1044,22 @@ func (d *DraftBccItem) UnmarshalJSON(data []byte) error {
 		d.String = valueString
 		return nil
 	}
+	if internal.MatchesObjectKeys(data, []string{"address", "name"}, []string{"address"}) {
+		valueDraftBccItemAddress := new(DraftBccItemAddress)
+		if err := json.Unmarshal(data, &valueDraftBccItemAddress); err == nil {
+			d.typ = "DraftBccItemAddress"
+			d.DraftBccItemAddress = valueDraftBccItemAddress
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"address"}) {
+		valueDraftBccItemAddress := new(DraftBccItemAddress)
+		if err := json.Unmarshal(data, &valueDraftBccItemAddress); err == nil {
+			d.typ = "DraftBccItemAddress"
+			d.DraftBccItemAddress = valueDraftBccItemAddress
+			return nil
+		}
+	}
 	valueDraftBccItemAddress := new(DraftBccItemAddress)
 	if err := json.Unmarshal(data, &valueDraftBccItemAddress); err == nil {
 		d.typ = "DraftBccItemAddress"
@@ -983,10 +1132,12 @@ func (d *DraftBccItemAddress) GetExtraProperties() map[string]interface{} {
 }
 
 func (d *DraftBccItemAddress) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetAddress sets the Address field and marks it as non-optional;
@@ -1073,6 +1224,22 @@ func (d *DraftCcItem) UnmarshalJSON(data []byte) error {
 		d.String = valueString
 		return nil
 	}
+	if internal.MatchesObjectKeys(data, []string{"address", "name"}, []string{"address"}) {
+		valueDraftCcItemAddress := new(DraftCcItemAddress)
+		if err := json.Unmarshal(data, &valueDraftCcItemAddress); err == nil {
+			d.typ = "DraftCcItemAddress"
+			d.DraftCcItemAddress = valueDraftCcItemAddress
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"address"}) {
+		valueDraftCcItemAddress := new(DraftCcItemAddress)
+		if err := json.Unmarshal(data, &valueDraftCcItemAddress); err == nil {
+			d.typ = "DraftCcItemAddress"
+			d.DraftCcItemAddress = valueDraftCcItemAddress
+			return nil
+		}
+	}
 	valueDraftCcItemAddress := new(DraftCcItemAddress)
 	if err := json.Unmarshal(data, &valueDraftCcItemAddress); err == nil {
 		d.typ = "DraftCcItemAddress"
@@ -1145,10 +1312,12 @@ func (d *DraftCcItemAddress) GetExtraProperties() map[string]interface{} {
 }
 
 func (d *DraftCcItemAddress) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetAddress sets the Address field and marks it as non-optional;
@@ -1235,6 +1404,22 @@ func (d *DraftReplyToItem) UnmarshalJSON(data []byte) error {
 		d.String = valueString
 		return nil
 	}
+	if internal.MatchesObjectKeys(data, []string{"address", "name"}, []string{"address"}) {
+		valueDraftReplyToItemAddress := new(DraftReplyToItemAddress)
+		if err := json.Unmarshal(data, &valueDraftReplyToItemAddress); err == nil {
+			d.typ = "DraftReplyToItemAddress"
+			d.DraftReplyToItemAddress = valueDraftReplyToItemAddress
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"address"}) {
+		valueDraftReplyToItemAddress := new(DraftReplyToItemAddress)
+		if err := json.Unmarshal(data, &valueDraftReplyToItemAddress); err == nil {
+			d.typ = "DraftReplyToItemAddress"
+			d.DraftReplyToItemAddress = valueDraftReplyToItemAddress
+			return nil
+		}
+	}
 	valueDraftReplyToItemAddress := new(DraftReplyToItemAddress)
 	if err := json.Unmarshal(data, &valueDraftReplyToItemAddress); err == nil {
 		d.typ = "DraftReplyToItemAddress"
@@ -1307,10 +1492,12 @@ func (d *DraftReplyToItemAddress) GetExtraProperties() map[string]interface{} {
 }
 
 func (d *DraftReplyToItemAddress) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetAddress sets the Address field and marks it as non-optional;
@@ -1422,6 +1609,22 @@ func (d *DraftToItem) UnmarshalJSON(data []byte) error {
 		d.String = valueString
 		return nil
 	}
+	if internal.MatchesObjectKeys(data, []string{"address", "name"}, []string{"address"}) {
+		valueDraftToItemAddress := new(DraftToItemAddress)
+		if err := json.Unmarshal(data, &valueDraftToItemAddress); err == nil {
+			d.typ = "DraftToItemAddress"
+			d.DraftToItemAddress = valueDraftToItemAddress
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"address"}) {
+		valueDraftToItemAddress := new(DraftToItemAddress)
+		if err := json.Unmarshal(data, &valueDraftToItemAddress); err == nil {
+			d.typ = "DraftToItemAddress"
+			d.DraftToItemAddress = valueDraftToItemAddress
+			return nil
+		}
+	}
 	valueDraftToItemAddress := new(DraftToItemAddress)
 	if err := json.Unmarshal(data, &valueDraftToItemAddress); err == nil {
 		d.typ = "DraftToItemAddress"
@@ -1494,10 +1697,12 @@ func (d *DraftToItemAddress) GetExtraProperties() map[string]interface{} {
 }
 
 func (d *DraftToItemAddress) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetAddress sets the Address field and marks it as non-optional;
@@ -1585,10 +1790,12 @@ func (c *CreateDraftsResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (c *CreateDraftsResponse) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetDraft sets the Draft field and marks it as non-optional;
@@ -1662,6 +1869,38 @@ func (d *DraftCreateAttachmentsItem) GetDraftCreateAttachmentsItemAttachmentID()
 }
 
 func (d *DraftCreateAttachmentsItem) UnmarshalJSON(data []byte) error {
+	if internal.MatchesObjectKeys(data, []string{"filename", "contentType", "content", "contentId", "disposition"}, []string{"filename", "contentType", "content"}) {
+		valueDraftCreateAttachmentsItemContent := new(DraftCreateAttachmentsItemContent)
+		if err := json.Unmarshal(data, &valueDraftCreateAttachmentsItemContent); err == nil {
+			d.typ = "DraftCreateAttachmentsItemContent"
+			d.DraftCreateAttachmentsItemContent = valueDraftCreateAttachmentsItemContent
+			return nil
+		}
+	}
+	if internal.MatchesObjectKeys(data, []string{"attachmentId", "contentId", "disposition"}, []string{"attachmentId"}) {
+		valueDraftCreateAttachmentsItemAttachmentID := new(DraftCreateAttachmentsItemAttachmentID)
+		if err := json.Unmarshal(data, &valueDraftCreateAttachmentsItemAttachmentID); err == nil {
+			d.typ = "DraftCreateAttachmentsItemAttachmentID"
+			d.DraftCreateAttachmentsItemAttachmentID = valueDraftCreateAttachmentsItemAttachmentID
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"filename", "contentType", "content"}) {
+		valueDraftCreateAttachmentsItemContent := new(DraftCreateAttachmentsItemContent)
+		if err := json.Unmarshal(data, &valueDraftCreateAttachmentsItemContent); err == nil {
+			d.typ = "DraftCreateAttachmentsItemContent"
+			d.DraftCreateAttachmentsItemContent = valueDraftCreateAttachmentsItemContent
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"attachmentId"}) {
+		valueDraftCreateAttachmentsItemAttachmentID := new(DraftCreateAttachmentsItemAttachmentID)
+		if err := json.Unmarshal(data, &valueDraftCreateAttachmentsItemAttachmentID); err == nil {
+			d.typ = "DraftCreateAttachmentsItemAttachmentID"
+			d.DraftCreateAttachmentsItemAttachmentID = valueDraftCreateAttachmentsItemAttachmentID
+			return nil
+		}
+	}
 	valueDraftCreateAttachmentsItemContent := new(DraftCreateAttachmentsItemContent)
 	if err := json.Unmarshal(data, &valueDraftCreateAttachmentsItemContent); err == nil {
 		d.typ = "DraftCreateAttachmentsItemContent"
@@ -1749,10 +1988,12 @@ func (d *DraftCreateAttachmentsItemAttachmentID) GetExtraProperties() map[string
 }
 
 func (d *DraftCreateAttachmentsItemAttachmentID) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetAttachmentID sets the AttachmentID field and marks it as non-optional;
@@ -1905,10 +2146,12 @@ func (d *DraftCreateAttachmentsItemContent) GetExtraProperties() map[string]inte
 }
 
 func (d *DraftCreateAttachmentsItemContent) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetFilename sets the Filename field and marks it as non-optional;
@@ -2038,6 +2281,22 @@ func (d *DraftCreateBccItem) UnmarshalJSON(data []byte) error {
 		d.String = valueString
 		return nil
 	}
+	if internal.MatchesObjectKeys(data, []string{"address", "name"}, []string{"address"}) {
+		valueDraftCreateBccItemAddress := new(DraftCreateBccItemAddress)
+		if err := json.Unmarshal(data, &valueDraftCreateBccItemAddress); err == nil {
+			d.typ = "DraftCreateBccItemAddress"
+			d.DraftCreateBccItemAddress = valueDraftCreateBccItemAddress
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"address"}) {
+		valueDraftCreateBccItemAddress := new(DraftCreateBccItemAddress)
+		if err := json.Unmarshal(data, &valueDraftCreateBccItemAddress); err == nil {
+			d.typ = "DraftCreateBccItemAddress"
+			d.DraftCreateBccItemAddress = valueDraftCreateBccItemAddress
+			return nil
+		}
+	}
 	valueDraftCreateBccItemAddress := new(DraftCreateBccItemAddress)
 	if err := json.Unmarshal(data, &valueDraftCreateBccItemAddress); err == nil {
 		d.typ = "DraftCreateBccItemAddress"
@@ -2110,10 +2369,12 @@ func (d *DraftCreateBccItemAddress) GetExtraProperties() map[string]interface{} 
 }
 
 func (d *DraftCreateBccItemAddress) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetAddress sets the Address field and marks it as non-optional;
@@ -2200,6 +2461,22 @@ func (d *DraftCreateCcItem) UnmarshalJSON(data []byte) error {
 		d.String = valueString
 		return nil
 	}
+	if internal.MatchesObjectKeys(data, []string{"address", "name"}, []string{"address"}) {
+		valueDraftCreateCcItemAddress := new(DraftCreateCcItemAddress)
+		if err := json.Unmarshal(data, &valueDraftCreateCcItemAddress); err == nil {
+			d.typ = "DraftCreateCcItemAddress"
+			d.DraftCreateCcItemAddress = valueDraftCreateCcItemAddress
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"address"}) {
+		valueDraftCreateCcItemAddress := new(DraftCreateCcItemAddress)
+		if err := json.Unmarshal(data, &valueDraftCreateCcItemAddress); err == nil {
+			d.typ = "DraftCreateCcItemAddress"
+			d.DraftCreateCcItemAddress = valueDraftCreateCcItemAddress
+			return nil
+		}
+	}
 	valueDraftCreateCcItemAddress := new(DraftCreateCcItemAddress)
 	if err := json.Unmarshal(data, &valueDraftCreateCcItemAddress); err == nil {
 		d.typ = "DraftCreateCcItemAddress"
@@ -2272,10 +2549,12 @@ func (d *DraftCreateCcItemAddress) GetExtraProperties() map[string]interface{} {
 }
 
 func (d *DraftCreateCcItemAddress) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetAddress sets the Address field and marks it as non-optional;
@@ -2362,6 +2641,22 @@ func (d *DraftCreateReplyToItem) UnmarshalJSON(data []byte) error {
 		d.String = valueString
 		return nil
 	}
+	if internal.MatchesObjectKeys(data, []string{"address", "name"}, []string{"address"}) {
+		valueDraftCreateReplyToItemAddress := new(DraftCreateReplyToItemAddress)
+		if err := json.Unmarshal(data, &valueDraftCreateReplyToItemAddress); err == nil {
+			d.typ = "DraftCreateReplyToItemAddress"
+			d.DraftCreateReplyToItemAddress = valueDraftCreateReplyToItemAddress
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"address"}) {
+		valueDraftCreateReplyToItemAddress := new(DraftCreateReplyToItemAddress)
+		if err := json.Unmarshal(data, &valueDraftCreateReplyToItemAddress); err == nil {
+			d.typ = "DraftCreateReplyToItemAddress"
+			d.DraftCreateReplyToItemAddress = valueDraftCreateReplyToItemAddress
+			return nil
+		}
+	}
 	valueDraftCreateReplyToItemAddress := new(DraftCreateReplyToItemAddress)
 	if err := json.Unmarshal(data, &valueDraftCreateReplyToItemAddress); err == nil {
 		d.typ = "DraftCreateReplyToItemAddress"
@@ -2434,10 +2729,12 @@ func (d *DraftCreateReplyToItemAddress) GetExtraProperties() map[string]interfac
 }
 
 func (d *DraftCreateReplyToItemAddress) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetAddress sets the Address field and marks it as non-optional;
@@ -2524,6 +2821,22 @@ func (d *DraftCreateToItem) UnmarshalJSON(data []byte) error {
 		d.String = valueString
 		return nil
 	}
+	if internal.MatchesObjectKeys(data, []string{"address", "name"}, []string{"address"}) {
+		valueDraftCreateToItemAddress := new(DraftCreateToItemAddress)
+		if err := json.Unmarshal(data, &valueDraftCreateToItemAddress); err == nil {
+			d.typ = "DraftCreateToItemAddress"
+			d.DraftCreateToItemAddress = valueDraftCreateToItemAddress
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"address"}) {
+		valueDraftCreateToItemAddress := new(DraftCreateToItemAddress)
+		if err := json.Unmarshal(data, &valueDraftCreateToItemAddress); err == nil {
+			d.typ = "DraftCreateToItemAddress"
+			d.DraftCreateToItemAddress = valueDraftCreateToItemAddress
+			return nil
+		}
+	}
 	valueDraftCreateToItemAddress := new(DraftCreateToItemAddress)
 	if err := json.Unmarshal(data, &valueDraftCreateToItemAddress); err == nil {
 		d.typ = "DraftCreateToItemAddress"
@@ -2596,10 +2909,12 @@ func (d *DraftCreateToItemAddress) GetExtraProperties() map[string]interface{} {
 }
 
 func (d *DraftCreateToItemAddress) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetAddress sets the Address field and marks it as non-optional;
@@ -2680,6 +2995,38 @@ func (d *DraftUpdateAttachmentsItem) GetDraftUpdateAttachmentsItemAttachmentID()
 }
 
 func (d *DraftUpdateAttachmentsItem) UnmarshalJSON(data []byte) error {
+	if internal.MatchesObjectKeys(data, []string{"filename", "contentType", "content", "contentId", "disposition"}, []string{"filename", "contentType", "content"}) {
+		valueDraftUpdateAttachmentsItemContent := new(DraftUpdateAttachmentsItemContent)
+		if err := json.Unmarshal(data, &valueDraftUpdateAttachmentsItemContent); err == nil {
+			d.typ = "DraftUpdateAttachmentsItemContent"
+			d.DraftUpdateAttachmentsItemContent = valueDraftUpdateAttachmentsItemContent
+			return nil
+		}
+	}
+	if internal.MatchesObjectKeys(data, []string{"attachmentId", "contentId", "disposition"}, []string{"attachmentId"}) {
+		valueDraftUpdateAttachmentsItemAttachmentID := new(DraftUpdateAttachmentsItemAttachmentID)
+		if err := json.Unmarshal(data, &valueDraftUpdateAttachmentsItemAttachmentID); err == nil {
+			d.typ = "DraftUpdateAttachmentsItemAttachmentID"
+			d.DraftUpdateAttachmentsItemAttachmentID = valueDraftUpdateAttachmentsItemAttachmentID
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"filename", "contentType", "content"}) {
+		valueDraftUpdateAttachmentsItemContent := new(DraftUpdateAttachmentsItemContent)
+		if err := json.Unmarshal(data, &valueDraftUpdateAttachmentsItemContent); err == nil {
+			d.typ = "DraftUpdateAttachmentsItemContent"
+			d.DraftUpdateAttachmentsItemContent = valueDraftUpdateAttachmentsItemContent
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"attachmentId"}) {
+		valueDraftUpdateAttachmentsItemAttachmentID := new(DraftUpdateAttachmentsItemAttachmentID)
+		if err := json.Unmarshal(data, &valueDraftUpdateAttachmentsItemAttachmentID); err == nil {
+			d.typ = "DraftUpdateAttachmentsItemAttachmentID"
+			d.DraftUpdateAttachmentsItemAttachmentID = valueDraftUpdateAttachmentsItemAttachmentID
+			return nil
+		}
+	}
 	valueDraftUpdateAttachmentsItemContent := new(DraftUpdateAttachmentsItemContent)
 	if err := json.Unmarshal(data, &valueDraftUpdateAttachmentsItemContent); err == nil {
 		d.typ = "DraftUpdateAttachmentsItemContent"
@@ -2767,10 +3114,12 @@ func (d *DraftUpdateAttachmentsItemAttachmentID) GetExtraProperties() map[string
 }
 
 func (d *DraftUpdateAttachmentsItemAttachmentID) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetAttachmentID sets the AttachmentID field and marks it as non-optional;
@@ -2923,10 +3272,12 @@ func (d *DraftUpdateAttachmentsItemContent) GetExtraProperties() map[string]inte
 }
 
 func (d *DraftUpdateAttachmentsItemContent) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetFilename sets the Filename field and marks it as non-optional;
@@ -3056,6 +3407,22 @@ func (d *DraftUpdateBccItem) UnmarshalJSON(data []byte) error {
 		d.String = valueString
 		return nil
 	}
+	if internal.MatchesObjectKeys(data, []string{"address", "name"}, []string{"address"}) {
+		valueDraftUpdateBccItemAddress := new(DraftUpdateBccItemAddress)
+		if err := json.Unmarshal(data, &valueDraftUpdateBccItemAddress); err == nil {
+			d.typ = "DraftUpdateBccItemAddress"
+			d.DraftUpdateBccItemAddress = valueDraftUpdateBccItemAddress
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"address"}) {
+		valueDraftUpdateBccItemAddress := new(DraftUpdateBccItemAddress)
+		if err := json.Unmarshal(data, &valueDraftUpdateBccItemAddress); err == nil {
+			d.typ = "DraftUpdateBccItemAddress"
+			d.DraftUpdateBccItemAddress = valueDraftUpdateBccItemAddress
+			return nil
+		}
+	}
 	valueDraftUpdateBccItemAddress := new(DraftUpdateBccItemAddress)
 	if err := json.Unmarshal(data, &valueDraftUpdateBccItemAddress); err == nil {
 		d.typ = "DraftUpdateBccItemAddress"
@@ -3128,10 +3495,12 @@ func (d *DraftUpdateBccItemAddress) GetExtraProperties() map[string]interface{} 
 }
 
 func (d *DraftUpdateBccItemAddress) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetAddress sets the Address field and marks it as non-optional;
@@ -3218,6 +3587,22 @@ func (d *DraftUpdateCcItem) UnmarshalJSON(data []byte) error {
 		d.String = valueString
 		return nil
 	}
+	if internal.MatchesObjectKeys(data, []string{"address", "name"}, []string{"address"}) {
+		valueDraftUpdateCcItemAddress := new(DraftUpdateCcItemAddress)
+		if err := json.Unmarshal(data, &valueDraftUpdateCcItemAddress); err == nil {
+			d.typ = "DraftUpdateCcItemAddress"
+			d.DraftUpdateCcItemAddress = valueDraftUpdateCcItemAddress
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"address"}) {
+		valueDraftUpdateCcItemAddress := new(DraftUpdateCcItemAddress)
+		if err := json.Unmarshal(data, &valueDraftUpdateCcItemAddress); err == nil {
+			d.typ = "DraftUpdateCcItemAddress"
+			d.DraftUpdateCcItemAddress = valueDraftUpdateCcItemAddress
+			return nil
+		}
+	}
 	valueDraftUpdateCcItemAddress := new(DraftUpdateCcItemAddress)
 	if err := json.Unmarshal(data, &valueDraftUpdateCcItemAddress); err == nil {
 		d.typ = "DraftUpdateCcItemAddress"
@@ -3290,10 +3675,12 @@ func (d *DraftUpdateCcItemAddress) GetExtraProperties() map[string]interface{} {
 }
 
 func (d *DraftUpdateCcItemAddress) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetAddress sets the Address field and marks it as non-optional;
@@ -3380,6 +3767,22 @@ func (d *DraftUpdateReplyToItem) UnmarshalJSON(data []byte) error {
 		d.String = valueString
 		return nil
 	}
+	if internal.MatchesObjectKeys(data, []string{"address", "name"}, []string{"address"}) {
+		valueDraftUpdateReplyToItemAddress := new(DraftUpdateReplyToItemAddress)
+		if err := json.Unmarshal(data, &valueDraftUpdateReplyToItemAddress); err == nil {
+			d.typ = "DraftUpdateReplyToItemAddress"
+			d.DraftUpdateReplyToItemAddress = valueDraftUpdateReplyToItemAddress
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"address"}) {
+		valueDraftUpdateReplyToItemAddress := new(DraftUpdateReplyToItemAddress)
+		if err := json.Unmarshal(data, &valueDraftUpdateReplyToItemAddress); err == nil {
+			d.typ = "DraftUpdateReplyToItemAddress"
+			d.DraftUpdateReplyToItemAddress = valueDraftUpdateReplyToItemAddress
+			return nil
+		}
+	}
 	valueDraftUpdateReplyToItemAddress := new(DraftUpdateReplyToItemAddress)
 	if err := json.Unmarshal(data, &valueDraftUpdateReplyToItemAddress); err == nil {
 		d.typ = "DraftUpdateReplyToItemAddress"
@@ -3452,10 +3855,12 @@ func (d *DraftUpdateReplyToItemAddress) GetExtraProperties() map[string]interfac
 }
 
 func (d *DraftUpdateReplyToItemAddress) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetAddress sets the Address field and marks it as non-optional;
@@ -3542,6 +3947,22 @@ func (d *DraftUpdateToItem) UnmarshalJSON(data []byte) error {
 		d.String = valueString
 		return nil
 	}
+	if internal.MatchesObjectKeys(data, []string{"address", "name"}, []string{"address"}) {
+		valueDraftUpdateToItemAddress := new(DraftUpdateToItemAddress)
+		if err := json.Unmarshal(data, &valueDraftUpdateToItemAddress); err == nil {
+			d.typ = "DraftUpdateToItemAddress"
+			d.DraftUpdateToItemAddress = valueDraftUpdateToItemAddress
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"address"}) {
+		valueDraftUpdateToItemAddress := new(DraftUpdateToItemAddress)
+		if err := json.Unmarshal(data, &valueDraftUpdateToItemAddress); err == nil {
+			d.typ = "DraftUpdateToItemAddress"
+			d.DraftUpdateToItemAddress = valueDraftUpdateToItemAddress
+			return nil
+		}
+	}
 	valueDraftUpdateToItemAddress := new(DraftUpdateToItemAddress)
 	if err := json.Unmarshal(data, &valueDraftUpdateToItemAddress); err == nil {
 		d.typ = "DraftUpdateToItemAddress"
@@ -3614,10 +4035,12 @@ func (d *DraftUpdateToItemAddress) GetExtraProperties() map[string]interface{} {
 }
 
 func (d *DraftUpdateToItemAddress) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetAddress sets the Address field and marks it as non-optional;
@@ -3705,10 +4128,12 @@ func (g *GetDraftsResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (g *GetDraftsResponse) require(field *big.Int) {
-	if g.explicitFields == nil {
-		g.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
 	}
-	g.explicitFields.Or(g.explicitFields, field)
+	next.Or(next, field)
+	g.explicitFields = next
 }
 
 // SetDraft sets the Draft field and marks it as non-optional;
@@ -3789,10 +4214,12 @@ func (l *ListDraftsResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (l *ListDraftsResponse) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetDrafts sets the Drafts field and marks it as non-optional;
@@ -3873,10 +4300,12 @@ func (s *SendDraftsResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (s *SendDraftsResponse) require(field *big.Int) {
-	if s.explicitFields == nil {
-		s.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if s.explicitFields != nil {
+		next.Set(s.explicitFields)
 	}
-	s.explicitFields.Or(s.explicitFields, field)
+	next.Or(next, field)
+	s.explicitFields = next
 }
 
 // SetMessage sets the Message field and marks it as non-optional;
@@ -3957,10 +4386,12 @@ func (u *UpdateDraftsResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (u *UpdateDraftsResponse) require(field *big.Int) {
-	if u.explicitFields == nil {
-		u.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if u.explicitFields != nil {
+		next.Set(u.explicitFields)
 	}
-	u.explicitFields.Or(u.explicitFields, field)
+	next.Or(next, field)
+	u.explicitFields = next
 }
 
 // SetDraft sets the Draft field and marks it as non-optional;
@@ -4025,6 +4456,7 @@ var (
 	draftUpdateFieldReplyToMessageID = big.NewInt(1 << 9)
 	draftUpdateFieldForwardMessageID = big.NewInt(1 << 10)
 	draftUpdateFieldSendAt           = big.NewInt(1 << 11)
+	draftUpdateFieldExpectedVersion  = big.NewInt(1 << 12)
 )
 
 type DraftUpdate struct {
@@ -4040,16 +4472,19 @@ type DraftUpdate struct {
 	ReplyToMessageID *string                       `json:"replyToMessageId,omitempty" url:"-"`
 	ForwardMessageID *string                       `json:"forwardMessageId,omitempty" url:"-"`
 	SendAt           *time.Time                    `json:"sendAt,omitempty" url:"-"`
+	ExpectedVersion  *int                          `json:"expectedVersion,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
 }
 
 func (d *DraftUpdate) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetTo sets the To field and marks it as non-optional;
@@ -4136,13 +4571,26 @@ func (d *DraftUpdate) SetSendAt(sendAt *time.Time) {
 	d.require(draftUpdateFieldSendAt)
 }
 
+// SetExpectedVersion sets the ExpectedVersion field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DraftUpdate) SetExpectedVersion(expectedVersion *int) {
+	d.ExpectedVersion = expectedVersion
+	d.require(draftUpdateFieldExpectedVersion)
+}
+
 func (d *DraftUpdate) UnmarshalJSON(data []byte) error {
-	type unmarshaler DraftUpdate
-	var body unmarshaler
+	type embed DraftUpdate
+	var body = struct {
+		embed
+		SendAt *internal.DateTime `json:"sendAt,omitempty"`
+	}{
+		embed: embed(*d),
+	}
 	if err := json.Unmarshal(data, &body); err != nil {
 		return err
 	}
-	*d = DraftUpdate(body)
+	*d = DraftUpdate(body.embed)
+	d.SendAt = body.SendAt.TimePtr()
 	return nil
 }
 

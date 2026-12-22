@@ -38,9 +38,11 @@ func NewClient(options *core.RequestOptions) *Client {
 	}
 }
 
+// List drafts
+//
 // Example:
 //
-//	client.Drafts.List(
+//	_, err := client.Drafts.List(
 //	    context.TODO(),
 //	    "inboxId",
 //	)
@@ -60,10 +62,12 @@ func (c *Client) List(
 	return response.Body, nil
 }
 
+// Create a draft
+//
 // Example:
 //
 //	request := &_go.DraftCreate{}
-//	client.Drafts.Create(
+//	_, err := client.Drafts.Create(
 //	    context.TODO(),
 //	    "inboxId",
 //	    request,
@@ -86,9 +90,11 @@ func (c *Client) Create(
 	return response.Body, nil
 }
 
+// Get a draft
+//
 // Example:
 //
-//	client.Drafts.Get(
+//	_, err := client.Drafts.Get(
 //	    context.TODO(),
 //	    "inboxId",
 //	    "draftId",
@@ -111,9 +117,11 @@ func (c *Client) Get(
 	return response.Body, nil
 }
 
+// Delete a draft
+//
 // Example:
 //
-//	client.Drafts.Delete(
+//	err := client.Drafts.Delete(
 //	    context.TODO(),
 //	    "inboxId",
 //	    "draftId",
@@ -136,10 +144,12 @@ func (c *Client) Delete(
 	return nil
 }
 
+// Update a draft
+//
 // Example:
 //
 //	request := &_go.DraftUpdate{}
-//	client.Drafts.Update(
+//	_, err := client.Drafts.Update(
 //	    context.TODO(),
 //	    "inboxId",
 //	    "draftId",
@@ -165,23 +175,31 @@ func (c *Client) Update(
 	return response.Body, nil
 }
 
+// Send a draft
+//
 // Example:
 //
-//	client.Drafts.Send(
+//	request := &_go.DraftSend{
+//	    IdempotencyKey: "Idempotency-Key",
+//	}
+//	_, err := client.Drafts.Send(
 //	    context.TODO(),
 //	    "inboxId",
 //	    "draftId",
+//	    request,
 //	)
 func (c *Client) Send(
 	ctx context.Context,
 	inboxID string,
 	draftID string,
+	request *_go.DraftSend,
 	opts ...option.RequestOption,
 ) (*_go.SendDraftsResponse, error) {
 	response, err := c.WithRawResponse.Send(
 		ctx,
 		inboxID,
 		draftID,
+		request,
 		opts...,
 	)
 	if err != nil {

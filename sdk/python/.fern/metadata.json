@@ -1,14 +1,14 @@
 {
-  "cliVersion": "5.108.0",
+  "cliVersion": "5.255.0",
   "generatorName": "fernapi/fern-python-sdk",
-  "generatorVersion": "5.29.2",
+  "generatorVersion": "5.42.4",
   "generatorConfig": {
     "package_name": "agentmailer",
     "client_class_name": "AgentMailer",
     "environment_class_name": "AgentMailerEnvironment",
     "enable_wire_tests": true
   },
-  "originGitCommit": "01bac590618ba364343d3150b20956875128ceb4",
+  "originGitCommit": "87959c9a3a07bc98b6746e8c6fb6b7a0cc404386",
   "originGitCommitIsDirty": true,
   "invokedBy": "manual",
   "requestedVersion": "0.1.0"

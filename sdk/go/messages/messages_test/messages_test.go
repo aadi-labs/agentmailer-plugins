@@ -113,10 +113,13 @@ func TestMessagesSendWithWireMock(
 		option.WithBaseURL(WireMockBaseURL),
 		option.WithAPIKey("test-token"),
 	)
-	request := &_go.MessageCompose{
-		To: []*_go.MessageComposeToItem{
-			&_go.MessageComposeToItem{
-				String: "to",
+	request := &_go.SendMessagesRequest{
+		IdempotencyKey: "Idempotency-Key",
+		Body: &_go.MessageCompose{
+			To: []*_go.MessageComposeToItem{
+				&_go.MessageComposeToItem{
+					String: "to",
+				},
 			},
 		},
 	}
@@ -181,6 +184,32 @@ func TestMessagesDeleteWithWireMock(
 	VerifyRequestCount(t, "TestMessagesDeleteWithWireMock", "DELETE", "/v1/inboxes/inboxId/messages/messageId", nil, 1)
 }
 
+func TestMessagesUpdateStateWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.New(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithAPIKey("test-token"),
+	)
+	request := &_go.MessageStateUpdate{}
+	_, invocationErr := client.Messages.UpdateState(
+		context.TODO(),
+		"inboxId",
+		"messageId",
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestMessagesUpdateStateWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestMessagesUpdateStateWithWireMock", "PATCH", "/v1/inboxes/inboxId/messages/messageId", nil, 1)
+}
+
 func TestMessagesReplyWithWireMock(
 	t *testing.T,
 ) {
@@ -192,7 +221,10 @@ func TestMessagesReplyWithWireMock(
 		option.WithBaseURL(WireMockBaseURL),
 		option.WithAPIKey("test-token"),
 	)
-	request := &_go.ReplyCompose{}
+	request := &_go.ReplyMessagesRequest{
+		IdempotencyKey: "Idempotency-Key",
+		Body:           &_go.ReplyCompose{},
+	}
 	_, invocationErr := client.Messages.Reply(
 		context.TODO(),
 		"inboxId",
@@ -218,7 +250,10 @@ func TestMessagesReplyAllWithWireMock(
 		option.WithBaseURL(WireMockBaseURL),
 		option.WithAPIKey("test-token"),
 	)
-	request := &_go.ReplyCompose{}
+	request := &_go.ReplyAllMessagesRequest{
+		IdempotencyKey: "Idempotency-Key",
+		Body:           &_go.ReplyCompose{},
+	}
 	_, invocationErr := client.Messages.ReplyAll(
 		context.TODO(),
 		"inboxId",
@@ -244,10 +279,13 @@ func TestMessagesForwardWithWireMock(
 		option.WithBaseURL(WireMockBaseURL),
 		option.WithAPIKey("test-token"),
 	)
-	request := &_go.MessageCompose{
-		To: []*_go.MessageComposeToItem{
-			&_go.MessageComposeToItem{
-				String: "to",
+	request := &_go.ForwardMessagesRequest{
+		IdempotencyKey: "Idempotency-Key",
+		Body: &_go.MessageCompose{
+			To: []*_go.MessageComposeToItem{
+				&_go.MessageComposeToItem{
+					String: "to",
+				},
 			},
 		},
 	}

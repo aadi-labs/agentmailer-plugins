@@ -28,10 +28,12 @@ type BillingSelection struct {
 }
 
 func (b *BillingSelection) require(field *big.Int) {
-	if b.explicitFields == nil {
-		b.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
 	}
-	b.explicitFields.Or(b.explicitFields, field)
+	next.Or(next, field)
+	b.explicitFields = next
 }
 
 // SetInboxes sets the Inboxes field and marks it as non-optional;
@@ -86,12 +88,21 @@ func (b *BillingSelection) MarshalJSON() ([]byte, error) {
 var (
 	billingAccountFieldPlan              = big.NewInt(1 << 0)
 	billingAccountFieldStatus            = big.NewInt(1 << 1)
-	billingAccountFieldCurrentPeriodEnd  = big.NewInt(1 << 4)
-	billingAccountFieldInboxLimit        = big.NewInt(1 << 5)
-	billingAccountFieldMonthlySendLimit  = big.NewInt(1 << 6)
-	billingAccountFieldCustomDomainLimit = big.NewInt(1 << 7)
-	billingAccountFieldBillingInterval   = big.NewInt(1 << 8)
+	billingAccountFieldCurrentPeriodEnd  = big.NewInt(1 << 2)
+	billingAccountFieldInboxLimit        = big.NewInt(1 << 3)
+	billingAccountFieldMonthlySendLimit  = big.NewInt(1 << 4)
+	billingAccountFieldCustomDomainLimit = big.NewInt(1 << 5)
+	billingAccountFieldBillingInterval   = big.NewInt(1 << 6)
 )
+
+// billingAccountNullableFields maps the wire names of BillingAccount's nullable fields (required or optional) to their field bits.
+var billingAccountNullableFields = map[string]*big.Int{
+	"currentPeriodEnd":  billingAccountFieldCurrentPeriodEnd,
+	"inboxLimit":        billingAccountFieldInboxLimit,
+	"monthlySendLimit":  billingAccountFieldMonthlySendLimit,
+	"customDomainLimit": billingAccountFieldCustomDomainLimit,
+	"billingInterval":   billingAccountFieldBillingInterval,
+}
 
 type BillingAccount struct {
 	Plan              BillingAccountPlan             `json:"plan" url:"plan"`
@@ -166,10 +177,12 @@ func (b *BillingAccount) GetExtraProperties() map[string]interface{} {
 }
 
 func (b *BillingAccount) require(field *big.Int) {
-	if b.explicitFields == nil {
-		b.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
 	}
-	b.explicitFields.Or(b.explicitFields, field)
+	next.Or(next, field)
+	b.explicitFields = next
 }
 
 // SetPlan sets the Plan field and marks it as non-optional;
@@ -239,6 +252,13 @@ func (b *BillingAccount) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	b.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, billingAccountNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		b.require(presentFields)
+	}
 	b.rawJSON = json.RawMessage(data)
 	return nil
 }
@@ -406,10 +426,12 @@ func (c *CreateCheckoutBillingResponse) GetExtraProperties() map[string]interfac
 }
 
 func (c *CreateCheckoutBillingResponse) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetURL sets the URL field and marks it as non-optional;
@@ -490,10 +512,12 @@ func (c *CreatePortalBillingResponse) GetExtraProperties() map[string]interface{
 }
 
 func (c *CreatePortalBillingResponse) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetURL sets the URL field and marks it as non-optional;
@@ -574,10 +598,12 @@ func (g *GetBillingResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (g *GetBillingResponse) require(field *big.Int) {
-	if g.explicitFields == nil {
-		g.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
 	}
-	g.explicitFields.Or(g.explicitFields, field)
+	next.Or(next, field)
+	g.explicitFields = next
 }
 
 // SetBilling sets the Billing field and marks it as non-optional;

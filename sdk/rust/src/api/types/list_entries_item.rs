@@ -1,9 +1,10 @@
 pub use crate::prelude::*;
 
-#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq, Hash)]
 pub struct ListEntriesItem {
     #[serde(rename = "addressPattern")]
-    pub address_pattern: serde_json::Value,
+    #[serde(default)]
+    pub address_pattern: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
 }
@@ -17,13 +18,13 @@ impl ListEntriesItem {
 #[derive(Clone, PartialEq, Default, Debug)]
 #[non_exhaustive]
 pub struct ListEntriesItemBuilder {
-    address_pattern: Option<serde_json::Value>,
+    address_pattern: Option<String>,
     note: Option<String>,
 }
 
 impl ListEntriesItemBuilder {
-    pub fn address_pattern(mut self, value: serde_json::Value) -> Self {
-        self.address_pattern = Some(value);
+    pub fn address_pattern(mut self, value: impl Into<String>) -> Self {
+        self.address_pattern = Some(value.into());
         self
     }
 

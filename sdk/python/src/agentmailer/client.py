@@ -15,6 +15,8 @@ if typing.TYPE_CHECKING:
     from .agent.client import AgentClient, AsyncAgentClient
     from .attachments.client import AsyncAttachmentsClient, AttachmentsClient
     from .billing.client import AsyncBillingClient, BillingClient
+    from .contacts.client import AsyncContactsClient, ContactsClient
+    from .conversation_links.client import AsyncConversationLinksClient, ConversationLinksClient
     from .domains.client import AsyncDomainsClient, DomainsClient
     from .drafts.client import AsyncDraftsClient, DraftsClient
     from .events.client import AsyncEventsClient, EventsClient
@@ -22,6 +24,7 @@ if typing.TYPE_CHECKING:
     from .labels.client import AsyncLabelsClient, LabelsClient
     from .lists.client import AsyncListsClient, ListsClient
     from .messages.client import AsyncMessagesClient, MessagesClient
+    from .peers.client import AsyncPeersClient, PeersClient
     from .pods.client import AsyncPodsClient, PodsClient
     from .threads.client import AsyncThreadsClient, ThreadsClient
     from .webhooks.client import AsyncWebhooksClient, WebhooksClient
@@ -84,7 +87,7 @@ class AgentMailer:
         *,
         base_url: typing.Optional[str] = None,
         environment: AgentMailerEnvironment = AgentMailerEnvironment.DEFAULT,
-        api_key: typing.Optional[typing.Union[str, typing.Callable[[], str]]] = os.getenv("AGENTMAILER_API_KEY"),
+        api_key: typing.Optional[typing.Union[str, typing.Callable[[], str]]] = None,
         headers: typing.Optional[typing.Dict[str, str]] = None,
         timeout: typing.Optional[float] = None,
         max_retries: typing.Optional[int] = None,
@@ -96,6 +99,7 @@ class AgentMailer:
     ):
         _defaulted_timeout = timeout if timeout is not None else 60 if httpx_client is None else None
         _defaulted_max_retries = max_retries if max_retries is not None else 2
+        api_key = api_key if api_key is not None else os.getenv("AGENTMAILER_API_KEY")
         self._client_wrapper = SyncClientWrapper(
             base_url=_get_base_url(base_url=base_url, environment=environment),
             api_key=api_key,
@@ -125,6 +129,9 @@ class AgentMailer:
         self._events: typing.Optional[EventsClient] = None
         self._billing: typing.Optional[BillingClient] = None
         self._a2a: typing.Optional[A2AClient] = None
+        self._contacts: typing.Optional[ContactsClient] = None
+        self._peers: typing.Optional[PeersClient] = None
+        self._conversation_links: typing.Optional[ConversationLinksClient] = None
 
     @property
     def agent(self):
@@ -238,6 +245,30 @@ class AgentMailer:
             self._a2a = A2AClient(client_wrapper=self._client_wrapper)
         return self._a2a
 
+    @property
+    def contacts(self):
+        if self._contacts is None:
+            from .contacts.client import ContactsClient  # noqa: E402
+
+            self._contacts = ContactsClient(client_wrapper=self._client_wrapper)
+        return self._contacts
+
+    @property
+    def peers(self):
+        if self._peers is None:
+            from .peers.client import PeersClient  # noqa: E402
+
+            self._peers = PeersClient(client_wrapper=self._client_wrapper)
+        return self._peers
+
+    @property
+    def conversation_links(self):
+        if self._conversation_links is None:
+            from .conversation_links.client import ConversationLinksClient  # noqa: E402
+
+            self._conversation_links = ConversationLinksClient(client_wrapper=self._client_wrapper)
+        return self._conversation_links
+
 
 def _make_default_async_client(
     timeout: typing.Optional[float],
@@ -317,7 +348,7 @@ class AsyncAgentMailer:
         *,
         base_url: typing.Optional[str] = None,
         environment: AgentMailerEnvironment = AgentMailerEnvironment.DEFAULT,
-        api_key: typing.Optional[typing.Union[str, typing.Callable[[], str]]] = os.getenv("AGENTMAILER_API_KEY"),
+        api_key: typing.Optional[typing.Union[str, typing.Callable[[], str]]] = None,
         headers: typing.Optional[typing.Dict[str, str]] = None,
         async_token: typing.Optional[typing.Callable[[], typing.Awaitable[str]]] = None,
         timeout: typing.Optional[float] = None,
@@ -330,6 +361,7 @@ class AsyncAgentMailer:
     ):
         _defaulted_timeout = timeout if timeout is not None else 60 if httpx_client is None else None
         _defaulted_max_retries = max_retries if max_retries is not None else 2
+        api_key = api_key if api_key is not None else os.getenv("AGENTMAILER_API_KEY")
         self._client_wrapper = AsyncClientWrapper(
             base_url=_get_base_url(base_url=base_url, environment=environment),
             api_key=api_key,
@@ -358,6 +390,9 @@ class AsyncAgentMailer:
         self._events: typing.Optional[AsyncEventsClient] = None
         self._billing: typing.Optional[AsyncBillingClient] = None
         self._a2a: typing.Optional[AsyncA2AClient] = None
+        self._contacts: typing.Optional[AsyncContactsClient] = None
+        self._peers: typing.Optional[AsyncPeersClient] = None
+        self._conversation_links: typing.Optional[AsyncConversationLinksClient] = None
 
     @property
     def agent(self):
@@ -470,6 +505,30 @@ class AsyncAgentMailer:
 
             self._a2a = AsyncA2AClient(client_wrapper=self._client_wrapper)
         return self._a2a
+
+    @property
+    def contacts(self):
+        if self._contacts is None:
+            from .contacts.client import AsyncContactsClient  # noqa: E402
+
+            self._contacts = AsyncContactsClient(client_wrapper=self._client_wrapper)
+        return self._contacts
+
+    @property
+    def peers(self):
+        if self._peers is None:
+            from .peers.client import AsyncPeersClient  # noqa: E402
+
+            self._peers = AsyncPeersClient(client_wrapper=self._client_wrapper)
+        return self._peers
+
+    @property
+    def conversation_links(self):
+        if self._conversation_links is None:
+            from .conversation_links.client import AsyncConversationLinksClient  # noqa: E402
+
+            self._conversation_links = AsyncConversationLinksClient(client_wrapper=self._client_wrapper)
+        return self._conversation_links
 
 
 def _get_base_url(*, base_url: typing.Optional[str] = None, environment: AgentMailerEnvironment) -> str:

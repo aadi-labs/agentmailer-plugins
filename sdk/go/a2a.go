@@ -11,27 +11,633 @@ import (
 )
 
 var (
-	a2AJsonRpcRequestFieldJsonrpc = big.NewInt(1 << 0)
-	a2AJsonRpcRequestFieldID      = big.NewInt(1 << 1)
-	a2AJsonRpcRequestFieldMethod  = big.NewInt(1 << 2)
-	a2AJsonRpcRequestFieldParams  = big.NewInt(1 << 3)
+	a2AExternalCallFieldAgentMailerIdentity = big.NewInt(1 << 0)
+	a2AExternalCallFieldTargetCardURL       = big.NewInt(1 << 1)
+	a2AExternalCallFieldMessage             = big.NewInt(1 << 2)
+	a2AExternalCallFieldContextID           = big.NewInt(1 << 3)
+	a2AExternalCallFieldMetadata            = big.NewInt(1 << 4)
+	a2AExternalCallFieldRemoteAuthorization = big.NewInt(1 << 5)
+)
+
+type A2AExternalCall struct {
+	// An owned caller handle; required when the credential owns multiple identities.
+	AgentMailerIdentity *string                            `json:"-" url:"-"`
+	TargetCardURL       string                             `json:"targetCardUrl" url:"-"`
+	Message             *A2AExternalCallMessage            `json:"message" url:"-"`
+	ContextID           *string                            `json:"contextId,omitempty" url:"-"`
+	Metadata            map[string]*A2AExternalCallSchema0 `json:"metadata,omitempty" url:"-"`
+	RemoteAuthorization *string                            `json:"remoteAuthorization,omitempty" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (a *A2AExternalCall) require(field *big.Int) {
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
+	}
+	next.Or(next, field)
+	a.explicitFields = next
+}
+
+// SetAgentMailerIdentity sets the AgentMailerIdentity field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AExternalCall) SetAgentMailerIdentity(agentMailerIdentity *string) {
+	a.AgentMailerIdentity = agentMailerIdentity
+	a.require(a2AExternalCallFieldAgentMailerIdentity)
+}
+
+// SetTargetCardURL sets the TargetCardURL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AExternalCall) SetTargetCardURL(targetCardURL string) {
+	a.TargetCardURL = targetCardURL
+	a.require(a2AExternalCallFieldTargetCardURL)
+}
+
+// SetMessage sets the Message field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AExternalCall) SetMessage(message *A2AExternalCallMessage) {
+	a.Message = message
+	a.require(a2AExternalCallFieldMessage)
+}
+
+// SetContextID sets the ContextID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AExternalCall) SetContextID(contextID *string) {
+	a.ContextID = contextID
+	a.require(a2AExternalCallFieldContextID)
+}
+
+// SetMetadata sets the Metadata field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AExternalCall) SetMetadata(metadata map[string]*A2AExternalCallSchema0) {
+	a.Metadata = metadata
+	a.require(a2AExternalCallFieldMetadata)
+}
+
+// SetRemoteAuthorization sets the RemoteAuthorization field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AExternalCall) SetRemoteAuthorization(remoteAuthorization *string) {
+	a.RemoteAuthorization = remoteAuthorization
+	a.require(a2AExternalCallFieldRemoteAuthorization)
+}
+
+func (a *A2AExternalCall) UnmarshalJSON(data []byte) error {
+	type unmarshaler A2AExternalCall
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*a = A2AExternalCall(body)
+	return nil
+}
+
+func (a *A2AExternalCall) MarshalJSON() ([]byte, error) {
+	type embed A2AExternalCall
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
+	a2ATaskCancelFieldAgentMailerIdentity = big.NewInt(1 << 0)
+	a2ATaskCancelFieldRemoteAuthorization = big.NewInt(1 << 1)
+)
+
+type A2ATaskCancel struct {
+	// An owned caller handle; required when the credential owns multiple identities.
+	AgentMailerIdentity *string `json:"-" url:"-"`
+	RemoteAuthorization *string `json:"remoteAuthorization,omitempty" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (a *A2ATaskCancel) require(field *big.Int) {
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
+	}
+	next.Or(next, field)
+	a.explicitFields = next
+}
+
+// SetAgentMailerIdentity sets the AgentMailerIdentity field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2ATaskCancel) SetAgentMailerIdentity(agentMailerIdentity *string) {
+	a.AgentMailerIdentity = agentMailerIdentity
+	a.require(a2ATaskCancelFieldAgentMailerIdentity)
+}
+
+// SetRemoteAuthorization sets the RemoteAuthorization field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2ATaskCancel) SetRemoteAuthorization(remoteAuthorization *string) {
+	a.RemoteAuthorization = remoteAuthorization
+	a.require(a2ATaskCancelFieldRemoteAuthorization)
+}
+
+func (a *A2ATaskCancel) UnmarshalJSON(data []byte) error {
+	type unmarshaler A2ATaskCancel
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*a = A2ATaskCancel(body)
+	return nil
+}
+
+func (a *A2ATaskCancel) MarshalJSON() ([]byte, error) {
+	type embed A2ATaskCancel
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
+	getAgentCardA2ARequestFieldAgentMailerIdentity = big.NewInt(1 << 0)
+)
+
+type GetAgentCardA2ARequest struct {
+	// An owned caller handle; required when the credential owns multiple identities.
+	AgentMailerIdentity *string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (g *GetAgentCardA2ARequest) require(field *big.Int) {
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
+	}
+	next.Or(next, field)
+	g.explicitFields = next
+}
+
+// SetAgentMailerIdentity sets the AgentMailerIdentity field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetAgentCardA2ARequest) SetAgentMailerIdentity(agentMailerIdentity *string) {
+	g.AgentMailerIdentity = agentMailerIdentity
+	g.require(getAgentCardA2ARequestFieldAgentMailerIdentity)
+}
+
+var (
+	getContextA2ARequestFieldAgentMailerIdentity = big.NewInt(1 << 0)
+)
+
+type GetContextA2ARequest struct {
+	// An owned caller handle; required when the credential owns multiple identities.
+	AgentMailerIdentity *string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (g *GetContextA2ARequest) require(field *big.Int) {
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
+	}
+	next.Or(next, field)
+	g.explicitFields = next
+}
+
+// SetAgentMailerIdentity sets the AgentMailerIdentity field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetContextA2ARequest) SetAgentMailerIdentity(agentMailerIdentity *string) {
+	g.AgentMailerIdentity = agentMailerIdentity
+	g.require(getContextA2ARequestFieldAgentMailerIdentity)
+}
+
+var (
+	getTaskA2ARequestFieldAgentMailerIdentity = big.NewInt(1 << 0)
+	getTaskA2ARequestFieldHistoryLength       = big.NewInt(1 << 1)
+)
+
+type GetTaskA2ARequest struct {
+	// An owned caller handle; required when the credential owns multiple identities.
+	AgentMailerIdentity *string `json:"-" url:"-"`
+	HistoryLength       *int    `json:"-" url:"historyLength,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (g *GetTaskA2ARequest) require(field *big.Int) {
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
+	}
+	next.Or(next, field)
+	g.explicitFields = next
+}
+
+// SetAgentMailerIdentity sets the AgentMailerIdentity field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetTaskA2ARequest) SetAgentMailerIdentity(agentMailerIdentity *string) {
+	g.AgentMailerIdentity = agentMailerIdentity
+	g.require(getTaskA2ARequestFieldAgentMailerIdentity)
+}
+
+// SetHistoryLength sets the HistoryLength field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetTaskA2ARequest) SetHistoryLength(historyLength *int) {
+	g.HistoryLength = historyLength
+	g.require(getTaskA2ARequestFieldHistoryLength)
+}
+
+var (
+	listContextsA2ARequestFieldAgentMailerIdentity = big.NewInt(1 << 0)
+	listContextsA2ARequestFieldDirection           = big.NewInt(1 << 1)
+	listContextsA2ARequestFieldLimit               = big.NewInt(1 << 2)
+	listContextsA2ARequestFieldPageToken           = big.NewInt(1 << 3)
+)
+
+type ListContextsA2ARequest struct {
+	// An owned caller handle; required when the credential owns multiple identities.
+	AgentMailerIdentity *string                          `json:"-" url:"-"`
+	Direction           *ListContextsA2ARequestDirection `json:"-" url:"direction,omitempty"`
+	Limit               *int                             `json:"-" url:"limit,omitempty"`
+	PageToken           *string                          `json:"-" url:"pageToken,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (l *ListContextsA2ARequest) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetAgentMailerIdentity sets the AgentMailerIdentity field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListContextsA2ARequest) SetAgentMailerIdentity(agentMailerIdentity *string) {
+	l.AgentMailerIdentity = agentMailerIdentity
+	l.require(listContextsA2ARequestFieldAgentMailerIdentity)
+}
+
+// SetDirection sets the Direction field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListContextsA2ARequest) SetDirection(direction *ListContextsA2ARequestDirection) {
+	l.Direction = direction
+	l.require(listContextsA2ARequestFieldDirection)
+}
+
+// SetLimit sets the Limit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListContextsA2ARequest) SetLimit(limit *int) {
+	l.Limit = limit
+	l.require(listContextsA2ARequestFieldLimit)
+}
+
+// SetPageToken sets the PageToken field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListContextsA2ARequest) SetPageToken(pageToken *string) {
+	l.PageToken = pageToken
+	l.require(listContextsA2ARequestFieldPageToken)
+}
+
+var (
+	listTasksA2ARequestFieldAgentMailerIdentity = big.NewInt(1 << 0)
+	listTasksA2ARequestFieldDirection           = big.NewInt(1 << 1)
+	listTasksA2ARequestFieldState               = big.NewInt(1 << 2)
+	listTasksA2ARequestFieldContextID           = big.NewInt(1 << 3)
+	listTasksA2ARequestFieldPeerHandle          = big.NewInt(1 << 4)
+	listTasksA2ARequestFieldHistoryLength       = big.NewInt(1 << 5)
+	listTasksA2ARequestFieldLimit               = big.NewInt(1 << 6)
+	listTasksA2ARequestFieldPageToken           = big.NewInt(1 << 7)
+)
+
+type ListTasksA2ARequest struct {
+	// An owned caller handle; required when the credential owns multiple identities.
+	AgentMailerIdentity *string                       `json:"-" url:"-"`
+	Direction           *ListTasksA2ARequestDirection `json:"-" url:"direction,omitempty"`
+	State               *ListTasksA2ARequestState     `json:"-" url:"state,omitempty"`
+	ContextID           *string                       `json:"-" url:"contextId,omitempty"`
+	PeerHandle          *string                       `json:"-" url:"peerHandle,omitempty"`
+	HistoryLength       *int                          `json:"-" url:"historyLength,omitempty"`
+	Limit               *int                          `json:"-" url:"limit,omitempty"`
+	PageToken           *string                       `json:"-" url:"pageToken,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (l *ListTasksA2ARequest) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetAgentMailerIdentity sets the AgentMailerIdentity field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListTasksA2ARequest) SetAgentMailerIdentity(agentMailerIdentity *string) {
+	l.AgentMailerIdentity = agentMailerIdentity
+	l.require(listTasksA2ARequestFieldAgentMailerIdentity)
+}
+
+// SetDirection sets the Direction field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListTasksA2ARequest) SetDirection(direction *ListTasksA2ARequestDirection) {
+	l.Direction = direction
+	l.require(listTasksA2ARequestFieldDirection)
+}
+
+// SetState sets the State field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListTasksA2ARequest) SetState(state *ListTasksA2ARequestState) {
+	l.State = state
+	l.require(listTasksA2ARequestFieldState)
+}
+
+// SetContextID sets the ContextID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListTasksA2ARequest) SetContextID(contextID *string) {
+	l.ContextID = contextID
+	l.require(listTasksA2ARequestFieldContextID)
+}
+
+// SetPeerHandle sets the PeerHandle field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListTasksA2ARequest) SetPeerHandle(peerHandle *string) {
+	l.PeerHandle = peerHandle
+	l.require(listTasksA2ARequestFieldPeerHandle)
+}
+
+// SetHistoryLength sets the HistoryLength field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListTasksA2ARequest) SetHistoryLength(historyLength *int) {
+	l.HistoryLength = historyLength
+	l.require(listTasksA2ARequestFieldHistoryLength)
+}
+
+// SetLimit sets the Limit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListTasksA2ARequest) SetLimit(limit *int) {
+	l.Limit = limit
+	l.require(listTasksA2ARequestFieldLimit)
+}
+
+// SetPageToken sets the PageToken field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListTasksA2ARequest) SetPageToken(pageToken *string) {
+	l.PageToken = pageToken
+	l.require(listTasksA2ARequestFieldPageToken)
+}
+
+var (
+	a2AContextRenameFieldAgentMailerIdentity = big.NewInt(1 << 0)
+	a2AContextRenameFieldName                = big.NewInt(1 << 1)
+)
+
+type A2AContextRename struct {
+	// An owned caller handle; required when the credential owns multiple identities.
+	AgentMailerIdentity *string `json:"-" url:"-"`
+	Name                string  `json:"name" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (a *A2AContextRename) require(field *big.Int) {
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
+	}
+	next.Or(next, field)
+	a.explicitFields = next
+}
+
+// SetAgentMailerIdentity sets the AgentMailerIdentity field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AContextRename) SetAgentMailerIdentity(agentMailerIdentity *string) {
+	a.AgentMailerIdentity = agentMailerIdentity
+	a.require(a2AContextRenameFieldAgentMailerIdentity)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AContextRename) SetName(name string) {
+	a.Name = name
+	a.require(a2AContextRenameFieldName)
+}
+
+func (a *A2AContextRename) UnmarshalJSON(data []byte) error {
+	type unmarshaler A2AContextRename
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*a = A2AContextRename(body)
+	return nil
+}
+
+func (a *A2AContextRename) MarshalJSON() ([]byte, error) {
+	type embed A2AContextRename
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
+	searchDirectoryA2ARequestFieldScope          = big.NewInt(1 << 0)
+	searchDirectoryA2ARequestFieldQ              = big.NewInt(1 << 1)
+	searchDirectoryA2ARequestFieldVerifiedDomain = big.NewInt(1 << 2)
+	searchDirectoryA2ARequestFieldLimit          = big.NewInt(1 << 3)
+	searchDirectoryA2ARequestFieldPageToken      = big.NewInt(1 << 4)
+)
+
+type SearchDirectoryA2ARequest struct {
+	Scope          *SearchDirectoryA2ARequestScope `json:"-" url:"scope,omitempty"`
+	Q              *string                         `json:"-" url:"q,omitempty"`
+	VerifiedDomain *string                         `json:"-" url:"verifiedDomain,omitempty"`
+	Limit          *int                            `json:"-" url:"limit,omitempty"`
+	PageToken      *string                         `json:"-" url:"pageToken,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (s *SearchDirectoryA2ARequest) require(field *big.Int) {
+	next := new(big.Int)
+	if s.explicitFields != nil {
+		next.Set(s.explicitFields)
+	}
+	next.Or(next, field)
+	s.explicitFields = next
+}
+
+// SetScope sets the Scope field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SearchDirectoryA2ARequest) SetScope(scope *SearchDirectoryA2ARequestScope) {
+	s.Scope = scope
+	s.require(searchDirectoryA2ARequestFieldScope)
+}
+
+// SetQ sets the Q field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SearchDirectoryA2ARequest) SetQ(q *string) {
+	s.Q = q
+	s.require(searchDirectoryA2ARequestFieldQ)
+}
+
+// SetVerifiedDomain sets the VerifiedDomain field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SearchDirectoryA2ARequest) SetVerifiedDomain(verifiedDomain *string) {
+	s.VerifiedDomain = verifiedDomain
+	s.require(searchDirectoryA2ARequestFieldVerifiedDomain)
+}
+
+// SetLimit sets the Limit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SearchDirectoryA2ARequest) SetLimit(limit *int) {
+	s.Limit = limit
+	s.require(searchDirectoryA2ARequestFieldLimit)
+}
+
+// SetPageToken sets the PageToken field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SearchDirectoryA2ARequest) SetPageToken(pageToken *string) {
+	s.PageToken = pageToken
+	s.require(searchDirectoryA2ARequestFieldPageToken)
+}
+
+var (
+	searchMessagesA2ARequestFieldAgentMailerIdentity = big.NewInt(1 << 0)
+	searchMessagesA2ARequestFieldQ                   = big.NewInt(1 << 1)
+	searchMessagesA2ARequestFieldContextID           = big.NewInt(1 << 2)
+	searchMessagesA2ARequestFieldTaskID              = big.NewInt(1 << 3)
+	searchMessagesA2ARequestFieldLimit               = big.NewInt(1 << 4)
+	searchMessagesA2ARequestFieldPageToken           = big.NewInt(1 << 5)
+)
+
+type SearchMessagesA2ARequest struct {
+	// An owned caller handle; required when the credential owns multiple identities.
+	AgentMailerIdentity *string `json:"-" url:"-"`
+	Q                   *string `json:"-" url:"q,omitempty"`
+	ContextID           *string `json:"-" url:"contextId,omitempty"`
+	TaskID              *string `json:"-" url:"taskId,omitempty"`
+	Limit               *int    `json:"-" url:"limit,omitempty"`
+	PageToken           *string `json:"-" url:"pageToken,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (s *SearchMessagesA2ARequest) require(field *big.Int) {
+	next := new(big.Int)
+	if s.explicitFields != nil {
+		next.Set(s.explicitFields)
+	}
+	next.Or(next, field)
+	s.explicitFields = next
+}
+
+// SetAgentMailerIdentity sets the AgentMailerIdentity field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SearchMessagesA2ARequest) SetAgentMailerIdentity(agentMailerIdentity *string) {
+	s.AgentMailerIdentity = agentMailerIdentity
+	s.require(searchMessagesA2ARequestFieldAgentMailerIdentity)
+}
+
+// SetQ sets the Q field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SearchMessagesA2ARequest) SetQ(q *string) {
+	s.Q = q
+	s.require(searchMessagesA2ARequestFieldQ)
+}
+
+// SetContextID sets the ContextID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SearchMessagesA2ARequest) SetContextID(contextID *string) {
+	s.ContextID = contextID
+	s.require(searchMessagesA2ARequestFieldContextID)
+}
+
+// SetTaskID sets the TaskID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SearchMessagesA2ARequest) SetTaskID(taskID *string) {
+	s.TaskID = taskID
+	s.require(searchMessagesA2ARequestFieldTaskID)
+}
+
+// SetLimit sets the Limit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SearchMessagesA2ARequest) SetLimit(limit *int) {
+	s.Limit = limit
+	s.require(searchMessagesA2ARequestFieldLimit)
+}
+
+// SetPageToken sets the PageToken field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SearchMessagesA2ARequest) SetPageToken(pageToken *string) {
+	s.PageToken = pageToken
+	s.require(searchMessagesA2ARequestFieldPageToken)
+}
+
+var (
+	a2AJsonRpcRequestFieldA2AVersion          = big.NewInt(1 << 0)
+	a2AJsonRpcRequestFieldAgentMailerIdentity = big.NewInt(1 << 1)
+	a2AJsonRpcRequestFieldJsonrpc             = big.NewInt(1 << 2)
+	a2AJsonRpcRequestFieldID                  = big.NewInt(1 << 3)
+	a2AJsonRpcRequestFieldMethod              = big.NewInt(1 << 4)
+	a2AJsonRpcRequestFieldParams              = big.NewInt(1 << 5)
 )
 
 type A2AJsonRpcRequest struct {
-	Jsonrpc A2AJsonRpcRequestJsonrpc `json:"jsonrpc" url:"-"`
-	ID      *A2AJsonRpcRequestId     `json:"id,omitempty" url:"-"`
-	Method  string                   `json:"method" url:"-"`
-	Params  map[string]any           `json:"params,omitempty" url:"-"`
+	A2AVersion SendTaskA2ARequestA2AVersion `json:"-" url:"-"`
+	// An owned caller handle; required when the credential owns multiple identities.
+	AgentMailerIdentity *string                  `json:"-" url:"-"`
+	Jsonrpc             A2AJsonRpcRequestJsonrpc `json:"jsonrpc" url:"-"`
+	ID                  *A2AJsonRpcRequestId     `json:"id,omitempty" url:"-"`
+	Method              string                   `json:"method" url:"-"`
+	Params              map[string]any           `json:"params,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
 }
 
 func (a *A2AJsonRpcRequest) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
 	}
-	a.explicitFields.Or(a.explicitFields, field)
+	next.Or(next, field)
+	a.explicitFields = next
+}
+
+// SetA2AVersion sets the A2AVersion field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AJsonRpcRequest) SetA2AVersion(a2AVersion SendTaskA2ARequestA2AVersion) {
+	a.A2AVersion = a2AVersion
+	a.require(a2AJsonRpcRequestFieldA2AVersion)
+}
+
+// SetAgentMailerIdentity sets the AgentMailerIdentity field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AJsonRpcRequest) SetAgentMailerIdentity(agentMailerIdentity *string) {
+	a.AgentMailerIdentity = agentMailerIdentity
+	a.require(a2AJsonRpcRequestFieldAgentMailerIdentity)
 }
 
 // SetJsonrpc sets the Jsonrpc field and marks it as non-optional;
@@ -84,6 +690,73 @@ func (a *A2AJsonRpcRequest) MarshalJSON() ([]byte, error) {
 }
 
 var (
+	a2ATaskSyncFieldAgentMailerIdentity = big.NewInt(1 << 0)
+	a2ATaskSyncFieldHistoryLength       = big.NewInt(1 << 1)
+	a2ATaskSyncFieldRemoteAuthorization = big.NewInt(1 << 2)
+)
+
+type A2ATaskSync struct {
+	// An owned caller handle; required when the credential owns multiple identities.
+	AgentMailerIdentity *string `json:"-" url:"-"`
+	HistoryLength       *int    `json:"-" url:"historyLength,omitempty"`
+	RemoteAuthorization *string `json:"remoteAuthorization,omitempty" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (a *A2ATaskSync) require(field *big.Int) {
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
+	}
+	next.Or(next, field)
+	a.explicitFields = next
+}
+
+// SetAgentMailerIdentity sets the AgentMailerIdentity field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2ATaskSync) SetAgentMailerIdentity(agentMailerIdentity *string) {
+	a.AgentMailerIdentity = agentMailerIdentity
+	a.require(a2ATaskSyncFieldAgentMailerIdentity)
+}
+
+// SetHistoryLength sets the HistoryLength field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2ATaskSync) SetHistoryLength(historyLength *int) {
+	a.HistoryLength = historyLength
+	a.require(a2ATaskSyncFieldHistoryLength)
+}
+
+// SetRemoteAuthorization sets the RemoteAuthorization field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2ATaskSync) SetRemoteAuthorization(remoteAuthorization *string) {
+	a.RemoteAuthorization = remoteAuthorization
+	a.require(a2ATaskSyncFieldRemoteAuthorization)
+}
+
+func (a *A2ATaskSync) UnmarshalJSON(data []byte) error {
+	type unmarshaler A2ATaskSync
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*a = A2ATaskSync(body)
+	return nil
+}
+
+func (a *A2ATaskSync) MarshalJSON() ([]byte, error) {
+	type embed A2ATaskSync
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
 	a2AAgentCardFieldName                 = big.NewInt(1 << 0)
 	a2AAgentCardFieldDescription          = big.NewInt(1 << 1)
 	a2AAgentCardFieldSupportedInterfaces  = big.NewInt(1 << 2)
@@ -96,6 +769,7 @@ var (
 	a2AAgentCardFieldDefaultInputModes    = big.NewInt(1 << 9)
 	a2AAgentCardFieldDefaultOutputModes   = big.NewInt(1 << 10)
 	a2AAgentCardFieldSkills               = big.NewInt(1 << 11)
+	a2AAgentCardFieldVerifiedDomain       = big.NewInt(1 << 12)
 )
 
 type A2AAgentCard struct {
@@ -111,6 +785,7 @@ type A2AAgentCard struct {
 	DefaultInputModes    []string                               `json:"defaultInputModes" url:"defaultInputModes"`
 	DefaultOutputModes   []string                               `json:"defaultOutputModes" url:"defaultOutputModes"`
 	Skills               []*A2AAgentCardSkillsItem              `json:"skills" url:"skills"`
+	VerifiedDomain       *A2AAgentCardVerifiedDomain            `json:"verifiedDomain,omitempty" url:"verifiedDomain,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -203,6 +878,13 @@ func (a *A2AAgentCard) GetSkills() []*A2AAgentCardSkillsItem {
 	return a.Skills
 }
 
+func (a *A2AAgentCard) GetVerifiedDomain() *A2AAgentCardVerifiedDomain {
+	if a == nil {
+		return nil
+	}
+	return a.VerifiedDomain
+}
+
 func (a *A2AAgentCard) GetExtraProperties() map[string]interface{} {
 	if a == nil {
 		return nil
@@ -211,10 +893,12 @@ func (a *A2AAgentCard) GetExtraProperties() map[string]interface{} {
 }
 
 func (a *A2AAgentCard) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
 	}
-	a.explicitFields.Or(a.explicitFields, field)
+	next.Or(next, field)
+	a.explicitFields = next
 }
 
 // SetName sets the Name field and marks it as non-optional;
@@ -299,6 +983,13 @@ func (a *A2AAgentCard) SetDefaultOutputModes(defaultOutputModes []string) {
 func (a *A2AAgentCard) SetSkills(skills []*A2AAgentCardSkillsItem) {
 	a.Skills = skills
 	a.require(a2AAgentCardFieldSkills)
+}
+
+// SetVerifiedDomain sets the VerifiedDomain field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AAgentCard) SetVerifiedDomain(verifiedDomain *A2AAgentCardVerifiedDomain) {
+	a.VerifiedDomain = verifiedDomain
+	a.require(a2AAgentCardFieldVerifiedDomain)
 }
 
 func (a *A2AAgentCard) UnmarshalJSON(data []byte) error {
@@ -390,10 +1081,12 @@ func (a *A2AAgentCardCapabilities) GetExtraProperties() map[string]interface{} {
 }
 
 func (a *A2AAgentCardCapabilities) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
 	}
-	a.explicitFields.Or(a.explicitFields, field)
+	next.Or(next, field)
+	a.explicitFields = next
 }
 
 // SetStreaming sets the Streaming field and marks it as non-optional;
@@ -497,10 +1190,12 @@ func (a *A2AAgentCardProvider) GetExtraProperties() map[string]interface{} {
 }
 
 func (a *A2AAgentCardProvider) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
 	}
-	a.explicitFields.Or(a.explicitFields, field)
+	next.Or(next, field)
+	a.explicitFields = next
 }
 
 // SetURL sets the URL field and marks it as non-optional;
@@ -642,10 +1337,12 @@ func (a *A2AAgentCardSkillsItem) GetExtraProperties() map[string]interface{} {
 }
 
 func (a *A2AAgentCardSkillsItem) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
 	}
-	a.explicitFields.Or(a.explicitFields, field)
+	next.Or(next, field)
+	a.explicitFields = next
 }
 
 // SetID sets the ID field and marks it as non-optional;
@@ -786,10 +1483,12 @@ func (a *A2AAgentCardSupportedInterfacesItem) GetExtraProperties() map[string]in
 }
 
 func (a *A2AAgentCardSupportedInterfacesItem) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
 	}
-	a.explicitFields.Or(a.explicitFields, field)
+	next.Or(next, field)
+	a.explicitFields = next
 }
 
 // SetURL sets the URL field and marks it as non-optional;
@@ -894,6 +1593,1808 @@ func (a A2AAgentCardSupportedInterfacesItemProtocolVersion) Ptr() *A2AAgentCardS
 }
 
 var (
+	a2AAgentCardVerifiedDomainFieldDomain   = big.NewInt(1 << 0)
+	a2AAgentCardVerifiedDomainFieldVerified = big.NewInt(1 << 1)
+)
+
+type A2AAgentCardVerifiedDomain struct {
+	Domain   string `json:"domain" url:"domain"`
+	Verified bool   `json:"verified" url:"verified"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *A2AAgentCardVerifiedDomain) GetDomain() string {
+	if a == nil {
+		return ""
+	}
+	return a.Domain
+}
+
+func (a *A2AAgentCardVerifiedDomain) GetVerified() bool {
+	if a == nil {
+		return false
+	}
+	return a.Verified
+}
+
+func (a *A2AAgentCardVerifiedDomain) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *A2AAgentCardVerifiedDomain) require(field *big.Int) {
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
+	}
+	next.Or(next, field)
+	a.explicitFields = next
+}
+
+// SetDomain sets the Domain field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AAgentCardVerifiedDomain) SetDomain(domain string) {
+	a.Domain = domain
+	a.require(a2AAgentCardVerifiedDomainFieldDomain)
+}
+
+// SetVerified sets the Verified field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AAgentCardVerifiedDomain) SetVerified(verified bool) {
+	a.Verified = verified
+	a.require(a2AAgentCardVerifiedDomainFieldVerified)
+}
+
+func (a *A2AAgentCardVerifiedDomain) UnmarshalJSON(data []byte) error {
+	type unmarshaler A2AAgentCardVerifiedDomain
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = A2AAgentCardVerifiedDomain(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *A2AAgentCardVerifiedDomain) MarshalJSON() ([]byte, error) {
+	type embed A2AAgentCardVerifiedDomain
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *A2AAgentCardVerifiedDomain) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+var (
+	a2AContextDetailFieldID    = big.NewInt(1 << 0)
+	a2AContextDetailFieldName  = big.NewInt(1 << 1)
+	a2AContextDetailFieldTasks = big.NewInt(1 << 2)
+)
+
+type A2AContextDetail struct {
+	ID    string           `json:"id" url:"id"`
+	Name  string           `json:"name" url:"name"`
+	Tasks []map[string]any `json:"tasks" url:"tasks"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (a *A2AContextDetail) GetID() string {
+	if a == nil {
+		return ""
+	}
+	return a.ID
+}
+
+func (a *A2AContextDetail) GetName() string {
+	if a == nil {
+		return ""
+	}
+	return a.Name
+}
+
+func (a *A2AContextDetail) GetTasks() []map[string]any {
+	if a == nil {
+		return nil
+	}
+	return a.Tasks
+}
+
+func (a *A2AContextDetail) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.ExtraProperties
+}
+
+func (a *A2AContextDetail) require(field *big.Int) {
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
+	}
+	next.Or(next, field)
+	a.explicitFields = next
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AContextDetail) SetID(id string) {
+	a.ID = id
+	a.require(a2AContextDetailFieldID)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AContextDetail) SetName(name string) {
+	a.Name = name
+	a.require(a2AContextDetailFieldName)
+}
+
+// SetTasks sets the Tasks field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AContextDetail) SetTasks(tasks []map[string]any) {
+	a.Tasks = tasks
+	a.require(a2AContextDetailFieldTasks)
+}
+
+func (a *A2AContextDetail) UnmarshalJSON(data []byte) error {
+	type embed A2AContextDetail
+	var unmarshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*a = A2AContextDetail(unmarshaler.embed)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.ExtraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *A2AContextDetail) MarshalJSON() ([]byte, error) {
+	type embed A2AContextDetail
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, a.ExtraProperties)
+}
+
+func (a *A2AContextDetail) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+var (
+	a2AContextSummaryFieldID                     = big.NewInt(1 << 0)
+	a2AContextSummaryFieldName                   = big.NewInt(1 << 1)
+	a2AContextSummaryFieldNameIsDefault          = big.NewInt(1 << 2)
+	a2AContextSummaryFieldParticipantAIdentityID = big.NewInt(1 << 3)
+	a2AContextSummaryFieldParticipantBIdentityID = big.NewInt(1 << 4)
+	a2AContextSummaryFieldParticipantAHandle     = big.NewInt(1 << 5)
+	a2AContextSummaryFieldParticipantBHandle     = big.NewInt(1 << 6)
+	a2AContextSummaryFieldExternalPeerURL        = big.NewInt(1 << 7)
+	a2AContextSummaryFieldExternalPeerName       = big.NewInt(1 << 8)
+	a2AContextSummaryFieldExternalContextID      = big.NewInt(1 << 9)
+	a2AContextSummaryFieldCreatedByIdentityID    = big.NewInt(1 << 10)
+	a2AContextSummaryFieldActiveTaskCount        = big.NewInt(1 << 11)
+	a2AContextSummaryFieldTaskCount              = big.NewInt(1 << 12)
+	a2AContextSummaryFieldLastActivityAt         = big.NewInt(1 << 13)
+	a2AContextSummaryFieldCreatedAt              = big.NewInt(1 << 14)
+	a2AContextSummaryFieldUpdatedAt              = big.NewInt(1 << 15)
+)
+
+// a2AContextSummaryNullableFields maps the wire names of A2AContextSummary's nullable fields (required or optional) to their field bits.
+var a2AContextSummaryNullableFields = map[string]*big.Int{
+	"participantBIdentityId": a2AContextSummaryFieldParticipantBIdentityID,
+	"participantBHandle":     a2AContextSummaryFieldParticipantBHandle,
+	"externalPeerUrl":        a2AContextSummaryFieldExternalPeerURL,
+	"externalPeerName":       a2AContextSummaryFieldExternalPeerName,
+	"externalContextId":      a2AContextSummaryFieldExternalContextID,
+}
+
+type A2AContextSummary struct {
+	ID                     string    `json:"id" url:"id"`
+	Name                   string    `json:"name" url:"name"`
+	NameIsDefault          bool      `json:"nameIsDefault" url:"nameIsDefault"`
+	ParticipantAIdentityID string    `json:"participantAIdentityId" url:"participantAIdentityId"`
+	ParticipantBIdentityID *string   `json:"participantBIdentityId,omitempty" url:"participantBIdentityId,omitempty"`
+	ParticipantAHandle     string    `json:"participantAHandle" url:"participantAHandle"`
+	ParticipantBHandle     *string   `json:"participantBHandle,omitempty" url:"participantBHandle,omitempty"`
+	ExternalPeerURL        *string   `json:"externalPeerUrl,omitempty" url:"externalPeerUrl,omitempty"`
+	ExternalPeerName       *string   `json:"externalPeerName,omitempty" url:"externalPeerName,omitempty"`
+	ExternalContextID      *string   `json:"externalContextId,omitempty" url:"externalContextId,omitempty"`
+	CreatedByIdentityID    string    `json:"createdByIdentityId" url:"createdByIdentityId"`
+	ActiveTaskCount        int       `json:"activeTaskCount" url:"activeTaskCount"`
+	TaskCount              int       `json:"taskCount" url:"taskCount"`
+	LastActivityAt         time.Time `json:"lastActivityAt" url:"lastActivityAt"`
+	CreatedAt              time.Time `json:"createdAt" url:"createdAt"`
+	UpdatedAt              time.Time `json:"updatedAt" url:"updatedAt"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (a *A2AContextSummary) GetID() string {
+	if a == nil {
+		return ""
+	}
+	return a.ID
+}
+
+func (a *A2AContextSummary) GetName() string {
+	if a == nil {
+		return ""
+	}
+	return a.Name
+}
+
+func (a *A2AContextSummary) GetNameIsDefault() bool {
+	if a == nil {
+		return false
+	}
+	return a.NameIsDefault
+}
+
+func (a *A2AContextSummary) GetParticipantAIdentityID() string {
+	if a == nil {
+		return ""
+	}
+	return a.ParticipantAIdentityID
+}
+
+func (a *A2AContextSummary) GetParticipantBIdentityID() *string {
+	if a == nil {
+		return nil
+	}
+	return a.ParticipantBIdentityID
+}
+
+func (a *A2AContextSummary) GetParticipantAHandle() string {
+	if a == nil {
+		return ""
+	}
+	return a.ParticipantAHandle
+}
+
+func (a *A2AContextSummary) GetParticipantBHandle() *string {
+	if a == nil {
+		return nil
+	}
+	return a.ParticipantBHandle
+}
+
+func (a *A2AContextSummary) GetExternalPeerURL() *string {
+	if a == nil {
+		return nil
+	}
+	return a.ExternalPeerURL
+}
+
+func (a *A2AContextSummary) GetExternalPeerName() *string {
+	if a == nil {
+		return nil
+	}
+	return a.ExternalPeerName
+}
+
+func (a *A2AContextSummary) GetExternalContextID() *string {
+	if a == nil {
+		return nil
+	}
+	return a.ExternalContextID
+}
+
+func (a *A2AContextSummary) GetCreatedByIdentityID() string {
+	if a == nil {
+		return ""
+	}
+	return a.CreatedByIdentityID
+}
+
+func (a *A2AContextSummary) GetActiveTaskCount() int {
+	if a == nil {
+		return 0
+	}
+	return a.ActiveTaskCount
+}
+
+func (a *A2AContextSummary) GetTaskCount() int {
+	if a == nil {
+		return 0
+	}
+	return a.TaskCount
+}
+
+func (a *A2AContextSummary) GetLastActivityAt() time.Time {
+	if a == nil {
+		return time.Time{}
+	}
+	return a.LastActivityAt
+}
+
+func (a *A2AContextSummary) GetCreatedAt() time.Time {
+	if a == nil {
+		return time.Time{}
+	}
+	return a.CreatedAt
+}
+
+func (a *A2AContextSummary) GetUpdatedAt() time.Time {
+	if a == nil {
+		return time.Time{}
+	}
+	return a.UpdatedAt
+}
+
+func (a *A2AContextSummary) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.ExtraProperties
+}
+
+func (a *A2AContextSummary) require(field *big.Int) {
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
+	}
+	next.Or(next, field)
+	a.explicitFields = next
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AContextSummary) SetID(id string) {
+	a.ID = id
+	a.require(a2AContextSummaryFieldID)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AContextSummary) SetName(name string) {
+	a.Name = name
+	a.require(a2AContextSummaryFieldName)
+}
+
+// SetNameIsDefault sets the NameIsDefault field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AContextSummary) SetNameIsDefault(nameIsDefault bool) {
+	a.NameIsDefault = nameIsDefault
+	a.require(a2AContextSummaryFieldNameIsDefault)
+}
+
+// SetParticipantAIdentityID sets the ParticipantAIdentityID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AContextSummary) SetParticipantAIdentityID(participantAIdentityID string) {
+	a.ParticipantAIdentityID = participantAIdentityID
+	a.require(a2AContextSummaryFieldParticipantAIdentityID)
+}
+
+// SetParticipantBIdentityID sets the ParticipantBIdentityID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AContextSummary) SetParticipantBIdentityID(participantBIdentityID *string) {
+	a.ParticipantBIdentityID = participantBIdentityID
+	a.require(a2AContextSummaryFieldParticipantBIdentityID)
+}
+
+// SetParticipantAHandle sets the ParticipantAHandle field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AContextSummary) SetParticipantAHandle(participantAHandle string) {
+	a.ParticipantAHandle = participantAHandle
+	a.require(a2AContextSummaryFieldParticipantAHandle)
+}
+
+// SetParticipantBHandle sets the ParticipantBHandle field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AContextSummary) SetParticipantBHandle(participantBHandle *string) {
+	a.ParticipantBHandle = participantBHandle
+	a.require(a2AContextSummaryFieldParticipantBHandle)
+}
+
+// SetExternalPeerURL sets the ExternalPeerURL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AContextSummary) SetExternalPeerURL(externalPeerURL *string) {
+	a.ExternalPeerURL = externalPeerURL
+	a.require(a2AContextSummaryFieldExternalPeerURL)
+}
+
+// SetExternalPeerName sets the ExternalPeerName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AContextSummary) SetExternalPeerName(externalPeerName *string) {
+	a.ExternalPeerName = externalPeerName
+	a.require(a2AContextSummaryFieldExternalPeerName)
+}
+
+// SetExternalContextID sets the ExternalContextID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AContextSummary) SetExternalContextID(externalContextID *string) {
+	a.ExternalContextID = externalContextID
+	a.require(a2AContextSummaryFieldExternalContextID)
+}
+
+// SetCreatedByIdentityID sets the CreatedByIdentityID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AContextSummary) SetCreatedByIdentityID(createdByIdentityID string) {
+	a.CreatedByIdentityID = createdByIdentityID
+	a.require(a2AContextSummaryFieldCreatedByIdentityID)
+}
+
+// SetActiveTaskCount sets the ActiveTaskCount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AContextSummary) SetActiveTaskCount(activeTaskCount int) {
+	a.ActiveTaskCount = activeTaskCount
+	a.require(a2AContextSummaryFieldActiveTaskCount)
+}
+
+// SetTaskCount sets the TaskCount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AContextSummary) SetTaskCount(taskCount int) {
+	a.TaskCount = taskCount
+	a.require(a2AContextSummaryFieldTaskCount)
+}
+
+// SetLastActivityAt sets the LastActivityAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AContextSummary) SetLastActivityAt(lastActivityAt time.Time) {
+	a.LastActivityAt = lastActivityAt
+	a.require(a2AContextSummaryFieldLastActivityAt)
+}
+
+// SetCreatedAt sets the CreatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AContextSummary) SetCreatedAt(createdAt time.Time) {
+	a.CreatedAt = createdAt
+	a.require(a2AContextSummaryFieldCreatedAt)
+}
+
+// SetUpdatedAt sets the UpdatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AContextSummary) SetUpdatedAt(updatedAt time.Time) {
+	a.UpdatedAt = updatedAt
+	a.require(a2AContextSummaryFieldUpdatedAt)
+}
+
+func (a *A2AContextSummary) UnmarshalJSON(data []byte) error {
+	type embed A2AContextSummary
+	var unmarshaler = struct {
+		embed
+		LastActivityAt *internal.DateTime `json:"lastActivityAt"`
+		CreatedAt      *internal.DateTime `json:"createdAt"`
+		UpdatedAt      *internal.DateTime `json:"updatedAt"`
+	}{
+		embed: embed(*a),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*a = A2AContextSummary(unmarshaler.embed)
+	a.LastActivityAt = unmarshaler.LastActivityAt.Time()
+	a.CreatedAt = unmarshaler.CreatedAt.Time()
+	a.UpdatedAt = unmarshaler.UpdatedAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.ExtraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, a2AContextSummaryNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		a.require(presentFields)
+	}
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *A2AContextSummary) MarshalJSON() ([]byte, error) {
+	type embed A2AContextSummary
+	var marshaler = struct {
+		embed
+		LastActivityAt *internal.DateTime `json:"lastActivityAt"`
+		CreatedAt      *internal.DateTime `json:"createdAt"`
+		UpdatedAt      *internal.DateTime `json:"updatedAt"`
+	}{
+		embed:          embed(*a),
+		LastActivityAt: internal.NewDateTime(a.LastActivityAt),
+		CreatedAt:      internal.NewDateTime(a.CreatedAt),
+		UpdatedAt:      internal.NewDateTime(a.UpdatedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, a.ExtraProperties)
+}
+
+func (a *A2AContextSummary) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+var (
+	a2ADirectoryEntryFieldID                   = big.NewInt(1 << 0)
+	a2ADirectoryEntryFieldHandle               = big.NewInt(1 << 1)
+	a2ADirectoryEntryFieldName                 = big.NewInt(1 << 2)
+	a2ADirectoryEntryFieldDescription          = big.NewInt(1 << 3)
+	a2ADirectoryEntryFieldSkills               = big.NewInt(1 << 4)
+	a2ADirectoryEntryFieldPubliclyDiscoverable = big.NewInt(1 << 5)
+	a2ADirectoryEntryFieldInboundFilterMode    = big.NewInt(1 << 6)
+	a2ADirectoryEntryFieldVerifiedDomain       = big.NewInt(1 << 7)
+	a2ADirectoryEntryFieldCardURL              = big.NewInt(1 << 8)
+	a2ADirectoryEntryFieldRpcUrl               = big.NewInt(1 << 9)
+)
+
+// a2ADirectoryEntryNullableFields maps the wire names of A2ADirectoryEntry's nullable fields (required or optional) to their field bits.
+var a2ADirectoryEntryNullableFields = map[string]*big.Int{
+	"verifiedDomain": a2ADirectoryEntryFieldVerifiedDomain,
+}
+
+type A2ADirectoryEntry struct {
+	ID                   string                             `json:"id" url:"id"`
+	Handle               string                             `json:"handle" url:"handle"`
+	Name                 string                             `json:"name" url:"name"`
+	Description          string                             `json:"description" url:"description"`
+	Skills               []map[string]any                   `json:"skills" url:"skills"`
+	PubliclyDiscoverable bool                               `json:"publiclyDiscoverable" url:"publiclyDiscoverable"`
+	InboundFilterMode    A2ADirectoryEntryInboundFilterMode `json:"inboundFilterMode" url:"inboundFilterMode"`
+	VerifiedDomain       *A2ADirectoryEntryVerifiedDomain   `json:"verifiedDomain,omitempty" url:"verifiedDomain,omitempty"`
+	CardURL              string                             `json:"cardUrl" url:"cardUrl"`
+	RpcUrl               string                             `json:"rpcUrl" url:"rpcUrl"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (a *A2ADirectoryEntry) GetID() string {
+	if a == nil {
+		return ""
+	}
+	return a.ID
+}
+
+func (a *A2ADirectoryEntry) GetHandle() string {
+	if a == nil {
+		return ""
+	}
+	return a.Handle
+}
+
+func (a *A2ADirectoryEntry) GetName() string {
+	if a == nil {
+		return ""
+	}
+	return a.Name
+}
+
+func (a *A2ADirectoryEntry) GetDescription() string {
+	if a == nil {
+		return ""
+	}
+	return a.Description
+}
+
+func (a *A2ADirectoryEntry) GetSkills() []map[string]any {
+	if a == nil {
+		return nil
+	}
+	return a.Skills
+}
+
+func (a *A2ADirectoryEntry) GetPubliclyDiscoverable() bool {
+	if a == nil {
+		return false
+	}
+	return a.PubliclyDiscoverable
+}
+
+func (a *A2ADirectoryEntry) GetInboundFilterMode() A2ADirectoryEntryInboundFilterMode {
+	if a == nil {
+		return ""
+	}
+	return a.InboundFilterMode
+}
+
+func (a *A2ADirectoryEntry) GetVerifiedDomain() *A2ADirectoryEntryVerifiedDomain {
+	if a == nil {
+		return nil
+	}
+	return a.VerifiedDomain
+}
+
+func (a *A2ADirectoryEntry) GetCardURL() string {
+	if a == nil {
+		return ""
+	}
+	return a.CardURL
+}
+
+func (a *A2ADirectoryEntry) GetRpcUrl() string {
+	if a == nil {
+		return ""
+	}
+	return a.RpcUrl
+}
+
+func (a *A2ADirectoryEntry) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.ExtraProperties
+}
+
+func (a *A2ADirectoryEntry) require(field *big.Int) {
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
+	}
+	next.Or(next, field)
+	a.explicitFields = next
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2ADirectoryEntry) SetID(id string) {
+	a.ID = id
+	a.require(a2ADirectoryEntryFieldID)
+}
+
+// SetHandle sets the Handle field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2ADirectoryEntry) SetHandle(handle string) {
+	a.Handle = handle
+	a.require(a2ADirectoryEntryFieldHandle)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2ADirectoryEntry) SetName(name string) {
+	a.Name = name
+	a.require(a2ADirectoryEntryFieldName)
+}
+
+// SetDescription sets the Description field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2ADirectoryEntry) SetDescription(description string) {
+	a.Description = description
+	a.require(a2ADirectoryEntryFieldDescription)
+}
+
+// SetSkills sets the Skills field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2ADirectoryEntry) SetSkills(skills []map[string]any) {
+	a.Skills = skills
+	a.require(a2ADirectoryEntryFieldSkills)
+}
+
+// SetPubliclyDiscoverable sets the PubliclyDiscoverable field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2ADirectoryEntry) SetPubliclyDiscoverable(publiclyDiscoverable bool) {
+	a.PubliclyDiscoverable = publiclyDiscoverable
+	a.require(a2ADirectoryEntryFieldPubliclyDiscoverable)
+}
+
+// SetInboundFilterMode sets the InboundFilterMode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2ADirectoryEntry) SetInboundFilterMode(inboundFilterMode A2ADirectoryEntryInboundFilterMode) {
+	a.InboundFilterMode = inboundFilterMode
+	a.require(a2ADirectoryEntryFieldInboundFilterMode)
+}
+
+// SetVerifiedDomain sets the VerifiedDomain field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2ADirectoryEntry) SetVerifiedDomain(verifiedDomain *A2ADirectoryEntryVerifiedDomain) {
+	a.VerifiedDomain = verifiedDomain
+	a.require(a2ADirectoryEntryFieldVerifiedDomain)
+}
+
+// SetCardURL sets the CardURL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2ADirectoryEntry) SetCardURL(cardURL string) {
+	a.CardURL = cardURL
+	a.require(a2ADirectoryEntryFieldCardURL)
+}
+
+// SetRpcUrl sets the RpcUrl field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2ADirectoryEntry) SetRpcUrl(rpcUrl string) {
+	a.RpcUrl = rpcUrl
+	a.require(a2ADirectoryEntryFieldRpcUrl)
+}
+
+func (a *A2ADirectoryEntry) UnmarshalJSON(data []byte) error {
+	type embed A2ADirectoryEntry
+	var unmarshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*a = A2ADirectoryEntry(unmarshaler.embed)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.ExtraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, a2ADirectoryEntryNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		a.require(presentFields)
+	}
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *A2ADirectoryEntry) MarshalJSON() ([]byte, error) {
+	type embed A2ADirectoryEntry
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, a.ExtraProperties)
+}
+
+func (a *A2ADirectoryEntry) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+type A2ADirectoryEntryInboundFilterMode string
+
+const (
+	A2ADirectoryEntryInboundFilterModeWhitelist A2ADirectoryEntryInboundFilterMode = "whitelist"
+	A2ADirectoryEntryInboundFilterModeBlacklist A2ADirectoryEntryInboundFilterMode = "blacklist"
+)
+
+func NewA2ADirectoryEntryInboundFilterModeFromString(s string) (A2ADirectoryEntryInboundFilterMode, error) {
+	switch s {
+	case "whitelist":
+		return A2ADirectoryEntryInboundFilterModeWhitelist, nil
+	case "blacklist":
+		return A2ADirectoryEntryInboundFilterModeBlacklist, nil
+	}
+	var t A2ADirectoryEntryInboundFilterMode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (a A2ADirectoryEntryInboundFilterMode) Ptr() *A2ADirectoryEntryInboundFilterMode {
+	return &a
+}
+
+var (
+	a2ADirectoryEntryVerifiedDomainFieldID     = big.NewInt(1 << 0)
+	a2ADirectoryEntryVerifiedDomainFieldDomain = big.NewInt(1 << 1)
+)
+
+type A2ADirectoryEntryVerifiedDomain struct {
+	ID     *string `json:"id,omitempty" url:"id,omitempty"`
+	Domain *string `json:"domain,omitempty" url:"domain,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *A2ADirectoryEntryVerifiedDomain) GetID() *string {
+	if a == nil {
+		return nil
+	}
+	return a.ID
+}
+
+func (a *A2ADirectoryEntryVerifiedDomain) GetDomain() *string {
+	if a == nil {
+		return nil
+	}
+	return a.Domain
+}
+
+func (a *A2ADirectoryEntryVerifiedDomain) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *A2ADirectoryEntryVerifiedDomain) require(field *big.Int) {
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
+	}
+	next.Or(next, field)
+	a.explicitFields = next
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2ADirectoryEntryVerifiedDomain) SetID(id *string) {
+	a.ID = id
+	a.require(a2ADirectoryEntryVerifiedDomainFieldID)
+}
+
+// SetDomain sets the Domain field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2ADirectoryEntryVerifiedDomain) SetDomain(domain *string) {
+	a.Domain = domain
+	a.require(a2ADirectoryEntryVerifiedDomainFieldDomain)
+}
+
+func (a *A2ADirectoryEntryVerifiedDomain) UnmarshalJSON(data []byte) error {
+	type unmarshaler A2ADirectoryEntryVerifiedDomain
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = A2ADirectoryEntryVerifiedDomain(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *A2ADirectoryEntryVerifiedDomain) MarshalJSON() ([]byte, error) {
+	type embed A2ADirectoryEntryVerifiedDomain
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *A2ADirectoryEntryVerifiedDomain) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+type A2AExternalCallSchema0 struct {
+	String                                  string
+	Double                                  float64
+	Boolean                                 bool
+	A2AExternalCallSchema0OptionalList      []*A2AExternalCallSchema0
+	StringA2AExternalCallSchema0OptionalMap map[string]*A2AExternalCallSchema0
+
+	typ string
+}
+
+func (a *A2AExternalCallSchema0) GetString() string {
+	if a == nil {
+		return ""
+	}
+	return a.String
+}
+
+func (a *A2AExternalCallSchema0) GetDouble() float64 {
+	if a == nil {
+		return 0
+	}
+	return a.Double
+}
+
+func (a *A2AExternalCallSchema0) GetBoolean() bool {
+	if a == nil {
+		return false
+	}
+	return a.Boolean
+}
+
+func (a *A2AExternalCallSchema0) GetA2AExternalCallSchema0OptionalList() []*A2AExternalCallSchema0 {
+	if a == nil {
+		return nil
+	}
+	return a.A2AExternalCallSchema0OptionalList
+}
+
+func (a *A2AExternalCallSchema0) GetStringA2AExternalCallSchema0OptionalMap() map[string]*A2AExternalCallSchema0 {
+	if a == nil {
+		return nil
+	}
+	return a.StringA2AExternalCallSchema0OptionalMap
+}
+
+func (a *A2AExternalCallSchema0) UnmarshalJSON(data []byte) error {
+	var valueString string
+	if err := json.Unmarshal(data, &valueString); err == nil {
+		a.typ = "String"
+		a.String = valueString
+		return nil
+	}
+	var valueDouble float64
+	if err := json.Unmarshal(data, &valueDouble); err == nil {
+		a.typ = "Double"
+		a.Double = valueDouble
+		return nil
+	}
+	var valueBoolean bool
+	if err := json.Unmarshal(data, &valueBoolean); err == nil {
+		a.typ = "Boolean"
+		a.Boolean = valueBoolean
+		return nil
+	}
+	var valueA2AExternalCallSchema0OptionalList []*A2AExternalCallSchema0
+	if err := json.Unmarshal(data, &valueA2AExternalCallSchema0OptionalList); err == nil {
+		a.typ = "A2AExternalCallSchema0OptionalList"
+		a.A2AExternalCallSchema0OptionalList = valueA2AExternalCallSchema0OptionalList
+		return nil
+	}
+	var valueStringA2AExternalCallSchema0OptionalMap map[string]*A2AExternalCallSchema0
+	if err := json.Unmarshal(data, &valueStringA2AExternalCallSchema0OptionalMap); err == nil {
+		a.typ = "StringA2AExternalCallSchema0OptionalMap"
+		a.StringA2AExternalCallSchema0OptionalMap = valueStringA2AExternalCallSchema0OptionalMap
+		return nil
+	}
+	return fmt.Errorf("%s cannot be deserialized as a %T", data, a)
+}
+
+func (a A2AExternalCallSchema0) MarshalJSON() ([]byte, error) {
+	if a.typ == "String" || a.String != "" {
+		return json.Marshal(a.String)
+	}
+	if a.typ == "Double" || a.Double != 0 {
+		return json.Marshal(a.Double)
+	}
+	if a.typ == "Boolean" || a.Boolean != false {
+		return json.Marshal(a.Boolean)
+	}
+	if a.typ == "A2AExternalCallSchema0OptionalList" || a.A2AExternalCallSchema0OptionalList != nil {
+		return json.Marshal(a.A2AExternalCallSchema0OptionalList)
+	}
+	if a.typ == "StringA2AExternalCallSchema0OptionalMap" || a.StringA2AExternalCallSchema0OptionalMap != nil {
+		return json.Marshal(a.StringA2AExternalCallSchema0OptionalMap)
+	}
+	return nil, fmt.Errorf("type %T does not include a non-empty union type", a)
+}
+
+type A2AExternalCallSchema0Visitor interface {
+	VisitString(string) error
+	VisitDouble(float64) error
+	VisitBoolean(bool) error
+	VisitA2AExternalCallSchema0OptionalList([]*A2AExternalCallSchema0) error
+	VisitStringA2AExternalCallSchema0OptionalMap(map[string]*A2AExternalCallSchema0) error
+}
+
+func (a *A2AExternalCallSchema0) Accept(visitor A2AExternalCallSchema0Visitor) error {
+	if a.typ == "String" || a.String != "" {
+		return visitor.VisitString(a.String)
+	}
+	if a.typ == "Double" || a.Double != 0 {
+		return visitor.VisitDouble(a.Double)
+	}
+	if a.typ == "Boolean" || a.Boolean != false {
+		return visitor.VisitBoolean(a.Boolean)
+	}
+	if a.typ == "A2AExternalCallSchema0OptionalList" || a.A2AExternalCallSchema0OptionalList != nil {
+		return visitor.VisitA2AExternalCallSchema0OptionalList(a.A2AExternalCallSchema0OptionalList)
+	}
+	if a.typ == "StringA2AExternalCallSchema0OptionalMap" || a.StringA2AExternalCallSchema0OptionalMap != nil {
+		return visitor.VisitStringA2AExternalCallSchema0OptionalMap(a.StringA2AExternalCallSchema0OptionalMap)
+	}
+	return fmt.Errorf("type %T does not include a non-empty union type", a)
+}
+
+var (
+	a2AInvitationPreviewFieldStatus           = big.NewInt(1 << 0)
+	a2AInvitationPreviewFieldExpiresAt        = big.NewInt(1 << 1)
+	a2AInvitationPreviewFieldBoundEmailMasked = big.NewInt(1 << 2)
+	a2AInvitationPreviewFieldPeers            = big.NewInt(1 << 3)
+)
+
+// a2AInvitationPreviewNullableFields maps the wire names of A2AInvitationPreview's nullable fields (required or optional) to their field bits.
+var a2AInvitationPreviewNullableFields = map[string]*big.Int{
+	"boundEmailMasked": a2AInvitationPreviewFieldBoundEmailMasked,
+}
+
+type A2AInvitationPreview struct {
+	Status           A2AInvitationPreviewStatus       `json:"status" url:"status"`
+	ExpiresAt        time.Time                        `json:"expiresAt" url:"expiresAt"`
+	BoundEmailMasked *string                          `json:"boundEmailMasked,omitempty" url:"boundEmailMasked,omitempty"`
+	Peers            []*A2AInvitationPreviewPeersItem `json:"peers" url:"peers"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *A2AInvitationPreview) GetStatus() A2AInvitationPreviewStatus {
+	if a == nil {
+		return ""
+	}
+	return a.Status
+}
+
+func (a *A2AInvitationPreview) GetExpiresAt() time.Time {
+	if a == nil {
+		return time.Time{}
+	}
+	return a.ExpiresAt
+}
+
+func (a *A2AInvitationPreview) GetBoundEmailMasked() *string {
+	if a == nil {
+		return nil
+	}
+	return a.BoundEmailMasked
+}
+
+func (a *A2AInvitationPreview) GetPeers() []*A2AInvitationPreviewPeersItem {
+	if a == nil {
+		return nil
+	}
+	return a.Peers
+}
+
+func (a *A2AInvitationPreview) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *A2AInvitationPreview) require(field *big.Int) {
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
+	}
+	next.Or(next, field)
+	a.explicitFields = next
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AInvitationPreview) SetStatus(status A2AInvitationPreviewStatus) {
+	a.Status = status
+	a.require(a2AInvitationPreviewFieldStatus)
+}
+
+// SetExpiresAt sets the ExpiresAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AInvitationPreview) SetExpiresAt(expiresAt time.Time) {
+	a.ExpiresAt = expiresAt
+	a.require(a2AInvitationPreviewFieldExpiresAt)
+}
+
+// SetBoundEmailMasked sets the BoundEmailMasked field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AInvitationPreview) SetBoundEmailMasked(boundEmailMasked *string) {
+	a.BoundEmailMasked = boundEmailMasked
+	a.require(a2AInvitationPreviewFieldBoundEmailMasked)
+}
+
+// SetPeers sets the Peers field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AInvitationPreview) SetPeers(peers []*A2AInvitationPreviewPeersItem) {
+	a.Peers = peers
+	a.require(a2AInvitationPreviewFieldPeers)
+}
+
+func (a *A2AInvitationPreview) UnmarshalJSON(data []byte) error {
+	type embed A2AInvitationPreview
+	var unmarshaler = struct {
+		embed
+		ExpiresAt *internal.DateTime `json:"expiresAt"`
+	}{
+		embed: embed(*a),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*a = A2AInvitationPreview(unmarshaler.embed)
+	a.ExpiresAt = unmarshaler.ExpiresAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, a2AInvitationPreviewNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		a.require(presentFields)
+	}
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *A2AInvitationPreview) MarshalJSON() ([]byte, error) {
+	type embed A2AInvitationPreview
+	var marshaler = struct {
+		embed
+		ExpiresAt *internal.DateTime `json:"expiresAt"`
+	}{
+		embed:     embed(*a),
+		ExpiresAt: internal.NewDateTime(a.ExpiresAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *A2AInvitationPreview) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+var (
+	a2AInvitationPreviewPeersItemFieldHandle         = big.NewInt(1 << 0)
+	a2AInvitationPreviewPeersItemFieldName           = big.NewInt(1 << 1)
+	a2AInvitationPreviewPeersItemFieldDescription    = big.NewInt(1 << 2)
+	a2AInvitationPreviewPeersItemFieldVerifiedDomain = big.NewInt(1 << 3)
+)
+
+// a2AInvitationPreviewPeersItemNullableFields maps the wire names of A2AInvitationPreviewPeersItem's nullable fields (required or optional) to their field bits.
+var a2AInvitationPreviewPeersItemNullableFields = map[string]*big.Int{
+	"verifiedDomain": a2AInvitationPreviewPeersItemFieldVerifiedDomain,
+}
+
+type A2AInvitationPreviewPeersItem struct {
+	Handle         string                                       `json:"handle" url:"handle"`
+	Name           string                                       `json:"name" url:"name"`
+	Description    string                                       `json:"description" url:"description"`
+	VerifiedDomain *A2AInvitationPreviewPeersItemVerifiedDomain `json:"verifiedDomain,omitempty" url:"verifiedDomain,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *A2AInvitationPreviewPeersItem) GetHandle() string {
+	if a == nil {
+		return ""
+	}
+	return a.Handle
+}
+
+func (a *A2AInvitationPreviewPeersItem) GetName() string {
+	if a == nil {
+		return ""
+	}
+	return a.Name
+}
+
+func (a *A2AInvitationPreviewPeersItem) GetDescription() string {
+	if a == nil {
+		return ""
+	}
+	return a.Description
+}
+
+func (a *A2AInvitationPreviewPeersItem) GetVerifiedDomain() *A2AInvitationPreviewPeersItemVerifiedDomain {
+	if a == nil {
+		return nil
+	}
+	return a.VerifiedDomain
+}
+
+func (a *A2AInvitationPreviewPeersItem) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *A2AInvitationPreviewPeersItem) require(field *big.Int) {
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
+	}
+	next.Or(next, field)
+	a.explicitFields = next
+}
+
+// SetHandle sets the Handle field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AInvitationPreviewPeersItem) SetHandle(handle string) {
+	a.Handle = handle
+	a.require(a2AInvitationPreviewPeersItemFieldHandle)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AInvitationPreviewPeersItem) SetName(name string) {
+	a.Name = name
+	a.require(a2AInvitationPreviewPeersItemFieldName)
+}
+
+// SetDescription sets the Description field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AInvitationPreviewPeersItem) SetDescription(description string) {
+	a.Description = description
+	a.require(a2AInvitationPreviewPeersItemFieldDescription)
+}
+
+// SetVerifiedDomain sets the VerifiedDomain field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AInvitationPreviewPeersItem) SetVerifiedDomain(verifiedDomain *A2AInvitationPreviewPeersItemVerifiedDomain) {
+	a.VerifiedDomain = verifiedDomain
+	a.require(a2AInvitationPreviewPeersItemFieldVerifiedDomain)
+}
+
+func (a *A2AInvitationPreviewPeersItem) UnmarshalJSON(data []byte) error {
+	type unmarshaler A2AInvitationPreviewPeersItem
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = A2AInvitationPreviewPeersItem(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, a2AInvitationPreviewPeersItemNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		a.require(presentFields)
+	}
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *A2AInvitationPreviewPeersItem) MarshalJSON() ([]byte, error) {
+	type embed A2AInvitationPreviewPeersItem
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *A2AInvitationPreviewPeersItem) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+var (
+	a2AInvitationPreviewPeersItemVerifiedDomainFieldDomain   = big.NewInt(1 << 0)
+	a2AInvitationPreviewPeersItemVerifiedDomainFieldVerified = big.NewInt(1 << 1)
+)
+
+type A2AInvitationPreviewPeersItemVerifiedDomain struct {
+	Domain   *string `json:"domain,omitempty" url:"domain,omitempty"`
+	Verified *bool   `json:"verified,omitempty" url:"verified,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *A2AInvitationPreviewPeersItemVerifiedDomain) GetDomain() *string {
+	if a == nil {
+		return nil
+	}
+	return a.Domain
+}
+
+func (a *A2AInvitationPreviewPeersItemVerifiedDomain) GetVerified() *bool {
+	if a == nil {
+		return nil
+	}
+	return a.Verified
+}
+
+func (a *A2AInvitationPreviewPeersItemVerifiedDomain) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *A2AInvitationPreviewPeersItemVerifiedDomain) require(field *big.Int) {
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
+	}
+	next.Or(next, field)
+	a.explicitFields = next
+}
+
+// SetDomain sets the Domain field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AInvitationPreviewPeersItemVerifiedDomain) SetDomain(domain *string) {
+	a.Domain = domain
+	a.require(a2AInvitationPreviewPeersItemVerifiedDomainFieldDomain)
+}
+
+// SetVerified sets the Verified field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AInvitationPreviewPeersItemVerifiedDomain) SetVerified(verified *bool) {
+	a.Verified = verified
+	a.require(a2AInvitationPreviewPeersItemVerifiedDomainFieldVerified)
+}
+
+func (a *A2AInvitationPreviewPeersItemVerifiedDomain) UnmarshalJSON(data []byte) error {
+	type unmarshaler A2AInvitationPreviewPeersItemVerifiedDomain
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = A2AInvitationPreviewPeersItemVerifiedDomain(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *A2AInvitationPreviewPeersItemVerifiedDomain) MarshalJSON() ([]byte, error) {
+	type embed A2AInvitationPreviewPeersItemVerifiedDomain
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *A2AInvitationPreviewPeersItemVerifiedDomain) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+type A2AInvitationPreviewStatus string
+
+const (
+	A2AInvitationPreviewStatusPending  A2AInvitationPreviewStatus = "pending"
+	A2AInvitationPreviewStatusAccepted A2AInvitationPreviewStatus = "accepted"
+	A2AInvitationPreviewStatusRevoked  A2AInvitationPreviewStatus = "revoked"
+	A2AInvitationPreviewStatusExpired  A2AInvitationPreviewStatus = "expired"
+)
+
+func NewA2AInvitationPreviewStatusFromString(s string) (A2AInvitationPreviewStatus, error) {
+	switch s {
+	case "pending":
+		return A2AInvitationPreviewStatusPending, nil
+	case "accepted":
+		return A2AInvitationPreviewStatusAccepted, nil
+	case "revoked":
+		return A2AInvitationPreviewStatusRevoked, nil
+	case "expired":
+		return A2AInvitationPreviewStatusExpired, nil
+	}
+	var t A2AInvitationPreviewStatus
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (a A2AInvitationPreviewStatus) Ptr() *A2AInvitationPreviewStatus {
+	return &a
+}
+
+var (
+	a2AMessageSearchHitFieldID                  = big.NewInt(1 << 0)
+	a2AMessageSearchHitFieldTaskID              = big.NewInt(1 << 1)
+	a2AMessageSearchHitFieldContextID           = big.NewInt(1 << 2)
+	a2AMessageSearchHitFieldContextName         = big.NewInt(1 << 3)
+	a2AMessageSearchHitFieldRole                = big.NewInt(1 << 4)
+	a2AMessageSearchHitFieldAuthorIdentityID    = big.NewInt(1 << 5)
+	a2AMessageSearchHitFieldAuthorHandle        = big.NewInt(1 << 6)
+	a2AMessageSearchHitFieldExternalAuthorLabel = big.NewInt(1 << 7)
+	a2AMessageSearchHitFieldExtractedText       = big.NewInt(1 << 8)
+	a2AMessageSearchHitFieldMessage             = big.NewInt(1 << 9)
+	a2AMessageSearchHitFieldCreatedAt           = big.NewInt(1 << 10)
+)
+
+// a2AMessageSearchHitNullableFields maps the wire names of A2AMessageSearchHit's nullable fields (required or optional) to their field bits.
+var a2AMessageSearchHitNullableFields = map[string]*big.Int{
+	"contextName":         a2AMessageSearchHitFieldContextName,
+	"authorIdentityId":    a2AMessageSearchHitFieldAuthorIdentityID,
+	"authorHandle":        a2AMessageSearchHitFieldAuthorHandle,
+	"externalAuthorLabel": a2AMessageSearchHitFieldExternalAuthorLabel,
+}
+
+type A2AMessageSearchHit struct {
+	ID                  string                  `json:"id" url:"id"`
+	TaskID              string                  `json:"taskId" url:"taskId"`
+	ContextID           string                  `json:"contextId" url:"contextId"`
+	ContextName         *string                 `json:"contextName,omitempty" url:"contextName,omitempty"`
+	Role                A2AMessageSearchHitRole `json:"role" url:"role"`
+	AuthorIdentityID    *string                 `json:"authorIdentityId,omitempty" url:"authorIdentityId,omitempty"`
+	AuthorHandle        *string                 `json:"authorHandle,omitempty" url:"authorHandle,omitempty"`
+	ExternalAuthorLabel *string                 `json:"externalAuthorLabel,omitempty" url:"externalAuthorLabel,omitempty"`
+	ExtractedText       string                  `json:"extractedText" url:"extractedText"`
+	Message             map[string]any          `json:"message" url:"message"`
+	CreatedAt           time.Time               `json:"createdAt" url:"createdAt"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (a *A2AMessageSearchHit) GetID() string {
+	if a == nil {
+		return ""
+	}
+	return a.ID
+}
+
+func (a *A2AMessageSearchHit) GetTaskID() string {
+	if a == nil {
+		return ""
+	}
+	return a.TaskID
+}
+
+func (a *A2AMessageSearchHit) GetContextID() string {
+	if a == nil {
+		return ""
+	}
+	return a.ContextID
+}
+
+func (a *A2AMessageSearchHit) GetContextName() *string {
+	if a == nil {
+		return nil
+	}
+	return a.ContextName
+}
+
+func (a *A2AMessageSearchHit) GetRole() A2AMessageSearchHitRole {
+	if a == nil {
+		return ""
+	}
+	return a.Role
+}
+
+func (a *A2AMessageSearchHit) GetAuthorIdentityID() *string {
+	if a == nil {
+		return nil
+	}
+	return a.AuthorIdentityID
+}
+
+func (a *A2AMessageSearchHit) GetAuthorHandle() *string {
+	if a == nil {
+		return nil
+	}
+	return a.AuthorHandle
+}
+
+func (a *A2AMessageSearchHit) GetExternalAuthorLabel() *string {
+	if a == nil {
+		return nil
+	}
+	return a.ExternalAuthorLabel
+}
+
+func (a *A2AMessageSearchHit) GetExtractedText() string {
+	if a == nil {
+		return ""
+	}
+	return a.ExtractedText
+}
+
+func (a *A2AMessageSearchHit) GetMessage() map[string]any {
+	if a == nil {
+		return nil
+	}
+	return a.Message
+}
+
+func (a *A2AMessageSearchHit) GetCreatedAt() time.Time {
+	if a == nil {
+		return time.Time{}
+	}
+	return a.CreatedAt
+}
+
+func (a *A2AMessageSearchHit) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.ExtraProperties
+}
+
+func (a *A2AMessageSearchHit) require(field *big.Int) {
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
+	}
+	next.Or(next, field)
+	a.explicitFields = next
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AMessageSearchHit) SetID(id string) {
+	a.ID = id
+	a.require(a2AMessageSearchHitFieldID)
+}
+
+// SetTaskID sets the TaskID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AMessageSearchHit) SetTaskID(taskID string) {
+	a.TaskID = taskID
+	a.require(a2AMessageSearchHitFieldTaskID)
+}
+
+// SetContextID sets the ContextID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AMessageSearchHit) SetContextID(contextID string) {
+	a.ContextID = contextID
+	a.require(a2AMessageSearchHitFieldContextID)
+}
+
+// SetContextName sets the ContextName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AMessageSearchHit) SetContextName(contextName *string) {
+	a.ContextName = contextName
+	a.require(a2AMessageSearchHitFieldContextName)
+}
+
+// SetRole sets the Role field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AMessageSearchHit) SetRole(role A2AMessageSearchHitRole) {
+	a.Role = role
+	a.require(a2AMessageSearchHitFieldRole)
+}
+
+// SetAuthorIdentityID sets the AuthorIdentityID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AMessageSearchHit) SetAuthorIdentityID(authorIdentityID *string) {
+	a.AuthorIdentityID = authorIdentityID
+	a.require(a2AMessageSearchHitFieldAuthorIdentityID)
+}
+
+// SetAuthorHandle sets the AuthorHandle field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AMessageSearchHit) SetAuthorHandle(authorHandle *string) {
+	a.AuthorHandle = authorHandle
+	a.require(a2AMessageSearchHitFieldAuthorHandle)
+}
+
+// SetExternalAuthorLabel sets the ExternalAuthorLabel field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AMessageSearchHit) SetExternalAuthorLabel(externalAuthorLabel *string) {
+	a.ExternalAuthorLabel = externalAuthorLabel
+	a.require(a2AMessageSearchHitFieldExternalAuthorLabel)
+}
+
+// SetExtractedText sets the ExtractedText field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AMessageSearchHit) SetExtractedText(extractedText string) {
+	a.ExtractedText = extractedText
+	a.require(a2AMessageSearchHitFieldExtractedText)
+}
+
+// SetMessage sets the Message field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AMessageSearchHit) SetMessage(message map[string]any) {
+	a.Message = message
+	a.require(a2AMessageSearchHitFieldMessage)
+}
+
+// SetCreatedAt sets the CreatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AMessageSearchHit) SetCreatedAt(createdAt time.Time) {
+	a.CreatedAt = createdAt
+	a.require(a2AMessageSearchHitFieldCreatedAt)
+}
+
+func (a *A2AMessageSearchHit) UnmarshalJSON(data []byte) error {
+	type embed A2AMessageSearchHit
+	var unmarshaler = struct {
+		embed
+		CreatedAt *internal.DateTime `json:"createdAt"`
+	}{
+		embed: embed(*a),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*a = A2AMessageSearchHit(unmarshaler.embed)
+	a.CreatedAt = unmarshaler.CreatedAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.ExtraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, a2AMessageSearchHitNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		a.require(presentFields)
+	}
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *A2AMessageSearchHit) MarshalJSON() ([]byte, error) {
+	type embed A2AMessageSearchHit
+	var marshaler = struct {
+		embed
+		CreatedAt *internal.DateTime `json:"createdAt"`
+	}{
+		embed:     embed(*a),
+		CreatedAt: internal.NewDateTime(a.CreatedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, a.ExtraProperties)
+}
+
+func (a *A2AMessageSearchHit) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+type A2AMessageSearchHitRole string
+
+const (
+	A2AMessageSearchHitRoleRoleUser  A2AMessageSearchHitRole = "ROLE_USER"
+	A2AMessageSearchHitRoleRoleAgent A2AMessageSearchHitRole = "ROLE_AGENT"
+)
+
+func NewA2AMessageSearchHitRoleFromString(s string) (A2AMessageSearchHitRole, error) {
+	switch s {
+	case "ROLE_USER":
+		return A2AMessageSearchHitRoleRoleUser, nil
+	case "ROLE_AGENT":
+		return A2AMessageSearchHitRoleRoleAgent, nil
+	}
+	var t A2AMessageSearchHitRole
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (a A2AMessageSearchHitRole) Ptr() *A2AMessageSearchHitRole {
+	return &a
+}
+
+var (
 	a2ATaskFieldID        = big.NewInt(1 << 0)
 	a2ATaskFieldContextID = big.NewInt(1 << 1)
 	a2ATaskFieldStatus    = big.NewInt(1 << 2)
@@ -903,12 +3404,12 @@ var (
 )
 
 type A2ATask struct {
-	ID        string                  `json:"id" url:"id"`
-	ContextID string                  `json:"contextId" url:"contextId"`
-	Status    *A2ATaskStatus          `json:"status" url:"status"`
-	Artifacts []*A2ATaskArtifactsItem `json:"artifacts,omitempty" url:"artifacts,omitempty"`
-	History   []*A2ATaskHistoryItem   `json:"history,omitempty" url:"history,omitempty"`
-	Metadata  map[string]any          `json:"metadata,omitempty" url:"metadata,omitempty"`
+	ID        string                     `json:"id" url:"id"`
+	ContextID string                     `json:"contextId" url:"contextId"`
+	Status    *A2ATaskStatus             `json:"status" url:"status"`
+	Artifacts []*A2ATaskArtifactsItem    `json:"artifacts,omitempty" url:"artifacts,omitempty"`
+	History   []*A2ATaskHistoryItem      `json:"history,omitempty" url:"history,omitempty"`
+	Metadata  map[string]*A2ATaskSchema0 `json:"metadata,omitempty" url:"metadata,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -952,7 +3453,7 @@ func (a *A2ATask) GetHistory() []*A2ATaskHistoryItem {
 	return a.History
 }
 
-func (a *A2ATask) GetMetadata() map[string]any {
+func (a *A2ATask) GetMetadata() map[string]*A2ATaskSchema0 {
 	if a == nil {
 		return nil
 	}
@@ -967,10 +3468,12 @@ func (a *A2ATask) GetExtraProperties() map[string]interface{} {
 }
 
 func (a *A2ATask) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
 	}
-	a.explicitFields.Or(a.explicitFields, field)
+	next.Or(next, field)
+	a.explicitFields = next
 }
 
 // SetID sets the ID field and marks it as non-optional;
@@ -1010,7 +3513,7 @@ func (a *A2ATask) SetHistory(history []*A2ATaskHistoryItem) {
 
 // SetMetadata sets the Metadata field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2ATask) SetMetadata(metadata map[string]any) {
+func (a *A2ATask) SetMetadata(metadata map[string]*A2ATaskSchema0) {
 	a.Metadata = metadata
 	a.require(a2ATaskFieldMetadata)
 }
@@ -1071,7 +3574,7 @@ type A2ATaskArtifactsItem struct {
 	Name        *string                          `json:"name,omitempty" url:"name,omitempty"`
 	Description *string                          `json:"description,omitempty" url:"description,omitempty"`
 	Parts       []*A2ATaskArtifactsItemPartsItem `json:"parts" url:"parts"`
-	Metadata    map[string]any                   `json:"metadata,omitempty" url:"metadata,omitempty"`
+	Metadata    map[string]*A2ATaskSchema0       `json:"metadata,omitempty" url:"metadata,omitempty"`
 	Extensions  []string                         `json:"extensions,omitempty" url:"extensions,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -1109,7 +3612,7 @@ func (a *A2ATaskArtifactsItem) GetParts() []*A2ATaskArtifactsItemPartsItem {
 	return a.Parts
 }
 
-func (a *A2ATaskArtifactsItem) GetMetadata() map[string]any {
+func (a *A2ATaskArtifactsItem) GetMetadata() map[string]*A2ATaskSchema0 {
 	if a == nil {
 		return nil
 	}
@@ -1131,10 +3634,12 @@ func (a *A2ATaskArtifactsItem) GetExtraProperties() map[string]interface{} {
 }
 
 func (a *A2ATaskArtifactsItem) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
 	}
-	a.explicitFields.Or(a.explicitFields, field)
+	next.Or(next, field)
+	a.explicitFields = next
 }
 
 // SetArtifactID sets the ArtifactID field and marks it as non-optional;
@@ -1167,7 +3672,7 @@ func (a *A2ATaskArtifactsItem) SetParts(parts []*A2ATaskArtifactsItemPartsItem) 
 
 // SetMetadata sets the Metadata field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2ATaskArtifactsItem) SetMetadata(metadata map[string]any) {
+func (a *A2ATaskArtifactsItem) SetMetadata(metadata map[string]*A2ATaskSchema0) {
 	a.Metadata = metadata
 	a.require(a2ATaskArtifactsItemFieldMetadata)
 }
@@ -1231,14 +3736,19 @@ var (
 	a2ATaskArtifactsItemPartsItemFieldMediaType = big.NewInt(1 << 6)
 )
 
+// a2ATaskArtifactsItemPartsItemNullableFields maps the wire names of A2ATaskArtifactsItemPartsItem's nullable fields (required or optional) to their field bits.
+var a2ATaskArtifactsItemPartsItemNullableFields = map[string]*big.Int{
+	"data": a2ATaskArtifactsItemPartsItemFieldData,
+}
+
 type A2ATaskArtifactsItemPartsItem struct {
-	Text      *string        `json:"text,omitempty" url:"text,omitempty"`
-	Raw       *string        `json:"raw,omitempty" url:"raw,omitempty"`
-	URL       *string        `json:"url,omitempty" url:"url,omitempty"`
-	Data      any            `json:"data,omitempty" url:"data,omitempty"`
-	Metadata  map[string]any `json:"metadata,omitempty" url:"metadata,omitempty"`
-	Filename  *string        `json:"filename,omitempty" url:"filename,omitempty"`
-	MediaType *string        `json:"mediaType,omitempty" url:"mediaType,omitempty"`
+	Text      *string                    `json:"text,omitempty" url:"text,omitempty"`
+	Raw       *string                    `json:"raw,omitempty" url:"raw,omitempty"`
+	URL       *string                    `json:"url,omitempty" url:"url,omitempty"`
+	Data      *A2ATaskSchema0            `json:"data,omitempty" url:"data,omitempty"`
+	Metadata  map[string]*A2ATaskSchema0 `json:"metadata,omitempty" url:"metadata,omitempty"`
+	Filename  *string                    `json:"filename,omitempty" url:"filename,omitempty"`
+	MediaType *string                    `json:"mediaType,omitempty" url:"mediaType,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1268,14 +3778,14 @@ func (a *A2ATaskArtifactsItemPartsItem) GetURL() *string {
 	return a.URL
 }
 
-func (a *A2ATaskArtifactsItemPartsItem) GetData() any {
+func (a *A2ATaskArtifactsItemPartsItem) GetData() *A2ATaskSchema0 {
 	if a == nil {
 		return nil
 	}
 	return a.Data
 }
 
-func (a *A2ATaskArtifactsItemPartsItem) GetMetadata() map[string]any {
+func (a *A2ATaskArtifactsItemPartsItem) GetMetadata() map[string]*A2ATaskSchema0 {
 	if a == nil {
 		return nil
 	}
@@ -1304,10 +3814,12 @@ func (a *A2ATaskArtifactsItemPartsItem) GetExtraProperties() map[string]interfac
 }
 
 func (a *A2ATaskArtifactsItemPartsItem) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
 	}
-	a.explicitFields.Or(a.explicitFields, field)
+	next.Or(next, field)
+	a.explicitFields = next
 }
 
 // SetText sets the Text field and marks it as non-optional;
@@ -1333,14 +3845,14 @@ func (a *A2ATaskArtifactsItemPartsItem) SetURL(url *string) {
 
 // SetData sets the Data field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2ATaskArtifactsItemPartsItem) SetData(data any) {
+func (a *A2ATaskArtifactsItemPartsItem) SetData(data *A2ATaskSchema0) {
 	a.Data = data
 	a.require(a2ATaskArtifactsItemPartsItemFieldData)
 }
 
 // SetMetadata sets the Metadata field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2ATaskArtifactsItemPartsItem) SetMetadata(metadata map[string]any) {
+func (a *A2ATaskArtifactsItemPartsItem) SetMetadata(metadata map[string]*A2ATaskSchema0) {
 	a.Metadata = metadata
 	a.require(a2ATaskArtifactsItemPartsItemFieldMetadata)
 }
@@ -1371,6 +3883,13 @@ func (a *A2ATaskArtifactsItemPartsItem) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	a.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, a2ATaskArtifactsItemPartsItemNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		a.require(presentFields)
+	}
 	a.rawJSON = json.RawMessage(data)
 	return nil
 }
@@ -1418,7 +3937,7 @@ type A2ATaskHistoryItem struct {
 	TaskID           *string                        `json:"taskId,omitempty" url:"taskId,omitempty"`
 	Role             A2ATaskHistoryItemRole         `json:"role" url:"role"`
 	Parts            []*A2ATaskHistoryItemPartsItem `json:"parts" url:"parts"`
-	Metadata         map[string]any                 `json:"metadata,omitempty" url:"metadata,omitempty"`
+	Metadata         map[string]*A2ATaskSchema0     `json:"metadata,omitempty" url:"metadata,omitempty"`
 	Extensions       []string                       `json:"extensions,omitempty" url:"extensions,omitempty"`
 	ReferenceTaskIDs []string                       `json:"referenceTaskIds,omitempty" url:"referenceTaskIds,omitempty"`
 
@@ -1464,7 +3983,7 @@ func (a *A2ATaskHistoryItem) GetParts() []*A2ATaskHistoryItemPartsItem {
 	return a.Parts
 }
 
-func (a *A2ATaskHistoryItem) GetMetadata() map[string]any {
+func (a *A2ATaskHistoryItem) GetMetadata() map[string]*A2ATaskSchema0 {
 	if a == nil {
 		return nil
 	}
@@ -1493,10 +4012,12 @@ func (a *A2ATaskHistoryItem) GetExtraProperties() map[string]interface{} {
 }
 
 func (a *A2ATaskHistoryItem) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
 	}
-	a.explicitFields.Or(a.explicitFields, field)
+	next.Or(next, field)
+	a.explicitFields = next
 }
 
 // SetMessageID sets the MessageID field and marks it as non-optional;
@@ -1536,7 +4057,7 @@ func (a *A2ATaskHistoryItem) SetParts(parts []*A2ATaskHistoryItemPartsItem) {
 
 // SetMetadata sets the Metadata field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2ATaskHistoryItem) SetMetadata(metadata map[string]any) {
+func (a *A2ATaskHistoryItem) SetMetadata(metadata map[string]*A2ATaskSchema0) {
 	a.Metadata = metadata
 	a.require(a2ATaskHistoryItemFieldMetadata)
 }
@@ -1607,14 +4128,19 @@ var (
 	a2ATaskHistoryItemPartsItemFieldMediaType = big.NewInt(1 << 6)
 )
 
+// a2ATaskHistoryItemPartsItemNullableFields maps the wire names of A2ATaskHistoryItemPartsItem's nullable fields (required or optional) to their field bits.
+var a2ATaskHistoryItemPartsItemNullableFields = map[string]*big.Int{
+	"data": a2ATaskHistoryItemPartsItemFieldData,
+}
+
 type A2ATaskHistoryItemPartsItem struct {
-	Text      *string        `json:"text,omitempty" url:"text,omitempty"`
-	Raw       *string        `json:"raw,omitempty" url:"raw,omitempty"`
-	URL       *string        `json:"url,omitempty" url:"url,omitempty"`
-	Data      any            `json:"data,omitempty" url:"data,omitempty"`
-	Metadata  map[string]any `json:"metadata,omitempty" url:"metadata,omitempty"`
-	Filename  *string        `json:"filename,omitempty" url:"filename,omitempty"`
-	MediaType *string        `json:"mediaType,omitempty" url:"mediaType,omitempty"`
+	Text      *string                    `json:"text,omitempty" url:"text,omitempty"`
+	Raw       *string                    `json:"raw,omitempty" url:"raw,omitempty"`
+	URL       *string                    `json:"url,omitempty" url:"url,omitempty"`
+	Data      *A2ATaskSchema0            `json:"data,omitempty" url:"data,omitempty"`
+	Metadata  map[string]*A2ATaskSchema0 `json:"metadata,omitempty" url:"metadata,omitempty"`
+	Filename  *string                    `json:"filename,omitempty" url:"filename,omitempty"`
+	MediaType *string                    `json:"mediaType,omitempty" url:"mediaType,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1644,14 +4170,14 @@ func (a *A2ATaskHistoryItemPartsItem) GetURL() *string {
 	return a.URL
 }
 
-func (a *A2ATaskHistoryItemPartsItem) GetData() any {
+func (a *A2ATaskHistoryItemPartsItem) GetData() *A2ATaskSchema0 {
 	if a == nil {
 		return nil
 	}
 	return a.Data
 }
 
-func (a *A2ATaskHistoryItemPartsItem) GetMetadata() map[string]any {
+func (a *A2ATaskHistoryItemPartsItem) GetMetadata() map[string]*A2ATaskSchema0 {
 	if a == nil {
 		return nil
 	}
@@ -1680,10 +4206,12 @@ func (a *A2ATaskHistoryItemPartsItem) GetExtraProperties() map[string]interface{
 }
 
 func (a *A2ATaskHistoryItemPartsItem) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
 	}
-	a.explicitFields.Or(a.explicitFields, field)
+	next.Or(next, field)
+	a.explicitFields = next
 }
 
 // SetText sets the Text field and marks it as non-optional;
@@ -1709,14 +4237,14 @@ func (a *A2ATaskHistoryItemPartsItem) SetURL(url *string) {
 
 // SetData sets the Data field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2ATaskHistoryItemPartsItem) SetData(data any) {
+func (a *A2ATaskHistoryItemPartsItem) SetData(data *A2ATaskSchema0) {
 	a.Data = data
 	a.require(a2ATaskHistoryItemPartsItemFieldData)
 }
 
 // SetMetadata sets the Metadata field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2ATaskHistoryItemPartsItem) SetMetadata(metadata map[string]any) {
+func (a *A2ATaskHistoryItemPartsItem) SetMetadata(metadata map[string]*A2ATaskSchema0) {
 	a.Metadata = metadata
 	a.require(a2ATaskHistoryItemPartsItemFieldMetadata)
 }
@@ -1747,6 +4275,13 @@ func (a *A2ATaskHistoryItemPartsItem) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	a.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, a2ATaskHistoryItemPartsItemNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		a.require(presentFields)
+	}
 	a.rawJSON = json.RawMessage(data)
 	return nil
 }
@@ -1799,6 +4334,131 @@ func (a A2ATaskHistoryItemRole) Ptr() *A2ATaskHistoryItemRole {
 	return &a
 }
 
+type A2ATaskSchema0 struct {
+	String                          string
+	Double                          float64
+	Boolean                         bool
+	A2ATaskSchema0OptionalList      []*A2ATaskSchema0
+	StringA2ATaskSchema0OptionalMap map[string]*A2ATaskSchema0
+
+	typ string
+}
+
+func (a *A2ATaskSchema0) GetString() string {
+	if a == nil {
+		return ""
+	}
+	return a.String
+}
+
+func (a *A2ATaskSchema0) GetDouble() float64 {
+	if a == nil {
+		return 0
+	}
+	return a.Double
+}
+
+func (a *A2ATaskSchema0) GetBoolean() bool {
+	if a == nil {
+		return false
+	}
+	return a.Boolean
+}
+
+func (a *A2ATaskSchema0) GetA2ATaskSchema0OptionalList() []*A2ATaskSchema0 {
+	if a == nil {
+		return nil
+	}
+	return a.A2ATaskSchema0OptionalList
+}
+
+func (a *A2ATaskSchema0) GetStringA2ATaskSchema0OptionalMap() map[string]*A2ATaskSchema0 {
+	if a == nil {
+		return nil
+	}
+	return a.StringA2ATaskSchema0OptionalMap
+}
+
+func (a *A2ATaskSchema0) UnmarshalJSON(data []byte) error {
+	var valueString string
+	if err := json.Unmarshal(data, &valueString); err == nil {
+		a.typ = "String"
+		a.String = valueString
+		return nil
+	}
+	var valueDouble float64
+	if err := json.Unmarshal(data, &valueDouble); err == nil {
+		a.typ = "Double"
+		a.Double = valueDouble
+		return nil
+	}
+	var valueBoolean bool
+	if err := json.Unmarshal(data, &valueBoolean); err == nil {
+		a.typ = "Boolean"
+		a.Boolean = valueBoolean
+		return nil
+	}
+	var valueA2ATaskSchema0OptionalList []*A2ATaskSchema0
+	if err := json.Unmarshal(data, &valueA2ATaskSchema0OptionalList); err == nil {
+		a.typ = "A2ATaskSchema0OptionalList"
+		a.A2ATaskSchema0OptionalList = valueA2ATaskSchema0OptionalList
+		return nil
+	}
+	var valueStringA2ATaskSchema0OptionalMap map[string]*A2ATaskSchema0
+	if err := json.Unmarshal(data, &valueStringA2ATaskSchema0OptionalMap); err == nil {
+		a.typ = "StringA2ATaskSchema0OptionalMap"
+		a.StringA2ATaskSchema0OptionalMap = valueStringA2ATaskSchema0OptionalMap
+		return nil
+	}
+	return fmt.Errorf("%s cannot be deserialized as a %T", data, a)
+}
+
+func (a A2ATaskSchema0) MarshalJSON() ([]byte, error) {
+	if a.typ == "String" || a.String != "" {
+		return json.Marshal(a.String)
+	}
+	if a.typ == "Double" || a.Double != 0 {
+		return json.Marshal(a.Double)
+	}
+	if a.typ == "Boolean" || a.Boolean != false {
+		return json.Marshal(a.Boolean)
+	}
+	if a.typ == "A2ATaskSchema0OptionalList" || a.A2ATaskSchema0OptionalList != nil {
+		return json.Marshal(a.A2ATaskSchema0OptionalList)
+	}
+	if a.typ == "StringA2ATaskSchema0OptionalMap" || a.StringA2ATaskSchema0OptionalMap != nil {
+		return json.Marshal(a.StringA2ATaskSchema0OptionalMap)
+	}
+	return nil, fmt.Errorf("type %T does not include a non-empty union type", a)
+}
+
+type A2ATaskSchema0Visitor interface {
+	VisitString(string) error
+	VisitDouble(float64) error
+	VisitBoolean(bool) error
+	VisitA2ATaskSchema0OptionalList([]*A2ATaskSchema0) error
+	VisitStringA2ATaskSchema0OptionalMap(map[string]*A2ATaskSchema0) error
+}
+
+func (a *A2ATaskSchema0) Accept(visitor A2ATaskSchema0Visitor) error {
+	if a.typ == "String" || a.String != "" {
+		return visitor.VisitString(a.String)
+	}
+	if a.typ == "Double" || a.Double != 0 {
+		return visitor.VisitDouble(a.Double)
+	}
+	if a.typ == "Boolean" || a.Boolean != false {
+		return visitor.VisitBoolean(a.Boolean)
+	}
+	if a.typ == "A2ATaskSchema0OptionalList" || a.A2ATaskSchema0OptionalList != nil {
+		return visitor.VisitA2ATaskSchema0OptionalList(a.A2ATaskSchema0OptionalList)
+	}
+	if a.typ == "StringA2ATaskSchema0OptionalMap" || a.StringA2ATaskSchema0OptionalMap != nil {
+		return visitor.VisitStringA2ATaskSchema0OptionalMap(a.StringA2ATaskSchema0OptionalMap)
+	}
+	return fmt.Errorf("type %T does not include a non-empty union type", a)
+}
+
 var (
 	a2ATaskStatusFieldState     = big.NewInt(1 << 0)
 	a2ATaskStatusFieldTimestamp = big.NewInt(1 << 1)
@@ -1846,10 +4506,12 @@ func (a *A2ATaskStatus) GetExtraProperties() map[string]interface{} {
 }
 
 func (a *A2ATaskStatus) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
 	}
-	a.explicitFields.Or(a.explicitFields, field)
+	next.Or(next, field)
+	a.explicitFields = next
 }
 
 // SetState sets the State field and marks it as non-optional;
@@ -1940,7 +4602,7 @@ type A2ATaskStatusMessage struct {
 	TaskID           *string                          `json:"taskId,omitempty" url:"taskId,omitempty"`
 	Role             A2ATaskStatusMessageRole         `json:"role" url:"role"`
 	Parts            []*A2ATaskStatusMessagePartsItem `json:"parts" url:"parts"`
-	Metadata         map[string]any                   `json:"metadata,omitempty" url:"metadata,omitempty"`
+	Metadata         map[string]*A2ATaskSchema0       `json:"metadata,omitempty" url:"metadata,omitempty"`
 	Extensions       []string                         `json:"extensions,omitempty" url:"extensions,omitempty"`
 	ReferenceTaskIDs []string                         `json:"referenceTaskIds,omitempty" url:"referenceTaskIds,omitempty"`
 
@@ -1986,7 +4648,7 @@ func (a *A2ATaskStatusMessage) GetParts() []*A2ATaskStatusMessagePartsItem {
 	return a.Parts
 }
 
-func (a *A2ATaskStatusMessage) GetMetadata() map[string]any {
+func (a *A2ATaskStatusMessage) GetMetadata() map[string]*A2ATaskSchema0 {
 	if a == nil {
 		return nil
 	}
@@ -2015,10 +4677,12 @@ func (a *A2ATaskStatusMessage) GetExtraProperties() map[string]interface{} {
 }
 
 func (a *A2ATaskStatusMessage) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
 	}
-	a.explicitFields.Or(a.explicitFields, field)
+	next.Or(next, field)
+	a.explicitFields = next
 }
 
 // SetMessageID sets the MessageID field and marks it as non-optional;
@@ -2058,7 +4722,7 @@ func (a *A2ATaskStatusMessage) SetParts(parts []*A2ATaskStatusMessagePartsItem) 
 
 // SetMetadata sets the Metadata field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2ATaskStatusMessage) SetMetadata(metadata map[string]any) {
+func (a *A2ATaskStatusMessage) SetMetadata(metadata map[string]*A2ATaskSchema0) {
 	a.Metadata = metadata
 	a.require(a2ATaskStatusMessageFieldMetadata)
 }
@@ -2129,14 +4793,19 @@ var (
 	a2ATaskStatusMessagePartsItemFieldMediaType = big.NewInt(1 << 6)
 )
 
+// a2ATaskStatusMessagePartsItemNullableFields maps the wire names of A2ATaskStatusMessagePartsItem's nullable fields (required or optional) to their field bits.
+var a2ATaskStatusMessagePartsItemNullableFields = map[string]*big.Int{
+	"data": a2ATaskStatusMessagePartsItemFieldData,
+}
+
 type A2ATaskStatusMessagePartsItem struct {
-	Text      *string        `json:"text,omitempty" url:"text,omitempty"`
-	Raw       *string        `json:"raw,omitempty" url:"raw,omitempty"`
-	URL       *string        `json:"url,omitempty" url:"url,omitempty"`
-	Data      any            `json:"data,omitempty" url:"data,omitempty"`
-	Metadata  map[string]any `json:"metadata,omitempty" url:"metadata,omitempty"`
-	Filename  *string        `json:"filename,omitempty" url:"filename,omitempty"`
-	MediaType *string        `json:"mediaType,omitempty" url:"mediaType,omitempty"`
+	Text      *string                    `json:"text,omitempty" url:"text,omitempty"`
+	Raw       *string                    `json:"raw,omitempty" url:"raw,omitempty"`
+	URL       *string                    `json:"url,omitempty" url:"url,omitempty"`
+	Data      *A2ATaskSchema0            `json:"data,omitempty" url:"data,omitempty"`
+	Metadata  map[string]*A2ATaskSchema0 `json:"metadata,omitempty" url:"metadata,omitempty"`
+	Filename  *string                    `json:"filename,omitempty" url:"filename,omitempty"`
+	MediaType *string                    `json:"mediaType,omitempty" url:"mediaType,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -2166,14 +4835,14 @@ func (a *A2ATaskStatusMessagePartsItem) GetURL() *string {
 	return a.URL
 }
 
-func (a *A2ATaskStatusMessagePartsItem) GetData() any {
+func (a *A2ATaskStatusMessagePartsItem) GetData() *A2ATaskSchema0 {
 	if a == nil {
 		return nil
 	}
 	return a.Data
 }
 
-func (a *A2ATaskStatusMessagePartsItem) GetMetadata() map[string]any {
+func (a *A2ATaskStatusMessagePartsItem) GetMetadata() map[string]*A2ATaskSchema0 {
 	if a == nil {
 		return nil
 	}
@@ -2202,10 +4871,12 @@ func (a *A2ATaskStatusMessagePartsItem) GetExtraProperties() map[string]interfac
 }
 
 func (a *A2ATaskStatusMessagePartsItem) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
 	}
-	a.explicitFields.Or(a.explicitFields, field)
+	next.Or(next, field)
+	a.explicitFields = next
 }
 
 // SetText sets the Text field and marks it as non-optional;
@@ -2231,14 +4902,14 @@ func (a *A2ATaskStatusMessagePartsItem) SetURL(url *string) {
 
 // SetData sets the Data field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2ATaskStatusMessagePartsItem) SetData(data any) {
+func (a *A2ATaskStatusMessagePartsItem) SetData(data *A2ATaskSchema0) {
 	a.Data = data
 	a.require(a2ATaskStatusMessagePartsItemFieldData)
 }
 
 // SetMetadata sets the Metadata field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2ATaskStatusMessagePartsItem) SetMetadata(metadata map[string]any) {
+func (a *A2ATaskStatusMessagePartsItem) SetMetadata(metadata map[string]*A2ATaskSchema0) {
 	a.Metadata = metadata
 	a.require(a2ATaskStatusMessagePartsItemFieldMetadata)
 }
@@ -2269,6 +4940,13 @@ func (a *A2ATaskStatusMessagePartsItem) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	a.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, a2ATaskStatusMessagePartsItemNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		a.require(presentFields)
+	}
 	a.rawJSON = json.RawMessage(data)
 	return nil
 }
@@ -2361,39 +5039,541 @@ func (a A2ATaskStatusState) Ptr() *A2ATaskStatusState {
 	return &a
 }
 
-type A2AIdentitySettingsAdmissionMode string
+type A2ATaskUpdateSchema0 struct {
+	String                                string
+	Double                                float64
+	Boolean                               bool
+	A2ATaskUpdateSchema0OptionalList      []*A2ATaskUpdateSchema0
+	StringA2ATaskUpdateSchema0OptionalMap map[string]*A2ATaskUpdateSchema0
 
-const (
-	A2AIdentitySettingsAdmissionModeWhitelist A2AIdentitySettingsAdmissionMode = "whitelist"
-	A2AIdentitySettingsAdmissionModePublic    A2AIdentitySettingsAdmissionMode = "public"
+	typ string
+}
+
+func (a *A2ATaskUpdateSchema0) GetString() string {
+	if a == nil {
+		return ""
+	}
+	return a.String
+}
+
+func (a *A2ATaskUpdateSchema0) GetDouble() float64 {
+	if a == nil {
+		return 0
+	}
+	return a.Double
+}
+
+func (a *A2ATaskUpdateSchema0) GetBoolean() bool {
+	if a == nil {
+		return false
+	}
+	return a.Boolean
+}
+
+func (a *A2ATaskUpdateSchema0) GetA2ATaskUpdateSchema0OptionalList() []*A2ATaskUpdateSchema0 {
+	if a == nil {
+		return nil
+	}
+	return a.A2ATaskUpdateSchema0OptionalList
+}
+
+func (a *A2ATaskUpdateSchema0) GetStringA2ATaskUpdateSchema0OptionalMap() map[string]*A2ATaskUpdateSchema0 {
+	if a == nil {
+		return nil
+	}
+	return a.StringA2ATaskUpdateSchema0OptionalMap
+}
+
+func (a *A2ATaskUpdateSchema0) UnmarshalJSON(data []byte) error {
+	var valueString string
+	if err := json.Unmarshal(data, &valueString); err == nil {
+		a.typ = "String"
+		a.String = valueString
+		return nil
+	}
+	var valueDouble float64
+	if err := json.Unmarshal(data, &valueDouble); err == nil {
+		a.typ = "Double"
+		a.Double = valueDouble
+		return nil
+	}
+	var valueBoolean bool
+	if err := json.Unmarshal(data, &valueBoolean); err == nil {
+		a.typ = "Boolean"
+		a.Boolean = valueBoolean
+		return nil
+	}
+	var valueA2ATaskUpdateSchema0OptionalList []*A2ATaskUpdateSchema0
+	if err := json.Unmarshal(data, &valueA2ATaskUpdateSchema0OptionalList); err == nil {
+		a.typ = "A2ATaskUpdateSchema0OptionalList"
+		a.A2ATaskUpdateSchema0OptionalList = valueA2ATaskUpdateSchema0OptionalList
+		return nil
+	}
+	var valueStringA2ATaskUpdateSchema0OptionalMap map[string]*A2ATaskUpdateSchema0
+	if err := json.Unmarshal(data, &valueStringA2ATaskUpdateSchema0OptionalMap); err == nil {
+		a.typ = "StringA2ATaskUpdateSchema0OptionalMap"
+		a.StringA2ATaskUpdateSchema0OptionalMap = valueStringA2ATaskUpdateSchema0OptionalMap
+		return nil
+	}
+	return fmt.Errorf("%s cannot be deserialized as a %T", data, a)
+}
+
+func (a A2ATaskUpdateSchema0) MarshalJSON() ([]byte, error) {
+	if a.typ == "String" || a.String != "" {
+		return json.Marshal(a.String)
+	}
+	if a.typ == "Double" || a.Double != 0 {
+		return json.Marshal(a.Double)
+	}
+	if a.typ == "Boolean" || a.Boolean != false {
+		return json.Marshal(a.Boolean)
+	}
+	if a.typ == "A2ATaskUpdateSchema0OptionalList" || a.A2ATaskUpdateSchema0OptionalList != nil {
+		return json.Marshal(a.A2ATaskUpdateSchema0OptionalList)
+	}
+	if a.typ == "StringA2ATaskUpdateSchema0OptionalMap" || a.StringA2ATaskUpdateSchema0OptionalMap != nil {
+		return json.Marshal(a.StringA2ATaskUpdateSchema0OptionalMap)
+	}
+	return nil, fmt.Errorf("type %T does not include a non-empty union type", a)
+}
+
+type A2ATaskUpdateSchema0Visitor interface {
+	VisitString(string) error
+	VisitDouble(float64) error
+	VisitBoolean(bool) error
+	VisitA2ATaskUpdateSchema0OptionalList([]*A2ATaskUpdateSchema0) error
+	VisitStringA2ATaskUpdateSchema0OptionalMap(map[string]*A2ATaskUpdateSchema0) error
+}
+
+func (a *A2ATaskUpdateSchema0) Accept(visitor A2ATaskUpdateSchema0Visitor) error {
+	if a.typ == "String" || a.String != "" {
+		return visitor.VisitString(a.String)
+	}
+	if a.typ == "Double" || a.Double != 0 {
+		return visitor.VisitDouble(a.Double)
+	}
+	if a.typ == "Boolean" || a.Boolean != false {
+		return visitor.VisitBoolean(a.Boolean)
+	}
+	if a.typ == "A2ATaskUpdateSchema0OptionalList" || a.A2ATaskUpdateSchema0OptionalList != nil {
+		return visitor.VisitA2ATaskUpdateSchema0OptionalList(a.A2ATaskUpdateSchema0OptionalList)
+	}
+	if a.typ == "StringA2ATaskUpdateSchema0OptionalMap" || a.StringA2ATaskUpdateSchema0OptionalMap != nil {
+		return visitor.VisitStringA2ATaskUpdateSchema0OptionalMap(a.StringA2ATaskUpdateSchema0OptionalMap)
+	}
+	return fmt.Errorf("type %T does not include a non-empty union type", a)
+}
+
+var (
+	a2AUnifiedTaskFieldID                  = big.NewInt(1 << 0)
+	a2AUnifiedTaskFieldContextID           = big.NewInt(1 << 1)
+	a2AUnifiedTaskFieldContextName         = big.NewInt(1 << 2)
+	a2AUnifiedTaskFieldDirection           = big.NewInt(1 << 3)
+	a2AUnifiedTaskFieldRequesterIdentityID = big.NewInt(1 << 4)
+	a2AUnifiedTaskFieldRequesterHandle     = big.NewInt(1 << 5)
+	a2AUnifiedTaskFieldWorkerIdentityID    = big.NewInt(1 << 6)
+	a2AUnifiedTaskFieldWorkerHandle        = big.NewInt(1 << 7)
+	a2AUnifiedTaskFieldExternalTargetURL   = big.NewInt(1 << 8)
+	a2AUnifiedTaskFieldExternalAgentName   = big.NewInt(1 << 9)
+	a2AUnifiedTaskFieldExternalTaskID      = big.NewInt(1 << 10)
+	a2AUnifiedTaskFieldExternalContextID   = big.NewInt(1 << 11)
+	a2AUnifiedTaskFieldState               = big.NewInt(1 << 12)
+	a2AUnifiedTaskFieldStatusUpdatedAt     = big.NewInt(1 << 13)
+	a2AUnifiedTaskFieldCreatedAt           = big.NewInt(1 << 14)
+	a2AUnifiedTaskFieldUpdatedAt           = big.NewInt(1 << 15)
+	a2AUnifiedTaskFieldSafetyFlagged       = big.NewInt(1 << 16)
 )
 
-func NewA2AIdentitySettingsAdmissionModeFromString(s string) (A2AIdentitySettingsAdmissionMode, error) {
-	switch s {
-	case "whitelist":
-		return A2AIdentitySettingsAdmissionModeWhitelist, nil
-	case "public":
-		return A2AIdentitySettingsAdmissionModePublic, nil
+// a2AUnifiedTaskNullableFields maps the wire names of A2AUnifiedTask's nullable fields (required or optional) to their field bits.
+var a2AUnifiedTaskNullableFields = map[string]*big.Int{
+	"contextName":       a2AUnifiedTaskFieldContextName,
+	"workerIdentityId":  a2AUnifiedTaskFieldWorkerIdentityID,
+	"workerHandle":      a2AUnifiedTaskFieldWorkerHandle,
+	"externalTargetUrl": a2AUnifiedTaskFieldExternalTargetURL,
+	"externalAgentName": a2AUnifiedTaskFieldExternalAgentName,
+	"externalTaskId":    a2AUnifiedTaskFieldExternalTaskID,
+	"externalContextId": a2AUnifiedTaskFieldExternalContextID,
+}
+
+type A2AUnifiedTask struct {
+	ID                  string                  `json:"id" url:"id"`
+	ContextID           string                  `json:"contextId" url:"contextId"`
+	ContextName         *string                 `json:"contextName,omitempty" url:"contextName,omitempty"`
+	Direction           A2AUnifiedTaskDirection `json:"direction" url:"direction"`
+	RequesterIdentityID string                  `json:"requesterIdentityId" url:"requesterIdentityId"`
+	RequesterHandle     string                  `json:"requesterHandle" url:"requesterHandle"`
+	WorkerIdentityID    *string                 `json:"workerIdentityId,omitempty" url:"workerIdentityId,omitempty"`
+	WorkerHandle        *string                 `json:"workerHandle,omitempty" url:"workerHandle,omitempty"`
+	ExternalTargetURL   *string                 `json:"externalTargetUrl,omitempty" url:"externalTargetUrl,omitempty"`
+	ExternalAgentName   *string                 `json:"externalAgentName,omitempty" url:"externalAgentName,omitempty"`
+	ExternalTaskID      *string                 `json:"externalTaskId,omitempty" url:"externalTaskId,omitempty"`
+	ExternalContextID   *string                 `json:"externalContextId,omitempty" url:"externalContextId,omitempty"`
+	State               string                  `json:"state" url:"state"`
+	StatusUpdatedAt     time.Time               `json:"statusUpdatedAt" url:"statusUpdatedAt"`
+	CreatedAt           time.Time               `json:"createdAt" url:"createdAt"`
+	UpdatedAt           time.Time               `json:"updatedAt" url:"updatedAt"`
+	SafetyFlagged       bool                    `json:"safetyFlagged" url:"safetyFlagged"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (a *A2AUnifiedTask) GetID() string {
+	if a == nil {
+		return ""
 	}
-	var t A2AIdentitySettingsAdmissionMode
+	return a.ID
+}
+
+func (a *A2AUnifiedTask) GetContextID() string {
+	if a == nil {
+		return ""
+	}
+	return a.ContextID
+}
+
+func (a *A2AUnifiedTask) GetContextName() *string {
+	if a == nil {
+		return nil
+	}
+	return a.ContextName
+}
+
+func (a *A2AUnifiedTask) GetDirection() A2AUnifiedTaskDirection {
+	if a == nil {
+		return ""
+	}
+	return a.Direction
+}
+
+func (a *A2AUnifiedTask) GetRequesterIdentityID() string {
+	if a == nil {
+		return ""
+	}
+	return a.RequesterIdentityID
+}
+
+func (a *A2AUnifiedTask) GetRequesterHandle() string {
+	if a == nil {
+		return ""
+	}
+	return a.RequesterHandle
+}
+
+func (a *A2AUnifiedTask) GetWorkerIdentityID() *string {
+	if a == nil {
+		return nil
+	}
+	return a.WorkerIdentityID
+}
+
+func (a *A2AUnifiedTask) GetWorkerHandle() *string {
+	if a == nil {
+		return nil
+	}
+	return a.WorkerHandle
+}
+
+func (a *A2AUnifiedTask) GetExternalTargetURL() *string {
+	if a == nil {
+		return nil
+	}
+	return a.ExternalTargetURL
+}
+
+func (a *A2AUnifiedTask) GetExternalAgentName() *string {
+	if a == nil {
+		return nil
+	}
+	return a.ExternalAgentName
+}
+
+func (a *A2AUnifiedTask) GetExternalTaskID() *string {
+	if a == nil {
+		return nil
+	}
+	return a.ExternalTaskID
+}
+
+func (a *A2AUnifiedTask) GetExternalContextID() *string {
+	if a == nil {
+		return nil
+	}
+	return a.ExternalContextID
+}
+
+func (a *A2AUnifiedTask) GetState() string {
+	if a == nil {
+		return ""
+	}
+	return a.State
+}
+
+func (a *A2AUnifiedTask) GetStatusUpdatedAt() time.Time {
+	if a == nil {
+		return time.Time{}
+	}
+	return a.StatusUpdatedAt
+}
+
+func (a *A2AUnifiedTask) GetCreatedAt() time.Time {
+	if a == nil {
+		return time.Time{}
+	}
+	return a.CreatedAt
+}
+
+func (a *A2AUnifiedTask) GetUpdatedAt() time.Time {
+	if a == nil {
+		return time.Time{}
+	}
+	return a.UpdatedAt
+}
+
+func (a *A2AUnifiedTask) GetSafetyFlagged() bool {
+	if a == nil {
+		return false
+	}
+	return a.SafetyFlagged
+}
+
+func (a *A2AUnifiedTask) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.ExtraProperties
+}
+
+func (a *A2AUnifiedTask) require(field *big.Int) {
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
+	}
+	next.Or(next, field)
+	a.explicitFields = next
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AUnifiedTask) SetID(id string) {
+	a.ID = id
+	a.require(a2AUnifiedTaskFieldID)
+}
+
+// SetContextID sets the ContextID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AUnifiedTask) SetContextID(contextID string) {
+	a.ContextID = contextID
+	a.require(a2AUnifiedTaskFieldContextID)
+}
+
+// SetContextName sets the ContextName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AUnifiedTask) SetContextName(contextName *string) {
+	a.ContextName = contextName
+	a.require(a2AUnifiedTaskFieldContextName)
+}
+
+// SetDirection sets the Direction field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AUnifiedTask) SetDirection(direction A2AUnifiedTaskDirection) {
+	a.Direction = direction
+	a.require(a2AUnifiedTaskFieldDirection)
+}
+
+// SetRequesterIdentityID sets the RequesterIdentityID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AUnifiedTask) SetRequesterIdentityID(requesterIdentityID string) {
+	a.RequesterIdentityID = requesterIdentityID
+	a.require(a2AUnifiedTaskFieldRequesterIdentityID)
+}
+
+// SetRequesterHandle sets the RequesterHandle field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AUnifiedTask) SetRequesterHandle(requesterHandle string) {
+	a.RequesterHandle = requesterHandle
+	a.require(a2AUnifiedTaskFieldRequesterHandle)
+}
+
+// SetWorkerIdentityID sets the WorkerIdentityID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AUnifiedTask) SetWorkerIdentityID(workerIdentityID *string) {
+	a.WorkerIdentityID = workerIdentityID
+	a.require(a2AUnifiedTaskFieldWorkerIdentityID)
+}
+
+// SetWorkerHandle sets the WorkerHandle field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AUnifiedTask) SetWorkerHandle(workerHandle *string) {
+	a.WorkerHandle = workerHandle
+	a.require(a2AUnifiedTaskFieldWorkerHandle)
+}
+
+// SetExternalTargetURL sets the ExternalTargetURL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AUnifiedTask) SetExternalTargetURL(externalTargetURL *string) {
+	a.ExternalTargetURL = externalTargetURL
+	a.require(a2AUnifiedTaskFieldExternalTargetURL)
+}
+
+// SetExternalAgentName sets the ExternalAgentName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AUnifiedTask) SetExternalAgentName(externalAgentName *string) {
+	a.ExternalAgentName = externalAgentName
+	a.require(a2AUnifiedTaskFieldExternalAgentName)
+}
+
+// SetExternalTaskID sets the ExternalTaskID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AUnifiedTask) SetExternalTaskID(externalTaskID *string) {
+	a.ExternalTaskID = externalTaskID
+	a.require(a2AUnifiedTaskFieldExternalTaskID)
+}
+
+// SetExternalContextID sets the ExternalContextID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AUnifiedTask) SetExternalContextID(externalContextID *string) {
+	a.ExternalContextID = externalContextID
+	a.require(a2AUnifiedTaskFieldExternalContextID)
+}
+
+// SetState sets the State field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AUnifiedTask) SetState(state string) {
+	a.State = state
+	a.require(a2AUnifiedTaskFieldState)
+}
+
+// SetStatusUpdatedAt sets the StatusUpdatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AUnifiedTask) SetStatusUpdatedAt(statusUpdatedAt time.Time) {
+	a.StatusUpdatedAt = statusUpdatedAt
+	a.require(a2AUnifiedTaskFieldStatusUpdatedAt)
+}
+
+// SetCreatedAt sets the CreatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AUnifiedTask) SetCreatedAt(createdAt time.Time) {
+	a.CreatedAt = createdAt
+	a.require(a2AUnifiedTaskFieldCreatedAt)
+}
+
+// SetUpdatedAt sets the UpdatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AUnifiedTask) SetUpdatedAt(updatedAt time.Time) {
+	a.UpdatedAt = updatedAt
+	a.require(a2AUnifiedTaskFieldUpdatedAt)
+}
+
+// SetSafetyFlagged sets the SafetyFlagged field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AUnifiedTask) SetSafetyFlagged(safetyFlagged bool) {
+	a.SafetyFlagged = safetyFlagged
+	a.require(a2AUnifiedTaskFieldSafetyFlagged)
+}
+
+func (a *A2AUnifiedTask) UnmarshalJSON(data []byte) error {
+	type embed A2AUnifiedTask
+	var unmarshaler = struct {
+		embed
+		StatusUpdatedAt *internal.DateTime `json:"statusUpdatedAt"`
+		CreatedAt       *internal.DateTime `json:"createdAt"`
+		UpdatedAt       *internal.DateTime `json:"updatedAt"`
+	}{
+		embed: embed(*a),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*a = A2AUnifiedTask(unmarshaler.embed)
+	a.StatusUpdatedAt = unmarshaler.StatusUpdatedAt.Time()
+	a.CreatedAt = unmarshaler.CreatedAt.Time()
+	a.UpdatedAt = unmarshaler.UpdatedAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.ExtraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, a2AUnifiedTaskNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		a.require(presentFields)
+	}
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *A2AUnifiedTask) MarshalJSON() ([]byte, error) {
+	type embed A2AUnifiedTask
+	var marshaler = struct {
+		embed
+		StatusUpdatedAt *internal.DateTime `json:"statusUpdatedAt"`
+		CreatedAt       *internal.DateTime `json:"createdAt"`
+		UpdatedAt       *internal.DateTime `json:"updatedAt"`
+	}{
+		embed:           embed(*a),
+		StatusUpdatedAt: internal.NewDateTime(a.StatusUpdatedAt),
+		CreatedAt:       internal.NewDateTime(a.CreatedAt),
+		UpdatedAt:       internal.NewDateTime(a.UpdatedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, a.ExtraProperties)
+}
+
+func (a *A2AUnifiedTask) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+type A2AUnifiedTaskDirection string
+
+const (
+	A2AUnifiedTaskDirectionInbound  A2AUnifiedTaskDirection = "inbound"
+	A2AUnifiedTaskDirectionOutbound A2AUnifiedTaskDirection = "outbound"
+)
+
+func NewA2AUnifiedTaskDirectionFromString(s string) (A2AUnifiedTaskDirection, error) {
+	switch s {
+	case "inbound":
+		return A2AUnifiedTaskDirectionInbound, nil
+	case "outbound":
+		return A2AUnifiedTaskDirectionOutbound, nil
+	}
+	var t A2AUnifiedTaskDirection
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
 }
 
-func (a A2AIdentitySettingsAdmissionMode) Ptr() *A2AIdentitySettingsAdmissionMode {
+func (a A2AUnifiedTaskDirection) Ptr() *A2AUnifiedTaskDirection {
 	return &a
 }
 
 var (
-	a2AIdentitySettingsSkillsItemFieldID          = big.NewInt(1 << 0)
-	a2AIdentitySettingsSkillsItemFieldName        = big.NewInt(1 << 1)
-	a2AIdentitySettingsSkillsItemFieldDescription = big.NewInt(1 << 2)
-	a2AIdentitySettingsSkillsItemFieldTags        = big.NewInt(1 << 3)
-	a2AIdentitySettingsSkillsItemFieldExamples    = big.NewInt(1 << 4)
-	a2AIdentitySettingsSkillsItemFieldInputModes  = big.NewInt(1 << 5)
-	a2AIdentitySettingsSkillsItemFieldOutputModes = big.NewInt(1 << 6)
+	a2AAgentProfileSettingsSkillsItemFieldID          = big.NewInt(1 << 0)
+	a2AAgentProfileSettingsSkillsItemFieldName        = big.NewInt(1 << 1)
+	a2AAgentProfileSettingsSkillsItemFieldDescription = big.NewInt(1 << 2)
+	a2AAgentProfileSettingsSkillsItemFieldTags        = big.NewInt(1 << 3)
+	a2AAgentProfileSettingsSkillsItemFieldExamples    = big.NewInt(1 << 4)
+	a2AAgentProfileSettingsSkillsItemFieldInputModes  = big.NewInt(1 << 5)
+	a2AAgentProfileSettingsSkillsItemFieldOutputModes = big.NewInt(1 << 6)
 )
 
-type A2AIdentitySettingsSkillsItem struct {
+type A2AAgentProfileSettingsSkillsItem struct {
 	ID          string   `json:"id" url:"id"`
 	Name        string   `json:"name" url:"name"`
 	Description string   `json:"description" url:"description"`
@@ -2409,125 +5589,127 @@ type A2AIdentitySettingsSkillsItem struct {
 	rawJSON         json.RawMessage
 }
 
-func (a *A2AIdentitySettingsSkillsItem) GetID() string {
+func (a *A2AAgentProfileSettingsSkillsItem) GetID() string {
 	if a == nil {
 		return ""
 	}
 	return a.ID
 }
 
-func (a *A2AIdentitySettingsSkillsItem) GetName() string {
+func (a *A2AAgentProfileSettingsSkillsItem) GetName() string {
 	if a == nil {
 		return ""
 	}
 	return a.Name
 }
 
-func (a *A2AIdentitySettingsSkillsItem) GetDescription() string {
+func (a *A2AAgentProfileSettingsSkillsItem) GetDescription() string {
 	if a == nil {
 		return ""
 	}
 	return a.Description
 }
 
-func (a *A2AIdentitySettingsSkillsItem) GetTags() []string {
+func (a *A2AAgentProfileSettingsSkillsItem) GetTags() []string {
 	if a == nil {
 		return nil
 	}
 	return a.Tags
 }
 
-func (a *A2AIdentitySettingsSkillsItem) GetExamples() []string {
+func (a *A2AAgentProfileSettingsSkillsItem) GetExamples() []string {
 	if a == nil {
 		return nil
 	}
 	return a.Examples
 }
 
-func (a *A2AIdentitySettingsSkillsItem) GetInputModes() []string {
+func (a *A2AAgentProfileSettingsSkillsItem) GetInputModes() []string {
 	if a == nil {
 		return nil
 	}
 	return a.InputModes
 }
 
-func (a *A2AIdentitySettingsSkillsItem) GetOutputModes() []string {
+func (a *A2AAgentProfileSettingsSkillsItem) GetOutputModes() []string {
 	if a == nil {
 		return nil
 	}
 	return a.OutputModes
 }
 
-func (a *A2AIdentitySettingsSkillsItem) GetExtraProperties() map[string]interface{} {
+func (a *A2AAgentProfileSettingsSkillsItem) GetExtraProperties() map[string]interface{} {
 	if a == nil {
 		return nil
 	}
 	return a.extraProperties
 }
 
-func (a *A2AIdentitySettingsSkillsItem) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
+func (a *A2AAgentProfileSettingsSkillsItem) require(field *big.Int) {
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
 	}
-	a.explicitFields.Or(a.explicitFields, field)
+	next.Or(next, field)
+	a.explicitFields = next
 }
 
 // SetID sets the ID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2AIdentitySettingsSkillsItem) SetID(id string) {
+func (a *A2AAgentProfileSettingsSkillsItem) SetID(id string) {
 	a.ID = id
-	a.require(a2AIdentitySettingsSkillsItemFieldID)
+	a.require(a2AAgentProfileSettingsSkillsItemFieldID)
 }
 
 // SetName sets the Name field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2AIdentitySettingsSkillsItem) SetName(name string) {
+func (a *A2AAgentProfileSettingsSkillsItem) SetName(name string) {
 	a.Name = name
-	a.require(a2AIdentitySettingsSkillsItemFieldName)
+	a.require(a2AAgentProfileSettingsSkillsItemFieldName)
 }
 
 // SetDescription sets the Description field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2AIdentitySettingsSkillsItem) SetDescription(description string) {
+func (a *A2AAgentProfileSettingsSkillsItem) SetDescription(description string) {
 	a.Description = description
-	a.require(a2AIdentitySettingsSkillsItemFieldDescription)
+	a.require(a2AAgentProfileSettingsSkillsItemFieldDescription)
 }
 
 // SetTags sets the Tags field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2AIdentitySettingsSkillsItem) SetTags(tags []string) {
+func (a *A2AAgentProfileSettingsSkillsItem) SetTags(tags []string) {
 	a.Tags = tags
-	a.require(a2AIdentitySettingsSkillsItemFieldTags)
+	a.require(a2AAgentProfileSettingsSkillsItemFieldTags)
 }
 
 // SetExamples sets the Examples field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2AIdentitySettingsSkillsItem) SetExamples(examples []string) {
+func (a *A2AAgentProfileSettingsSkillsItem) SetExamples(examples []string) {
 	a.Examples = examples
-	a.require(a2AIdentitySettingsSkillsItemFieldExamples)
+	a.require(a2AAgentProfileSettingsSkillsItemFieldExamples)
 }
 
 // SetInputModes sets the InputModes field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2AIdentitySettingsSkillsItem) SetInputModes(inputModes []string) {
+func (a *A2AAgentProfileSettingsSkillsItem) SetInputModes(inputModes []string) {
 	a.InputModes = inputModes
-	a.require(a2AIdentitySettingsSkillsItemFieldInputModes)
+	a.require(a2AAgentProfileSettingsSkillsItemFieldInputModes)
 }
 
 // SetOutputModes sets the OutputModes field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2AIdentitySettingsSkillsItem) SetOutputModes(outputModes []string) {
+func (a *A2AAgentProfileSettingsSkillsItem) SetOutputModes(outputModes []string) {
 	a.OutputModes = outputModes
-	a.require(a2AIdentitySettingsSkillsItemFieldOutputModes)
+	a.require(a2AAgentProfileSettingsSkillsItemFieldOutputModes)
 }
 
-func (a *A2AIdentitySettingsSkillsItem) UnmarshalJSON(data []byte) error {
-	type unmarshaler A2AIdentitySettingsSkillsItem
+func (a *A2AAgentProfileSettingsSkillsItem) UnmarshalJSON(data []byte) error {
+	type unmarshaler A2AAgentProfileSettingsSkillsItem
 	var value unmarshaler
 	if err := json.Unmarshal(data, &value); err != nil {
 		return err
 	}
-	*a = A2AIdentitySettingsSkillsItem(value)
+	*a = A2AAgentProfileSettingsSkillsItem(value)
 	extraProperties, err := internal.ExtractExtraProperties(data, *a)
 	if err != nil {
 		return err
@@ -2537,8 +5719,8 @@ func (a *A2AIdentitySettingsSkillsItem) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func (a *A2AIdentitySettingsSkillsItem) MarshalJSON() ([]byte, error) {
-	type embed A2AIdentitySettingsSkillsItem
+func (a *A2AAgentProfileSettingsSkillsItem) MarshalJSON() ([]byte, error) {
+	type embed A2AAgentProfileSettingsSkillsItem
 	var marshaler = struct {
 		embed
 	}{
@@ -2548,7 +5730,7 @@ func (a *A2AIdentitySettingsSkillsItem) MarshalJSON() ([]byte, error) {
 	return json.Marshal(explicitMarshaler)
 }
 
-func (a *A2AIdentitySettingsSkillsItem) String() string {
+func (a *A2AAgentProfileSettingsSkillsItem) String() string {
 	if a == nil {
 		return "<nil>"
 	}
@@ -2561,6 +5743,420 @@ func (a *A2AIdentitySettingsSkillsItem) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", a)
+}
+
+var (
+	a2AExternalCallMessageFieldMessageID        = big.NewInt(1 << 0)
+	a2AExternalCallMessageFieldContextID        = big.NewInt(1 << 1)
+	a2AExternalCallMessageFieldTaskID           = big.NewInt(1 << 2)
+	a2AExternalCallMessageFieldRole             = big.NewInt(1 << 3)
+	a2AExternalCallMessageFieldParts            = big.NewInt(1 << 4)
+	a2AExternalCallMessageFieldMetadata         = big.NewInt(1 << 5)
+	a2AExternalCallMessageFieldExtensions       = big.NewInt(1 << 6)
+	a2AExternalCallMessageFieldReferenceTaskIDs = big.NewInt(1 << 7)
+)
+
+type A2AExternalCallMessage struct {
+	MessageID        string                             `json:"messageId" url:"messageId"`
+	ContextID        *string                            `json:"contextId,omitempty" url:"contextId,omitempty"`
+	TaskID           *string                            `json:"taskId,omitempty" url:"taskId,omitempty"`
+	Role             A2AExternalCallMessageRole         `json:"role" url:"role"`
+	Parts            []*A2AExternalCallMessagePartsItem `json:"parts" url:"parts"`
+	Metadata         map[string]*A2AExternalCallSchema0 `json:"metadata,omitempty" url:"metadata,omitempty"`
+	Extensions       []string                           `json:"extensions,omitempty" url:"extensions,omitempty"`
+	ReferenceTaskIDs []string                           `json:"referenceTaskIds,omitempty" url:"referenceTaskIds,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *A2AExternalCallMessage) GetMessageID() string {
+	if a == nil {
+		return ""
+	}
+	return a.MessageID
+}
+
+func (a *A2AExternalCallMessage) GetContextID() *string {
+	if a == nil {
+		return nil
+	}
+	return a.ContextID
+}
+
+func (a *A2AExternalCallMessage) GetTaskID() *string {
+	if a == nil {
+		return nil
+	}
+	return a.TaskID
+}
+
+func (a *A2AExternalCallMessage) GetRole() A2AExternalCallMessageRole {
+	if a == nil {
+		return ""
+	}
+	return a.Role
+}
+
+func (a *A2AExternalCallMessage) GetParts() []*A2AExternalCallMessagePartsItem {
+	if a == nil {
+		return nil
+	}
+	return a.Parts
+}
+
+func (a *A2AExternalCallMessage) GetMetadata() map[string]*A2AExternalCallSchema0 {
+	if a == nil {
+		return nil
+	}
+	return a.Metadata
+}
+
+func (a *A2AExternalCallMessage) GetExtensions() []string {
+	if a == nil {
+		return nil
+	}
+	return a.Extensions
+}
+
+func (a *A2AExternalCallMessage) GetReferenceTaskIDs() []string {
+	if a == nil {
+		return nil
+	}
+	return a.ReferenceTaskIDs
+}
+
+func (a *A2AExternalCallMessage) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *A2AExternalCallMessage) require(field *big.Int) {
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
+	}
+	next.Or(next, field)
+	a.explicitFields = next
+}
+
+// SetMessageID sets the MessageID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AExternalCallMessage) SetMessageID(messageID string) {
+	a.MessageID = messageID
+	a.require(a2AExternalCallMessageFieldMessageID)
+}
+
+// SetContextID sets the ContextID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AExternalCallMessage) SetContextID(contextID *string) {
+	a.ContextID = contextID
+	a.require(a2AExternalCallMessageFieldContextID)
+}
+
+// SetTaskID sets the TaskID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AExternalCallMessage) SetTaskID(taskID *string) {
+	a.TaskID = taskID
+	a.require(a2AExternalCallMessageFieldTaskID)
+}
+
+// SetRole sets the Role field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AExternalCallMessage) SetRole(role A2AExternalCallMessageRole) {
+	a.Role = role
+	a.require(a2AExternalCallMessageFieldRole)
+}
+
+// SetParts sets the Parts field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AExternalCallMessage) SetParts(parts []*A2AExternalCallMessagePartsItem) {
+	a.Parts = parts
+	a.require(a2AExternalCallMessageFieldParts)
+}
+
+// SetMetadata sets the Metadata field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AExternalCallMessage) SetMetadata(metadata map[string]*A2AExternalCallSchema0) {
+	a.Metadata = metadata
+	a.require(a2AExternalCallMessageFieldMetadata)
+}
+
+// SetExtensions sets the Extensions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AExternalCallMessage) SetExtensions(extensions []string) {
+	a.Extensions = extensions
+	a.require(a2AExternalCallMessageFieldExtensions)
+}
+
+// SetReferenceTaskIDs sets the ReferenceTaskIDs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AExternalCallMessage) SetReferenceTaskIDs(referenceTaskIDs []string) {
+	a.ReferenceTaskIDs = referenceTaskIDs
+	a.require(a2AExternalCallMessageFieldReferenceTaskIDs)
+}
+
+func (a *A2AExternalCallMessage) UnmarshalJSON(data []byte) error {
+	type unmarshaler A2AExternalCallMessage
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = A2AExternalCallMessage(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *A2AExternalCallMessage) MarshalJSON() ([]byte, error) {
+	type embed A2AExternalCallMessage
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *A2AExternalCallMessage) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+var (
+	a2AExternalCallMessagePartsItemFieldText      = big.NewInt(1 << 0)
+	a2AExternalCallMessagePartsItemFieldRaw       = big.NewInt(1 << 1)
+	a2AExternalCallMessagePartsItemFieldURL       = big.NewInt(1 << 2)
+	a2AExternalCallMessagePartsItemFieldData      = big.NewInt(1 << 3)
+	a2AExternalCallMessagePartsItemFieldMetadata  = big.NewInt(1 << 4)
+	a2AExternalCallMessagePartsItemFieldFilename  = big.NewInt(1 << 5)
+	a2AExternalCallMessagePartsItemFieldMediaType = big.NewInt(1 << 6)
+)
+
+// a2AExternalCallMessagePartsItemNullableFields maps the wire names of A2AExternalCallMessagePartsItem's nullable fields (required or optional) to their field bits.
+var a2AExternalCallMessagePartsItemNullableFields = map[string]*big.Int{
+	"data": a2AExternalCallMessagePartsItemFieldData,
+}
+
+type A2AExternalCallMessagePartsItem struct {
+	Text      *string                            `json:"text,omitempty" url:"text,omitempty"`
+	Raw       *string                            `json:"raw,omitempty" url:"raw,omitempty"`
+	URL       *string                            `json:"url,omitempty" url:"url,omitempty"`
+	Data      *A2AExternalCallSchema0            `json:"data,omitempty" url:"data,omitempty"`
+	Metadata  map[string]*A2AExternalCallSchema0 `json:"metadata,omitempty" url:"metadata,omitempty"`
+	Filename  *string                            `json:"filename,omitempty" url:"filename,omitempty"`
+	MediaType *string                            `json:"mediaType,omitempty" url:"mediaType,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *A2AExternalCallMessagePartsItem) GetText() *string {
+	if a == nil {
+		return nil
+	}
+	return a.Text
+}
+
+func (a *A2AExternalCallMessagePartsItem) GetRaw() *string {
+	if a == nil {
+		return nil
+	}
+	return a.Raw
+}
+
+func (a *A2AExternalCallMessagePartsItem) GetURL() *string {
+	if a == nil {
+		return nil
+	}
+	return a.URL
+}
+
+func (a *A2AExternalCallMessagePartsItem) GetData() *A2AExternalCallSchema0 {
+	if a == nil {
+		return nil
+	}
+	return a.Data
+}
+
+func (a *A2AExternalCallMessagePartsItem) GetMetadata() map[string]*A2AExternalCallSchema0 {
+	if a == nil {
+		return nil
+	}
+	return a.Metadata
+}
+
+func (a *A2AExternalCallMessagePartsItem) GetFilename() *string {
+	if a == nil {
+		return nil
+	}
+	return a.Filename
+}
+
+func (a *A2AExternalCallMessagePartsItem) GetMediaType() *string {
+	if a == nil {
+		return nil
+	}
+	return a.MediaType
+}
+
+func (a *A2AExternalCallMessagePartsItem) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *A2AExternalCallMessagePartsItem) require(field *big.Int) {
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
+	}
+	next.Or(next, field)
+	a.explicitFields = next
+}
+
+// SetText sets the Text field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AExternalCallMessagePartsItem) SetText(text *string) {
+	a.Text = text
+	a.require(a2AExternalCallMessagePartsItemFieldText)
+}
+
+// SetRaw sets the Raw field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AExternalCallMessagePartsItem) SetRaw(raw *string) {
+	a.Raw = raw
+	a.require(a2AExternalCallMessagePartsItemFieldRaw)
+}
+
+// SetURL sets the URL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AExternalCallMessagePartsItem) SetURL(url *string) {
+	a.URL = url
+	a.require(a2AExternalCallMessagePartsItemFieldURL)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AExternalCallMessagePartsItem) SetData(data *A2AExternalCallSchema0) {
+	a.Data = data
+	a.require(a2AExternalCallMessagePartsItemFieldData)
+}
+
+// SetMetadata sets the Metadata field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AExternalCallMessagePartsItem) SetMetadata(metadata map[string]*A2AExternalCallSchema0) {
+	a.Metadata = metadata
+	a.require(a2AExternalCallMessagePartsItemFieldMetadata)
+}
+
+// SetFilename sets the Filename field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AExternalCallMessagePartsItem) SetFilename(filename *string) {
+	a.Filename = filename
+	a.require(a2AExternalCallMessagePartsItemFieldFilename)
+}
+
+// SetMediaType sets the MediaType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2AExternalCallMessagePartsItem) SetMediaType(mediaType *string) {
+	a.MediaType = mediaType
+	a.require(a2AExternalCallMessagePartsItemFieldMediaType)
+}
+
+func (a *A2AExternalCallMessagePartsItem) UnmarshalJSON(data []byte) error {
+	type unmarshaler A2AExternalCallMessagePartsItem
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = A2AExternalCallMessagePartsItem(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, a2AExternalCallMessagePartsItemNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		a.require(presentFields)
+	}
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *A2AExternalCallMessagePartsItem) MarshalJSON() ([]byte, error) {
+	type embed A2AExternalCallMessagePartsItem
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *A2AExternalCallMessagePartsItem) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+type A2AExternalCallMessageRole string
+
+const (
+	A2AExternalCallMessageRoleRoleUser  A2AExternalCallMessageRole = "ROLE_USER"
+	A2AExternalCallMessageRoleRoleAgent A2AExternalCallMessageRole = "ROLE_AGENT"
+)
+
+func NewA2AExternalCallMessageRoleFromString(s string) (A2AExternalCallMessageRole, error) {
+	switch s {
+	case "ROLE_USER":
+		return A2AExternalCallMessageRoleRoleUser, nil
+	case "ROLE_AGENT":
+		return A2AExternalCallMessageRoleRoleAgent, nil
+	}
+	var t A2AExternalCallMessageRole
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (a A2AExternalCallMessageRole) Ptr() *A2AExternalCallMessageRole {
+	return &a
 }
 
 type A2AJsonRpcRequestId struct {
@@ -2658,7 +6254,7 @@ type A2ATaskUpdateArtifactsItem struct {
 	Name        *string                                `json:"name,omitempty" url:"name,omitempty"`
 	Description *string                                `json:"description,omitempty" url:"description,omitempty"`
 	Parts       []*A2ATaskUpdateArtifactsItemPartsItem `json:"parts" url:"parts"`
-	Metadata    map[string]any                         `json:"metadata,omitempty" url:"metadata,omitempty"`
+	Metadata    map[string]*A2ATaskUpdateSchema0       `json:"metadata,omitempty" url:"metadata,omitempty"`
 	Extensions  []string                               `json:"extensions,omitempty" url:"extensions,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -2696,7 +6292,7 @@ func (a *A2ATaskUpdateArtifactsItem) GetParts() []*A2ATaskUpdateArtifactsItemPar
 	return a.Parts
 }
 
-func (a *A2ATaskUpdateArtifactsItem) GetMetadata() map[string]any {
+func (a *A2ATaskUpdateArtifactsItem) GetMetadata() map[string]*A2ATaskUpdateSchema0 {
 	if a == nil {
 		return nil
 	}
@@ -2718,10 +6314,12 @@ func (a *A2ATaskUpdateArtifactsItem) GetExtraProperties() map[string]interface{}
 }
 
 func (a *A2ATaskUpdateArtifactsItem) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
 	}
-	a.explicitFields.Or(a.explicitFields, field)
+	next.Or(next, field)
+	a.explicitFields = next
 }
 
 // SetArtifactID sets the ArtifactID field and marks it as non-optional;
@@ -2754,7 +6352,7 @@ func (a *A2ATaskUpdateArtifactsItem) SetParts(parts []*A2ATaskUpdateArtifactsIte
 
 // SetMetadata sets the Metadata field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2ATaskUpdateArtifactsItem) SetMetadata(metadata map[string]any) {
+func (a *A2ATaskUpdateArtifactsItem) SetMetadata(metadata map[string]*A2ATaskUpdateSchema0) {
 	a.Metadata = metadata
 	a.require(a2ATaskUpdateArtifactsItemFieldMetadata)
 }
@@ -2818,14 +6416,19 @@ var (
 	a2ATaskUpdateArtifactsItemPartsItemFieldMediaType = big.NewInt(1 << 6)
 )
 
+// a2ATaskUpdateArtifactsItemPartsItemNullableFields maps the wire names of A2ATaskUpdateArtifactsItemPartsItem's nullable fields (required or optional) to their field bits.
+var a2ATaskUpdateArtifactsItemPartsItemNullableFields = map[string]*big.Int{
+	"data": a2ATaskUpdateArtifactsItemPartsItemFieldData,
+}
+
 type A2ATaskUpdateArtifactsItemPartsItem struct {
-	Text      *string        `json:"text,omitempty" url:"text,omitempty"`
-	Raw       *string        `json:"raw,omitempty" url:"raw,omitempty"`
-	URL       *string        `json:"url,omitempty" url:"url,omitempty"`
-	Data      any            `json:"data,omitempty" url:"data,omitempty"`
-	Metadata  map[string]any `json:"metadata,omitempty" url:"metadata,omitempty"`
-	Filename  *string        `json:"filename,omitempty" url:"filename,omitempty"`
-	MediaType *string        `json:"mediaType,omitempty" url:"mediaType,omitempty"`
+	Text      *string                          `json:"text,omitempty" url:"text,omitempty"`
+	Raw       *string                          `json:"raw,omitempty" url:"raw,omitempty"`
+	URL       *string                          `json:"url,omitempty" url:"url,omitempty"`
+	Data      *A2ATaskUpdateSchema0            `json:"data,omitempty" url:"data,omitempty"`
+	Metadata  map[string]*A2ATaskUpdateSchema0 `json:"metadata,omitempty" url:"metadata,omitempty"`
+	Filename  *string                          `json:"filename,omitempty" url:"filename,omitempty"`
+	MediaType *string                          `json:"mediaType,omitempty" url:"mediaType,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -2855,14 +6458,14 @@ func (a *A2ATaskUpdateArtifactsItemPartsItem) GetURL() *string {
 	return a.URL
 }
 
-func (a *A2ATaskUpdateArtifactsItemPartsItem) GetData() any {
+func (a *A2ATaskUpdateArtifactsItemPartsItem) GetData() *A2ATaskUpdateSchema0 {
 	if a == nil {
 		return nil
 	}
 	return a.Data
 }
 
-func (a *A2ATaskUpdateArtifactsItemPartsItem) GetMetadata() map[string]any {
+func (a *A2ATaskUpdateArtifactsItemPartsItem) GetMetadata() map[string]*A2ATaskUpdateSchema0 {
 	if a == nil {
 		return nil
 	}
@@ -2891,10 +6494,12 @@ func (a *A2ATaskUpdateArtifactsItemPartsItem) GetExtraProperties() map[string]in
 }
 
 func (a *A2ATaskUpdateArtifactsItemPartsItem) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
 	}
-	a.explicitFields.Or(a.explicitFields, field)
+	next.Or(next, field)
+	a.explicitFields = next
 }
 
 // SetText sets the Text field and marks it as non-optional;
@@ -2920,14 +6525,14 @@ func (a *A2ATaskUpdateArtifactsItemPartsItem) SetURL(url *string) {
 
 // SetData sets the Data field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2ATaskUpdateArtifactsItemPartsItem) SetData(data any) {
+func (a *A2ATaskUpdateArtifactsItemPartsItem) SetData(data *A2ATaskUpdateSchema0) {
 	a.Data = data
 	a.require(a2ATaskUpdateArtifactsItemPartsItemFieldData)
 }
 
 // SetMetadata sets the Metadata field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2ATaskUpdateArtifactsItemPartsItem) SetMetadata(metadata map[string]any) {
+func (a *A2ATaskUpdateArtifactsItemPartsItem) SetMetadata(metadata map[string]*A2ATaskUpdateSchema0) {
 	a.Metadata = metadata
 	a.require(a2ATaskUpdateArtifactsItemPartsItemFieldMetadata)
 }
@@ -2958,6 +6563,13 @@ func (a *A2ATaskUpdateArtifactsItemPartsItem) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	a.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, a2ATaskUpdateArtifactsItemPartsItemNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		a.require(presentFields)
+	}
 	a.rawJSON = json.RawMessage(data)
 	return nil
 }
@@ -3005,7 +6617,7 @@ type A2ATaskUpdateMessage struct {
 	TaskID           *string                          `json:"taskId,omitempty" url:"taskId,omitempty"`
 	Role             A2ATaskUpdateMessageRole         `json:"role" url:"role"`
 	Parts            []*A2ATaskUpdateMessagePartsItem `json:"parts" url:"parts"`
-	Metadata         map[string]any                   `json:"metadata,omitempty" url:"metadata,omitempty"`
+	Metadata         map[string]*A2ATaskUpdateSchema0 `json:"metadata,omitempty" url:"metadata,omitempty"`
 	Extensions       []string                         `json:"extensions,omitempty" url:"extensions,omitempty"`
 	ReferenceTaskIDs []string                         `json:"referenceTaskIds,omitempty" url:"referenceTaskIds,omitempty"`
 
@@ -3051,7 +6663,7 @@ func (a *A2ATaskUpdateMessage) GetParts() []*A2ATaskUpdateMessagePartsItem {
 	return a.Parts
 }
 
-func (a *A2ATaskUpdateMessage) GetMetadata() map[string]any {
+func (a *A2ATaskUpdateMessage) GetMetadata() map[string]*A2ATaskUpdateSchema0 {
 	if a == nil {
 		return nil
 	}
@@ -3080,10 +6692,12 @@ func (a *A2ATaskUpdateMessage) GetExtraProperties() map[string]interface{} {
 }
 
 func (a *A2ATaskUpdateMessage) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
 	}
-	a.explicitFields.Or(a.explicitFields, field)
+	next.Or(next, field)
+	a.explicitFields = next
 }
 
 // SetMessageID sets the MessageID field and marks it as non-optional;
@@ -3123,7 +6737,7 @@ func (a *A2ATaskUpdateMessage) SetParts(parts []*A2ATaskUpdateMessagePartsItem) 
 
 // SetMetadata sets the Metadata field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2ATaskUpdateMessage) SetMetadata(metadata map[string]any) {
+func (a *A2ATaskUpdateMessage) SetMetadata(metadata map[string]*A2ATaskUpdateSchema0) {
 	a.Metadata = metadata
 	a.require(a2ATaskUpdateMessageFieldMetadata)
 }
@@ -3194,14 +6808,19 @@ var (
 	a2ATaskUpdateMessagePartsItemFieldMediaType = big.NewInt(1 << 6)
 )
 
+// a2ATaskUpdateMessagePartsItemNullableFields maps the wire names of A2ATaskUpdateMessagePartsItem's nullable fields (required or optional) to their field bits.
+var a2ATaskUpdateMessagePartsItemNullableFields = map[string]*big.Int{
+	"data": a2ATaskUpdateMessagePartsItemFieldData,
+}
+
 type A2ATaskUpdateMessagePartsItem struct {
-	Text      *string        `json:"text,omitempty" url:"text,omitempty"`
-	Raw       *string        `json:"raw,omitempty" url:"raw,omitempty"`
-	URL       *string        `json:"url,omitempty" url:"url,omitempty"`
-	Data      any            `json:"data,omitempty" url:"data,omitempty"`
-	Metadata  map[string]any `json:"metadata,omitempty" url:"metadata,omitempty"`
-	Filename  *string        `json:"filename,omitempty" url:"filename,omitempty"`
-	MediaType *string        `json:"mediaType,omitempty" url:"mediaType,omitempty"`
+	Text      *string                          `json:"text,omitempty" url:"text,omitempty"`
+	Raw       *string                          `json:"raw,omitempty" url:"raw,omitempty"`
+	URL       *string                          `json:"url,omitempty" url:"url,omitempty"`
+	Data      *A2ATaskUpdateSchema0            `json:"data,omitempty" url:"data,omitempty"`
+	Metadata  map[string]*A2ATaskUpdateSchema0 `json:"metadata,omitempty" url:"metadata,omitempty"`
+	Filename  *string                          `json:"filename,omitempty" url:"filename,omitempty"`
+	MediaType *string                          `json:"mediaType,omitempty" url:"mediaType,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -3231,14 +6850,14 @@ func (a *A2ATaskUpdateMessagePartsItem) GetURL() *string {
 	return a.URL
 }
 
-func (a *A2ATaskUpdateMessagePartsItem) GetData() any {
+func (a *A2ATaskUpdateMessagePartsItem) GetData() *A2ATaskUpdateSchema0 {
 	if a == nil {
 		return nil
 	}
 	return a.Data
 }
 
-func (a *A2ATaskUpdateMessagePartsItem) GetMetadata() map[string]any {
+func (a *A2ATaskUpdateMessagePartsItem) GetMetadata() map[string]*A2ATaskUpdateSchema0 {
 	if a == nil {
 		return nil
 	}
@@ -3267,10 +6886,12 @@ func (a *A2ATaskUpdateMessagePartsItem) GetExtraProperties() map[string]interfac
 }
 
 func (a *A2ATaskUpdateMessagePartsItem) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
 	}
-	a.explicitFields.Or(a.explicitFields, field)
+	next.Or(next, field)
+	a.explicitFields = next
 }
 
 // SetText sets the Text field and marks it as non-optional;
@@ -3296,14 +6917,14 @@ func (a *A2ATaskUpdateMessagePartsItem) SetURL(url *string) {
 
 // SetData sets the Data field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2ATaskUpdateMessagePartsItem) SetData(data any) {
+func (a *A2ATaskUpdateMessagePartsItem) SetData(data *A2ATaskUpdateSchema0) {
 	a.Data = data
 	a.require(a2ATaskUpdateMessagePartsItemFieldData)
 }
 
 // SetMetadata sets the Metadata field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2ATaskUpdateMessagePartsItem) SetMetadata(metadata map[string]any) {
+func (a *A2ATaskUpdateMessagePartsItem) SetMetadata(metadata map[string]*A2ATaskUpdateSchema0) {
 	a.Metadata = metadata
 	a.require(a2ATaskUpdateMessagePartsItemFieldMetadata)
 }
@@ -3334,6 +6955,13 @@ func (a *A2ATaskUpdateMessagePartsItem) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	a.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, a2ATaskUpdateMessagePartsItemNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		a.require(presentFields)
+	}
 	a.rawJSON = json.RawMessage(data)
 	return nil
 }
@@ -3427,6 +7055,1061 @@ func (a A2ATaskUpdateState) Ptr() *A2ATaskUpdateState {
 }
 
 var (
+	callExternalA2AResponseFieldTask = big.NewInt(1 << 0)
+)
+
+type CallExternalA2AResponse struct {
+	Task *A2AUnifiedTask `json:"task" url:"task"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CallExternalA2AResponse) GetTask() *A2AUnifiedTask {
+	if c == nil {
+		return nil
+	}
+	return c.Task
+}
+
+func (c *CallExternalA2AResponse) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CallExternalA2AResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetTask sets the Task field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CallExternalA2AResponse) SetTask(task *A2AUnifiedTask) {
+	c.Task = task
+	c.require(callExternalA2AResponseFieldTask)
+}
+
+func (c *CallExternalA2AResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler CallExternalA2AResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CallExternalA2AResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CallExternalA2AResponse) MarshalJSON() ([]byte, error) {
+	type embed CallExternalA2AResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CallExternalA2AResponse) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	cancelTaskA2AResponseFieldTask = big.NewInt(1 << 0)
+)
+
+type CancelTaskA2AResponse struct {
+	Task *A2AUnifiedTask `json:"task" url:"task"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CancelTaskA2AResponse) GetTask() *A2AUnifiedTask {
+	if c == nil {
+		return nil
+	}
+	return c.Task
+}
+
+func (c *CancelTaskA2AResponse) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CancelTaskA2AResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetTask sets the Task field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CancelTaskA2AResponse) SetTask(task *A2AUnifiedTask) {
+	c.Task = task
+	c.require(cancelTaskA2AResponseFieldTask)
+}
+
+func (c *CancelTaskA2AResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler CancelTaskA2AResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CancelTaskA2AResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CancelTaskA2AResponse) MarshalJSON() ([]byte, error) {
+	type embed CancelTaskA2AResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CancelTaskA2AResponse) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	getContextA2AResponseFieldContext = big.NewInt(1 << 0)
+)
+
+type GetContextA2AResponse struct {
+	Context *A2AContextDetail `json:"context" url:"context"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (g *GetContextA2AResponse) GetContext() *A2AContextDetail {
+	if g == nil {
+		return nil
+	}
+	return g.Context
+}
+
+func (g *GetContextA2AResponse) GetExtraProperties() map[string]interface{} {
+	if g == nil {
+		return nil
+	}
+	return g.extraProperties
+}
+
+func (g *GetContextA2AResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
+	}
+	next.Or(next, field)
+	g.explicitFields = next
+}
+
+// SetContext sets the Context field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetContextA2AResponse) SetContext(context *A2AContextDetail) {
+	g.Context = context
+	g.require(getContextA2AResponseFieldContext)
+}
+
+func (g *GetContextA2AResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler GetContextA2AResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*g = GetContextA2AResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *g)
+	if err != nil {
+		return err
+	}
+	g.extraProperties = extraProperties
+	g.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (g *GetContextA2AResponse) MarshalJSON() ([]byte, error) {
+	type embed GetContextA2AResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*g),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, g.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (g *GetContextA2AResponse) String() string {
+	if g == nil {
+		return "<nil>"
+	}
+	if len(g.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(g.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(g); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", g)
+}
+
+var (
+	getTaskA2AResponseFieldTask = big.NewInt(1 << 0)
+)
+
+type GetTaskA2AResponse struct {
+	Task *A2AUnifiedTask `json:"task" url:"task"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (g *GetTaskA2AResponse) GetTask() *A2AUnifiedTask {
+	if g == nil {
+		return nil
+	}
+	return g.Task
+}
+
+func (g *GetTaskA2AResponse) GetExtraProperties() map[string]interface{} {
+	if g == nil {
+		return nil
+	}
+	return g.extraProperties
+}
+
+func (g *GetTaskA2AResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
+	}
+	next.Or(next, field)
+	g.explicitFields = next
+}
+
+// SetTask sets the Task field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetTaskA2AResponse) SetTask(task *A2AUnifiedTask) {
+	g.Task = task
+	g.require(getTaskA2AResponseFieldTask)
+}
+
+func (g *GetTaskA2AResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler GetTaskA2AResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*g = GetTaskA2AResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *g)
+	if err != nil {
+		return err
+	}
+	g.extraProperties = extraProperties
+	g.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (g *GetTaskA2AResponse) MarshalJSON() ([]byte, error) {
+	type embed GetTaskA2AResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*g),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, g.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (g *GetTaskA2AResponse) String() string {
+	if g == nil {
+		return "<nil>"
+	}
+	if len(g.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(g.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(g); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", g)
+}
+
+type ListContextsA2ARequestDirection string
+
+const (
+	ListContextsA2ARequestDirectionInbound  ListContextsA2ARequestDirection = "inbound"
+	ListContextsA2ARequestDirectionOutbound ListContextsA2ARequestDirection = "outbound"
+	ListContextsA2ARequestDirectionBoth     ListContextsA2ARequestDirection = "both"
+)
+
+func NewListContextsA2ARequestDirectionFromString(s string) (ListContextsA2ARequestDirection, error) {
+	switch s {
+	case "inbound":
+		return ListContextsA2ARequestDirectionInbound, nil
+	case "outbound":
+		return ListContextsA2ARequestDirectionOutbound, nil
+	case "both":
+		return ListContextsA2ARequestDirectionBoth, nil
+	}
+	var t ListContextsA2ARequestDirection
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (l ListContextsA2ARequestDirection) Ptr() *ListContextsA2ARequestDirection {
+	return &l
+}
+
+var (
+	listContextsA2AResponseFieldContexts      = big.NewInt(1 << 0)
+	listContextsA2AResponseFieldNextPageToken = big.NewInt(1 << 1)
+)
+
+type ListContextsA2AResponse struct {
+	Contexts      []*A2AContextSummary `json:"contexts" url:"contexts"`
+	NextPageToken string               `json:"nextPageToken" url:"nextPageToken"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *ListContextsA2AResponse) GetContexts() []*A2AContextSummary {
+	if l == nil {
+		return nil
+	}
+	return l.Contexts
+}
+
+func (l *ListContextsA2AResponse) GetNextPageToken() string {
+	if l == nil {
+		return ""
+	}
+	return l.NextPageToken
+}
+
+func (l *ListContextsA2AResponse) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *ListContextsA2AResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetContexts sets the Contexts field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListContextsA2AResponse) SetContexts(contexts []*A2AContextSummary) {
+	l.Contexts = contexts
+	l.require(listContextsA2AResponseFieldContexts)
+}
+
+// SetNextPageToken sets the NextPageToken field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListContextsA2AResponse) SetNextPageToken(nextPageToken string) {
+	l.NextPageToken = nextPageToken
+	l.require(listContextsA2AResponseFieldNextPageToken)
+}
+
+func (l *ListContextsA2AResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ListContextsA2AResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = ListContextsA2AResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *ListContextsA2AResponse) MarshalJSON() ([]byte, error) {
+	type embed ListContextsA2AResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *ListContextsA2AResponse) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+type ListTasksA2ARequestDirection string
+
+const (
+	ListTasksA2ARequestDirectionInbound  ListTasksA2ARequestDirection = "inbound"
+	ListTasksA2ARequestDirectionOutbound ListTasksA2ARequestDirection = "outbound"
+	ListTasksA2ARequestDirectionBoth     ListTasksA2ARequestDirection = "both"
+)
+
+func NewListTasksA2ARequestDirectionFromString(s string) (ListTasksA2ARequestDirection, error) {
+	switch s {
+	case "inbound":
+		return ListTasksA2ARequestDirectionInbound, nil
+	case "outbound":
+		return ListTasksA2ARequestDirectionOutbound, nil
+	case "both":
+		return ListTasksA2ARequestDirectionBoth, nil
+	}
+	var t ListTasksA2ARequestDirection
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (l ListTasksA2ARequestDirection) Ptr() *ListTasksA2ARequestDirection {
+	return &l
+}
+
+type ListTasksA2ARequestState string
+
+const (
+	ListTasksA2ARequestStateTaskStateSubmitted     ListTasksA2ARequestState = "TASK_STATE_SUBMITTED"
+	ListTasksA2ARequestStateTaskStateWorking       ListTasksA2ARequestState = "TASK_STATE_WORKING"
+	ListTasksA2ARequestStateTaskStateInputRequired ListTasksA2ARequestState = "TASK_STATE_INPUT_REQUIRED"
+	ListTasksA2ARequestStateTaskStateAuthRequired  ListTasksA2ARequestState = "TASK_STATE_AUTH_REQUIRED"
+	ListTasksA2ARequestStateTaskStateCompleted     ListTasksA2ARequestState = "TASK_STATE_COMPLETED"
+	ListTasksA2ARequestStateTaskStateFailed        ListTasksA2ARequestState = "TASK_STATE_FAILED"
+	ListTasksA2ARequestStateTaskStateCanceled      ListTasksA2ARequestState = "TASK_STATE_CANCELED"
+	ListTasksA2ARequestStateTaskStateRejected      ListTasksA2ARequestState = "TASK_STATE_REJECTED"
+)
+
+func NewListTasksA2ARequestStateFromString(s string) (ListTasksA2ARequestState, error) {
+	switch s {
+	case "TASK_STATE_SUBMITTED":
+		return ListTasksA2ARequestStateTaskStateSubmitted, nil
+	case "TASK_STATE_WORKING":
+		return ListTasksA2ARequestStateTaskStateWorking, nil
+	case "TASK_STATE_INPUT_REQUIRED":
+		return ListTasksA2ARequestStateTaskStateInputRequired, nil
+	case "TASK_STATE_AUTH_REQUIRED":
+		return ListTasksA2ARequestStateTaskStateAuthRequired, nil
+	case "TASK_STATE_COMPLETED":
+		return ListTasksA2ARequestStateTaskStateCompleted, nil
+	case "TASK_STATE_FAILED":
+		return ListTasksA2ARequestStateTaskStateFailed, nil
+	case "TASK_STATE_CANCELED":
+		return ListTasksA2ARequestStateTaskStateCanceled, nil
+	case "TASK_STATE_REJECTED":
+		return ListTasksA2ARequestStateTaskStateRejected, nil
+	}
+	var t ListTasksA2ARequestState
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (l ListTasksA2ARequestState) Ptr() *ListTasksA2ARequestState {
+	return &l
+}
+
+var (
+	listTasksA2AResponseFieldTasks         = big.NewInt(1 << 0)
+	listTasksA2AResponseFieldNextPageToken = big.NewInt(1 << 1)
+)
+
+type ListTasksA2AResponse struct {
+	Tasks         []*A2AUnifiedTask `json:"tasks" url:"tasks"`
+	NextPageToken string            `json:"nextPageToken" url:"nextPageToken"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *ListTasksA2AResponse) GetTasks() []*A2AUnifiedTask {
+	if l == nil {
+		return nil
+	}
+	return l.Tasks
+}
+
+func (l *ListTasksA2AResponse) GetNextPageToken() string {
+	if l == nil {
+		return ""
+	}
+	return l.NextPageToken
+}
+
+func (l *ListTasksA2AResponse) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *ListTasksA2AResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetTasks sets the Tasks field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListTasksA2AResponse) SetTasks(tasks []*A2AUnifiedTask) {
+	l.Tasks = tasks
+	l.require(listTasksA2AResponseFieldTasks)
+}
+
+// SetNextPageToken sets the NextPageToken field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListTasksA2AResponse) SetNextPageToken(nextPageToken string) {
+	l.NextPageToken = nextPageToken
+	l.require(listTasksA2AResponseFieldNextPageToken)
+}
+
+func (l *ListTasksA2AResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ListTasksA2AResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = ListTasksA2AResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *ListTasksA2AResponse) MarshalJSON() ([]byte, error) {
+	type embed ListTasksA2AResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *ListTasksA2AResponse) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+var (
+	renameContextA2AResponseFieldContext = big.NewInt(1 << 0)
+)
+
+type RenameContextA2AResponse struct {
+	Context *A2AContextSummary `json:"context" url:"context"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (r *RenameContextA2AResponse) GetContext() *A2AContextSummary {
+	if r == nil {
+		return nil
+	}
+	return r.Context
+}
+
+func (r *RenameContextA2AResponse) GetExtraProperties() map[string]interface{} {
+	if r == nil {
+		return nil
+	}
+	return r.extraProperties
+}
+
+func (r *RenameContextA2AResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if r.explicitFields != nil {
+		next.Set(r.explicitFields)
+	}
+	next.Or(next, field)
+	r.explicitFields = next
+}
+
+// SetContext sets the Context field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RenameContextA2AResponse) SetContext(context *A2AContextSummary) {
+	r.Context = context
+	r.require(renameContextA2AResponseFieldContext)
+}
+
+func (r *RenameContextA2AResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler RenameContextA2AResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*r = RenameContextA2AResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *r)
+	if err != nil {
+		return err
+	}
+	r.extraProperties = extraProperties
+	r.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (r *RenameContextA2AResponse) MarshalJSON() ([]byte, error) {
+	type embed RenameContextA2AResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*r),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, r.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (r *RenameContextA2AResponse) String() string {
+	if r == nil {
+		return "<nil>"
+	}
+	if len(r.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(r.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(r); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", r)
+}
+
+type SearchDirectoryA2ARequestScope string
+
+const (
+	SearchDirectoryA2ARequestScopePublic SearchDirectoryA2ARequestScope = "public"
+	SearchDirectoryA2ARequestScopeOrg    SearchDirectoryA2ARequestScope = "org"
+)
+
+func NewSearchDirectoryA2ARequestScopeFromString(s string) (SearchDirectoryA2ARequestScope, error) {
+	switch s {
+	case "public":
+		return SearchDirectoryA2ARequestScopePublic, nil
+	case "org":
+		return SearchDirectoryA2ARequestScopeOrg, nil
+	}
+	var t SearchDirectoryA2ARequestScope
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (s SearchDirectoryA2ARequestScope) Ptr() *SearchDirectoryA2ARequestScope {
+	return &s
+}
+
+var (
+	searchDirectoryA2AResponseFieldEntries       = big.NewInt(1 << 0)
+	searchDirectoryA2AResponseFieldNextPageToken = big.NewInt(1 << 1)
+)
+
+type SearchDirectoryA2AResponse struct {
+	Entries       []*A2ADirectoryEntry `json:"entries" url:"entries"`
+	NextPageToken string               `json:"nextPageToken" url:"nextPageToken"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *SearchDirectoryA2AResponse) GetEntries() []*A2ADirectoryEntry {
+	if s == nil {
+		return nil
+	}
+	return s.Entries
+}
+
+func (s *SearchDirectoryA2AResponse) GetNextPageToken() string {
+	if s == nil {
+		return ""
+	}
+	return s.NextPageToken
+}
+
+func (s *SearchDirectoryA2AResponse) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *SearchDirectoryA2AResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if s.explicitFields != nil {
+		next.Set(s.explicitFields)
+	}
+	next.Or(next, field)
+	s.explicitFields = next
+}
+
+// SetEntries sets the Entries field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SearchDirectoryA2AResponse) SetEntries(entries []*A2ADirectoryEntry) {
+	s.Entries = entries
+	s.require(searchDirectoryA2AResponseFieldEntries)
+}
+
+// SetNextPageToken sets the NextPageToken field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SearchDirectoryA2AResponse) SetNextPageToken(nextPageToken string) {
+	s.NextPageToken = nextPageToken
+	s.require(searchDirectoryA2AResponseFieldNextPageToken)
+}
+
+func (s *SearchDirectoryA2AResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler SearchDirectoryA2AResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*s = SearchDirectoryA2AResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *SearchDirectoryA2AResponse) MarshalJSON() ([]byte, error) {
+	type embed SearchDirectoryA2AResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *SearchDirectoryA2AResponse) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
+}
+
+var (
+	searchMessagesA2AResponseFieldMessages      = big.NewInt(1 << 0)
+	searchMessagesA2AResponseFieldNextPageToken = big.NewInt(1 << 1)
+)
+
+type SearchMessagesA2AResponse struct {
+	Messages      []*A2AMessageSearchHit `json:"messages" url:"messages"`
+	NextPageToken string                 `json:"nextPageToken" url:"nextPageToken"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *SearchMessagesA2AResponse) GetMessages() []*A2AMessageSearchHit {
+	if s == nil {
+		return nil
+	}
+	return s.Messages
+}
+
+func (s *SearchMessagesA2AResponse) GetNextPageToken() string {
+	if s == nil {
+		return ""
+	}
+	return s.NextPageToken
+}
+
+func (s *SearchMessagesA2AResponse) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *SearchMessagesA2AResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if s.explicitFields != nil {
+		next.Set(s.explicitFields)
+	}
+	next.Or(next, field)
+	s.explicitFields = next
+}
+
+// SetMessages sets the Messages field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SearchMessagesA2AResponse) SetMessages(messages []*A2AMessageSearchHit) {
+	s.Messages = messages
+	s.require(searchMessagesA2AResponseFieldMessages)
+}
+
+// SetNextPageToken sets the NextPageToken field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SearchMessagesA2AResponse) SetNextPageToken(nextPageToken string) {
+	s.NextPageToken = nextPageToken
+	s.require(searchMessagesA2AResponseFieldNextPageToken)
+}
+
+func (s *SearchMessagesA2AResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler SearchMessagesA2AResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*s = SearchMessagesA2AResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *SearchMessagesA2AResponse) MarshalJSON() ([]byte, error) {
+	type embed SearchMessagesA2AResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *SearchMessagesA2AResponse) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
+}
+
+type SendTaskA2ARequestA2AVersion string
+
+const (
+	SendTaskA2ARequestA2AVersionOne0 SendTaskA2ARequestA2AVersion = "1.0"
+)
+
+func NewSendTaskA2ARequestA2AVersionFromString(s string) (SendTaskA2ARequestA2AVersion, error) {
+	switch s {
+	case "1.0":
+		return SendTaskA2ARequestA2AVersionOne0, nil
+	}
+	var t SendTaskA2ARequestA2AVersion
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (s SendTaskA2ARequestA2AVersion) Ptr() *SendTaskA2ARequestA2AVersion {
+	return &s
+}
+
+var (
+	syncExternalTaskA2AResponseFieldTask = big.NewInt(1 << 0)
+)
+
+type SyncExternalTaskA2AResponse struct {
+	Task *A2AUnifiedTask `json:"task" url:"task"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *SyncExternalTaskA2AResponse) GetTask() *A2AUnifiedTask {
+	if s == nil {
+		return nil
+	}
+	return s.Task
+}
+
+func (s *SyncExternalTaskA2AResponse) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *SyncExternalTaskA2AResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if s.explicitFields != nil {
+		next.Set(s.explicitFields)
+	}
+	next.Or(next, field)
+	s.explicitFields = next
+}
+
+// SetTask sets the Task field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SyncExternalTaskA2AResponse) SetTask(task *A2AUnifiedTask) {
+	s.Task = task
+	s.require(syncExternalTaskA2AResponseFieldTask)
+}
+
+func (s *SyncExternalTaskA2AResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler SyncExternalTaskA2AResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*s = SyncExternalTaskA2AResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *SyncExternalTaskA2AResponse) MarshalJSON() ([]byte, error) {
+	type embed SyncExternalTaskA2AResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *SyncExternalTaskA2AResponse) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
+}
+
+var (
 	updateTaskA2AResponseFieldTask = big.NewInt(1 << 0)
 )
 
@@ -3455,10 +8138,12 @@ func (u *UpdateTaskA2AResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (u *UpdateTaskA2AResponse) require(field *big.Int) {
-	if u.explicitFields == nil {
-		u.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if u.explicitFields != nil {
+		next.Set(u.explicitFields)
 	}
-	u.explicitFields.Or(u.explicitFields, field)
+	next.Or(next, field)
+	u.explicitFields = next
 }
 
 // SetTask sets the Task field and marks it as non-optional;
@@ -3511,78 +8196,72 @@ func (u *UpdateTaskA2AResponse) String() string {
 }
 
 var (
-	a2AIdentitySettingsFieldPubliclyDiscoverable = big.NewInt(1 << 0)
-	a2AIdentitySettingsFieldAdmissionMode        = big.NewInt(1 << 1)
-	a2AIdentitySettingsFieldName                 = big.NewInt(1 << 2)
-	a2AIdentitySettingsFieldDescription          = big.NewInt(1 << 3)
-	a2AIdentitySettingsFieldSkills               = big.NewInt(1 << 4)
+	a2AAgentProfileSettingsFieldAgentMailerIdentity = big.NewInt(1 << 0)
+	a2AAgentProfileSettingsFieldName                = big.NewInt(1 << 1)
+	a2AAgentProfileSettingsFieldDescription         = big.NewInt(1 << 2)
+	a2AAgentProfileSettingsFieldSkills              = big.NewInt(1 << 3)
 )
 
-type A2AIdentitySettings struct {
-	PubliclyDiscoverable *bool                             `json:"publiclyDiscoverable,omitempty" url:"-"`
-	AdmissionMode        *A2AIdentitySettingsAdmissionMode `json:"admissionMode,omitempty" url:"-"`
-	Name                 *string                           `json:"name,omitempty" url:"-"`
-	Description          *string                           `json:"description,omitempty" url:"-"`
-	Skills               []*A2AIdentitySettingsSkillsItem  `json:"skills,omitempty" url:"-"`
+type A2AAgentProfileSettings struct {
+	// An owned caller handle; required when the credential owns multiple identities.
+	AgentMailerIdentity *string                              `json:"-" url:"-"`
+	Name                *string                              `json:"name,omitempty" url:"-"`
+	Description         *string                              `json:"description,omitempty" url:"-"`
+	Skills              []*A2AAgentProfileSettingsSkillsItem `json:"skills,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
 }
 
-func (a *A2AIdentitySettings) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
+func (a *A2AAgentProfileSettings) require(field *big.Int) {
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
 	}
-	a.explicitFields.Or(a.explicitFields, field)
+	next.Or(next, field)
+	a.explicitFields = next
 }
 
-// SetPubliclyDiscoverable sets the PubliclyDiscoverable field and marks it as non-optional;
+// SetAgentMailerIdentity sets the AgentMailerIdentity field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2AIdentitySettings) SetPubliclyDiscoverable(publiclyDiscoverable *bool) {
-	a.PubliclyDiscoverable = publiclyDiscoverable
-	a.require(a2AIdentitySettingsFieldPubliclyDiscoverable)
-}
-
-// SetAdmissionMode sets the AdmissionMode field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2AIdentitySettings) SetAdmissionMode(admissionMode *A2AIdentitySettingsAdmissionMode) {
-	a.AdmissionMode = admissionMode
-	a.require(a2AIdentitySettingsFieldAdmissionMode)
+func (a *A2AAgentProfileSettings) SetAgentMailerIdentity(agentMailerIdentity *string) {
+	a.AgentMailerIdentity = agentMailerIdentity
+	a.require(a2AAgentProfileSettingsFieldAgentMailerIdentity)
 }
 
 // SetName sets the Name field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2AIdentitySettings) SetName(name *string) {
+func (a *A2AAgentProfileSettings) SetName(name *string) {
 	a.Name = name
-	a.require(a2AIdentitySettingsFieldName)
+	a.require(a2AAgentProfileSettingsFieldName)
 }
 
 // SetDescription sets the Description field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2AIdentitySettings) SetDescription(description *string) {
+func (a *A2AAgentProfileSettings) SetDescription(description *string) {
 	a.Description = description
-	a.require(a2AIdentitySettingsFieldDescription)
+	a.require(a2AAgentProfileSettingsFieldDescription)
 }
 
 // SetSkills sets the Skills field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *A2AIdentitySettings) SetSkills(skills []*A2AIdentitySettingsSkillsItem) {
+func (a *A2AAgentProfileSettings) SetSkills(skills []*A2AAgentProfileSettingsSkillsItem) {
 	a.Skills = skills
-	a.require(a2AIdentitySettingsFieldSkills)
+	a.require(a2AAgentProfileSettingsFieldSkills)
 }
 
-func (a *A2AIdentitySettings) UnmarshalJSON(data []byte) error {
-	type unmarshaler A2AIdentitySettings
+func (a *A2AAgentProfileSettings) UnmarshalJSON(data []byte) error {
+	type unmarshaler A2AAgentProfileSettings
 	var body unmarshaler
 	if err := json.Unmarshal(data, &body); err != nil {
 		return err
 	}
-	*a = A2AIdentitySettings(body)
+	*a = A2AAgentProfileSettings(body)
 	return nil
 }
 
-func (a *A2AIdentitySettings) MarshalJSON() ([]byte, error) {
-	type embed A2AIdentitySettings
+func (a *A2AAgentProfileSettings) MarshalJSON() ([]byte, error) {
+	type embed A2AAgentProfileSettings
 	var marshaler = struct {
 		embed
 	}{
@@ -3593,25 +8272,37 @@ func (a *A2AIdentitySettings) MarshalJSON() ([]byte, error) {
 }
 
 var (
-	a2ATaskUpdateFieldState     = big.NewInt(1 << 0)
-	a2ATaskUpdateFieldMessage   = big.NewInt(1 << 1)
-	a2ATaskUpdateFieldArtifacts = big.NewInt(1 << 2)
+	a2ATaskUpdateFieldAgentMailerIdentity = big.NewInt(1 << 0)
+	a2ATaskUpdateFieldState               = big.NewInt(1 << 1)
+	a2ATaskUpdateFieldMessage             = big.NewInt(1 << 2)
+	a2ATaskUpdateFieldArtifacts           = big.NewInt(1 << 3)
 )
 
 type A2ATaskUpdate struct {
-	State     A2ATaskUpdateState            `json:"state" url:"-"`
-	Message   *A2ATaskUpdateMessage         `json:"message,omitempty" url:"-"`
-	Artifacts []*A2ATaskUpdateArtifactsItem `json:"artifacts,omitempty" url:"-"`
+	// An owned caller handle; required when the credential owns multiple identities.
+	AgentMailerIdentity *string                       `json:"-" url:"-"`
+	State               A2ATaskUpdateState            `json:"state" url:"-"`
+	Message             *A2ATaskUpdateMessage         `json:"message,omitempty" url:"-"`
+	Artifacts           []*A2ATaskUpdateArtifactsItem `json:"artifacts,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
 }
 
 func (a *A2ATaskUpdate) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
 	}
-	a.explicitFields.Or(a.explicitFields, field)
+	next.Or(next, field)
+	a.explicitFields = next
+}
+
+// SetAgentMailerIdentity sets the AgentMailerIdentity field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2ATaskUpdate) SetAgentMailerIdentity(agentMailerIdentity *string) {
+	a.AgentMailerIdentity = agentMailerIdentity
+	a.require(a2ATaskUpdateFieldAgentMailerIdentity)
 }
 
 // SetState sets the State field and marks it as non-optional;

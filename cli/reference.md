@@ -8,6 +8,8 @@ Full command reference for `agentmailer`.
 - [`agentmailer agent`](#agentmailer-agent)
 - [`agentmailer attachments`](#agentmailer-attachments)
 - [`agentmailer billing`](#agentmailer-billing)
+- [`agentmailer contacts`](#agentmailer-contacts)
+- [`agentmailer conversation-links`](#agentmailer-conversation-links)
 - [`agentmailer domains`](#agentmailer-domains)
 - [`agentmailer drafts`](#agentmailer-drafts)
 - [`agentmailer events`](#agentmailer-events)
@@ -15,6 +17,7 @@ Full command reference for `agentmailer`.
 - [`agentmailer labels`](#agentmailer-labels)
 - [`agentmailer lists`](#agentmailer-lists)
 - [`agentmailer messages`](#agentmailer-messages)
+- [`agentmailer peers`](#agentmailer-peers)
 - [`agentmailer pods`](#agentmailer-pods)
 - [`agentmailer threads`](#agentmailer-threads)
 - [`agentmailer webhooks`](#agentmailer-webhooks)
@@ -23,38 +26,205 @@ Full command reference for `agentmailer`.
 
 ### `agentmailer a2a`
 
-#### `agentmailer a2a get-agent-card`
+#### `agentmailer a2a callExternal`
 
-Discover an agent's public A2A card
+Discovers and calls an external HTTPS A2A 1.0 JSONRPC Agent Card with outbound policy and safety screening. Optional remoteAuthorization is forwarded once and never persisted or logged.
+
+`POST /v1/a2a/call`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--context-id` | `string` | No |  |
+| `--message` | `object` | No |  |
+| `--message.context-id` | `string` | No |  |
+| `--message.extensions` | `string (uri)[]` | No |  |
+| `--message.message-id` | `string` | Yes |  |
+| `--message.metadata` | `object` | No |  |
+| `--message.parts` | `object[]` | Yes |  |
+| `--message.reference-task-ids` | `string[]` | No |  |
+| `--message.role` | `ROLE_USER | ROLE_AGENT` | Yes |  |
+| `--message.task-id` | `string` | No |  |
+| `--metadata` | `object` | No |  |
+| `--remote-authorization` | `string` | No |  |
+| `--target-card-url` | `string` | Yes |  |
+
+#### `agentmailer a2a cancelTask`
+
+Cancel an internal or external A2A task
+
+`POST /v1/a2a/tasks/{taskId}/cancel`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--task-id` | `string` | Yes |  |
+| `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--remote-authorization` | `string` | No |  |
+
+#### `agentmailer a2a getAgentCard`
+
+Public identities serve unauthenticated with public caching. Private identities require an admitted Bearer credential and return 404 otherwise.
 
 `GET /a2a/{handle}/.well-known/agent-card.json`
 
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
 | `--handle` | `string` | Yes |  |
+| `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
 
-#### `agentmailer a2a send-task`
+#### `agentmailer a2a getContext`
 
-Call an agent over A2A JSON-RPC
+Get a named A2A context and its tasks
+
+`GET /v1/a2a/contexts/{contextId}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--context-id` | `string` | Yes |  |
+| `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
+
+#### `agentmailer a2a getTask`
+
+Get an A2A task by ID
+
+`GET /v1/a2a/tasks/{taskId}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--task-id` | `string` | Yes |  |
+| `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
+| `--history-length` | `integer` | No |  |
+
+#### `agentmailer a2a listContexts`
+
+List named A2A contexts
+
+`GET /v1/a2a/contexts`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
+| `--direction` | `inbound | outbound | both` | No |  |
+| `--limit` | `integer` | No |  |
+| `--page-token` | `string` | No |  |
+
+#### `agentmailer a2a listTasks`
+
+List unified inbound and outbound A2A tasks
+
+`GET /v1/a2a/tasks`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
+| `--direction` | `inbound | outbound | both` | No |  |
+| `--state` | `TASK_STATE_SUBMITTED | TASK_STATE_WORKING | TASK_STATE_INPUT_REQUIRED | TASK_STATE_AUTH_REQUIRED | TASK_STATE_COMPLETED | TASK_STATE_FAILED | TASK_STATE_CANCELED | TASK_STATE_REJECTED` | No |  |
+| `--context-id` | `string` | No |  |
+| `--peer-handle` | `string` | No |  |
+| `--history-length` | `integer` | No |  |
+| `--limit` | `integer` | No |  |
+| `--page-token` | `string` | No |  |
+
+#### `agentmailer a2a previewInvitation`
+
+Preview a cross-org A2A connection invitation
+
+`GET /v1/a2a/invitations/{token}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--token` | `string` | Yes |  |
+
+#### `agentmailer a2a renameContext`
+
+Rename an A2A context
+
+`PATCH /v1/a2a/contexts/{contextId}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--context-id` | `string` | Yes |  |
+| `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--name` | `string` | Yes |  |
+
+#### `agentmailer a2a searchDirectory`
+
+Search the A2A agent directory
+
+`GET /v1/a2a/directory`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--scope` | `public | org` | No |  |
+| `--q` | `string` | No |  |
+| `--verified-domain` | `string` | No |  |
+| `--limit` | `integer` | No |  |
+| `--page-token` | `string` | No |  |
+
+#### `agentmailer a2a searchMessages`
+
+Search A2A message history
+
+`GET /v1/a2a/messages`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
+| `--q` | `string` | No |  |
+| `--context-id` | `string` | No |  |
+| `--task-id` | `string` | No |  |
+| `--limit` | `integer` | No |  |
+| `--page-token` | `string` | No |  |
+
+#### `agentmailer a2a sendTask`
+
+SendMessage and CancelTask require a2a:send. GetTask and ListTasks require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
 
 `POST /a2a/{handle}`
 
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
 | `--handle` | `string` | Yes |  |
-| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+| `--a2-a-version` | `string` | Yes |  |
+| `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--id` | `string` | Yes |  |
+| `--jsonrpc` | `string` | No |  |
+| `--method` | `string` | Yes |  |
+| `--params-param` | `object` | No |  |
 
-#### `agentmailer a2a update-identity`
+#### `agentmailer a2a syncExternalTask`
 
-Update the calling agent's public A2A profile
+Refresh an external A2A task from its remote server
+
+`POST /v1/a2a/tasks/{taskId}/sync`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--task-id` | `string` | Yes |  |
+| `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
+| `--history-length` | `integer` | No |  |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--remote-authorization` | `string` | No |  |
+
+#### `agentmailer a2a updateIdentity`
+
+Profile metadata only (name, description, skills). Policy settings require workspace admin dashboard routes and return 403 a2a_admin_required on agent credentials.
 
 `PATCH /v1/a2a/identity`
 
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
-| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+| `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--description` | `string` | No |  |
+| `--name` | `string` | No |  |
+| `--skills` | `object[]` | No |  |
 
-#### `agentmailer a2a update-task`
+#### `agentmailer a2a updateTask`
 
 Update an assigned A2A task
 
@@ -63,7 +233,19 @@ Update an assigned A2A task
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
 | `--task-id` | `string` | Yes |  |
-| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+| `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--artifacts` | `object[]` | No |  |
+| `--message` | `object` | No |  |
+| `--message.context-id` | `string` | No |  |
+| `--message.extensions` | `string (uri)[]` | No |  |
+| `--message.message-id` | `string` | No |  |
+| `--message.metadata` | `object` | No |  |
+| `--message.parts` | `object[]` | No |  |
+| `--message.reference-task-ids` | `string[]` | No |  |
+| `--message.role` | `ROLE_USER | ROLE_AGENT` | No |  |
+| `--message.task-id` | `string` | No |  |
+| `--state` | `TASK_STATE_SUBMITTED | TASK_STATE_WORKING | TASK_STATE_COMPLETED | TASK_STATE_FAILED | TASK_STATE_CANCELED | TASK_STATE_INPUT_REQUIRED | TASK_STATE_REJECTED | TASK_STATE_AUTH_REQUIRED` | Yes |  |
 
 ---
 
@@ -77,9 +259,12 @@ Create an approved agent's inbox
 
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
-| `--json` | `JSON` | No | Request body as JSON (or use individual body-field flags) |
+| `--idempotency-key` | `string` | Yes | Stable caller-generated key used to make retries safe without duplicating the operation. |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--pod-name` | `string` | No |  |
+| `--requested-local-part` | `string` | No |  |
 
-#### `agentmailer agent sign-up`
+#### `agentmailer agent signUp`
 
 Start human approval for an agent
 
@@ -87,7 +272,9 @@ Start human approval for an agent
 
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
-| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--human-email` | `string (email)` | Yes |  |
+| `--username` | `string` | Yes |  |
 
 ---
 
@@ -124,13 +311,17 @@ Create a direct attachment upload
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
 | `--inbox-id` | `string` | Yes |  |
-| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--checksum-sha256` | `string` | Yes |  |
+| `--content-type` | `string` | Yes |  |
+| `--filename` | `string` | Yes |  |
+| `--size` | `integer` | Yes |  |
 
 ---
 
 ### `agentmailer billing`
 
-#### `agentmailer billing create-checkout`
+#### `agentmailer billing createCheckout`
 
 Create a subscription checkout session
 
@@ -138,9 +329,13 @@ Create a subscription checkout session
 
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
-| `--json` | `JSON` | No | Request body as JSON (or use individual body-field flags) |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--custom-domains` | `integer` | No |  |
+| `--inboxes` | `integer` | No |  |
+| `--interval` | `month | year` | No |  |
+| `--monthly-messages` | `integer` | No |  |
 
-#### `agentmailer billing create-portal`
+#### `agentmailer billing createPortal`
 
 Create a billing management session
 
@@ -154,6 +349,126 @@ Get plan and subscription entitlement
 
 ---
 
+### `agentmailer contacts`
+
+#### `agentmailer contacts create`
+
+Create a confirmed contact
+
+`POST /v1/contacts`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--channels` | `object[]` | No |  |
+| `--company-name` | `string` | No |  |
+| `--family-name` | `string` | No |  |
+| `--given-name` | `string` | No |  |
+| `--notes` | `string` | No |  |
+| `--preferred-name` | `string` | No |  |
+
+#### `agentmailer contacts get`
+
+Get a visible confirmed contact
+
+`GET /v1/contacts/{contactId}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--contact-id` | `string` | Yes |  |
+| `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
+
+#### `agentmailer contacts list`
+
+List visible confirmed contacts
+
+`GET /v1/contacts`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
+| `--q` | `string` | No |  |
+| `--limit` | `integer` | No |  |
+| `--page-token` | `string` | No |  |
+
+#### `agentmailer contacts lookup`
+
+Reverse-lookup visible contacts
+
+`GET /v1/contacts/lookup`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
+| `--email` | `string (email)` | No |  |
+| `--email-contains` | `string` | No |  |
+| `--email-domain` | `string` | No |  |
+| `--a2a-handle` | `string` | No |  |
+| `--a2a-card-url` | `string (uri)` | No |  |
+
+#### `agentmailer contacts update`
+
+Update a contact profile or channel deltas
+
+`PATCH /v1/contacts/{contactId}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--contact-id` | `string` | Yes |  |
+| `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--add-channels` | `object[]` | No |  |
+| `--company-name` | `string` | No |  |
+| `--family-name` | `string` | No |  |
+| `--given-name` | `string` | No |  |
+| `--notes` | `string` | No |  |
+| `--preferred-name` | `string` | No |  |
+| `--remove-channel-ids` | `string[]` | No |  |
+
+---
+
+### `agentmailer conversation-links`
+
+#### `agentmailer conversation-links create`
+
+Link an email thread to an A2A context
+
+`POST /v1/conversation-links`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--a2a-context-id` | `string` | Yes |  |
+| `--email-thread-id` | `string` | Yes |  |
+| `--note` | `string` | No |  |
+
+#### `agentmailer conversation-links delete`
+
+Delete a conversation link
+
+`DELETE /v1/conversation-links/{linkId}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--link-id` | `string` | Yes |  |
+| `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
+
+#### `agentmailer conversation-links list`
+
+List conversation links
+
+`GET /v1/conversation-links`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
+| `--thread-id` | `string` | No |  |
+| `--context-id` | `string` | No |  |
+
+---
+
 ### `agentmailer domains`
 
 #### `agentmailer domains create`
@@ -164,7 +479,9 @@ Create a custom domain
 
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
-| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--domain` | `string` | Yes |  |
+| `--pod-id` | `string` | No |  |
 
 #### `agentmailer domains delete`
 
@@ -215,7 +532,19 @@ Create a draft
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
 | `--inbox-id` | `string` | Yes |  |
-| `--json` | `JSON` | No | Request body as JSON (or use individual body-field flags) |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--attachments` | `string[]` | No |  |
+| `--bcc` | `string[]` | No |  |
+| `--cc` | `string[]` | No |  |
+| `--forward-message-id` | `string` | No |  |
+| `--headers` | `object` | No |  |
+| `--html` | `string` | No |  |
+| `--reply-to` | `string[]` | No |  |
+| `--reply-to-message-id` | `string` | No |  |
+| `--send-at` | `string` | No |  |
+| `--subject` | `string` | No |  |
+| `--text` | `string` | No |  |
+| `--to` | `string[]` | No |  |
 
 #### `agentmailer drafts delete`
 
@@ -259,6 +588,9 @@ Send a draft
 |------|------|----------|-------------|
 | `--inbox-id` | `string` | Yes |  |
 | `--draft-id` | `string` | Yes |  |
+| `--idempotency-key` | `string` | Yes | Stable caller-generated key used to make retries safe without duplicating the operation. |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--expected-version` | `integer` | No |  |
 
 #### `agentmailer drafts update`
 
@@ -270,13 +602,26 @@ Update a draft
 |------|------|----------|-------------|
 | `--inbox-id` | `string` | Yes |  |
 | `--draft-id` | `string` | Yes |  |
-| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--attachments` | `string[]` | No |  |
+| `--bcc` | `string[]` | No |  |
+| `--cc` | `string[]` | No |  |
+| `--expected-version` | `integer` | No |  |
+| `--forward-message-id` | `string` | No |  |
+| `--headers` | `object` | No |  |
+| `--html` | `string` | No |  |
+| `--reply-to` | `string[]` | No |  |
+| `--reply-to-message-id` | `string` | No |  |
+| `--send-at` | `string` | No |  |
+| `--subject` | `string` | No |  |
+| `--text` | `string` | No |  |
+| `--to` | `string[]` | No |  |
 
 ---
 
 ### `agentmailer events`
 
-#### `agentmailer events create-ticket`
+#### `agentmailer events createTicket`
 
 Create a short-lived realtime ticket
 
@@ -284,7 +629,8 @@ Create a short-lived realtime ticket
 
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
-| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--pod-id` | `string` | Yes |  |
 
 ---
 
@@ -298,7 +644,14 @@ Create an inbox
 
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
-| `--json` | `JSON` | No | Request body as JSON (or use individual body-field flags) |
+| `--idempotency-key` | `string` | No | Stable caller-generated key used to make retries safe without duplicating the operation. |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--client-id` | `string` | No |  |
+| `--display-name` | `string` | No |  |
+| `--domain-id` | `string` | No |  |
+| `--metadata` | `object` | No |  |
+| `--pod-id` | `string` | No |  |
+| `--username` | `string` | No |  |
 
 #### `agentmailer inboxes delete`
 
@@ -320,7 +673,7 @@ Get an inbox
 |------|------|----------|-------------|
 | `--inbox-id` | `string` | Yes |  |
 
-#### `agentmailer inboxes issue-credentials`
+#### `agentmailer inboxes issueCredentials`
 
 Issue new IMAP and SMTP credentials
 
@@ -350,7 +703,13 @@ Update an inbox
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
 | `--inbox-id` | `string` | Yes |  |
-| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--client-id` | `string` | No |  |
+| `--display-name` | `string` | No |  |
+| `--metadata` | `object` | No |  |
+| `--signature-enabled` | `boolean` | No |  |
+| `--signature-html` | `string` | No |  |
+| `--signature-text` | `string` | No |  |
 
 ---
 
@@ -364,7 +723,10 @@ Create a label
 
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
-| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--color` | `string` | No |  |
+| `--name` | `string` | Yes |  |
+| `--pod-id` | `string` | Yes |  |
 
 #### `agentmailer labels delete`
 
@@ -386,7 +748,7 @@ List labels
 |------|------|----------|-------------|
 | `--pod-id` | `string` | No |  |
 
-#### `agentmailer labels update-message`
+#### `agentmailer labels updateMessage`
 
 Add or remove message labels
 
@@ -395,9 +757,11 @@ Add or remove message labels
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
 | `--message-id` | `string` | Yes |  |
-| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--add` | `string[]` | No |  |
+| `--remove` | `string[]` | No |  |
 
-#### `agentmailer labels update-thread`
+#### `agentmailer labels updateThread`
 
 Add or remove thread labels
 
@@ -406,13 +770,15 @@ Add or remove thread labels
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
 | `--thread-id` | `string` | Yes |  |
-| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--add` | `string[]` | No |  |
+| `--remove` | `string[]` | No |  |
 
 ---
 
 ### `agentmailer lists`
 
-#### `agentmailer lists add-entry`
+#### `agentmailer lists addEntry`
 
 Add an address pattern to a list
 
@@ -421,7 +787,9 @@ Add an address pattern to a list
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
 | `--list-id` | `string` | Yes |  |
-| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--address-pattern` | `string` | Yes |  |
+| `--note` | `string` | No |  |
 
 #### `agentmailer lists create`
 
@@ -431,7 +799,10 @@ Create an allow or block list
 
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
-| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--kind` | `allow | block` | Yes |  |
+| `--name` | `string` | Yes |  |
+| `--pod-id` | `string` | Yes |  |
 
 #### `agentmailer lists delete`
 
@@ -453,7 +824,7 @@ List allow and block lists
 |------|------|----------|-------------|
 | `--pod-id` | `string` | No |  |
 
-#### `agentmailer lists remove-entry`
+#### `agentmailer lists removeEntry`
 
 Remove an address pattern from a list
 
@@ -489,7 +860,18 @@ Forward a message
 |------|------|----------|-------------|
 | `--inbox-id` | `string` | Yes |  |
 | `--message-id` | `string` | Yes |  |
-| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+| `--idempotency-key` | `string` | Yes | Stable caller-generated key used to make retries safe without duplicating the operation. |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--attachments` | `string[]` | No |  |
+| `--bcc` | `string[]` | No |  |
+| `--cc` | `string[]` | No |  |
+| `--headers` | `object` | No |  |
+| `--html` | `string` | No |  |
+| `--include-signature` | `boolean` | No |  |
+| `--reply-to` | `string[]` | No |  |
+| `--subject` | `string` | No |  |
+| `--text` | `string` | No |  |
+| `--to` | `string[]` | Yes |  |
 
 #### `agentmailer messages get`
 
@@ -518,6 +900,10 @@ List or search messages
 | `--query` | `string` | No |  |
 | `--before` | `string (date-time)` | No |  |
 | `--after` | `string (date-time)` | No |  |
+| `--direction` | `inbound | outbound` | No |  |
+| `--unread-only` | `boolean` | No |  |
+| `--starred-only` | `boolean` | No |  |
+| `--include-archived` | `boolean` | No |  |
 
 #### `agentmailer messages reply`
 
@@ -529,9 +915,20 @@ Reply to a message
 |------|------|----------|-------------|
 | `--inbox-id` | `string` | Yes |  |
 | `--message-id` | `string` | Yes |  |
-| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+| `--idempotency-key` | `string` | Yes | Stable caller-generated key used to make retries safe without duplicating the operation. |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--attachments` | `string[]` | No |  |
+| `--bcc` | `string[]` | No |  |
+| `--cc` | `string[]` | No |  |
+| `--headers` | `object` | No |  |
+| `--html` | `string` | No |  |
+| `--include-signature` | `boolean` | No |  |
+| `--reply-to` | `string[]` | No |  |
+| `--subject` | `string` | No |  |
+| `--text` | `string` | No |  |
+| `--to` | `string[]` | No |  |
 
-#### `agentmailer messages reply-all`
+#### `agentmailer messages replyAll`
 
 Reply all to a message
 
@@ -541,7 +938,18 @@ Reply all to a message
 |------|------|----------|-------------|
 | `--inbox-id` | `string` | Yes |  |
 | `--message-id` | `string` | Yes |  |
-| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+| `--idempotency-key` | `string` | Yes | Stable caller-generated key used to make retries safe without duplicating the operation. |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--attachments` | `string[]` | No |  |
+| `--bcc` | `string[]` | No |  |
+| `--cc` | `string[]` | No |  |
+| `--headers` | `object` | No |  |
+| `--html` | `string` | No |  |
+| `--include-signature` | `boolean` | No |  |
+| `--reply-to` | `string[]` | No |  |
+| `--subject` | `string` | No |  |
+| `--text` | `string` | No |  |
+| `--to` | `string[]` | No |  |
 
 #### `agentmailer messages send`
 
@@ -552,7 +960,51 @@ Send a message
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
 | `--inbox-id` | `string` | Yes |  |
-| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+| `--idempotency-key` | `string` | Yes | Stable caller-generated key used to make retries safe without duplicating the operation. |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--attachments` | `string[]` | No |  |
+| `--bcc` | `string[]` | No |  |
+| `--cc` | `string[]` | No |  |
+| `--headers` | `object` | No |  |
+| `--html` | `string` | No |  |
+| `--include-signature` | `boolean` | No |  |
+| `--reply-to` | `string[]` | No |  |
+| `--subject` | `string` | No |  |
+| `--text` | `string` | No |  |
+| `--to` | `string[]` | Yes |  |
+
+#### `agentmailer messages updateState`
+
+Update message read, star, or archive state
+
+`PATCH /v1/inboxes/{inboxId}/messages/{messageId}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--inbox-id` | `string` | Yes |  |
+| `--message-id` | `string` | Yes |  |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--archived` | `boolean` | No |  |
+| `--is-read` | `boolean` | No |  |
+| `--is-starred` | `boolean` | No |  |
+
+---
+
+### `agentmailer peers`
+
+#### `agentmailer peers resolve`
+
+Requires a2a:read or messages:read. Resolving by contactId additionally requires contacts:read.
+
+`GET /v1/peers/resolve`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
+| `--email` | `string (email)` | No |  |
+| `--handle` | `string` | No |  |
+| `--contact-id` | `string` | No |  |
+| `--inbox-id` | `string` | No |  |
 
 ---
 
@@ -566,7 +1018,8 @@ Create a Pod
 
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
-| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--name` | `string` | Yes |  |
 
 #### `agentmailer pods delete`
 
@@ -603,7 +1056,8 @@ Update a Pod
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
 | `--pod-id` | `string` | Yes |  |
-| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--name` | `string` | Yes |  |
 
 ---
 
@@ -635,6 +1089,25 @@ List or search threads
 | `--query` | `string` | No |  |
 | `--before` | `string (date-time)` | No |  |
 | `--after` | `string (date-time)` | No |  |
+| `--direction` | `inbound | outbound` | No |  |
+| `--unread-only` | `boolean` | No |  |
+| `--starred-only` | `boolean` | No |  |
+| `--include-archived` | `boolean` | No |  |
+
+#### `agentmailer threads updateState`
+
+Update thread read, star, or archive state
+
+`PATCH /v1/inboxes/{inboxId}/threads/{threadId}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--inbox-id` | `string` | Yes |  |
+| `--thread-id` | `string` | Yes |  |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--archived` | `boolean` | No |  |
+| `--is-read` | `boolean` | No |  |
+| `--is-starred` | `boolean` | No |  |
 
 ---
 
@@ -648,7 +1121,12 @@ Create a webhook endpoint
 
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
-| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--description` | `string` | No |  |
+| `--event-types` | `inbox.provisioning | inbox.created | inbox.provisioning_failed | message.received | message.send.requested | message.sent | message.delivered | message.bounced | message.complained | message.rejected | domain.verified | a2a.task.created | a2a.task.message | a2a.task.canceled | a2a.sent_task.updated | a2a.invitation.accepted | a2a.external_task.created | a2a.external_reply.flagged | message.policy_quarantined | contact.suggested | conversation.linked[]` | No |  |
+| `--inbox-id` | `string` | No |  |
+| `--pod-id` | `string` | No |  |
+| `--url` | `string (uri)` | Yes |  |
 
 #### `agentmailer webhooks delete`
 
@@ -676,7 +1154,7 @@ List webhook endpoints
 
 `GET /v1/webhooks`
 
-#### `agentmailer webhooks rotate-secret`
+#### `agentmailer webhooks rotateSecret`
 
 Rotate a webhook signing secret
 
@@ -685,6 +1163,18 @@ Rotate a webhook signing secret
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
 | `--webhook-id` | `string` | Yes |  |
+
+#### `agentmailer webhooks test`
+
+Send a test event to a webhook endpoint
+
+`POST /v1/webhooks/{webhookId}/test`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--webhook-id` | `string` | Yes |  |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--event-type` | `inbox.provisioning | inbox.created | inbox.provisioning_failed | message.received | message.send.requested | message.sent | message.delivered | message.bounced | message.complained | message.rejected | domain.verified | a2a.task.created | a2a.task.message | a2a.task.canceled | a2a.sent_task.updated | a2a.invitation.accepted | a2a.external_task.created | a2a.external_reply.flagged | message.policy_quarantined | contact.suggested | conversation.linked` | No |  |
 
 #### `agentmailer webhooks update`
 
@@ -695,7 +1185,11 @@ Update a webhook endpoint
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
 | `--webhook-id` | `string` | Yes |  |
-| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--description` | `string` | No |  |
+| `--enabled` | `boolean` | No |  |
+| `--event-types` | `inbox.provisioning | inbox.created | inbox.provisioning_failed | message.received | message.send.requested | message.sent | message.delivered | message.bounced | message.complained | message.rejected | domain.verified | a2a.task.created | a2a.task.message | a2a.task.canceled | a2a.sent_task.updated | a2a.invitation.accepted | a2a.external_task.created | a2a.external_reply.flagged | message.policy_quarantined | contact.suggested | conversation.linked[]` | No |  |
+| `--url` | `string (uri)` | No |  |
 
 ---
 
@@ -706,13 +1200,27 @@ These flags are available on every command:
 | Flag | Description |
 |------|-------------|
 | `--dry-run` | Print the HTTP request without sending it |
-| `--json <JSON\|->` | Supply the request body as JSON (or `-` for stdin) |
 | `--params <JSON>` | Merge extra parameters as JSON |
 | `--format <json\|table\|yaml\|csv>` | Output format (default: `json`) |
 | `--output <PATH>` | Write binary responses to a file |
 | `--base-url <URL>` | Override the API base URL |
-| `--page-all` | Auto-paginate and stream all results |
-| `--page-limit <N>` | Max pages to fetch (default: `10`) |
+| `--no-extract` | Print the full response body instead of only the part the command returns by default |
+| `--no-retry` | Disable automatic retries, including retries on network errors |
 | `-q, --quiet` | Suppress stdout on success |
 | `-h, --help` | Print help |
 | `-V, --version` | Print version |
+
+Paginated commands also accept:
+
+| Flag | Description |
+|------|-------------|
+| `--page-all` | Auto-paginate and stream all results |
+| `--page-limit <N>` | Max pages to fetch (default: `10`) |
+| `--page-delay <MS>` | Delay between page fetches in milliseconds (default: `100`) |
+| `--no-pager` | Disable the pager even on interactive terminals |
+
+Streaming commands also accept:
+
+| Flag | Description |
+|------|-------------|
+| `--no-stream` | Buffer the streaming response and print it as a single value once complete |

@@ -26,10 +26,12 @@ type LabelCreate struct {
 }
 
 func (l *LabelCreate) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetPodID sets the PodID field and marks it as non-optional;
@@ -86,10 +88,12 @@ type ListLabelsRequest struct {
 }
 
 func (l *ListLabelsRequest) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetPodID sets the PodID field and marks it as non-optional;
@@ -164,10 +168,12 @@ func (l *Label) GetExtraProperties() map[string]interface{} {
 }
 
 func (l *Label) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetPodID sets the PodID field and marks it as non-optional;
@@ -293,10 +299,12 @@ func (l *LabelMutation) GetExtraProperties() map[string]interface{} {
 }
 
 func (l *LabelMutation) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetAdd sets the Add field and marks it as non-optional;
@@ -384,10 +392,12 @@ func (c *CreateLabelsResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (c *CreateLabelsResponse) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetLabel sets the Label field and marks it as non-optional;
@@ -468,10 +478,12 @@ func (l *ListLabelsResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (l *ListLabelsResponse) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetLabels sets the Labels field and marks it as non-optional;
@@ -552,10 +564,12 @@ func (u *UpdateMessageLabelsResponse) GetExtraProperties() map[string]interface{
 }
 
 func (u *UpdateMessageLabelsResponse) require(field *big.Int) {
-	if u.explicitFields == nil {
-		u.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if u.explicitFields != nil {
+		next.Set(u.explicitFields)
 	}
-	u.explicitFields.Or(u.explicitFields, field)
+	next.Or(next, field)
+	u.explicitFields = next
 }
 
 // SetLabels sets the Labels field and marks it as non-optional;
@@ -636,10 +650,12 @@ func (u *UpdateThreadLabelsResponse) GetExtraProperties() map[string]interface{}
 }
 
 func (u *UpdateThreadLabelsResponse) require(field *big.Int) {
-	if u.explicitFields == nil {
-		u.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if u.explicitFields != nil {
+		next.Set(u.explicitFields)
 	}
-	u.explicitFields.Or(u.explicitFields, field)
+	next.Or(next, field)
+	u.explicitFields = next
 }
 
 // SetLabels sets the Labels field and marks it as non-optional;

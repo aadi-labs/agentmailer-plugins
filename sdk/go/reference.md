@@ -1,10 +1,22 @@
 # Reference
-
 ## agent
-
 <details><summary><code>client.Agent.Bootstrap(request) -> *_go.BootstrapResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create an approved agent's inbox
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -15,13 +27,14 @@
 <dd>
 
 ```go
-request := &_go.BootstrapRequest{}
-client.Agent.Bootstrap(
+request := &_go.BootstrapRequest{
+    IdempotencyKey: "Idempotency-Key",
+}
+_, err := client.Agent.Bootstrap(
     context.TODO(),
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -35,20 +48,29 @@ client.Agent.Bootstrap(
 <dl>
 <dd>
 
-**requestedLocalPart:** `*string`
-
+**idempotencyKey:** `string` — Stable caller-generated key used to make retries safe without duplicating the operation.
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**podName:** `*string`
+**requestedLocalPart:** `*string` 
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**podName:** `*string` 
+    
 </dd>
 </dl>
 </dd>
 </dl>
+
 
 </dd>
 </dl>
@@ -57,6 +79,20 @@ client.Agent.Bootstrap(
 <details><summary><code>client.Agent.SignUp(request) -> *_go.SignUpAgentResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Start human approval for an agent
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -71,12 +107,11 @@ request := &_go.SignUpAgentRequest{
     HumanEmail: "human_email",
     Username: "username",
 }
-client.Agent.SignUp(
+_, err := client.Agent.SignUp(
     context.TODO(),
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -90,30 +125,44 @@ client.Agent.SignUp(
 <dl>
 <dd>
 
-**humanEmail:** `string`
-
+**humanEmail:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**username:** `string`
+**username:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## inboxes
-
 <details><summary><code>client.Inboxes.List() -> *_go.ListInboxesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List inboxes
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -125,12 +174,11 @@ client.Agent.SignUp(
 
 ```go
 request := &_go.ListInboxesRequest{}
-client.Inboxes.List(
+_, err := client.Inboxes.List(
     context.TODO(),
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -144,20 +192,21 @@ client.Inboxes.List(
 <dl>
 <dd>
 
-**limit:** `*int`
-
+**limit:** `*int` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**pageToken:** `*string`
+**pageToken:** `*string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -166,6 +215,20 @@ client.Inboxes.List(
 <details><summary><code>client.Inboxes.Create(request) -> *_go.CreateInboxesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create an inbox
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -177,12 +240,11 @@ client.Inboxes.List(
 
 ```go
 request := &_go.InboxCreate{}
-client.Inboxes.Create(
+_, err := client.Inboxes.Create(
     context.TODO(),
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -196,52 +258,61 @@ client.Inboxes.Create(
 <dl>
 <dd>
 
-**username:** `*string`
-
+**idempotencyKey:** `*string` — Stable caller-generated key used to make retries safe without duplicating the operation.
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**podID:** `*string`
-
+**username:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**domainID:** `*string`
-
+**podID:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**clientID:** `*string`
-
+**domainID:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**displayName:** `*string`
-
+**clientID:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**metadata:** `map[string]*_go.InboxCreateMetadataValue`
+**displayName:** `*string` 
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**metadata:** `map[string]*_go.InboxCreateMetadataValue` 
+    
 </dd>
 </dl>
 </dd>
 </dl>
+
 
 </dd>
 </dl>
@@ -251,6 +322,20 @@ client.Inboxes.Create(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get an inbox
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -260,12 +345,11 @@ client.Inboxes.Create(
 <dd>
 
 ```go
-client.Inboxes.Get(
+_, err := client.Inboxes.Get(
     context.TODO(),
     "inboxId",
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -279,12 +363,13 @@ client.Inboxes.Get(
 <dl>
 <dd>
 
-**inboxID:** `string`
+**inboxID:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -294,6 +379,20 @@ client.Inboxes.Get(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete an inbox
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -303,12 +402,11 @@ client.Inboxes.Get(
 <dd>
 
 ```go
-client.Inboxes.Delete(
+err := client.Inboxes.Delete(
     context.TODO(),
     "inboxId",
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -322,12 +420,13 @@ client.Inboxes.Delete(
 <dl>
 <dd>
 
-**inboxID:** `string`
+**inboxID:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -336,6 +435,20 @@ client.Inboxes.Delete(
 <details><summary><code>client.Inboxes.Update(InboxID, request) -> *_go.UpdateInboxesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update an inbox
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -347,13 +460,12 @@ client.Inboxes.Delete(
 
 ```go
 request := &_go.InboxUpdate{}
-client.Inboxes.Update(
+_, err := client.Inboxes.Update(
     context.TODO(),
     "inboxId",
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -367,36 +479,61 @@ client.Inboxes.Update(
 <dl>
 <dd>
 
-**inboxID:** `string`
-
+**inboxID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**displayName:** `*string`
-
+**displayName:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**clientID:** `*string`
-
+**clientID:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**metadata:** `map[string]*_go.InboxUpdateMetadataValue`
+**metadata:** `map[string]*_go.InboxUpdateMetadataValue` 
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**signatureEnabled:** `*bool` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**signatureText:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**signatureHTML:** `*string` 
+    
 </dd>
 </dl>
 </dd>
 </dl>
+
 
 </dd>
 </dl>
@@ -405,6 +542,20 @@ client.Inboxes.Update(
 <details><summary><code>client.Inboxes.IssueCredentials(InboxID) -> *_go.IssueCredentialsInboxesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Issue new IMAP and SMTP credentials
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -415,12 +566,11 @@ client.Inboxes.Update(
 <dd>
 
 ```go
-client.Inboxes.IssueCredentials(
+_, err := client.Inboxes.IssueCredentials(
     context.TODO(),
     "inboxId",
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -434,22 +584,36 @@ client.Inboxes.IssueCredentials(
 <dl>
 <dd>
 
-**inboxID:** `string`
+**inboxID:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## messages
-
 <details><summary><code>client.Messages.List(InboxID) -> *_go.ListMessagesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List or search messages
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -461,13 +625,12 @@ client.Inboxes.IssueCredentials(
 
 ```go
 request := &_go.ListMessagesRequest{}
-client.Messages.List(
+_, err := client.Messages.List(
     context.TODO(),
     "inboxId",
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -481,68 +644,101 @@ client.Messages.List(
 <dl>
 <dd>
 
-**inboxID:** `string`
-
+**inboxID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**limit:** `*int`
-
+**limit:** `*int` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**pageToken:** `*string`
-
+**pageToken:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**threadID:** `*string`
-
+**threadID:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**label:** `*string`
-
+**label:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**query:** `*string`
-
+**query:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**before:** `*time.Time`
-
+**before:** `*time.Time` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**after:** `*time.Time`
+**after:** `*time.Time` 
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**direction:** `*_go.ListMessagesRequestDirection` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**unreadOnly:** `*bool` — Alias: unreadOnly
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**starredOnly:** `*bool` — Alias: starredOnly
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**includeArchived:** `*bool` — Alias: includeArchived
+    
 </dd>
 </dl>
 </dd>
 </dl>
+
 
 </dd>
 </dl>
@@ -552,6 +748,20 @@ client.Messages.List(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Send a message
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -561,20 +771,22 @@ client.Messages.List(
 <dd>
 
 ```go
-request := &_go.MessageCompose{
-    To: []*_go.MessageComposeToItem{
-        &_go.MessageComposeToItem{
-            String: "to",
+request := &_go.SendMessagesRequest{
+    IdempotencyKey: "Idempotency-Key",
+    Body: &_go.MessageCompose{
+        To: []*_go.MessageComposeToItem{
+            &_go.MessageComposeToItem{
+                String: "to",
+            },
         },
     },
 }
-client.Messages.Send(
+_, err := client.Messages.Send(
     context.TODO(),
     "inboxId",
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -588,20 +800,29 @@ client.Messages.Send(
 <dl>
 <dd>
 
-**inboxID:** `string`
-
+**inboxID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `*_go.MessageCompose`
+**idempotencyKey:** `string` — Stable caller-generated key used to make retries safe without duplicating the operation.
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**request:** `*_go.MessageCompose` 
+    
 </dd>
 </dl>
 </dd>
 </dl>
+
 
 </dd>
 </dl>
@@ -611,6 +832,20 @@ client.Messages.Send(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a message
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -620,13 +855,12 @@ client.Messages.Send(
 <dd>
 
 ```go
-client.Messages.Get(
+_, err := client.Messages.Get(
     context.TODO(),
     "inboxId",
     "messageId",
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -640,20 +874,21 @@ client.Messages.Get(
 <dl>
 <dd>
 
-**inboxID:** `string`
-
+**inboxID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**messageID:** `string`
+**messageID:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -663,6 +898,20 @@ client.Messages.Get(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a message
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -672,13 +921,12 @@ client.Messages.Get(
 <dd>
 
 ```go
-client.Messages.Delete(
+err := client.Messages.Delete(
     context.TODO(),
     "inboxId",
     "messageId",
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -692,20 +940,113 @@ client.Messages.Delete(
 <dl>
 <dd>
 
-**inboxID:** `string`
-
+**inboxID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**messageID:** `string`
+**messageID:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
 
 </dd>
 </dl>
+</details>
+
+<details><summary><code>client.Messages.UpdateState(InboxID, MessageID, request) -> *_go.UpdateStateMessagesResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update message read, star, or archive state
 </dd>
 </dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.MessageStateUpdate{}
+_, err := client.Messages.UpdateState(
+    context.TODO(),
+    "inboxId",
+    "messageId",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inboxID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**messageID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**isRead:** `*bool` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**isStarred:** `*bool` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**archived:** `*bool` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
 
 </dd>
 </dl>
@@ -715,6 +1056,20 @@ client.Messages.Delete(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Reply to a message
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -724,15 +1079,17 @@ client.Messages.Delete(
 <dd>
 
 ```go
-request := &_go.ReplyCompose{}
-client.Messages.Reply(
+request := &_go.ReplyMessagesRequest{
+    IdempotencyKey: "Idempotency-Key",
+    Body: &_go.ReplyCompose{},
+}
+_, err := client.Messages.Reply(
     context.TODO(),
     "inboxId",
     "messageId",
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -746,28 +1103,37 @@ client.Messages.Reply(
 <dl>
 <dd>
 
-**inboxID:** `string`
-
+**inboxID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**messageID:** `string`
-
+**messageID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `*_go.ReplyCompose`
+**idempotencyKey:** `string` — Stable caller-generated key used to make retries safe without duplicating the operation.
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**request:** `*_go.ReplyCompose` 
+    
 </dd>
 </dl>
 </dd>
 </dl>
+
 
 </dd>
 </dl>
@@ -777,6 +1143,20 @@ client.Messages.Reply(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Reply all to a message
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -786,15 +1166,17 @@ client.Messages.Reply(
 <dd>
 
 ```go
-request := &_go.ReplyCompose{}
-client.Messages.ReplyAll(
+request := &_go.ReplyAllMessagesRequest{
+    IdempotencyKey: "Idempotency-Key",
+    Body: &_go.ReplyCompose{},
+}
+_, err := client.Messages.ReplyAll(
     context.TODO(),
     "inboxId",
     "messageId",
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -808,28 +1190,37 @@ client.Messages.ReplyAll(
 <dl>
 <dd>
 
-**inboxID:** `string`
-
+**inboxID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**messageID:** `string`
-
+**messageID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `*_go.ReplyCompose`
+**idempotencyKey:** `string` — Stable caller-generated key used to make retries safe without duplicating the operation.
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**request:** `*_go.ReplyCompose` 
+    
 </dd>
 </dl>
 </dd>
 </dl>
+
 
 </dd>
 </dl>
@@ -839,6 +1230,20 @@ client.Messages.ReplyAll(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Forward a message
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -848,21 +1253,23 @@ client.Messages.ReplyAll(
 <dd>
 
 ```go
-request := &_go.MessageCompose{
-    To: []*_go.MessageComposeToItem{
-        &_go.MessageComposeToItem{
-            String: "to",
+request := &_go.ForwardMessagesRequest{
+    IdempotencyKey: "Idempotency-Key",
+    Body: &_go.MessageCompose{
+        To: []*_go.MessageComposeToItem{
+            &_go.MessageComposeToItem{
+                String: "to",
+            },
         },
     },
 }
-client.Messages.Forward(
+_, err := client.Messages.Forward(
     context.TODO(),
     "inboxId",
     "messageId",
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -876,38 +1283,60 @@ client.Messages.Forward(
 <dl>
 <dd>
 
-**inboxID:** `string`
-
+**inboxID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**messageID:** `string`
-
+**messageID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `*_go.MessageCompose`
+**idempotencyKey:** `string` — Stable caller-generated key used to make retries safe without duplicating the operation.
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**request:** `*_go.MessageCompose` 
+    
 </dd>
 </dl>
 </dd>
 </dl>
+
 
 </dd>
 </dl>
 </details>
 
 ## threads
-
 <details><summary><code>client.Threads.List(InboxID) -> *_go.ListThreadsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List or search threads
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -919,13 +1348,12 @@ client.Messages.Forward(
 
 ```go
 request := &_go.ListThreadsRequest{}
-client.Threads.List(
+_, err := client.Threads.List(
     context.TODO(),
     "inboxId",
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -939,60 +1367,93 @@ client.Threads.List(
 <dl>
 <dd>
 
-**inboxID:** `string`
-
+**inboxID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**limit:** `*int`
-
+**limit:** `*int` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**pageToken:** `*string`
-
+**pageToken:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**label:** `*string`
-
+**label:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**query:** `*string`
-
+**query:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**before:** `*time.Time`
-
+**before:** `*time.Time` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**after:** `*time.Time`
+**after:** `*time.Time` 
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**direction:** `*_go.ListThreadsRequestDirection` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**unreadOnly:** `*bool` — Alias: unreadOnly
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**starredOnly:** `*bool` — Alias: starredOnly
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**includeArchived:** `*bool` — Alias: includeArchived
+    
 </dd>
 </dl>
 </dd>
 </dl>
+
 
 </dd>
 </dl>
@@ -1002,6 +1463,20 @@ client.Threads.List(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a thread and conversation
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -1011,13 +1486,12 @@ client.Threads.List(
 <dd>
 
 ```go
-client.Threads.Get(
+_, err := client.Threads.Get(
     context.TODO(),
     "inboxId",
     "threadId",
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1031,30 +1505,136 @@ client.Threads.Get(
 <dl>
 <dd>
 
-**inboxID:** `string`
-
+**inboxID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**threadID:** `string`
+**threadID:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
 
 </dd>
 </dl>
+</details>
+
+<details><summary><code>client.Threads.UpdateState(InboxID, ThreadID, request) -> *_go.ThreadStateUpdateResult</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update thread read, star, or archive state
 </dd>
 </dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.ThreadStateUpdate{}
+_, err := client.Threads.UpdateState(
+    context.TODO(),
+    "inboxId",
+    "threadId",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inboxID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**threadID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**isRead:** `*bool` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**isStarred:** `*bool` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**archived:** `*bool` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
 
 </dd>
 </dl>
 </details>
 
 ## drafts
-
 <details><summary><code>client.Drafts.List(InboxID) -> *_go.ListDraftsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List drafts
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1065,12 +1645,11 @@ client.Threads.Get(
 <dd>
 
 ```go
-client.Drafts.List(
+_, err := client.Drafts.List(
     context.TODO(),
     "inboxId",
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1084,12 +1663,13 @@ client.Drafts.List(
 <dl>
 <dd>
 
-**inboxID:** `string`
+**inboxID:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1098,6 +1678,20 @@ client.Drafts.List(
 <details><summary><code>client.Drafts.Create(InboxID, request) -> *_go.CreateDraftsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a draft
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1109,13 +1703,12 @@ client.Drafts.List(
 
 ```go
 request := &_go.DraftCreate{}
-client.Drafts.Create(
+_, err := client.Drafts.Create(
     context.TODO(),
     "inboxId",
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1129,108 +1722,109 @@ client.Drafts.Create(
 <dl>
 <dd>
 
-**inboxID:** `string`
-
+**inboxID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**to:** `[]*_go.DraftCreateToItem`
-
+**to:** `[]*_go.DraftCreateToItem` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**cc:** `[]*_go.DraftCreateCcItem`
-
+**cc:** `[]*_go.DraftCreateCcItem` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**bcc:** `[]*_go.DraftCreateBccItem`
-
+**bcc:** `[]*_go.DraftCreateBccItem` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**replyTo:** `[]*_go.DraftCreateReplyToItem`
-
+**replyTo:** `[]*_go.DraftCreateReplyToItem` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**subject:** `*string`
-
+**subject:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**text:** `*string`
-
+**text:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**html:** `*string`
-
+**html:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**headers:** `map[string]string`
-
+**headers:** `map[string]string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**attachments:** `[]*_go.DraftCreateAttachmentsItem`
-
+**attachments:** `[]*_go.DraftCreateAttachmentsItem` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**replyToMessageID:** `*string`
-
+**replyToMessageID:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**forwardMessageID:** `*string`
-
+**forwardMessageID:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**sendAt:** `*time.Time`
+**sendAt:** `*time.Time` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1240,6 +1834,20 @@ client.Drafts.Create(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a draft
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -1249,13 +1857,12 @@ client.Drafts.Create(
 <dd>
 
 ```go
-client.Drafts.Get(
+_, err := client.Drafts.Get(
     context.TODO(),
     "inboxId",
     "draftId",
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1269,20 +1876,21 @@ client.Drafts.Get(
 <dl>
 <dd>
 
-**inboxID:** `string`
-
+**inboxID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**draftID:** `string`
+**draftID:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1292,6 +1900,20 @@ client.Drafts.Get(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a draft
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -1301,13 +1923,12 @@ client.Drafts.Get(
 <dd>
 
 ```go
-client.Drafts.Delete(
+err := client.Drafts.Delete(
     context.TODO(),
     "inboxId",
     "draftId",
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1321,20 +1942,21 @@ client.Drafts.Delete(
 <dl>
 <dd>
 
-**inboxID:** `string`
-
+**inboxID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**draftID:** `string`
+**draftID:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1343,6 +1965,20 @@ client.Drafts.Delete(
 <details><summary><code>client.Drafts.Update(InboxID, DraftID, request) -> *_go.UpdateDraftsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update a draft
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1354,14 +1990,13 @@ client.Drafts.Delete(
 
 ```go
 request := &_go.DraftUpdate{}
-client.Drafts.Update(
+_, err := client.Drafts.Update(
     context.TODO(),
     "inboxId",
     "draftId",
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1375,124 +2010,147 @@ client.Drafts.Update(
 <dl>
 <dd>
 
-**inboxID:** `string`
-
+**inboxID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**draftID:** `string`
-
+**draftID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**to:** `[]*_go.DraftUpdateToItem`
-
+**to:** `[]*_go.DraftUpdateToItem` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**cc:** `[]*_go.DraftUpdateCcItem`
-
+**cc:** `[]*_go.DraftUpdateCcItem` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**bcc:** `[]*_go.DraftUpdateBccItem`
-
+**bcc:** `[]*_go.DraftUpdateBccItem` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**replyTo:** `[]*_go.DraftUpdateReplyToItem`
-
+**replyTo:** `[]*_go.DraftUpdateReplyToItem` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**subject:** `*string`
-
+**subject:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**text:** `*string`
-
+**text:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**html:** `*string`
-
+**html:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**headers:** `map[string]string`
-
+**headers:** `map[string]string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**attachments:** `[]*_go.DraftUpdateAttachmentsItem`
-
+**attachments:** `[]*_go.DraftUpdateAttachmentsItem` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**replyToMessageID:** `*string`
-
+**replyToMessageID:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**forwardMessageID:** `*string`
-
+**forwardMessageID:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**sendAt:** `*time.Time`
+**sendAt:** `*time.Time` 
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**expectedVersion:** `*int` 
+    
 </dd>
 </dl>
 </dd>
 </dl>
+
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.Drafts.Send(InboxID, DraftID) -> *_go.SendDraftsResponse</code></summary>
+<details><summary><code>client.Drafts.Send(InboxID, DraftID, request) -> *_go.SendDraftsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Send a draft
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1503,13 +2161,16 @@ client.Drafts.Update(
 <dd>
 
 ```go
-client.Drafts.Send(
+request := &_go.DraftSend{
+    IdempotencyKey: "Idempotency-Key",
+}
+_, err := client.Drafts.Send(
     context.TODO(),
     "inboxId",
     "draftId",
+    request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1523,30 +2184,60 @@ client.Drafts.Send(
 <dl>
 <dd>
 
-**inboxID:** `string`
-
+**inboxID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**draftID:** `string`
+**draftID:** `string` 
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**idempotencyKey:** `string` — Stable caller-generated key used to make retries safe without duplicating the operation.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**expectedVersion:** `*int` 
+    
 </dd>
 </dl>
 </dd>
 </dl>
+
 
 </dd>
 </dl>
 </details>
 
 ## attachments
-
 <details><summary><code>client.Attachments.Upload(InboxID, request) -> map[string]any</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a direct attachment upload
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1563,13 +2254,12 @@ request := &_go.AttachmentUploadCreate{
     Size: 1,
     ChecksumSha256: "checksumSha256",
 }
-client.Attachments.Upload(
+_, err := client.Attachments.Upload(
     context.TODO(),
     "inboxId",
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1583,44 +2273,45 @@ client.Attachments.Upload(
 <dl>
 <dd>
 
-**inboxID:** `string`
-
+**inboxID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**filename:** `string`
-
+**filename:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**contentType:** `string`
-
+**contentType:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**size:** `int`
-
+**size:** `int` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**checksumSha256:** `string`
+**checksumSha256:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1630,6 +2321,20 @@ client.Attachments.Upload(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Complete a direct attachment upload
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -1639,13 +2344,12 @@ client.Attachments.Upload(
 <dd>
 
 ```go
-client.Attachments.Complete(
+_, err := client.Attachments.Complete(
     context.TODO(),
     "inboxId",
     "attachmentId",
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1659,20 +2363,21 @@ client.Attachments.Complete(
 <dl>
 <dd>
 
-**inboxID:** `string`
-
+**inboxID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**attachmentID:** `string`
+**attachmentID:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1682,6 +2387,20 @@ client.Attachments.Complete(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived attachment download
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -1691,13 +2410,12 @@ client.Attachments.Complete(
 <dd>
 
 ```go
-client.Attachments.Download(
+_, err := client.Attachments.Download(
     context.TODO(),
     "inboxId",
     "attachmentId",
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1711,30 +2429,44 @@ client.Attachments.Download(
 <dl>
 <dd>
 
-**inboxID:** `string`
-
+**inboxID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**attachmentID:** `string`
+**attachmentID:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## pods
-
 <details><summary><code>client.Pods.List() -> *_go.ListPodsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List Pods
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1745,15 +2477,15 @@ client.Attachments.Download(
 <dd>
 
 ```go
-client.Pods.List(
+_, err := client.Pods.List(
     context.TODO(),
 )
 ```
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1762,6 +2494,20 @@ client.Pods.List(
 <details><summary><code>client.Pods.Create(request) -> *_go.CreatePodsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a Pod
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1775,12 +2521,11 @@ client.Pods.List(
 request := &_go.PodCreate{
     Name: "name",
 }
-client.Pods.Create(
+_, err := client.Pods.Create(
     context.TODO(),
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1794,12 +2539,13 @@ client.Pods.Create(
 <dl>
 <dd>
 
-**name:** `string`
+**name:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1809,6 +2555,20 @@ client.Pods.Create(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a Pod
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -1818,12 +2578,11 @@ client.Pods.Create(
 <dd>
 
 ```go
-client.Pods.Get(
+_, err := client.Pods.Get(
     context.TODO(),
     "podId",
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1837,12 +2596,13 @@ client.Pods.Get(
 <dl>
 <dd>
 
-**podID:** `string`
+**podID:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1852,6 +2612,20 @@ client.Pods.Get(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a Pod
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -1861,12 +2635,11 @@ client.Pods.Get(
 <dd>
 
 ```go
-client.Pods.Delete(
+err := client.Pods.Delete(
     context.TODO(),
     "podId",
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1880,12 +2653,13 @@ client.Pods.Delete(
 <dl>
 <dd>
 
-**podID:** `string`
+**podID:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1894,6 +2668,20 @@ client.Pods.Delete(
 <details><summary><code>client.Pods.Update(PodID, request) -> *_go.UpdatePodsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update a Pod
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1907,13 +2695,12 @@ client.Pods.Delete(
 request := &_go.PodUpdate{
     Name: "name",
 }
-client.Pods.Update(
+_, err := client.Pods.Update(
     context.TODO(),
     "podId",
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1927,30 +2714,44 @@ client.Pods.Update(
 <dl>
 <dd>
 
-**podID:** `string`
-
+**podID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**name:** `string`
+**name:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## domains
-
 <details><summary><code>client.Domains.List() -> *_go.ListDomainsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List custom domains
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1961,15 +2762,15 @@ client.Pods.Update(
 <dd>
 
 ```go
-client.Domains.List(
+_, err := client.Domains.List(
     context.TODO(),
 )
 ```
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1978,6 +2779,20 @@ client.Domains.List(
 <details><summary><code>client.Domains.Create(request) -> *_go.CreateDomainsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a custom domain
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1991,12 +2806,11 @@ client.Domains.List(
 request := &_go.DomainCreate{
     Domain: "domain",
 }
-client.Domains.Create(
+_, err := client.Domains.Create(
     context.TODO(),
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2010,20 +2824,21 @@ client.Domains.Create(
 <dl>
 <dd>
 
-**domain:** `string`
-
+**domain:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**podID:** `*string`
+**podID:** `*string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2033,6 +2848,20 @@ client.Domains.Create(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a custom domain
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -2042,12 +2871,11 @@ client.Domains.Create(
 <dd>
 
 ```go
-client.Domains.Get(
+_, err := client.Domains.Get(
     context.TODO(),
     "domainId",
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2061,12 +2889,13 @@ client.Domains.Get(
 <dl>
 <dd>
 
-**domainID:** `string`
+**domainID:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2076,6 +2905,20 @@ client.Domains.Get(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a custom domain
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -2085,12 +2928,11 @@ client.Domains.Get(
 <dd>
 
 ```go
-client.Domains.Delete(
+err := client.Domains.Delete(
     context.TODO(),
     "domainId",
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2104,12 +2946,13 @@ client.Domains.Delete(
 <dl>
 <dd>
 
-**domainID:** `string`
+**domainID:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2119,6 +2962,20 @@ client.Domains.Delete(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Verify a custom domain's DNS records
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -2128,12 +2985,11 @@ client.Domains.Delete(
 <dd>
 
 ```go
-client.Domains.Verify(
+_, err := client.Domains.Verify(
     context.TODO(),
     "domainId",
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2147,22 +3003,36 @@ client.Domains.Verify(
 <dl>
 <dd>
 
-**domainID:** `string`
+**domainID:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## webhooks
-
 <details><summary><code>client.Webhooks.List() -> *_go.ListWebhooksResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List webhook endpoints
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2173,15 +3043,15 @@ client.Domains.Verify(
 <dd>
 
 ```go
-client.Webhooks.List(
+_, err := client.Webhooks.List(
     context.TODO(),
 )
 ```
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2190,6 +3060,20 @@ client.Webhooks.List(
 <details><summary><code>client.Webhooks.Create(request) -> *_go.CreateWebhooksResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a webhook endpoint
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2203,12 +3087,11 @@ client.Webhooks.List(
 request := &_go.WebhookCreate{
     URL: "url",
 }
-client.Webhooks.Create(
+_, err := client.Webhooks.Create(
     context.TODO(),
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2222,44 +3105,45 @@ client.Webhooks.Create(
 <dl>
 <dd>
 
-**url:** `string`
-
+**url:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**podID:** `*string`
-
+**podID:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**inboxID:** `*string`
-
+**inboxID:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**eventTypes:** `[]*_go.WebhookCreateEventTypesItem`
-
+**eventTypes:** `[]_go.WebhookCreateEventTypesItem` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**description:** `*string`
+**description:** `*string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2269,6 +3153,20 @@ client.Webhooks.Create(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a webhook endpoint
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -2278,12 +3176,11 @@ client.Webhooks.Create(
 <dd>
 
 ```go
-client.Webhooks.Get(
+_, err := client.Webhooks.Get(
     context.TODO(),
     "webhookId",
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2297,12 +3194,13 @@ client.Webhooks.Get(
 <dl>
 <dd>
 
-**webhookID:** `string`
+**webhookID:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2312,6 +3210,20 @@ client.Webhooks.Get(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a webhook endpoint
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -2321,12 +3233,11 @@ client.Webhooks.Get(
 <dd>
 
 ```go
-client.Webhooks.Delete(
+err := client.Webhooks.Delete(
     context.TODO(),
     "webhookId",
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2340,12 +3251,13 @@ client.Webhooks.Delete(
 <dl>
 <dd>
 
-**webhookID:** `string`
+**webhookID:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2354,6 +3266,20 @@ client.Webhooks.Delete(
 <details><summary><code>client.Webhooks.Update(WebhookID, request) -> *_go.UpdateWebhooksResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update a webhook endpoint
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2365,13 +3291,12 @@ client.Webhooks.Delete(
 
 ```go
 request := &_go.WebhookUpdate{}
-client.Webhooks.Update(
+_, err := client.Webhooks.Update(
     context.TODO(),
     "webhookId",
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2385,44 +3310,45 @@ client.Webhooks.Update(
 <dl>
 <dd>
 
-**webhookID:** `string`
-
+**webhookID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**url:** `*string`
-
+**url:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**eventTypes:** `[]*_go.WebhookUpdateEventTypesItem`
-
+**eventTypes:** `[]_go.WebhookUpdateEventTypesItem` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**description:** `*string`
-
+**description:** `*string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**enabled:** `*bool`
+**enabled:** `*bool` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2431,6 +3357,20 @@ client.Webhooks.Update(
 <details><summary><code>client.Webhooks.RotateSecret(WebhookID) -> *_go.RotateSecretWebhooksResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Rotate a webhook signing secret
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2441,12 +3381,11 @@ client.Webhooks.Update(
 <dd>
 
 ```go
-client.Webhooks.RotateSecret(
+_, err := client.Webhooks.RotateSecret(
     context.TODO(),
     "webhookId",
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2460,22 +3399,103 @@ client.Webhooks.RotateSecret(
 <dl>
 <dd>
 
-**webhookID:** `string`
+**webhookID:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
 
 </dd>
 </dl>
+</details>
+
+<details><summary><code>client.Webhooks.Test(WebhookID, request) -> *_go.WebhookTestResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Send a test event to a webhook endpoint
 </dd>
 </dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.WebhookTestRequest{}
+_, err := client.Webhooks.Test(
+    context.TODO(),
+    "webhookId",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**webhookID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**eventType:** `*_go.WebhookTestRequestEventType` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
 
 </dd>
 </dl>
 </details>
 
 ## labels
-
 <details><summary><code>client.Labels.List() -> *_go.ListLabelsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List labels
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2487,12 +3507,11 @@ client.Webhooks.RotateSecret(
 
 ```go
 request := &_go.ListLabelsRequest{}
-client.Labels.List(
+_, err := client.Labels.List(
     context.TODO(),
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2506,12 +3525,13 @@ client.Labels.List(
 <dl>
 <dd>
 
-**podID:** `*string`
+**podID:** `*string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2520,6 +3540,20 @@ client.Labels.List(
 <details><summary><code>client.Labels.Create(request) -> *_go.CreateLabelsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a label
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2534,12 +3568,11 @@ request := &_go.LabelCreate{
     PodID: "podId",
     Name: "name",
 }
-client.Labels.Create(
+_, err := client.Labels.Create(
     context.TODO(),
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2553,28 +3586,29 @@ client.Labels.Create(
 <dl>
 <dd>
 
-**podID:** `string`
-
+**podID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**name:** `string`
-
+**name:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**color:** `*string`
+**color:** `*string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2584,6 +3618,20 @@ client.Labels.Create(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a label
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -2593,12 +3641,11 @@ client.Labels.Create(
 <dd>
 
 ```go
-client.Labels.Delete(
+err := client.Labels.Delete(
     context.TODO(),
     "labelId",
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2612,12 +3659,13 @@ client.Labels.Delete(
 <dl>
 <dd>
 
-**labelID:** `string`
+**labelID:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2627,6 +3675,20 @@ client.Labels.Delete(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Add or remove message labels
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -2637,13 +3699,12 @@ client.Labels.Delete(
 
 ```go
 request := &_go.LabelMutation{}
-client.Labels.UpdateMessage(
+_, err := client.Labels.UpdateMessage(
     context.TODO(),
     "messageId",
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2657,20 +3718,21 @@ client.Labels.UpdateMessage(
 <dl>
 <dd>
 
-**messageID:** `string`
-
+**messageID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `*_go.LabelMutation`
+**request:** `*_go.LabelMutation` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2680,6 +3742,20 @@ client.Labels.UpdateMessage(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Add or remove thread labels
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -2690,13 +3766,12 @@ client.Labels.UpdateMessage(
 
 ```go
 request := &_go.LabelMutation{}
-client.Labels.UpdateThread(
+_, err := client.Labels.UpdateThread(
     context.TODO(),
     "threadId",
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2710,30 +3785,44 @@ client.Labels.UpdateThread(
 <dl>
 <dd>
 
-**threadID:** `string`
-
+**threadID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `*_go.LabelMutation`
+**request:** `*_go.LabelMutation` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## lists
-
 <details><summary><code>client.Lists.List() -> *_go.ListListsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List allow and block lists
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2745,12 +3834,11 @@ client.Labels.UpdateThread(
 
 ```go
 request := &_go.ListListsRequest{}
-client.Lists.List(
+_, err := client.Lists.List(
     context.TODO(),
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2764,12 +3852,13 @@ client.Lists.List(
 <dl>
 <dd>
 
-**podID:** `*string`
+**podID:** `*string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2778,6 +3867,20 @@ client.Lists.List(
 <details><summary><code>client.Lists.Create(request) -> *_go.CreateListsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create an allow or block list
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2793,12 +3896,11 @@ request := &_go.ListCreate{
     Name: "name",
     Kind: _go.ListCreateKindAllow,
 }
-client.Lists.Create(
+_, err := client.Lists.Create(
     context.TODO(),
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2812,28 +3914,29 @@ client.Lists.Create(
 <dl>
 <dd>
 
-**podID:** `string`
-
+**podID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**name:** `string`
-
+**name:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**kind:** `*_go.ListCreateKind`
+**kind:** `_go.ListCreateKind` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2842,6 +3945,20 @@ client.Lists.Create(
 <details><summary><code>client.Lists.Delete(ListID) -> error</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete an allow or block list
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2852,12 +3969,11 @@ client.Lists.Create(
 <dd>
 
 ```go
-client.Lists.Delete(
+err := client.Lists.Delete(
     context.TODO(),
     "listId",
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2871,12 +3987,13 @@ client.Lists.Delete(
 <dl>
 <dd>
 
-**listID:** `string`
+**listID:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2885,6 +4002,20 @@ client.Lists.Delete(
 <details><summary><code>client.Lists.AddEntry(ListID, request) -> *_go.AddEntryListsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Add an address pattern to a list
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2898,13 +4029,12 @@ client.Lists.Delete(
 request := &_go.ListEntry{
     AddressPattern: "addressPattern",
 }
-client.Lists.AddEntry(
+_, err := client.Lists.AddEntry(
     context.TODO(),
     "listId",
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2918,28 +4048,29 @@ client.Lists.AddEntry(
 <dl>
 <dd>
 
-**listID:** `string`
-
+**listID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**addressPattern:** `string`
-
+**addressPattern:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**note:** `*string`
+**note:** `*string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2948,6 +4079,20 @@ client.Lists.AddEntry(
 <details><summary><code>client.Lists.RemoveEntry(ListID) -> *_go.RemoveEntryListsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Remove an address pattern from a list
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2959,13 +4104,12 @@ client.Lists.AddEntry(
 
 ```go
 request := &_go.RemoveEntryListsRequest{}
-client.Lists.RemoveEntry(
+_, err := client.Lists.RemoveEntry(
     context.TODO(),
     "listId",
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2979,30 +4123,44 @@ client.Lists.RemoveEntry(
 <dl>
 <dd>
 
-**listID:** `string`
-
+**listID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**addressPattern:** `*string`
+**addressPattern:** `*string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## events
-
 <details><summary><code>client.Events.CreateTicket(request) -> *_go.CreateTicketEventsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived realtime ticket
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3016,12 +4174,11 @@ client.Lists.RemoveEntry(
 request := &_go.CreateTicketEventsRequest{
     PodID: "podId",
 }
-client.Events.CreateTicket(
+_, err := client.Events.CreateTicket(
     context.TODO(),
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3035,22 +4192,36 @@ client.Events.CreateTicket(
 <dl>
 <dd>
 
-**podID:** `string`
+**podID:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## billing
-
 <details><summary><code>client.Billing.Get() -> *_go.GetBillingResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get plan and subscription entitlement
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3061,15 +4232,15 @@ client.Events.CreateTicket(
 <dd>
 
 ```go
-client.Billing.Get(
+_, err := client.Billing.Get(
     context.TODO(),
 )
 ```
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -3078,6 +4249,20 @@ client.Billing.Get(
 <details><summary><code>client.Billing.CreateCheckout(request) -> *_go.CreateCheckoutBillingResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a subscription checkout session
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3089,12 +4274,11 @@ client.Billing.Get(
 
 ```go
 request := &_go.BillingSelection{}
-client.Billing.CreateCheckout(
+_, err := client.Billing.CreateCheckout(
     context.TODO(),
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3108,36 +4292,37 @@ client.Billing.CreateCheckout(
 <dl>
 <dd>
 
-**inboxes:** `*int`
-
+**inboxes:** `*int` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**monthlyMessages:** `*int`
-
+**monthlyMessages:** `*int` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**customDomains:** `*int`
-
+**customDomains:** `*int` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**interval:** `*_go.BillingSelectionInterval`
+**interval:** `*_go.BillingSelectionInterval` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -3146,6 +4331,20 @@ client.Billing.CreateCheckout(
 <details><summary><code>client.Billing.CreatePortal() -> *_go.CreatePortalBillingResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a billing management session
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3156,25 +4355,38 @@ client.Billing.CreateCheckout(
 <dd>
 
 ```go
-client.Billing.CreatePortal(
+_, err := client.Billing.CreatePortal(
     context.TODO(),
 )
 ```
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## a2a
-
 <details><summary><code>client.A2A.SendTask(Handle, request) -> map[string]any</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+SendMessage and CancelTask require a2a:send. GetTask and ListTasks require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3186,16 +4398,16 @@ client.Billing.CreatePortal(
 
 ```go
 request := &_go.A2AJsonRpcRequest{
+    A2AVersion: _go.SendTaskA2ARequestA2AVersionOne0,
     Jsonrpc: _go.A2AJsonRpcRequestJsonrpcTwo0,
     Method: "method",
 }
-client.A2A.SendTask(
+_, err := client.A2A.SendTask(
     context.TODO(),
     "handle",
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3209,44 +4421,61 @@ client.A2A.SendTask(
 <dl>
 <dd>
 
-**handle:** `string`
-
+**handle:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**jsonrpc:** `*_go.A2AJsonRpcRequestJsonrpc`
-
+**a2AVersion:** `_go.SendTaskA2ARequestA2AVersion` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**id:** `*_go.A2AJsonRpcRequestId`
-
+**agentMailerIdentity:** `*string` — An owned caller handle; required when the credential owns multiple identities.
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**method:** `string`
-
+**jsonrpc:** `_go.A2AJsonRpcRequestJsonrpc` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**params:** `map[string]any`
+**id:** `*_go.A2AJsonRpcRequestId` 
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**method:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**params:** `map[string]any` 
+    
 </dd>
 </dl>
 </dd>
 </dl>
+
 
 </dd>
 </dl>
@@ -3255,6 +4484,20 @@ client.A2A.SendTask(
 <details><summary><code>client.A2A.GetAgentCard(Handle) -> *_go.A2AAgentCard</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Public identities serve unauthenticated with public caching. Private identities require an admitted Bearer credential and return 404 otherwise.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3265,12 +4508,13 @@ client.A2A.SendTask(
 <dd>
 
 ```go
-client.A2A.GetAgentCard(
+request := &_go.GetAgentCardA2ARequest{}
+_, err := client.A2A.GetAgentCard(
     context.TODO(),
     "handle",
+    request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3284,12 +4528,210 @@ client.A2A.GetAgentCard(
 <dl>
 <dd>
 
-**handle:** `string`
+**handle:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `*string` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
 
 </dd>
 </dl>
+</details>
+
+<details><summary><code>client.A2A.ListTasks() -> *_go.ListTasksA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List unified inbound and outbound A2A tasks
 </dd>
 </dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.ListTasksA2ARequest{}
+_, err := client.A2A.ListTasks(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**direction:** `*_go.ListTasksA2ARequestDirection` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**state:** `*_go.ListTasksA2ARequestState` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contextID:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**peerHandle:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**historyLength:** `*int` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `*int` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageToken:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `*string` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.A2A.GetTask(TaskID) -> *_go.GetTaskA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get an A2A task by ID
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.GetTaskA2ARequest{}
+_, err := client.A2A.GetTask(
+    context.TODO(),
+    "taskId",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**taskID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**historyLength:** `*int` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `*string` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
 
 </dd>
 </dl>
@@ -3298,6 +4740,20 @@ client.A2A.GetAgentCard(
 <details><summary><code>client.A2A.UpdateTask(TaskID, request) -> *_go.UpdateTaskA2AResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update an assigned A2A task
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3311,13 +4767,12 @@ client.A2A.GetAgentCard(
 request := &_go.A2ATaskUpdate{
     State: _go.A2ATaskUpdateStateTaskStateSubmitted,
 }
-client.A2A.UpdateTask(
+_, err := client.A2A.UpdateTask(
     context.TODO(),
     "taskId",
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3331,44 +4786,67 @@ client.A2A.UpdateTask(
 <dl>
 <dd>
 
-**taskID:** `string`
-
+**taskID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**state:** `*_go.A2ATaskUpdateState`
-
+**agentMailerIdentity:** `*string` — An owned caller handle; required when the credential owns multiple identities.
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**message:** `*_go.A2ATaskUpdateMessage`
-
+**state:** `_go.A2ATaskUpdateState` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**artifacts:** `[]*_go.A2ATaskUpdateArtifactsItem`
+**message:** `*_go.A2ATaskUpdateMessage` 
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**artifacts:** `[]*_go.A2ATaskUpdateArtifactsItem` 
+    
 </dd>
 </dl>
 </dd>
 </dl>
+
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.A2A.UpdateIdentity(request) -> map[string]any</code></summary>
+<details><summary><code>client.A2A.SyncExternalTask(TaskID, request) -> *_go.SyncExternalTaskA2AResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Refresh an external A2A task from its remote server
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3379,13 +4857,13 @@ client.A2A.UpdateTask(
 <dd>
 
 ```go
-request := &_go.A2AIdentitySettings{}
-client.A2A.UpdateIdentity(
+request := &_go.A2ATaskSync{}
+_, err := client.A2A.SyncExternalTask(
     context.TODO(),
+    "taskId",
     request,
 )
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3399,45 +4877,1569 @@ client.A2A.UpdateIdentity(
 <dl>
 <dd>
 
-**publiclyDiscoverable:** `*bool`
-
+**taskID:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**admissionMode:** `*_go.A2AIdentitySettingsAdmissionMode`
-
+**historyLength:** `*int` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**name:** `*string`
-
+**agentMailerIdentity:** `*string` — An owned caller handle; required when the credential owns multiple identities.
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**description:** `*string`
-
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**skills:** `[]*_go.A2AIdentitySettingsSkillsItem`
-
+**remoteAuthorization:** `*string` 
+    
 </dd>
 </dl>
 </dd>
 </dl>
+
 
 </dd>
 </dl>
 </details>
+
+<details><summary><code>client.A2A.CancelTask(TaskID, request) -> *_go.CancelTaskA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Cancel an internal or external A2A task
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.A2ATaskCancel{}
+_, err := client.A2A.CancelTask(
+    context.TODO(),
+    "taskId",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**taskID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `*string` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**remoteAuthorization:** `*string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.A2A.SearchMessages() -> *_go.SearchMessagesA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Search A2A message history
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.SearchMessagesA2ARequest{}
+_, err := client.A2A.SearchMessages(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**q:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contextID:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**taskID:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `*int` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageToken:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `*string` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.A2A.ListContexts() -> *_go.ListContextsA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List named A2A contexts
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.ListContextsA2ARequest{}
+_, err := client.A2A.ListContexts(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**direction:** `*_go.ListContextsA2ARequestDirection` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `*int` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageToken:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `*string` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.A2A.GetContext(ContextID) -> *_go.GetContextA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a named A2A context and its tasks
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.GetContextA2ARequest{}
+_, err := client.A2A.GetContext(
+    context.TODO(),
+    "contextId",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**contextID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `*string` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.A2A.RenameContext(ContextID, request) -> *_go.RenameContextA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Rename an A2A context
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.A2AContextRename{
+    Name: "name",
+}
+_, err := client.A2A.RenameContext(
+    context.TODO(),
+    "contextId",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**contextID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `*string` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.A2A.SearchDirectory() -> *_go.SearchDirectoryA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Search the A2A agent directory
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.SearchDirectoryA2ARequest{}
+_, err := client.A2A.SearchDirectory(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**scope:** `*_go.SearchDirectoryA2ARequestScope` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**q:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**verifiedDomain:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `*int` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageToken:** `*string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.A2A.CallExternal(request) -> *_go.CallExternalA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Discovers and calls an external HTTPS A2A 1.0 JSONRPC Agent Card with outbound policy and safety screening. Optional remoteAuthorization is forwarded once and never persisted or logged.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.A2AExternalCall{
+    TargetCardURL: "targetCardUrl",
+    Message: &_go.A2AExternalCallMessage{
+        MessageID: "messageId",
+        Role: _go.A2AExternalCallMessageRoleRoleUser,
+        Parts: []*_go.A2AExternalCallMessagePartsItem{
+            &_go.A2AExternalCallMessagePartsItem{},
+        },
+    },
+}
+_, err := client.A2A.CallExternal(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `*string` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**targetCardURL:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**message:** `*_go.A2AExternalCallMessage` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contextID:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**metadata:** `map[string]*_go.A2AExternalCallSchema0` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**remoteAuthorization:** `*string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.A2A.PreviewInvitation(Token) -> *_go.A2AInvitationPreview</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Preview a cross-org A2A connection invitation
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+_, err := client.A2A.PreviewInvitation(
+    context.TODO(),
+    "token",
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**token:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.A2A.UpdateIdentity(request) -> map[string]any</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Profile metadata only (name, description, skills). Policy settings require workspace admin dashboard routes and return 403 a2a_admin_required on agent credentials.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.A2AAgentProfileSettings{}
+_, err := client.A2A.UpdateIdentity(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `*string` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**description:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**skills:** `[]*_go.A2AAgentProfileSettingsSkillsItem` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## contacts
+<details><summary><code>client.Contacts.List() -> *_go.ListContactsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List visible confirmed contacts
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.ListContactsRequest{}
+_, err := client.Contacts.List(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**q:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `*int` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageToken:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `*string` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Contacts.Create(request) -> *_go.CreateContactsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a confirmed contact
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.ContactCreate{}
+_, err := client.Contacts.Create(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `*string` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**givenName:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**familyName:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**companyName:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**preferredName:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**notes:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**channels:** `[]*_go.ContactCreateChannelsItem` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Contacts.Lookup() -> *_go.LookupContactsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Reverse-lookup visible contacts
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.LookupContactsRequest{}
+_, err := client.Contacts.Lookup(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**email:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**emailContains:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**emailDomain:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**a2AHandle:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**a2ACardURL:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `*string` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Contacts.Get(ContactID) -> *_go.GetContactsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a visible confirmed contact
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.GetContactsRequest{}
+_, err := client.Contacts.Get(
+    context.TODO(),
+    "contactId",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**contactID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `*string` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Contacts.Update(ContactID, request) -> *_go.UpdateContactsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update a contact profile or channel deltas
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.ContactAgentUpdate{}
+_, err := client.Contacts.Update(
+    context.TODO(),
+    "contactId",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**contactID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `*string` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**givenName:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**familyName:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**companyName:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**preferredName:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**notes:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**addChannels:** `[]*_go.ContactAgentUpdateAddChannelsItem` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**removeChannelIDs:** `[]string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## peers
+<details><summary><code>client.Peers.Resolve() -> *_go.PeerResolution</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Requires a2a:read or messages:read. Resolving by contactId additionally requires contacts:read.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.ResolvePeersRequest{}
+_, err := client.Peers.Resolve(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**email:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**handle:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contactID:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**inboxID:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `*string` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## ConversationLinks
+<details><summary><code>client.ConversationLinks.List() -> *_go.ListConversationLinksResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Requires messages:read or a2a:read.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.ListConversationLinksRequest{}
+_, err := client.ConversationLinks.List(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**threadID:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contextID:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `*string` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.ConversationLinks.Create(request) -> *_go.CreateConversationLinksResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Requires both messages:write and a2a:read.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.ConversationLinkCreate{
+    EmailThreadID: "emailThreadId",
+    A2AContextID: "a2aContextId",
+}
+_, err := client.ConversationLinks.Create(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `*string` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**emailThreadID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**a2AContextID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**note:** `*string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.ConversationLinks.Delete(LinkID) -> error</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a conversation link
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.DeleteConversationLinksRequest{}
+err := client.ConversationLinks.Delete(
+    context.TODO(),
+    "linkId",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**linkID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `*string` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+

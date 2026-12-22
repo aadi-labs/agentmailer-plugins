@@ -6,8 +6,10 @@ import typing
 from importlib import import_module
 
 if typing.TYPE_CHECKING:
-    from .a2a_identity_settings_admission_mode import A2AIdentitySettingsAdmissionMode
-    from .a2a_identity_settings_skills_item import A2AIdentitySettingsSkillsItem
+    from .a2a_agent_profile_settings_skills_item import A2AAgentProfileSettingsSkillsItem
+    from .a2a_external_call_message import A2AExternalCallMessage
+    from .a2a_external_call_message_parts_item import A2AExternalCallMessagePartsItem
+    from .a2a_external_call_message_role import A2AExternalCallMessageRole
     from .a2a_json_rpc_request_id import A2AJsonRpcRequestId
     from .a2a_json_rpc_request_jsonrpc import A2AJsonRpcRequestJsonrpc
     from .a2a_task_update_artifacts_item import A2ATaskUpdateArtifactsItem
@@ -16,10 +18,27 @@ if typing.TYPE_CHECKING:
     from .a2a_task_update_message_parts_item import A2ATaskUpdateMessagePartsItem
     from .a2a_task_update_message_role import A2ATaskUpdateMessageRole
     from .a2a_task_update_state import A2ATaskUpdateState
+    from .call_external_a2a_response import CallExternalA2AResponse
+    from .cancel_task_a2a_response import CancelTaskA2AResponse
+    from .get_context_a2a_response import GetContextA2AResponse
+    from .get_task_a2a_response import GetTaskA2AResponse
+    from .list_contexts_a2a_request_direction import ListContextsA2ARequestDirection
+    from .list_contexts_a2a_response import ListContextsA2AResponse
+    from .list_tasks_a2a_request_direction import ListTasksA2ARequestDirection
+    from .list_tasks_a2a_request_state import ListTasksA2ARequestState
+    from .list_tasks_a2a_response import ListTasksA2AResponse
+    from .rename_context_a2a_response import RenameContextA2AResponse
+    from .search_directory_a2a_request_scope import SearchDirectoryA2ARequestScope
+    from .search_directory_a2a_response import SearchDirectoryA2AResponse
+    from .search_messages_a2a_response import SearchMessagesA2AResponse
+    from .send_task_a2a_request_a2a_version import SendTaskA2ARequestA2AVersion
+    from .sync_external_task_a2a_response import SyncExternalTaskA2AResponse
     from .update_task_a2a_response import UpdateTaskA2AResponse
 _dynamic_imports: typing.Dict[str, str] = {
-    "A2AIdentitySettingsAdmissionMode": ".a2a_identity_settings_admission_mode",
-    "A2AIdentitySettingsSkillsItem": ".a2a_identity_settings_skills_item",
+    "A2AAgentProfileSettingsSkillsItem": ".a2a_agent_profile_settings_skills_item",
+    "A2AExternalCallMessage": ".a2a_external_call_message",
+    "A2AExternalCallMessagePartsItem": ".a2a_external_call_message_parts_item",
+    "A2AExternalCallMessageRole": ".a2a_external_call_message_role",
     "A2AJsonRpcRequestId": ".a2a_json_rpc_request_id",
     "A2AJsonRpcRequestJsonrpc": ".a2a_json_rpc_request_jsonrpc",
     "A2ATaskUpdateArtifactsItem": ".a2a_task_update_artifacts_item",
@@ -28,6 +47,21 @@ _dynamic_imports: typing.Dict[str, str] = {
     "A2ATaskUpdateMessagePartsItem": ".a2a_task_update_message_parts_item",
     "A2ATaskUpdateMessageRole": ".a2a_task_update_message_role",
     "A2ATaskUpdateState": ".a2a_task_update_state",
+    "CallExternalA2AResponse": ".call_external_a2a_response",
+    "CancelTaskA2AResponse": ".cancel_task_a2a_response",
+    "GetContextA2AResponse": ".get_context_a2a_response",
+    "GetTaskA2AResponse": ".get_task_a2a_response",
+    "ListContextsA2ARequestDirection": ".list_contexts_a2a_request_direction",
+    "ListContextsA2AResponse": ".list_contexts_a2a_response",
+    "ListTasksA2ARequestDirection": ".list_tasks_a2a_request_direction",
+    "ListTasksA2ARequestState": ".list_tasks_a2a_request_state",
+    "ListTasksA2AResponse": ".list_tasks_a2a_response",
+    "RenameContextA2AResponse": ".rename_context_a2a_response",
+    "SearchDirectoryA2ARequestScope": ".search_directory_a2a_request_scope",
+    "SearchDirectoryA2AResponse": ".search_directory_a2a_response",
+    "SearchMessagesA2AResponse": ".search_messages_a2a_response",
+    "SendTaskA2ARequestA2AVersion": ".send_task_a2a_request_a2a_version",
+    "SyncExternalTaskA2AResponse": ".sync_external_task_a2a_response",
     "UpdateTaskA2AResponse": ".update_task_a2a_response",
 }
 
@@ -54,8 +88,10 @@ def __dir__():
 
 
 __all__ = [
-    "A2AIdentitySettingsAdmissionMode",
-    "A2AIdentitySettingsSkillsItem",
+    "A2AAgentProfileSettingsSkillsItem",
+    "A2AExternalCallMessage",
+    "A2AExternalCallMessagePartsItem",
+    "A2AExternalCallMessageRole",
     "A2AJsonRpcRequestId",
     "A2AJsonRpcRequestJsonrpc",
     "A2ATaskUpdateArtifactsItem",
@@ -64,5 +100,20 @@ __all__ = [
     "A2ATaskUpdateMessagePartsItem",
     "A2ATaskUpdateMessageRole",
     "A2ATaskUpdateState",
+    "CallExternalA2AResponse",
+    "CancelTaskA2AResponse",
+    "GetContextA2AResponse",
+    "GetTaskA2AResponse",
+    "ListContextsA2ARequestDirection",
+    "ListContextsA2AResponse",
+    "ListTasksA2ARequestDirection",
+    "ListTasksA2ARequestState",
+    "ListTasksA2AResponse",
+    "RenameContextA2AResponse",
+    "SearchDirectoryA2ARequestScope",
+    "SearchDirectoryA2AResponse",
+    "SearchMessagesA2AResponse",
+    "SendTaskA2ARequestA2AVersion",
+    "SyncExternalTaskA2AResponse",
     "UpdateTaskA2AResponse",
 ]

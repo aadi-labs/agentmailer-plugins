@@ -5,6 +5,10 @@ export interface Thread {
     subject: string;
     participants: Thread.Participants.Item[];
     messageCount: number;
+    unreadCount?: number | undefined;
+    isStarred?: boolean | undefined;
+    isArchived?: boolean | undefined;
+    linkedA2AContexts?: Thread.LinkedA2AContexts.Item[] | undefined;
     lastMessageAt: string;
 }
 
@@ -12,11 +16,27 @@ export namespace Thread {
     export type Participants = Participants.Item[];
 
     export namespace Participants {
-        export type Item =
+        export type Item = 
             | string
             | {
-                  address: string;
-                  name?: string | undefined;
-              };
+                address: string;
+                name?: string | undefined;
+            };
+    }
+
+    export type LinkedA2AContexts = LinkedA2AContexts.Item[];
+
+    export namespace LinkedA2AContexts {
+        export interface Item {
+            linkId: string;
+            contextId: string;
+            name: string | null;
+            peerHandle: string | null;
+            externalPeerName: string | null;
+            activeTaskCount: number;
+            lastActivityAt: string;
+            note: string | null;
+            createdAt: string;
+        }
     }
 }

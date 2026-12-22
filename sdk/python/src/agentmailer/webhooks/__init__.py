@@ -13,6 +13,7 @@ if typing.TYPE_CHECKING:
         RotateSecretWebhooksResponse,
         UpdateWebhooksResponse,
         WebhookCreateEventTypesItem,
+        WebhookTestRequestEventType,
         WebhookUpdateEventTypesItem,
     )
 _dynamic_imports: typing.Dict[str, str] = {
@@ -22,6 +23,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "RotateSecretWebhooksResponse": ".types",
     "UpdateWebhooksResponse": ".types",
     "WebhookCreateEventTypesItem": ".types",
+    "WebhookTestRequestEventType": ".types",
     "WebhookUpdateEventTypesItem": ".types",
 }
 
@@ -54,5 +56,6 @@ __all__ = [
     "RotateSecretWebhooksResponse",
     "UpdateWebhooksResponse",
     "WebhookCreateEventTypesItem",
+    "WebhookTestRequestEventType",
     "WebhookUpdateEventTypesItem",
 ]

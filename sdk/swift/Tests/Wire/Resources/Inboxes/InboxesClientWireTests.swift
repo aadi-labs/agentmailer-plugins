@@ -20,6 +20,11 @@ import AgentMailer
                         "key": "value"
                       },
                       "status": "provisioning",
+                      "signatureEnabled": true,
+                      "signatureText": "signatureText",
+                      "signatureHtml": "signatureHtml",
+                      "emailInboundFilterMode": "whitelist",
+                      "emailOutboundFilterMode": "whitelist",
                       "createdAt": "2024-01-15T09:30:00Z",
                       "updatedAt": "2024-01-15T09:30:00Z"
                     }
@@ -48,6 +53,11 @@ import AgentMailer
                         )
                     ],
                     status: InboxStatus.provisioning,
+                    signatureEnabled: Optional(true),
+                    signatureText: Optional(Nullable<String>.value("signatureText")),
+                    signatureHtml: Optional(Nullable<String>.value("signatureHtml")),
+                    emailInboundFilterMode: Optional(InboxEmailInboundFilterMode.whitelist),
+                    emailOutboundFilterMode: Optional(InboxEmailOutboundFilterMode.whitelist),
                     createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                     updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
                 )
@@ -75,6 +85,11 @@ import AgentMailer
                         "metadata": "metadata"
                       },
                       "status": "provisioning",
+                      "signatureEnabled": true,
+                      "signatureText": "signatureText",
+                      "signatureHtml": "signatureHtml",
+                      "emailInboundFilterMode": "whitelist",
+                      "emailOutboundFilterMode": "whitelist",
                       "createdAt": "2024-01-15T09:30:00Z",
                       "updatedAt": "2024-01-15T09:30:00Z"
                     },
@@ -88,6 +103,11 @@ import AgentMailer
                         "metadata": "metadata"
                       },
                       "status": "provisioning",
+                      "signatureEnabled": true,
+                      "signatureText": "signatureText",
+                      "signatureHtml": "signatureHtml",
+                      "emailInboundFilterMode": "whitelist",
+                      "emailOutboundFilterMode": "whitelist",
                       "createdAt": "2024-01-15T09:30:00Z",
                       "updatedAt": "2024-01-15T09:30:00Z"
                     }
@@ -116,6 +136,11 @@ import AgentMailer
                         )
                     ],
                     status: InboxStatus.provisioning,
+                    signatureEnabled: Optional(true),
+                    signatureText: Optional(Nullable<String>.value("signatureText")),
+                    signatureHtml: Optional(Nullable<String>.value("signatureHtml")),
+                    emailInboundFilterMode: Optional(InboxEmailInboundFilterMode.whitelist),
+                    emailOutboundFilterMode: Optional(InboxEmailOutboundFilterMode.whitelist),
                     createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                     updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
                 ),
@@ -131,6 +156,11 @@ import AgentMailer
                         )
                     ],
                     status: InboxStatus.provisioning,
+                    signatureEnabled: Optional(true),
+                    signatureText: Optional(Nullable<String>.value("signatureText")),
+                    signatureHtml: Optional(Nullable<String>.value("signatureHtml")),
+                    emailInboundFilterMode: Optional(InboxEmailInboundFilterMode.whitelist),
+                    emailOutboundFilterMode: Optional(InboxEmailOutboundFilterMode.whitelist),
                     createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                     updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
                 )
@@ -157,6 +187,11 @@ import AgentMailer
                       "key": "value"
                     },
                     "status": "provisioning",
+                    "signatureEnabled": true,
+                    "signatureText": "signatureText",
+                    "signatureHtml": "signatureHtml",
+                    "emailInboundFilterMode": "whitelist",
+                    "emailOutboundFilterMode": "whitelist",
                     "createdAt": "2024-01-15T09:30:00Z",
                     "updatedAt": "2024-01-15T09:30:00Z"
                   }
@@ -182,6 +217,11 @@ import AgentMailer
                     )
                 ],
                 status: InboxStatus.provisioning,
+                signatureEnabled: Optional(true),
+                signatureText: Optional(Nullable<String>.value("signatureText")),
+                signatureHtml: Optional(Nullable<String>.value("signatureHtml")),
+                emailInboundFilterMode: Optional(InboxEmailInboundFilterMode.whitelist),
+                emailOutboundFilterMode: Optional(InboxEmailOutboundFilterMode.whitelist),
                 createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                 updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
             )
@@ -209,6 +249,11 @@ import AgentMailer
                       "metadata": "metadata"
                     },
                     "status": "provisioning",
+                    "signatureEnabled": true,
+                    "signatureText": "signatureText",
+                    "signatureHtml": "signatureHtml",
+                    "emailInboundFilterMode": "whitelist",
+                    "emailOutboundFilterMode": "whitelist",
                     "createdAt": "2024-01-15T09:30:00Z",
                     "updatedAt": "2024-01-15T09:30:00Z"
                   }
@@ -234,6 +279,11 @@ import AgentMailer
                     )
                 ],
                 status: InboxStatus.provisioning,
+                signatureEnabled: Optional(true),
+                signatureText: Optional(Nullable<String>.value("signatureText")),
+                signatureHtml: Optional(Nullable<String>.value("signatureHtml")),
+                emailInboundFilterMode: Optional(InboxEmailInboundFilterMode.whitelist),
+                emailOutboundFilterMode: Optional(InboxEmailOutboundFilterMode.whitelist),
                 createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                 updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
             )
@@ -261,6 +311,11 @@ import AgentMailer
                       "key": "value"
                     },
                     "status": "provisioning",
+                    "signatureEnabled": true,
+                    "signatureText": "signatureText",
+                    "signatureHtml": "signatureHtml",
+                    "emailInboundFilterMode": "whitelist",
+                    "emailOutboundFilterMode": "whitelist",
                     "createdAt": "2024-01-15T09:30:00Z",
                     "updatedAt": "2024-01-15T09:30:00Z"
                   }
@@ -286,6 +341,11 @@ import AgentMailer
                     )
                 ],
                 status: InboxStatus.provisioning,
+                signatureEnabled: Optional(true),
+                signatureText: Optional(Nullable<String>.value("signatureText")),
+                signatureHtml: Optional(Nullable<String>.value("signatureHtml")),
+                emailInboundFilterMode: Optional(InboxEmailInboundFilterMode.whitelist),
+                emailOutboundFilterMode: Optional(InboxEmailOutboundFilterMode.whitelist),
                 createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                 updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
             )
@@ -313,6 +373,11 @@ import AgentMailer
                       "metadata": "metadata"
                     },
                     "status": "provisioning",
+                    "signatureEnabled": true,
+                    "signatureText": "signatureText",
+                    "signatureHtml": "signatureHtml",
+                    "emailInboundFilterMode": "whitelist",
+                    "emailOutboundFilterMode": "whitelist",
                     "createdAt": "2024-01-15T09:30:00Z",
                     "updatedAt": "2024-01-15T09:30:00Z"
                   }
@@ -338,6 +403,11 @@ import AgentMailer
                     )
                 ],
                 status: InboxStatus.provisioning,
+                signatureEnabled: Optional(true),
+                signatureText: Optional(Nullable<String>.value("signatureText")),
+                signatureHtml: Optional(Nullable<String>.value("signatureHtml")),
+                emailInboundFilterMode: Optional(InboxEmailInboundFilterMode.whitelist),
+                emailOutboundFilterMode: Optional(InboxEmailOutboundFilterMode.whitelist),
                 createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                 updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
             )
@@ -365,6 +435,11 @@ import AgentMailer
                       "key": "value"
                     },
                     "status": "provisioning",
+                    "signatureEnabled": true,
+                    "signatureText": "signatureText",
+                    "signatureHtml": "signatureHtml",
+                    "emailInboundFilterMode": "whitelist",
+                    "emailOutboundFilterMode": "whitelist",
                     "createdAt": "2024-01-15T09:30:00Z",
                     "updatedAt": "2024-01-15T09:30:00Z"
                   }
@@ -390,6 +465,11 @@ import AgentMailer
                     )
                 ],
                 status: InboxStatus.provisioning,
+                signatureEnabled: Optional(true),
+                signatureText: Optional(Nullable<String>.value("signatureText")),
+                signatureHtml: Optional(Nullable<String>.value("signatureHtml")),
+                emailInboundFilterMode: Optional(InboxEmailInboundFilterMode.whitelist),
+                emailOutboundFilterMode: Optional(InboxEmailOutboundFilterMode.whitelist),
                 createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                 updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
             )
@@ -418,6 +498,11 @@ import AgentMailer
                       "metadata": "metadata"
                     },
                     "status": "provisioning",
+                    "signatureEnabled": true,
+                    "signatureText": "signatureText",
+                    "signatureHtml": "signatureHtml",
+                    "emailInboundFilterMode": "whitelist",
+                    "emailOutboundFilterMode": "whitelist",
                     "createdAt": "2024-01-15T09:30:00Z",
                     "updatedAt": "2024-01-15T09:30:00Z"
                   }
@@ -443,6 +528,11 @@ import AgentMailer
                     )
                 ],
                 status: InboxStatus.provisioning,
+                signatureEnabled: Optional(true),
+                signatureText: Optional(Nullable<String>.value("signatureText")),
+                signatureHtml: Optional(Nullable<String>.value("signatureHtml")),
+                emailInboundFilterMode: Optional(InboxEmailInboundFilterMode.whitelist),
+                emailOutboundFilterMode: Optional(InboxEmailOutboundFilterMode.whitelist),
                 createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                 updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
             )

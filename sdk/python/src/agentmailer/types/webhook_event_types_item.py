@@ -19,6 +19,12 @@ WebhookEventTypesItem = typing.Union[
         "a2a.task.message",
         "a2a.task.canceled",
         "a2a.sent_task.updated",
+        "a2a.invitation.accepted",
+        "a2a.external_task.created",
+        "a2a.external_reply.flagged",
+        "message.policy_quarantined",
+        "contact.suggested",
+        "conversation.linked",
     ],
     typing.Any,
 ]

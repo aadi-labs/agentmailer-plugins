@@ -30,6 +30,9 @@ pub struct DraftUpdate {
     #[serde(rename = "sendAt")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub send_at: Option<DateTime<FixedOffset>>,
+    #[serde(rename = "expectedVersion")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub expected_version: Option<i64>,
 }
 
 impl DraftUpdate {
@@ -53,6 +56,7 @@ pub struct DraftUpdateBuilder {
     reply_to_message_id: Option<String>,
     forward_message_id: Option<String>,
     send_at: Option<DateTime<FixedOffset>>,
+    expected_version: Option<i64>,
 }
 
 impl DraftUpdateBuilder {
@@ -116,6 +120,11 @@ impl DraftUpdateBuilder {
         self
     }
 
+    pub fn expected_version(mut self, value: i64) -> Self {
+        self.expected_version = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`DraftUpdate`].
     pub fn build(self) -> Result<DraftUpdate, BuildError> {
         Ok(DraftUpdate {
@@ -131,6 +140,7 @@ impl DraftUpdateBuilder {
             reply_to_message_id: self.reply_to_message_id,
             forward_message_id: self.forward_message_id,
             send_at: self.send_at,
+            expected_version: self.expected_version,
         })
     }
 }

@@ -17,6 +17,22 @@ import AgentMailer
                         "participants"
                       ],
                       "messageCount": 1,
+                      "unreadCount": 1,
+                      "isStarred": true,
+                      "isArchived": true,
+                      "linkedA2AContexts": [
+                        {
+                          "linkId": "linkId",
+                          "contextId": "contextId",
+                          "name": null,
+                          "peerHandle": null,
+                          "externalPeerName": null,
+                          "activeTaskCount": 1,
+                          "lastActivityAt": "2024-01-15T09:30:00Z",
+                          "note": null,
+                          "createdAt": "2024-01-15T09:30:00Z"
+                        }
+                      ],
                       "lastMessageAt": "2024-01-15T09:30:00Z"
                     }
                   ],
@@ -41,6 +57,22 @@ import AgentMailer
                         )
                     ],
                     messageCount: 1,
+                    unreadCount: Optional(1),
+                    isStarred: Optional(true),
+                    isArchived: Optional(true),
+                    linkedA2AContexts: Optional([
+                        ThreadLinkedA2AContextsItem(
+                            linkId: "linkId",
+                            contextId: "contextId",
+                            name: .null,
+                            peerHandle: .null,
+                            externalPeerName: .null,
+                            activeTaskCount: 1,
+                            lastActivityAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
+                            note: .null,
+                            createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
+                        )
+                    ]),
                     lastMessageAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
                 )
             ],
@@ -68,6 +100,33 @@ import AgentMailer
                         "participants"
                       ],
                       "messageCount": 1,
+                      "unreadCount": 1,
+                      "isStarred": true,
+                      "isArchived": true,
+                      "linkedA2AContexts": [
+                        {
+                          "linkId": "linkId",
+                          "contextId": "contextId",
+                          "name": "name",
+                          "peerHandle": "peerHandle",
+                          "externalPeerName": "externalPeerName",
+                          "activeTaskCount": 1,
+                          "lastActivityAt": "2024-01-15T09:30:00Z",
+                          "note": "note",
+                          "createdAt": "2024-01-15T09:30:00Z"
+                        },
+                        {
+                          "linkId": "linkId",
+                          "contextId": "contextId",
+                          "name": "name",
+                          "peerHandle": "peerHandle",
+                          "externalPeerName": "externalPeerName",
+                          "activeTaskCount": 1,
+                          "lastActivityAt": "2024-01-15T09:30:00Z",
+                          "note": "note",
+                          "createdAt": "2024-01-15T09:30:00Z"
+                        }
+                      ],
                       "lastMessageAt": "2024-01-15T09:30:00Z"
                     },
                     {
@@ -78,6 +137,33 @@ import AgentMailer
                         "participants"
                       ],
                       "messageCount": 1,
+                      "unreadCount": 1,
+                      "isStarred": true,
+                      "isArchived": true,
+                      "linkedA2AContexts": [
+                        {
+                          "linkId": "linkId",
+                          "contextId": "contextId",
+                          "name": "name",
+                          "peerHandle": "peerHandle",
+                          "externalPeerName": "externalPeerName",
+                          "activeTaskCount": 1,
+                          "lastActivityAt": "2024-01-15T09:30:00Z",
+                          "note": "note",
+                          "createdAt": "2024-01-15T09:30:00Z"
+                        },
+                        {
+                          "linkId": "linkId",
+                          "contextId": "contextId",
+                          "name": "name",
+                          "peerHandle": "peerHandle",
+                          "externalPeerName": "externalPeerName",
+                          "activeTaskCount": 1,
+                          "lastActivityAt": "2024-01-15T09:30:00Z",
+                          "note": "note",
+                          "createdAt": "2024-01-15T09:30:00Z"
+                        }
+                      ],
                       "lastMessageAt": "2024-01-15T09:30:00Z"
                     }
                   ],
@@ -105,6 +191,33 @@ import AgentMailer
                         )
                     ],
                     messageCount: 1,
+                    unreadCount: Optional(1),
+                    isStarred: Optional(true),
+                    isArchived: Optional(true),
+                    linkedA2AContexts: Optional([
+                        ThreadLinkedA2AContextsItem(
+                            linkId: "linkId",
+                            contextId: "contextId",
+                            name: Nullable<String>.value("name"),
+                            peerHandle: Nullable<String>.value("peerHandle"),
+                            externalPeerName: Nullable<String>.value("externalPeerName"),
+                            activeTaskCount: 1,
+                            lastActivityAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
+                            note: Nullable<String>.value("note"),
+                            createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
+                        ),
+                        ThreadLinkedA2AContextsItem(
+                            linkId: "linkId",
+                            contextId: "contextId",
+                            name: Nullable<String>.value("name"),
+                            peerHandle: Nullable<String>.value("peerHandle"),
+                            externalPeerName: Nullable<String>.value("externalPeerName"),
+                            activeTaskCount: 1,
+                            lastActivityAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
+                            note: Nullable<String>.value("note"),
+                            createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
+                        )
+                    ]),
                     lastMessageAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
                 ),
                 Thread(
@@ -119,6 +232,33 @@ import AgentMailer
                         )
                     ],
                     messageCount: 1,
+                    unreadCount: Optional(1),
+                    isStarred: Optional(true),
+                    isArchived: Optional(true),
+                    linkedA2AContexts: Optional([
+                        ThreadLinkedA2AContextsItem(
+                            linkId: "linkId",
+                            contextId: "contextId",
+                            name: Nullable<String>.value("name"),
+                            peerHandle: Nullable<String>.value("peerHandle"),
+                            externalPeerName: Nullable<String>.value("externalPeerName"),
+                            activeTaskCount: 1,
+                            lastActivityAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
+                            note: Nullable<String>.value("note"),
+                            createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
+                        ),
+                        ThreadLinkedA2AContextsItem(
+                            linkId: "linkId",
+                            contextId: "contextId",
+                            name: Nullable<String>.value("name"),
+                            peerHandle: Nullable<String>.value("peerHandle"),
+                            externalPeerName: Nullable<String>.value("externalPeerName"),
+                            activeTaskCount: 1,
+                            lastActivityAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
+                            note: Nullable<String>.value("note"),
+                            createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
+                        )
+                    ]),
                     lastMessageAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
                 )
             ],
@@ -144,6 +284,22 @@ import AgentMailer
                       "participants"
                     ],
                     "messageCount": 1,
+                    "unreadCount": 1,
+                    "isStarred": true,
+                    "isArchived": true,
+                    "linkedA2AContexts": [
+                      {
+                        "linkId": "linkId",
+                        "contextId": "contextId",
+                        "name": null,
+                        "peerHandle": null,
+                        "externalPeerName": null,
+                        "activeTaskCount": 1,
+                        "lastActivityAt": "2024-01-15T09:30:00Z",
+                        "note": null,
+                        "createdAt": "2024-01-15T09:30:00Z"
+                      }
+                    ],
                     "lastMessageAt": "2024-01-15T09:30:00Z"
                   },
                   "messages": [
@@ -188,6 +344,10 @@ import AgentMailer
                           "disposition": "attachment"
                         }
                       ],
+                      "isRead": true,
+                      "readAt": "2024-01-15T09:30:00Z",
+                      "isStarred": true,
+                      "archivedAt": "2024-01-15T09:30:00Z",
                       "createdAt": "2024-01-15T09:30:00Z",
                       "sentAt": "2024-01-15T09:30:00Z",
                       "receivedAt": "2024-01-15T09:30:00Z"
@@ -212,6 +372,22 @@ import AgentMailer
                     )
                 ],
                 messageCount: 1,
+                unreadCount: Optional(1),
+                isStarred: Optional(true),
+                isArchived: Optional(true),
+                linkedA2AContexts: Optional([
+                    ThreadLinkedA2AContextsItem(
+                        linkId: "linkId",
+                        contextId: "contextId",
+                        name: .null,
+                        peerHandle: .null,
+                        externalPeerName: .null,
+                        activeTaskCount: 1,
+                        lastActivityAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
+                        note: .null,
+                        createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
+                    )
+                ]),
                 lastMessageAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
             ),
             messages: [
@@ -266,6 +442,10 @@ import AgentMailer
                             disposition: MessageAttachmentsItemDisposition.attachment
                         )
                     ],
+                    isRead: Optional(true),
+                    readAt: Optional(Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601))),
+                    isStarred: Optional(true),
+                    archivedAt: Optional(Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601))),
                     createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                     sentAt: Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)),
                     receivedAt: Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601))
@@ -294,6 +474,33 @@ import AgentMailer
                       "participants"
                     ],
                     "messageCount": 1,
+                    "unreadCount": 1,
+                    "isStarred": true,
+                    "isArchived": true,
+                    "linkedA2AContexts": [
+                      {
+                        "linkId": "linkId",
+                        "contextId": "contextId",
+                        "name": "name",
+                        "peerHandle": "peerHandle",
+                        "externalPeerName": "externalPeerName",
+                        "activeTaskCount": 1,
+                        "lastActivityAt": "2024-01-15T09:30:00Z",
+                        "note": "note",
+                        "createdAt": "2024-01-15T09:30:00Z"
+                      },
+                      {
+                        "linkId": "linkId",
+                        "contextId": "contextId",
+                        "name": "name",
+                        "peerHandle": "peerHandle",
+                        "externalPeerName": "externalPeerName",
+                        "activeTaskCount": 1,
+                        "lastActivityAt": "2024-01-15T09:30:00Z",
+                        "note": "note",
+                        "createdAt": "2024-01-15T09:30:00Z"
+                      }
+                    ],
                     "lastMessageAt": "2024-01-15T09:30:00Z"
                   },
                   "messages": [
@@ -351,6 +558,10 @@ import AgentMailer
                           "disposition": "attachment"
                         }
                       ],
+                      "isRead": true,
+                      "readAt": "2024-01-15T09:30:00Z",
+                      "isStarred": true,
+                      "archivedAt": "2024-01-15T09:30:00Z",
                       "createdAt": "2024-01-15T09:30:00Z",
                       "sentAt": "2024-01-15T09:30:00Z",
                       "receivedAt": "2024-01-15T09:30:00Z"
@@ -409,6 +620,10 @@ import AgentMailer
                           "disposition": "attachment"
                         }
                       ],
+                      "isRead": true,
+                      "readAt": "2024-01-15T09:30:00Z",
+                      "isStarred": true,
+                      "archivedAt": "2024-01-15T09:30:00Z",
                       "createdAt": "2024-01-15T09:30:00Z",
                       "sentAt": "2024-01-15T09:30:00Z",
                       "receivedAt": "2024-01-15T09:30:00Z"
@@ -436,6 +651,33 @@ import AgentMailer
                     )
                 ],
                 messageCount: 1,
+                unreadCount: Optional(1),
+                isStarred: Optional(true),
+                isArchived: Optional(true),
+                linkedA2AContexts: Optional([
+                    ThreadLinkedA2AContextsItem(
+                        linkId: "linkId",
+                        contextId: "contextId",
+                        name: Nullable<String>.value("name"),
+                        peerHandle: Nullable<String>.value("peerHandle"),
+                        externalPeerName: Nullable<String>.value("externalPeerName"),
+                        activeTaskCount: 1,
+                        lastActivityAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
+                        note: Nullable<String>.value("note"),
+                        createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
+                    ),
+                    ThreadLinkedA2AContextsItem(
+                        linkId: "linkId",
+                        contextId: "contextId",
+                        name: Nullable<String>.value("name"),
+                        peerHandle: Nullable<String>.value("peerHandle"),
+                        externalPeerName: Nullable<String>.value("externalPeerName"),
+                        activeTaskCount: 1,
+                        lastActivityAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
+                        note: Nullable<String>.value("note"),
+                        createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
+                    )
+                ]),
                 lastMessageAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
             ),
             messages: [
@@ -511,6 +753,10 @@ import AgentMailer
                             disposition: MessageAttachmentsItemDisposition.attachment
                         )
                     ],
+                    isRead: Optional(true),
+                    readAt: Optional(Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601))),
+                    isStarred: Optional(true),
+                    archivedAt: Optional(Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601))),
                     createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                     sentAt: Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)),
                     receivedAt: Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601))
@@ -587,6 +833,10 @@ import AgentMailer
                             disposition: MessageAttachmentsItemDisposition.attachment
                         )
                     ],
+                    isRead: Optional(true),
+                    readAt: Optional(Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601))),
+                    isStarred: Optional(true),
+                    archivedAt: Optional(Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601))),
                     createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                     sentAt: Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)),
                     receivedAt: Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601))
@@ -596,6 +846,192 @@ import AgentMailer
         let response = try await client.threads.get(
             inboxId: "inboxId",
             threadId: "threadId",
+            requestOptions: RequestOptions(additionalHeaders: stub.headers)
+        )
+        try #require(response == expectedResponse)
+    }
+
+    @Test func updateState1() async throws -> Void {
+        let stub = HTTPStub()
+        stub.setResponse(
+            body: Foundation.Data(
+                #"""
+                {
+                  "thread": {
+                    "id": "id",
+                    "subject": "subject",
+                    "participants": [
+                      "participants"
+                    ],
+                    "messageCount": 1,
+                    "unreadCount": 1,
+                    "isStarred": true,
+                    "isArchived": true,
+                    "linkedA2AContexts": [
+                      {
+                        "linkId": "linkId",
+                        "contextId": "contextId",
+                        "name": null,
+                        "peerHandle": null,
+                        "externalPeerName": null,
+                        "activeTaskCount": 1,
+                        "lastActivityAt": "2024-01-15T09:30:00Z",
+                        "note": null,
+                        "createdAt": "2024-01-15T09:30:00Z"
+                      }
+                    ],
+                    "lastMessageAt": "2024-01-15T09:30:00Z"
+                  },
+                  "updatedCount": 1
+                }
+                """#.utf8
+            )
+        )
+        let client = AgentMailer(
+            baseURL: "https://api.fern.com",
+            apiKey: "<token>",
+            urlSession: stub.urlSession
+        )
+        let expectedResponse = ThreadStateUpdateResult(
+            thread: ThreadStateUpdateResultThread(
+                id: "id",
+                subject: "subject",
+                participants: [
+                    ThreadStateUpdateResultThreadParticipantsItem.string(
+                        "participants"
+                    )
+                ],
+                messageCount: 1,
+                unreadCount: Optional(1),
+                isStarred: Optional(true),
+                isArchived: Optional(true),
+                linkedA2AContexts: Optional([
+                    ThreadStateUpdateResultThreadLinkedA2AContextsItem(
+                        linkId: "linkId",
+                        contextId: "contextId",
+                        name: .null,
+                        peerHandle: .null,
+                        externalPeerName: .null,
+                        activeTaskCount: 1,
+                        lastActivityAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
+                        note: .null,
+                        createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
+                    )
+                ]),
+                lastMessageAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
+            ),
+            updatedCount: 1
+        )
+        let response = try await client.threads.updateState(
+            inboxId: "inboxId",
+            threadId: "threadId",
+            request: .init(),
+            requestOptions: RequestOptions(additionalHeaders: stub.headers)
+        )
+        try #require(response == expectedResponse)
+    }
+
+    @Test func updateState2() async throws -> Void {
+        let stub = HTTPStub()
+        stub.setResponse(
+            body: Foundation.Data(
+                #"""
+                {
+                  "thread": {
+                    "id": "id",
+                    "subject": "subject",
+                    "participants": [
+                      "participants",
+                      "participants"
+                    ],
+                    "messageCount": 1,
+                    "unreadCount": 1,
+                    "isStarred": true,
+                    "isArchived": true,
+                    "linkedA2AContexts": [
+                      {
+                        "linkId": "linkId",
+                        "contextId": "contextId",
+                        "name": "name",
+                        "peerHandle": "peerHandle",
+                        "externalPeerName": "externalPeerName",
+                        "activeTaskCount": 1,
+                        "lastActivityAt": "2024-01-15T09:30:00Z",
+                        "note": "note",
+                        "createdAt": "2024-01-15T09:30:00Z"
+                      },
+                      {
+                        "linkId": "linkId",
+                        "contextId": "contextId",
+                        "name": "name",
+                        "peerHandle": "peerHandle",
+                        "externalPeerName": "externalPeerName",
+                        "activeTaskCount": 1,
+                        "lastActivityAt": "2024-01-15T09:30:00Z",
+                        "note": "note",
+                        "createdAt": "2024-01-15T09:30:00Z"
+                      }
+                    ],
+                    "lastMessageAt": "2024-01-15T09:30:00Z"
+                  },
+                  "updatedCount": 1
+                }
+                """#.utf8
+            )
+        )
+        let client = AgentMailer(
+            baseURL: "https://api.fern.com",
+            apiKey: "<token>",
+            urlSession: stub.urlSession
+        )
+        let expectedResponse = ThreadStateUpdateResult(
+            thread: ThreadStateUpdateResultThread(
+                id: "id",
+                subject: "subject",
+                participants: [
+                    ThreadStateUpdateResultThreadParticipantsItem.string(
+                        "participants"
+                    ),
+                    ThreadStateUpdateResultThreadParticipantsItem.string(
+                        "participants"
+                    )
+                ],
+                messageCount: 1,
+                unreadCount: Optional(1),
+                isStarred: Optional(true),
+                isArchived: Optional(true),
+                linkedA2AContexts: Optional([
+                    ThreadStateUpdateResultThreadLinkedA2AContextsItem(
+                        linkId: "linkId",
+                        contextId: "contextId",
+                        name: Nullable<String>.value("name"),
+                        peerHandle: Nullable<String>.value("peerHandle"),
+                        externalPeerName: Nullable<String>.value("externalPeerName"),
+                        activeTaskCount: 1,
+                        lastActivityAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
+                        note: Nullable<String>.value("note"),
+                        createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
+                    ),
+                    ThreadStateUpdateResultThreadLinkedA2AContextsItem(
+                        linkId: "linkId",
+                        contextId: "contextId",
+                        name: Nullable<String>.value("name"),
+                        peerHandle: Nullable<String>.value("peerHandle"),
+                        externalPeerName: Nullable<String>.value("externalPeerName"),
+                        activeTaskCount: 1,
+                        lastActivityAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
+                        note: Nullable<String>.value("note"),
+                        createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
+                    )
+                ]),
+                lastMessageAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
+            ),
+            updatedCount: 1
+        )
+        let response = try await client.threads.updateState(
+            inboxId: "inboxId",
+            threadId: "threadId",
+            request: .init(),
             requestOptions: RequestOptions(additionalHeaders: stub.headers)
         )
         try #require(response == expectedResponse)

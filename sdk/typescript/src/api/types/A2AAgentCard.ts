@@ -13,6 +13,7 @@ export interface A2AAgentCard {
     defaultInputModes: string[];
     defaultOutputModes: string[];
     skills: A2AAgentCard.Skills.Item[];
+    verifiedDomain?: A2AAgentCard.VerifiedDomain | undefined;
 }
 
 export namespace A2AAgentCard {
@@ -27,13 +28,13 @@ export namespace A2AAgentCard {
 
         export namespace Item {
             export const ProtocolBinding = {
-                Jsonrpc: "JSONRPC",
-            } as const;
-            export type ProtocolBinding = (typeof ProtocolBinding)[keyof typeof ProtocolBinding];
+                    Jsonrpc: "JSONRPC"
+                } as const;
+            export type ProtocolBinding = typeof ProtocolBinding[keyof typeof ProtocolBinding];
             export const ProtocolVersion = {
-                One0: "1.0",
-            } as const;
-            export type ProtocolVersion = (typeof ProtocolVersion)[keyof typeof ProtocolVersion];
+                    One0: "1.0"
+                } as const;
+            export type ProtocolVersion = typeof ProtocolVersion[keyof typeof ProtocolVersion];
         }
     }
 
@@ -60,5 +61,10 @@ export namespace A2AAgentCard {
             inputModes?: string[] | undefined;
             outputModes?: string[] | undefined;
         }
+    }
+
+    export interface VerifiedDomain {
+        domain: string;
+        verified: boolean;
     }
 }

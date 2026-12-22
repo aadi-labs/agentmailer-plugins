@@ -71,7 +71,7 @@
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"inboxes\": [\n    {\n      \"id\": \"id\",\n      \"podId\": \"podId\",\n      \"address\": \"address\",\n      \"displayName\": \"displayName\",\n      \"clientId\": \"clientId\",\n      \"metadata\": {\n        \"key\": \"value\"\n      },\n      \"status\": \"provisioning\",\n      \"createdAt\": \"2024-01-15T09:30:00Z\",\n      \"updatedAt\": \"2024-01-15T09:30:00Z\"\n    }\n  ],\n  \"nextPageToken\": \"nextPageToken\"\n}",
+        "body": "{\n  \"inboxes\": [\n    {\n      \"id\": \"id\",\n      \"podId\": \"podId\",\n      \"address\": \"address\",\n      \"displayName\": \"displayName\",\n      \"clientId\": \"clientId\",\n      \"metadata\": {\n        \"key\": \"value\"\n      },\n      \"status\": \"provisioning\",\n      \"signatureEnabled\": true,\n      \"signatureText\": \"signatureText\",\n      \"signatureHtml\": \"signatureHtml\",\n      \"emailInboundFilterMode\": \"whitelist\",\n      \"emailOutboundFilterMode\": \"whitelist\",\n      \"createdAt\": \"2024-01-15T09:30:00Z\",\n      \"updatedAt\": \"2024-01-15T09:30:00Z\"\n    }\n  ],\n  \"nextPageToken\": \"nextPageToken\"\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -103,7 +103,7 @@
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"inbox\": {\n    \"id\": \"id\",\n    \"podId\": \"podId\",\n    \"address\": \"address\",\n    \"displayName\": \"displayName\",\n    \"clientId\": \"clientId\",\n    \"metadata\": {\n      \"key\": \"value\"\n    },\n    \"status\": \"provisioning\",\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
+        "body": "{\n  \"inbox\": {\n    \"id\": \"id\",\n    \"podId\": \"podId\",\n    \"address\": \"address\",\n    \"displayName\": \"displayName\",\n    \"clientId\": \"clientId\",\n    \"metadata\": {\n      \"key\": \"value\"\n    },\n    \"status\": \"provisioning\",\n    \"signatureEnabled\": true,\n    \"signatureText\": \"signatureText\",\n    \"signatureHtml\": \"signatureHtml\",\n    \"emailInboundFilterMode\": \"whitelist\",\n    \"emailOutboundFilterMode\": \"whitelist\",\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -139,7 +139,7 @@
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"inbox\": {\n    \"id\": \"id\",\n    \"podId\": \"podId\",\n    \"address\": \"address\",\n    \"displayName\": \"displayName\",\n    \"clientId\": \"clientId\",\n    \"metadata\": {\n      \"key\": \"value\"\n    },\n    \"status\": \"provisioning\",\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
+        "body": "{\n  \"inbox\": {\n    \"id\": \"id\",\n    \"podId\": \"podId\",\n    \"address\": \"address\",\n    \"displayName\": \"displayName\",\n    \"clientId\": \"clientId\",\n    \"metadata\": {\n      \"key\": \"value\"\n    },\n    \"status\": \"provisioning\",\n    \"signatureEnabled\": true,\n    \"signatureText\": \"signatureText\",\n    \"signatureHtml\": \"signatureHtml\",\n    \"emailInboundFilterMode\": \"whitelist\",\n    \"emailOutboundFilterMode\": \"whitelist\",\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -211,7 +211,7 @@
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"inbox\": {\n    \"id\": \"id\",\n    \"podId\": \"podId\",\n    \"address\": \"address\",\n    \"displayName\": \"displayName\",\n    \"clientId\": \"clientId\",\n    \"metadata\": {\n      \"key\": \"value\"\n    },\n    \"status\": \"provisioning\",\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
+        "body": "{\n  \"inbox\": {\n    \"id\": \"id\",\n    \"podId\": \"podId\",\n    \"address\": \"address\",\n    \"displayName\": \"displayName\",\n    \"clientId\": \"clientId\",\n    \"metadata\": {\n      \"key\": \"value\"\n    },\n    \"status\": \"provisioning\",\n    \"signatureEnabled\": true,\n    \"signatureText\": \"signatureText\",\n    \"signatureHtml\": \"signatureHtml\",\n    \"emailInboundFilterMode\": \"whitelist\",\n    \"emailOutboundFilterMode\": \"whitelist\",\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -283,7 +283,7 @@
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"messages\": [\n    {\n      \"id\": \"id\",\n      \"inboxId\": \"inboxId\",\n      \"threadId\": \"threadId\",\n      \"direction\": \"inbound\",\n      \"status\": \"queued\",\n      \"from\": \"from\",\n      \"to\": [\n        \"to\"\n      ],\n      \"cc\": [\n        \"cc\"\n      ],\n      \"bcc\": [\n        \"bcc\"\n      ],\n      \"replyTo\": [\n        \"replyTo\"\n      ],\n      \"subject\": \"subject\",\n      \"text\": \"text\",\n      \"html\": \"html\",\n      \"extractedText\": \"extractedText\",\n      \"extractedHtml\": \"extractedHtml\",\n      \"headers\": {\n        \"key\": \"value\"\n      },\n      \"inReplyTo\": \"inReplyTo\",\n      \"references\": [\n        \"references\"\n      ],\n      \"attachments\": [\n        {\n          \"id\": \"id\",\n          \"filename\": \"filename\",\n          \"contentType\": \"contentType\",\n          \"size\": 1,\n          \"contentId\": null,\n          \"disposition\": \"attachment\"\n        }\n      ],\n      \"createdAt\": \"2024-01-15T09:30:00Z\",\n      \"sentAt\": \"2024-01-15T09:30:00Z\",\n      \"receivedAt\": \"2024-01-15T09:30:00Z\"\n    }\n  ],\n  \"nextPageToken\": \"nextPageToken\"\n}",
+        "body": "{\n  \"messages\": [\n    {\n      \"id\": \"id\",\n      \"inboxId\": \"inboxId\",\n      \"threadId\": \"threadId\",\n      \"direction\": \"inbound\",\n      \"status\": \"queued\",\n      \"from\": \"from\",\n      \"to\": [\n        \"to\"\n      ],\n      \"cc\": [\n        \"cc\"\n      ],\n      \"bcc\": [\n        \"bcc\"\n      ],\n      \"replyTo\": [\n        \"replyTo\"\n      ],\n      \"subject\": \"subject\",\n      \"text\": \"text\",\n      \"html\": \"html\",\n      \"extractedText\": \"extractedText\",\n      \"extractedHtml\": \"extractedHtml\",\n      \"headers\": {\n        \"key\": \"value\"\n      },\n      \"inReplyTo\": \"inReplyTo\",\n      \"references\": [\n        \"references\"\n      ],\n      \"attachments\": [\n        {\n          \"id\": \"id\",\n          \"filename\": \"filename\",\n          \"contentType\": \"contentType\",\n          \"size\": 1,\n          \"contentId\": null,\n          \"disposition\": \"attachment\"\n        }\n      ],\n      \"isRead\": true,\n      \"readAt\": \"2024-01-15T09:30:00Z\",\n      \"isStarred\": true,\n      \"archivedAt\": \"2024-01-15T09:30:00Z\",\n      \"createdAt\": \"2024-01-15T09:30:00Z\",\n      \"sentAt\": \"2024-01-15T09:30:00Z\",\n      \"receivedAt\": \"2024-01-15T09:30:00Z\"\n    }\n  ],\n  \"nextPageToken\": \"nextPageToken\"\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -319,7 +319,7 @@
       },
       "response": {
         "status": 202,
-        "body": "{\n  \"message\": {\n    \"id\": \"id\",\n    \"inboxId\": \"inboxId\",\n    \"threadId\": \"threadId\",\n    \"direction\": \"inbound\",\n    \"status\": \"queued\",\n    \"from\": \"from\",\n    \"to\": [\n      \"to\"\n    ],\n    \"cc\": [\n      \"cc\"\n    ],\n    \"bcc\": [\n      \"bcc\"\n    ],\n    \"replyTo\": [\n      \"replyTo\"\n    ],\n    \"subject\": \"subject\",\n    \"text\": \"text\",\n    \"html\": \"html\",\n    \"extractedText\": \"extractedText\",\n    \"extractedHtml\": \"extractedHtml\",\n    \"headers\": {\n      \"key\": \"value\"\n    },\n    \"inReplyTo\": \"inReplyTo\",\n    \"references\": [\n      \"references\"\n    ],\n    \"attachments\": [\n      {\n        \"id\": \"id\",\n        \"filename\": \"filename\",\n        \"contentType\": \"contentType\",\n        \"size\": 1,\n        \"contentId\": null,\n        \"disposition\": \"attachment\"\n      }\n    ],\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"sentAt\": \"2024-01-15T09:30:00Z\",\n    \"receivedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
+        "body": "{\n  \"message\": {\n    \"id\": \"id\",\n    \"inboxId\": \"inboxId\",\n    \"threadId\": \"threadId\",\n    \"direction\": \"inbound\",\n    \"status\": \"queued\",\n    \"from\": \"from\",\n    \"to\": [\n      \"to\"\n    ],\n    \"cc\": [\n      \"cc\"\n    ],\n    \"bcc\": [\n      \"bcc\"\n    ],\n    \"replyTo\": [\n      \"replyTo\"\n    ],\n    \"subject\": \"subject\",\n    \"text\": \"text\",\n    \"html\": \"html\",\n    \"extractedText\": \"extractedText\",\n    \"extractedHtml\": \"extractedHtml\",\n    \"headers\": {\n      \"key\": \"value\"\n    },\n    \"inReplyTo\": \"inReplyTo\",\n    \"references\": [\n      \"references\"\n    ],\n    \"attachments\": [\n      {\n        \"id\": \"id\",\n        \"filename\": \"filename\",\n        \"contentType\": \"contentType\",\n        \"size\": 1,\n        \"contentId\": null,\n        \"disposition\": \"attachment\"\n      }\n    ],\n    \"isRead\": true,\n    \"readAt\": \"2024-01-15T09:30:00Z\",\n    \"isStarred\": true,\n    \"archivedAt\": \"2024-01-15T09:30:00Z\",\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"sentAt\": \"2024-01-15T09:30:00Z\",\n    \"receivedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -358,7 +358,7 @@
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"message\": {\n    \"id\": \"id\",\n    \"inboxId\": \"inboxId\",\n    \"threadId\": \"threadId\",\n    \"direction\": \"inbound\",\n    \"status\": \"queued\",\n    \"from\": \"from\",\n    \"to\": [\n      \"to\"\n    ],\n    \"cc\": [\n      \"cc\"\n    ],\n    \"bcc\": [\n      \"bcc\"\n    ],\n    \"replyTo\": [\n      \"replyTo\"\n    ],\n    \"subject\": \"subject\",\n    \"text\": \"text\",\n    \"html\": \"html\",\n    \"extractedText\": \"extractedText\",\n    \"extractedHtml\": \"extractedHtml\",\n    \"headers\": {\n      \"key\": \"value\"\n    },\n    \"inReplyTo\": \"inReplyTo\",\n    \"references\": [\n      \"references\"\n    ],\n    \"attachments\": [\n      {\n        \"id\": \"id\",\n        \"filename\": \"filename\",\n        \"contentType\": \"contentType\",\n        \"size\": 1,\n        \"contentId\": null,\n        \"disposition\": \"attachment\"\n      }\n    ],\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"sentAt\": \"2024-01-15T09:30:00Z\",\n    \"receivedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
+        "body": "{\n  \"message\": {\n    \"id\": \"id\",\n    \"inboxId\": \"inboxId\",\n    \"threadId\": \"threadId\",\n    \"direction\": \"inbound\",\n    \"status\": \"queued\",\n    \"from\": \"from\",\n    \"to\": [\n      \"to\"\n    ],\n    \"cc\": [\n      \"cc\"\n    ],\n    \"bcc\": [\n      \"bcc\"\n    ],\n    \"replyTo\": [\n      \"replyTo\"\n    ],\n    \"subject\": \"subject\",\n    \"text\": \"text\",\n    \"html\": \"html\",\n    \"extractedText\": \"extractedText\",\n    \"extractedHtml\": \"extractedHtml\",\n    \"headers\": {\n      \"key\": \"value\"\n    },\n    \"inReplyTo\": \"inReplyTo\",\n    \"references\": [\n      \"references\"\n    ],\n    \"attachments\": [\n      {\n        \"id\": \"id\",\n        \"filename\": \"filename\",\n        \"contentType\": \"contentType\",\n        \"size\": 1,\n        \"contentId\": null,\n        \"disposition\": \"attachment\"\n      }\n    ],\n    \"isRead\": true,\n    \"readAt\": \"2024-01-15T09:30:00Z\",\n    \"isStarred\": true,\n    \"archivedAt\": \"2024-01-15T09:30:00Z\",\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"sentAt\": \"2024-01-15T09:30:00Z\",\n    \"receivedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -415,6 +415,45 @@
       }
     },
     {
+      "id": "36be707c-f606-4a43-9bad-6ba7240e2bd1",
+      "name": "Update message read, star, or archive state - default",
+      "request": {
+        "urlPathTemplate": "/v1/inboxes/{inboxId}/messages/{messageId}",
+        "method": "PATCH",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "inboxId": {
+            "equalTo": "inboxId"
+          },
+          "messageId": {
+            "equalTo": "messageId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"message\": {\n    \"id\": \"id\",\n    \"inboxId\": \"inboxId\",\n    \"threadId\": \"threadId\",\n    \"direction\": \"inbound\",\n    \"status\": \"queued\",\n    \"from\": \"from\",\n    \"to\": [\n      \"to\"\n    ],\n    \"cc\": [\n      \"cc\"\n    ],\n    \"bcc\": [\n      \"bcc\"\n    ],\n    \"replyTo\": [\n      \"replyTo\"\n    ],\n    \"subject\": \"subject\",\n    \"text\": \"text\",\n    \"html\": \"html\",\n    \"extractedText\": \"extractedText\",\n    \"extractedHtml\": \"extractedHtml\",\n    \"headers\": {\n      \"key\": \"value\"\n    },\n    \"inReplyTo\": \"inReplyTo\",\n    \"references\": [\n      \"references\"\n    ],\n    \"attachments\": [\n      {\n        \"id\": \"id\",\n        \"filename\": \"filename\",\n        \"contentType\": \"contentType\",\n        \"size\": 1,\n        \"contentId\": null,\n        \"disposition\": \"attachment\"\n      }\n    ],\n    \"isRead\": true,\n    \"readAt\": \"2024-01-15T09:30:00Z\",\n    \"isStarred\": true,\n    \"archivedAt\": \"2024-01-15T09:30:00Z\",\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"sentAt\": \"2024-01-15T09:30:00Z\",\n    \"receivedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "36be707c-f606-4a43-9bad-6ba7240e2bd1",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
       "id": "3a3ee130-ff8d-4123-848c-3f2c6368985f",
       "name": "Reply to a message - default",
       "request": {
@@ -436,7 +475,7 @@
       },
       "response": {
         "status": 202,
-        "body": "{\n  \"message\": {\n    \"id\": \"id\",\n    \"inboxId\": \"inboxId\",\n    \"threadId\": \"threadId\",\n    \"direction\": \"inbound\",\n    \"status\": \"queued\",\n    \"from\": \"from\",\n    \"to\": [\n      \"to\"\n    ],\n    \"cc\": [\n      \"cc\"\n    ],\n    \"bcc\": [\n      \"bcc\"\n    ],\n    \"replyTo\": [\n      \"replyTo\"\n    ],\n    \"subject\": \"subject\",\n    \"text\": \"text\",\n    \"html\": \"html\",\n    \"extractedText\": \"extractedText\",\n    \"extractedHtml\": \"extractedHtml\",\n    \"headers\": {\n      \"key\": \"value\"\n    },\n    \"inReplyTo\": \"inReplyTo\",\n    \"references\": [\n      \"references\"\n    ],\n    \"attachments\": [\n      {\n        \"id\": \"id\",\n        \"filename\": \"filename\",\n        \"contentType\": \"contentType\",\n        \"size\": 1,\n        \"contentId\": null,\n        \"disposition\": \"attachment\"\n      }\n    ],\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"sentAt\": \"2024-01-15T09:30:00Z\",\n    \"receivedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
+        "body": "{\n  \"message\": {\n    \"id\": \"id\",\n    \"inboxId\": \"inboxId\",\n    \"threadId\": \"threadId\",\n    \"direction\": \"inbound\",\n    \"status\": \"queued\",\n    \"from\": \"from\",\n    \"to\": [\n      \"to\"\n    ],\n    \"cc\": [\n      \"cc\"\n    ],\n    \"bcc\": [\n      \"bcc\"\n    ],\n    \"replyTo\": [\n      \"replyTo\"\n    ],\n    \"subject\": \"subject\",\n    \"text\": \"text\",\n    \"html\": \"html\",\n    \"extractedText\": \"extractedText\",\n    \"extractedHtml\": \"extractedHtml\",\n    \"headers\": {\n      \"key\": \"value\"\n    },\n    \"inReplyTo\": \"inReplyTo\",\n    \"references\": [\n      \"references\"\n    ],\n    \"attachments\": [\n      {\n        \"id\": \"id\",\n        \"filename\": \"filename\",\n        \"contentType\": \"contentType\",\n        \"size\": 1,\n        \"contentId\": null,\n        \"disposition\": \"attachment\"\n      }\n    ],\n    \"isRead\": true,\n    \"readAt\": \"2024-01-15T09:30:00Z\",\n    \"isStarred\": true,\n    \"archivedAt\": \"2024-01-15T09:30:00Z\",\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"sentAt\": \"2024-01-15T09:30:00Z\",\n    \"receivedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -475,7 +514,7 @@
       },
       "response": {
         "status": 202,
-        "body": "{\n  \"message\": {\n    \"id\": \"id\",\n    \"inboxId\": \"inboxId\",\n    \"threadId\": \"threadId\",\n    \"direction\": \"inbound\",\n    \"status\": \"queued\",\n    \"from\": \"from\",\n    \"to\": [\n      \"to\"\n    ],\n    \"cc\": [\n      \"cc\"\n    ],\n    \"bcc\": [\n      \"bcc\"\n    ],\n    \"replyTo\": [\n      \"replyTo\"\n    ],\n    \"subject\": \"subject\",\n    \"text\": \"text\",\n    \"html\": \"html\",\n    \"extractedText\": \"extractedText\",\n    \"extractedHtml\": \"extractedHtml\",\n    \"headers\": {\n      \"key\": \"value\"\n    },\n    \"inReplyTo\": \"inReplyTo\",\n    \"references\": [\n      \"references\"\n    ],\n    \"attachments\": [\n      {\n        \"id\": \"id\",\n        \"filename\": \"filename\",\n        \"contentType\": \"contentType\",\n        \"size\": 1,\n        \"contentId\": null,\n        \"disposition\": \"attachment\"\n      }\n    ],\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"sentAt\": \"2024-01-15T09:30:00Z\",\n    \"receivedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
+        "body": "{\n  \"message\": {\n    \"id\": \"id\",\n    \"inboxId\": \"inboxId\",\n    \"threadId\": \"threadId\",\n    \"direction\": \"inbound\",\n    \"status\": \"queued\",\n    \"from\": \"from\",\n    \"to\": [\n      \"to\"\n    ],\n    \"cc\": [\n      \"cc\"\n    ],\n    \"bcc\": [\n      \"bcc\"\n    ],\n    \"replyTo\": [\n      \"replyTo\"\n    ],\n    \"subject\": \"subject\",\n    \"text\": \"text\",\n    \"html\": \"html\",\n    \"extractedText\": \"extractedText\",\n    \"extractedHtml\": \"extractedHtml\",\n    \"headers\": {\n      \"key\": \"value\"\n    },\n    \"inReplyTo\": \"inReplyTo\",\n    \"references\": [\n      \"references\"\n    ],\n    \"attachments\": [\n      {\n        \"id\": \"id\",\n        \"filename\": \"filename\",\n        \"contentType\": \"contentType\",\n        \"size\": 1,\n        \"contentId\": null,\n        \"disposition\": \"attachment\"\n      }\n    ],\n    \"isRead\": true,\n    \"readAt\": \"2024-01-15T09:30:00Z\",\n    \"isStarred\": true,\n    \"archivedAt\": \"2024-01-15T09:30:00Z\",\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"sentAt\": \"2024-01-15T09:30:00Z\",\n    \"receivedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -514,7 +553,7 @@
       },
       "response": {
         "status": 202,
-        "body": "{\n  \"message\": {\n    \"id\": \"id\",\n    \"inboxId\": \"inboxId\",\n    \"threadId\": \"threadId\",\n    \"direction\": \"inbound\",\n    \"status\": \"queued\",\n    \"from\": \"from\",\n    \"to\": [\n      \"to\"\n    ],\n    \"cc\": [\n      \"cc\"\n    ],\n    \"bcc\": [\n      \"bcc\"\n    ],\n    \"replyTo\": [\n      \"replyTo\"\n    ],\n    \"subject\": \"subject\",\n    \"text\": \"text\",\n    \"html\": \"html\",\n    \"extractedText\": \"extractedText\",\n    \"extractedHtml\": \"extractedHtml\",\n    \"headers\": {\n      \"key\": \"value\"\n    },\n    \"inReplyTo\": \"inReplyTo\",\n    \"references\": [\n      \"references\"\n    ],\n    \"attachments\": [\n      {\n        \"id\": \"id\",\n        \"filename\": \"filename\",\n        \"contentType\": \"contentType\",\n        \"size\": 1,\n        \"contentId\": null,\n        \"disposition\": \"attachment\"\n      }\n    ],\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"sentAt\": \"2024-01-15T09:30:00Z\",\n    \"receivedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
+        "body": "{\n  \"message\": {\n    \"id\": \"id\",\n    \"inboxId\": \"inboxId\",\n    \"threadId\": \"threadId\",\n    \"direction\": \"inbound\",\n    \"status\": \"queued\",\n    \"from\": \"from\",\n    \"to\": [\n      \"to\"\n    ],\n    \"cc\": [\n      \"cc\"\n    ],\n    \"bcc\": [\n      \"bcc\"\n    ],\n    \"replyTo\": [\n      \"replyTo\"\n    ],\n    \"subject\": \"subject\",\n    \"text\": \"text\",\n    \"html\": \"html\",\n    \"extractedText\": \"extractedText\",\n    \"extractedHtml\": \"extractedHtml\",\n    \"headers\": {\n      \"key\": \"value\"\n    },\n    \"inReplyTo\": \"inReplyTo\",\n    \"references\": [\n      \"references\"\n    ],\n    \"attachments\": [\n      {\n        \"id\": \"id\",\n        \"filename\": \"filename\",\n        \"contentType\": \"contentType\",\n        \"size\": 1,\n        \"contentId\": null,\n        \"disposition\": \"attachment\"\n      }\n    ],\n    \"isRead\": true,\n    \"readAt\": \"2024-01-15T09:30:00Z\",\n    \"isStarred\": true,\n    \"archivedAt\": \"2024-01-15T09:30:00Z\",\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"sentAt\": \"2024-01-15T09:30:00Z\",\n    \"receivedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -550,7 +589,7 @@
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"threads\": [\n    {\n      \"id\": \"id\",\n      \"subject\": \"subject\",\n      \"participants\": [\n        \"participants\"\n      ],\n      \"messageCount\": 1,\n      \"lastMessageAt\": \"2024-01-15T09:30:00Z\"\n    }\n  ],\n  \"nextPageToken\": \"nextPageToken\"\n}",
+        "body": "{\n  \"threads\": [\n    {\n      \"id\": \"id\",\n      \"subject\": \"subject\",\n      \"participants\": [\n        \"participants\"\n      ],\n      \"messageCount\": 1,\n      \"unreadCount\": 1,\n      \"isStarred\": true,\n      \"isArchived\": true,\n      \"linkedA2AContexts\": [\n        {\n          \"linkId\": \"linkId\",\n          \"contextId\": \"contextId\",\n          \"name\": null,\n          \"peerHandle\": null,\n          \"externalPeerName\": null,\n          \"activeTaskCount\": 1,\n          \"lastActivityAt\": \"2024-01-15T09:30:00Z\",\n          \"note\": null,\n          \"createdAt\": \"2024-01-15T09:30:00Z\"\n        }\n      ],\n      \"lastMessageAt\": \"2024-01-15T09:30:00Z\"\n    }\n  ],\n  \"nextPageToken\": \"nextPageToken\"\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -589,12 +628,51 @@
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"thread\": {\n    \"id\": \"id\",\n    \"subject\": \"subject\",\n    \"participants\": [\n      \"participants\"\n    ],\n    \"messageCount\": 1,\n    \"lastMessageAt\": \"2024-01-15T09:30:00Z\"\n  },\n  \"messages\": [\n    {\n      \"id\": \"id\",\n      \"inboxId\": \"inboxId\",\n      \"threadId\": \"threadId\",\n      \"direction\": \"inbound\",\n      \"status\": \"queued\",\n      \"from\": \"from\",\n      \"to\": [\n        \"to\"\n      ],\n      \"cc\": [\n        \"cc\"\n      ],\n      \"bcc\": [\n        \"bcc\"\n      ],\n      \"replyTo\": [\n        \"replyTo\"\n      ],\n      \"subject\": \"subject\",\n      \"text\": \"text\",\n      \"html\": \"html\",\n      \"extractedText\": \"extractedText\",\n      \"extractedHtml\": \"extractedHtml\",\n      \"headers\": {\n        \"key\": \"value\"\n      },\n      \"inReplyTo\": \"inReplyTo\",\n      \"references\": [\n        \"references\"\n      ],\n      \"attachments\": [\n        {\n          \"id\": \"id\",\n          \"filename\": \"filename\",\n          \"contentType\": \"contentType\",\n          \"size\": 1,\n          \"contentId\": null,\n          \"disposition\": \"attachment\"\n        }\n      ],\n      \"createdAt\": \"2024-01-15T09:30:00Z\",\n      \"sentAt\": \"2024-01-15T09:30:00Z\",\n      \"receivedAt\": \"2024-01-15T09:30:00Z\"\n    }\n  ]\n}",
+        "body": "{\n  \"thread\": {\n    \"id\": \"id\",\n    \"subject\": \"subject\",\n    \"participants\": [\n      \"participants\"\n    ],\n    \"messageCount\": 1,\n    \"unreadCount\": 1,\n    \"isStarred\": true,\n    \"isArchived\": true,\n    \"linkedA2AContexts\": [\n      {\n        \"linkId\": \"linkId\",\n        \"contextId\": \"contextId\",\n        \"name\": null,\n        \"peerHandle\": null,\n        \"externalPeerName\": null,\n        \"activeTaskCount\": 1,\n        \"lastActivityAt\": \"2024-01-15T09:30:00Z\",\n        \"note\": null,\n        \"createdAt\": \"2024-01-15T09:30:00Z\"\n      }\n    ],\n    \"lastMessageAt\": \"2024-01-15T09:30:00Z\"\n  },\n  \"messages\": [\n    {\n      \"id\": \"id\",\n      \"inboxId\": \"inboxId\",\n      \"threadId\": \"threadId\",\n      \"direction\": \"inbound\",\n      \"status\": \"queued\",\n      \"from\": \"from\",\n      \"to\": [\n        \"to\"\n      ],\n      \"cc\": [\n        \"cc\"\n      ],\n      \"bcc\": [\n        \"bcc\"\n      ],\n      \"replyTo\": [\n        \"replyTo\"\n      ],\n      \"subject\": \"subject\",\n      \"text\": \"text\",\n      \"html\": \"html\",\n      \"extractedText\": \"extractedText\",\n      \"extractedHtml\": \"extractedHtml\",\n      \"headers\": {\n        \"key\": \"value\"\n      },\n      \"inReplyTo\": \"inReplyTo\",\n      \"references\": [\n        \"references\"\n      ],\n      \"attachments\": [\n        {\n          \"id\": \"id\",\n          \"filename\": \"filename\",\n          \"contentType\": \"contentType\",\n          \"size\": 1,\n          \"contentId\": null,\n          \"disposition\": \"attachment\"\n        }\n      ],\n      \"isRead\": true,\n      \"readAt\": \"2024-01-15T09:30:00Z\",\n      \"isStarred\": true,\n      \"archivedAt\": \"2024-01-15T09:30:00Z\",\n      \"createdAt\": \"2024-01-15T09:30:00Z\",\n      \"sentAt\": \"2024-01-15T09:30:00Z\",\n      \"receivedAt\": \"2024-01-15T09:30:00Z\"\n    }\n  ]\n}",
         "headers": {
           "Content-Type": "application/json"
         }
       },
       "uuid": "223700d5-7990-4615-af3f-69fe0744368f",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "5f2ffa5d-e18c-4473-9129-1b5267aad531",
+      "name": "Update thread read, star, or archive state - default",
+      "request": {
+        "urlPathTemplate": "/v1/inboxes/{inboxId}/threads/{threadId}",
+        "method": "PATCH",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "inboxId": {
+            "equalTo": "inboxId"
+          },
+          "threadId": {
+            "equalTo": "threadId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"thread\": {\n    \"id\": \"id\",\n    \"subject\": \"subject\",\n    \"participants\": [\n      \"participants\"\n    ],\n    \"messageCount\": 1,\n    \"unreadCount\": 1,\n    \"isStarred\": true,\n    \"isArchived\": true,\n    \"linkedA2AContexts\": [\n      {\n        \"linkId\": \"linkId\",\n        \"contextId\": \"contextId\",\n        \"name\": null,\n        \"peerHandle\": null,\n        \"externalPeerName\": null,\n        \"activeTaskCount\": 1,\n        \"lastActivityAt\": \"2024-01-15T09:30:00Z\",\n        \"note\": null,\n        \"createdAt\": \"2024-01-15T09:30:00Z\"\n      }\n    ],\n    \"lastMessageAt\": \"2024-01-15T09:30:00Z\"\n  },\n  \"updatedCount\": 1\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "5f2ffa5d-e18c-4473-9129-1b5267aad531",
       "persistent": true,
       "priority": 3,
       "metadata": {
@@ -625,7 +703,7 @@
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"drafts\": [\n    {\n      \"to\": [\n        \"to\"\n      ],\n      \"cc\": [\n        \"cc\"\n      ],\n      \"bcc\": [\n        \"bcc\"\n      ],\n      \"replyTo\": [\n        \"replyTo\"\n      ],\n      \"subject\": \"subject\",\n      \"text\": \"text\",\n      \"html\": \"html\",\n      \"headers\": {\n        \"key\": \"value\"\n      },\n      \"attachments\": [],\n      \"replyToMessageId\": \"replyToMessageId\",\n      \"forwardMessageId\": \"forwardMessageId\",\n      \"sendAt\": \"2024-01-15T09:30:00Z\",\n      \"id\": \"id\",\n      \"inboxId\": \"inboxId\",\n      \"createdAt\": \"2024-01-15T09:30:00Z\",\n      \"updatedAt\": \"2024-01-15T09:30:00Z\",\n      \"sendStatus\": \"scheduled\"\n    }\n  ]\n}",
+        "body": "{\n  \"drafts\": [\n    {\n      \"to\": [\n        \"to\"\n      ],\n      \"cc\": [\n        \"cc\"\n      ],\n      \"bcc\": [\n        \"bcc\"\n      ],\n      \"replyTo\": [\n        \"replyTo\"\n      ],\n      \"subject\": \"subject\",\n      \"text\": \"text\",\n      \"html\": \"html\",\n      \"headers\": {\n        \"key\": \"value\"\n      },\n      \"attachments\": [\n        {\n          \"filename\": \"filename\",\n          \"contentType\": \"contentType\",\n          \"content\": \"content\",\n          \"disposition\": \"attachment\"\n        }\n      ],\n      \"replyToMessageId\": \"replyToMessageId\",\n      \"forwardMessageId\": \"forwardMessageId\",\n      \"sendAt\": \"2024-01-15T09:30:00Z\",\n      \"id\": \"id\",\n      \"inboxId\": \"inboxId\",\n      \"version\": 1,\n      \"createdAt\": \"2024-01-15T09:30:00Z\",\n      \"updatedAt\": \"2024-01-15T09:30:00Z\",\n      \"sendStatus\": \"scheduled\"\n    }\n  ]\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -661,7 +739,7 @@
       },
       "response": {
         "status": 201,
-        "body": "{\n  \"draft\": {\n    \"to\": [\n      \"to\"\n    ],\n    \"cc\": [\n      \"cc\"\n    ],\n    \"bcc\": [\n      \"bcc\"\n    ],\n    \"replyTo\": [\n      \"replyTo\"\n    ],\n    \"subject\": \"subject\",\n    \"text\": \"text\",\n    \"html\": \"html\",\n    \"headers\": {\n      \"key\": \"value\"\n    },\n    \"attachments\": [],\n    \"replyToMessageId\": \"replyToMessageId\",\n    \"forwardMessageId\": \"forwardMessageId\",\n    \"sendAt\": \"2024-01-15T09:30:00Z\",\n    \"id\": \"id\",\n    \"inboxId\": \"inboxId\",\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\",\n    \"sendStatus\": \"scheduled\"\n  }\n}",
+        "body": "{\n  \"draft\": {\n    \"to\": [\n      \"to\"\n    ],\n    \"cc\": [\n      \"cc\"\n    ],\n    \"bcc\": [\n      \"bcc\"\n    ],\n    \"replyTo\": [\n      \"replyTo\"\n    ],\n    \"subject\": \"subject\",\n    \"text\": \"text\",\n    \"html\": \"html\",\n    \"headers\": {\n      \"key\": \"value\"\n    },\n    \"attachments\": [\n      {\n        \"filename\": \"filename\",\n        \"contentType\": \"contentType\",\n        \"content\": \"content\",\n        \"disposition\": \"attachment\"\n      }\n    ],\n    \"replyToMessageId\": \"replyToMessageId\",\n    \"forwardMessageId\": \"forwardMessageId\",\n    \"sendAt\": \"2024-01-15T09:30:00Z\",\n    \"id\": \"id\",\n    \"inboxId\": \"inboxId\",\n    \"version\": 1,\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\",\n    \"sendStatus\": \"scheduled\"\n  }\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -700,7 +778,7 @@
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"draft\": {\n    \"to\": [\n      \"to\"\n    ],\n    \"cc\": [\n      \"cc\"\n    ],\n    \"bcc\": [\n      \"bcc\"\n    ],\n    \"replyTo\": [\n      \"replyTo\"\n    ],\n    \"subject\": \"subject\",\n    \"text\": \"text\",\n    \"html\": \"html\",\n    \"headers\": {\n      \"key\": \"value\"\n    },\n    \"attachments\": [],\n    \"replyToMessageId\": \"replyToMessageId\",\n    \"forwardMessageId\": \"forwardMessageId\",\n    \"sendAt\": \"2024-01-15T09:30:00Z\",\n    \"id\": \"id\",\n    \"inboxId\": \"inboxId\",\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\",\n    \"sendStatus\": \"scheduled\"\n  }\n}",
+        "body": "{\n  \"draft\": {\n    \"to\": [\n      \"to\"\n    ],\n    \"cc\": [\n      \"cc\"\n    ],\n    \"bcc\": [\n      \"bcc\"\n    ],\n    \"replyTo\": [\n      \"replyTo\"\n    ],\n    \"subject\": \"subject\",\n    \"text\": \"text\",\n    \"html\": \"html\",\n    \"headers\": {\n      \"key\": \"value\"\n    },\n    \"attachments\": [\n      {\n        \"filename\": \"filename\",\n        \"contentType\": \"contentType\",\n        \"content\": \"content\",\n        \"disposition\": \"attachment\"\n      }\n    ],\n    \"replyToMessageId\": \"replyToMessageId\",\n    \"forwardMessageId\": \"forwardMessageId\",\n    \"sendAt\": \"2024-01-15T09:30:00Z\",\n    \"id\": \"id\",\n    \"inboxId\": \"inboxId\",\n    \"version\": 1,\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\",\n    \"sendStatus\": \"scheduled\"\n  }\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -778,7 +856,7 @@
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"draft\": {\n    \"to\": [\n      \"to\"\n    ],\n    \"cc\": [\n      \"cc\"\n    ],\n    \"bcc\": [\n      \"bcc\"\n    ],\n    \"replyTo\": [\n      \"replyTo\"\n    ],\n    \"subject\": \"subject\",\n    \"text\": \"text\",\n    \"html\": \"html\",\n    \"headers\": {\n      \"key\": \"value\"\n    },\n    \"attachments\": [],\n    \"replyToMessageId\": \"replyToMessageId\",\n    \"forwardMessageId\": \"forwardMessageId\",\n    \"sendAt\": \"2024-01-15T09:30:00Z\",\n    \"id\": \"id\",\n    \"inboxId\": \"inboxId\",\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\",\n    \"sendStatus\": \"scheduled\"\n  }\n}",
+        "body": "{\n  \"draft\": {\n    \"to\": [\n      \"to\"\n    ],\n    \"cc\": [\n      \"cc\"\n    ],\n    \"bcc\": [\n      \"bcc\"\n    ],\n    \"replyTo\": [\n      \"replyTo\"\n    ],\n    \"subject\": \"subject\",\n    \"text\": \"text\",\n    \"html\": \"html\",\n    \"headers\": {\n      \"key\": \"value\"\n    },\n    \"attachments\": [\n      {\n        \"filename\": \"filename\",\n        \"contentType\": \"contentType\",\n        \"content\": \"content\",\n        \"disposition\": \"attachment\"\n      }\n    ],\n    \"replyToMessageId\": \"replyToMessageId\",\n    \"forwardMessageId\": \"forwardMessageId\",\n    \"sendAt\": \"2024-01-15T09:30:00Z\",\n    \"id\": \"id\",\n    \"inboxId\": \"inboxId\",\n    \"version\": 1,\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\",\n    \"sendStatus\": \"scheduled\"\n  }\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -817,7 +895,7 @@
       },
       "response": {
         "status": 202,
-        "body": "{\n  \"message\": {\n    \"id\": \"id\",\n    \"inboxId\": \"inboxId\",\n    \"threadId\": \"threadId\",\n    \"direction\": \"inbound\",\n    \"status\": \"queued\",\n    \"from\": \"from\",\n    \"to\": [\n      \"to\"\n    ],\n    \"cc\": [\n      \"cc\"\n    ],\n    \"bcc\": [\n      \"bcc\"\n    ],\n    \"replyTo\": [\n      \"replyTo\"\n    ],\n    \"subject\": \"subject\",\n    \"text\": \"text\",\n    \"html\": \"html\",\n    \"extractedText\": \"extractedText\",\n    \"extractedHtml\": \"extractedHtml\",\n    \"headers\": {\n      \"key\": \"value\"\n    },\n    \"inReplyTo\": \"inReplyTo\",\n    \"references\": [\n      \"references\"\n    ],\n    \"attachments\": [\n      {\n        \"id\": \"id\",\n        \"filename\": \"filename\",\n        \"contentType\": \"contentType\",\n        \"size\": 1,\n        \"contentId\": null,\n        \"disposition\": \"attachment\"\n      }\n    ],\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"sentAt\": \"2024-01-15T09:30:00Z\",\n    \"receivedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
+        "body": "{\n  \"message\": {\n    \"id\": \"id\",\n    \"inboxId\": \"inboxId\",\n    \"threadId\": \"threadId\",\n    \"direction\": \"inbound\",\n    \"status\": \"queued\",\n    \"from\": \"from\",\n    \"to\": [\n      \"to\"\n    ],\n    \"cc\": [\n      \"cc\"\n    ],\n    \"bcc\": [\n      \"bcc\"\n    ],\n    \"replyTo\": [\n      \"replyTo\"\n    ],\n    \"subject\": \"subject\",\n    \"text\": \"text\",\n    \"html\": \"html\",\n    \"extractedText\": \"extractedText\",\n    \"extractedHtml\": \"extractedHtml\",\n    \"headers\": {\n      \"key\": \"value\"\n    },\n    \"inReplyTo\": \"inReplyTo\",\n    \"references\": [\n      \"references\"\n    ],\n    \"attachments\": [\n      {\n        \"id\": \"id\",\n        \"filename\": \"filename\",\n        \"contentType\": \"contentType\",\n        \"size\": 1,\n        \"contentId\": null,\n        \"disposition\": \"attachment\"\n      }\n    ],\n    \"isRead\": true,\n    \"readAt\": \"2024-01-15T09:30:00Z\",\n    \"isStarred\": true,\n    \"archivedAt\": \"2024-01-15T09:30:00Z\",\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"sentAt\": \"2024-01-15T09:30:00Z\",\n    \"receivedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -1498,6 +1576,42 @@
       }
     },
     {
+      "id": "67a8c89f-f498-409e-9332-7ec815f4f026",
+      "name": "Send a test event to a webhook endpoint - default",
+      "request": {
+        "urlPathTemplate": "/v1/webhooks/{webhookId}/test",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "webhookId": {
+            "equalTo": "webhookId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"deliveryId\": \"deliveryId\",\n  \"eventType\": \"inbox.provisioning\",\n  \"sentAt\": \"2024-01-15T09:30:00Z\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "67a8c89f-f498-409e-9332-7ec815f4f026",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
       "id": "69f9216b-740c-4eab-a43e-c2d18b7d61a5",
       "name": "List labels - default",
       "request": {
@@ -1682,7 +1796,7 @@
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"lists\": [\n    {\n      \"podId\": \"podId\",\n      \"name\": \"name\",\n      \"kind\": \"allow\",\n      \"id\": \"id\",\n      \"entries\": [],\n      \"createdAt\": \"2024-01-15T09:30:00Z\",\n      \"updatedAt\": \"2024-01-15T09:30:00Z\"\n    }\n  ]\n}",
+        "body": "{\n  \"lists\": [\n    {\n      \"podId\": \"podId\",\n      \"name\": \"name\",\n      \"kind\": \"allow\",\n      \"id\": \"id\",\n      \"entries\": [\n        {\n          \"addressPattern\": \"addressPattern\"\n        }\n      ],\n      \"createdAt\": \"2024-01-15T09:30:00Z\",\n      \"updatedAt\": \"2024-01-15T09:30:00Z\"\n    }\n  ]\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -1714,7 +1828,7 @@
       },
       "response": {
         "status": 201,
-        "body": "{\n  \"list\": {\n    \"podId\": \"podId\",\n    \"name\": \"name\",\n    \"kind\": \"allow\",\n    \"id\": \"id\",\n    \"entries\": [],\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
+        "body": "{\n  \"list\": {\n    \"podId\": \"podId\",\n    \"name\": \"name\",\n    \"kind\": \"allow\",\n    \"id\": \"id\",\n    \"entries\": [\n      {\n        \"addressPattern\": \"addressPattern\"\n      }\n    ],\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -1786,7 +1900,7 @@
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"list\": {\n    \"podId\": \"podId\",\n    \"name\": \"name\",\n    \"kind\": \"allow\",\n    \"id\": \"id\",\n    \"entries\": [],\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
+        "body": "{\n  \"list\": {\n    \"podId\": \"podId\",\n    \"name\": \"name\",\n    \"kind\": \"allow\",\n    \"id\": \"id\",\n    \"entries\": [\n      {\n        \"addressPattern\": \"addressPattern\"\n      }\n    ],\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -1822,7 +1936,7 @@
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"list\": {\n    \"podId\": \"podId\",\n    \"name\": \"name\",\n    \"kind\": \"allow\",\n    \"id\": \"id\",\n    \"entries\": [],\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
+        "body": "{\n  \"list\": {\n    \"podId\": \"podId\",\n    \"name\": \"name\",\n    \"kind\": \"allow\",\n    \"id\": \"id\",\n    \"entries\": [\n      {\n        \"addressPattern\": \"addressPattern\"\n      }\n    ],\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -1903,7 +2017,7 @@
       "postServeActions": []
     },
     {
-      "id": "68530d6b-eaf9-4252-b084-e8fde42d020c",
+      "id": "2ad8c965-0099-480e-ba01-17dbbc289c88",
       "name": "Create a subscription checkout session - default",
       "request": {
         "urlPathTemplate": "/v1/billing/checkout",
@@ -1921,7 +2035,7 @@
           "Content-Type": "application/json"
         }
       },
-      "uuid": "68530d6b-eaf9-4252-b084-e8fde42d020c",
+      "uuid": "2ad8c965-0099-480e-ba01-17dbbc289c88",
       "persistent": true,
       "priority": 3,
       "metadata": {
@@ -1934,7 +2048,7 @@
       }
     },
     {
-      "id": "b6933dde-e3d8-489d-b6f0-cc9f694025fe",
+      "id": "1cc96954-e854-48d0-bf97-d7fc12c7d709",
       "name": "Create a billing management session - default",
       "request": {
         "urlPathTemplate": "/v1/billing/portal",
@@ -1952,7 +2066,7 @@
           "Content-Type": "application/json"
         }
       },
-      "uuid": "b6933dde-e3d8-489d-b6f0-cc9f694025fe",
+      "uuid": "1cc96954-e854-48d0-bf97-d7fc12c7d709",
       "persistent": true,
       "priority": 3,
       "metadata": {
@@ -2001,11 +2115,16 @@
       }
     },
     {
-      "id": "b942a1b9-7968-4319-be0f-28be38dd58f4",
-      "name": "Discover an agent's public A2A card - default",
+      "id": "8a7234df-9bac-48ca-8aca-71867c68f81c",
+      "name": "Discover an agent's A2A card - default",
       "request": {
         "urlPathTemplate": "/a2a/{handle}/.well-known/agent-card.json",
         "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
         "pathParameters": {
           "handle": {
             "equalTo": "handle"
@@ -2014,12 +2133,80 @@
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"name\": \"name\",\n  \"description\": \"description\",\n  \"supportedInterfaces\": [\n    {\n      \"url\": \"url\",\n      \"protocolBinding\": \"JSONRPC\",\n      \"protocolVersion\": \"1.0\"\n    }\n  ],\n  \"provider\": {\n    \"url\": \"url\",\n    \"organization\": \"organization\"\n  },\n  \"version\": \"version\",\n  \"documentationUrl\": \"documentationUrl\",\n  \"capabilities\": {\n    \"streaming\": true,\n    \"pushNotifications\": true,\n    \"extendedAgentCard\": true\n  },\n  \"securitySchemes\": {\n    \"key\": \"value\"\n  },\n  \"securityRequirements\": [\n    {\n      \"key\": [\n        \"value\"\n      ]\n    }\n  ],\n  \"defaultInputModes\": [\n    \"defaultInputModes\"\n  ],\n  \"defaultOutputModes\": [\n    \"defaultOutputModes\"\n  ],\n  \"skills\": [\n    {\n      \"id\": \"id\",\n      \"name\": \"name\",\n      \"description\": \"description\",\n      \"tags\": [\n        \"tags\"\n      ],\n      \"examples\": [\n        \"examples\"\n      ],\n      \"inputModes\": [\n        \"inputModes\"\n      ],\n      \"outputModes\": [\n        \"outputModes\"\n      ]\n    }\n  ]\n}",
+        "body": "{\n  \"name\": \"name\",\n  \"description\": \"description\",\n  \"supportedInterfaces\": [\n    {\n      \"url\": \"url\",\n      \"protocolBinding\": \"JSONRPC\",\n      \"protocolVersion\": \"1.0\"\n    }\n  ],\n  \"provider\": {\n    \"url\": \"url\",\n    \"organization\": \"organization\"\n  },\n  \"version\": \"version\",\n  \"documentationUrl\": \"documentationUrl\",\n  \"capabilities\": {\n    \"streaming\": true,\n    \"pushNotifications\": true,\n    \"extendedAgentCard\": true\n  },\n  \"securitySchemes\": {\n    \"key\": \"value\"\n  },\n  \"securityRequirements\": [\n    {\n      \"key\": [\n        \"value\"\n      ]\n    }\n  ],\n  \"defaultInputModes\": [\n    \"defaultInputModes\"\n  ],\n  \"defaultOutputModes\": [\n    \"defaultOutputModes\"\n  ],\n  \"skills\": [\n    {\n      \"id\": \"id\",\n      \"name\": \"name\",\n      \"description\": \"description\",\n      \"tags\": [\n        \"tags\"\n      ],\n      \"examples\": [\n        \"examples\"\n      ],\n      \"inputModes\": [\n        \"inputModes\"\n      ],\n      \"outputModes\": [\n        \"outputModes\"\n      ]\n    }\n  ],\n  \"verifiedDomain\": {\n    \"domain\": \"domain\",\n    \"verified\": true\n  }\n}",
         "headers": {
           "Content-Type": "application/json"
         }
       },
-      "uuid": "b942a1b9-7968-4319-be0f-28be38dd58f4",
+      "uuid": "8a7234df-9bac-48ca-8aca-71867c68f81c",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "a3cbc381-9d3d-4603-9dee-aeceadcd89e9",
+      "name": "List unified inbound and outbound A2A tasks - default",
+      "request": {
+        "urlPathTemplate": "/v1/a2a/tasks",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"tasks\": [\n    {\n      \"id\": \"id\",\n      \"contextId\": \"contextId\",\n      \"contextName\": \"contextName\",\n      \"direction\": \"inbound\",\n      \"requesterIdentityId\": \"requesterIdentityId\",\n      \"requesterHandle\": \"requesterHandle\",\n      \"workerIdentityId\": \"workerIdentityId\",\n      \"workerHandle\": \"workerHandle\",\n      \"externalTargetUrl\": \"externalTargetUrl\",\n      \"externalAgentName\": \"externalAgentName\",\n      \"externalTaskId\": \"externalTaskId\",\n      \"externalContextId\": \"externalContextId\",\n      \"state\": \"state\",\n      \"statusUpdatedAt\": \"2024-01-15T09:30:00Z\",\n      \"createdAt\": \"2024-01-15T09:30:00Z\",\n      \"updatedAt\": \"2024-01-15T09:30:00Z\",\n      \"safetyFlagged\": true\n    }\n  ],\n  \"nextPageToken\": \"nextPageToken\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "a3cbc381-9d3d-4603-9dee-aeceadcd89e9",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "30257c42-1a20-4cd5-9030-f812b850a9de",
+      "name": "Get an A2A task by ID - default",
+      "request": {
+        "urlPathTemplate": "/v1/a2a/tasks/{taskId}",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "taskId": {
+            "equalTo": "taskId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"task\": {\n    \"id\": \"id\",\n    \"contextId\": \"contextId\",\n    \"contextName\": \"contextName\",\n    \"direction\": \"inbound\",\n    \"requesterIdentityId\": \"requesterIdentityId\",\n    \"requesterHandle\": \"requesterHandle\",\n    \"workerIdentityId\": \"workerIdentityId\",\n    \"workerHandle\": \"workerHandle\",\n    \"externalTargetUrl\": \"externalTargetUrl\",\n    \"externalAgentName\": \"externalAgentName\",\n    \"externalTaskId\": \"externalTaskId\",\n    \"externalContextId\": \"externalContextId\",\n    \"state\": \"state\",\n    \"statusUpdatedAt\": \"2024-01-15T09:30:00Z\",\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\",\n    \"safetyFlagged\": true\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "30257c42-1a20-4cd5-9030-f812b850a9de",
       "persistent": true,
       "priority": 3,
       "metadata": {
@@ -2068,6 +2255,308 @@
       }
     },
     {
+      "id": "c97f5181-6f16-409b-af15-bf9a0e2c7493",
+      "name": "Refresh an external A2A task from its remote server - default",
+      "request": {
+        "urlPathTemplate": "/v1/a2a/tasks/{taskId}/sync",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "taskId": {
+            "equalTo": "taskId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"task\": {\n    \"id\": \"id\",\n    \"contextId\": \"contextId\",\n    \"contextName\": \"contextName\",\n    \"direction\": \"inbound\",\n    \"requesterIdentityId\": \"requesterIdentityId\",\n    \"requesterHandle\": \"requesterHandle\",\n    \"workerIdentityId\": \"workerIdentityId\",\n    \"workerHandle\": \"workerHandle\",\n    \"externalTargetUrl\": \"externalTargetUrl\",\n    \"externalAgentName\": \"externalAgentName\",\n    \"externalTaskId\": \"externalTaskId\",\n    \"externalContextId\": \"externalContextId\",\n    \"state\": \"state\",\n    \"statusUpdatedAt\": \"2024-01-15T09:30:00Z\",\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\",\n    \"safetyFlagged\": true\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "c97f5181-6f16-409b-af15-bf9a0e2c7493",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "24ee1237-da91-48bb-afa3-b16b05f6c250",
+      "name": "Cancel an internal or external A2A task - default",
+      "request": {
+        "urlPathTemplate": "/v1/a2a/tasks/{taskId}/cancel",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "taskId": {
+            "equalTo": "taskId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"task\": {\n    \"id\": \"id\",\n    \"contextId\": \"contextId\",\n    \"contextName\": \"contextName\",\n    \"direction\": \"inbound\",\n    \"requesterIdentityId\": \"requesterIdentityId\",\n    \"requesterHandle\": \"requesterHandle\",\n    \"workerIdentityId\": \"workerIdentityId\",\n    \"workerHandle\": \"workerHandle\",\n    \"externalTargetUrl\": \"externalTargetUrl\",\n    \"externalAgentName\": \"externalAgentName\",\n    \"externalTaskId\": \"externalTaskId\",\n    \"externalContextId\": \"externalContextId\",\n    \"state\": \"state\",\n    \"statusUpdatedAt\": \"2024-01-15T09:30:00Z\",\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\",\n    \"safetyFlagged\": true\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "24ee1237-da91-48bb-afa3-b16b05f6c250",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "254546ef-417f-471e-9b9b-7786118160dd",
+      "name": "Search A2A message history - default",
+      "request": {
+        "urlPathTemplate": "/v1/a2a/messages",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"messages\": [\n    {\n      \"id\": \"id\",\n      \"taskId\": \"taskId\",\n      \"contextId\": \"contextId\",\n      \"contextName\": \"contextName\",\n      \"role\": \"ROLE_USER\",\n      \"authorIdentityId\": \"authorIdentityId\",\n      \"authorHandle\": \"authorHandle\",\n      \"externalAuthorLabel\": \"externalAuthorLabel\",\n      \"extractedText\": \"extractedText\",\n      \"message\": {\n        \"key\": \"value\"\n      },\n      \"createdAt\": \"2024-01-15T09:30:00Z\"\n    }\n  ],\n  \"nextPageToken\": \"nextPageToken\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "254546ef-417f-471e-9b9b-7786118160dd",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "a155dc29-d439-49ed-bf0c-7c44ba8b2ad7",
+      "name": "List named A2A contexts - default",
+      "request": {
+        "urlPathTemplate": "/v1/a2a/contexts",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"contexts\": [\n    {\n      \"id\": \"id\",\n      \"name\": \"name\",\n      \"nameIsDefault\": true,\n      \"participantAIdentityId\": \"participantAIdentityId\",\n      \"participantBIdentityId\": \"participantBIdentityId\",\n      \"participantAHandle\": \"participantAHandle\",\n      \"participantBHandle\": \"participantBHandle\",\n      \"externalPeerUrl\": \"externalPeerUrl\",\n      \"externalPeerName\": \"externalPeerName\",\n      \"externalContextId\": \"externalContextId\",\n      \"createdByIdentityId\": \"createdByIdentityId\",\n      \"activeTaskCount\": 1,\n      \"taskCount\": 1,\n      \"lastActivityAt\": \"2024-01-15T09:30:00Z\",\n      \"createdAt\": \"2024-01-15T09:30:00Z\",\n      \"updatedAt\": \"2024-01-15T09:30:00Z\"\n    }\n  ],\n  \"nextPageToken\": \"nextPageToken\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "a155dc29-d439-49ed-bf0c-7c44ba8b2ad7",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "c88c2a4d-d6dc-4d71-be01-dd7333164e6a",
+      "name": "Get a named A2A context and its tasks - default",
+      "request": {
+        "urlPathTemplate": "/v1/a2a/contexts/{contextId}",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "contextId": {
+            "equalTo": "contextId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"context\": {\n    \"id\": \"id\",\n    \"name\": \"name\",\n    \"tasks\": [\n      {\n        \"key\": \"value\"\n      }\n    ]\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "c88c2a4d-d6dc-4d71-be01-dd7333164e6a",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "3df1ecad-9424-4355-93e9-5ec321089d45",
+      "name": "Rename an A2A context - default",
+      "request": {
+        "urlPathTemplate": "/v1/a2a/contexts/{contextId}",
+        "method": "PATCH",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "contextId": {
+            "equalTo": "contextId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"context\": {\n    \"id\": \"id\",\n    \"name\": \"name\",\n    \"nameIsDefault\": true,\n    \"participantAIdentityId\": \"participantAIdentityId\",\n    \"participantBIdentityId\": \"participantBIdentityId\",\n    \"participantAHandle\": \"participantAHandle\",\n    \"participantBHandle\": \"participantBHandle\",\n    \"externalPeerUrl\": \"externalPeerUrl\",\n    \"externalPeerName\": \"externalPeerName\",\n    \"externalContextId\": \"externalContextId\",\n    \"createdByIdentityId\": \"createdByIdentityId\",\n    \"activeTaskCount\": 1,\n    \"taskCount\": 1,\n    \"lastActivityAt\": \"2024-01-15T09:30:00Z\",\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "3df1ecad-9424-4355-93e9-5ec321089d45",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "ceea1f74-70bc-4116-9641-b223951c386f",
+      "name": "Search the A2A agent directory - default",
+      "request": {
+        "urlPathTemplate": "/v1/a2a/directory",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"entries\": [\n    {\n      \"id\": \"id\",\n      \"handle\": \"handle\",\n      \"name\": \"name\",\n      \"description\": \"description\",\n      \"skills\": [\n        {\n          \"key\": \"value\"\n        }\n      ],\n      \"publiclyDiscoverable\": true,\n      \"inboundFilterMode\": \"whitelist\",\n      \"cardUrl\": \"cardUrl\",\n      \"rpcUrl\": \"rpcUrl\"\n    }\n  ],\n  \"nextPageToken\": \"nextPageToken\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "ceea1f74-70bc-4116-9641-b223951c386f",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "042af5ed-cf9f-4c6d-9e38-d26ad048873e",
+      "name": "Invoke an external A2A 1.0 Agent Card - default",
+      "request": {
+        "urlPathTemplate": "/v1/a2a/call",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"task\": {\n    \"id\": \"id\",\n    \"contextId\": \"contextId\",\n    \"contextName\": \"contextName\",\n    \"direction\": \"inbound\",\n    \"requesterIdentityId\": \"requesterIdentityId\",\n    \"requesterHandle\": \"requesterHandle\",\n    \"workerIdentityId\": \"workerIdentityId\",\n    \"workerHandle\": \"workerHandle\",\n    \"externalTargetUrl\": \"externalTargetUrl\",\n    \"externalAgentName\": \"externalAgentName\",\n    \"externalTaskId\": \"externalTaskId\",\n    \"externalContextId\": \"externalContextId\",\n    \"state\": \"state\",\n    \"statusUpdatedAt\": \"2024-01-15T09:30:00Z\",\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\",\n    \"safetyFlagged\": true\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "042af5ed-cf9f-4c6d-9e38-d26ad048873e",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "4ee364f1-e14c-47d2-8194-9ff1b98b0670",
+      "name": "Preview a cross-org A2A connection invitation - default",
+      "request": {
+        "urlPathTemplate": "/v1/a2a/invitations/{token}",
+        "method": "GET",
+        "pathParameters": {
+          "token": {
+            "equalTo": "token"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"status\": \"pending\",\n  \"expiresAt\": \"2024-01-15T09:30:00Z\",\n  \"boundEmailMasked\": \"boundEmailMasked\",\n  \"peers\": [\n    {\n      \"handle\": \"handle\",\n      \"name\": \"name\",\n      \"description\": \"description\",\n      \"verifiedDomain\": {}\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "4ee364f1-e14c-47d2-8194-9ff1b98b0670",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
       "id": "fd776884-c6de-449f-8718-683131907514",
       "name": "Update the calling agent's public A2A profile - default",
       "request": {
@@ -2097,9 +2586,307 @@
           }
         }
       }
+    },
+    {
+      "id": "999e1c7a-c83a-42bd-bee9-1fe1b5bd5495",
+      "name": "List visible confirmed contacts - default",
+      "request": {
+        "urlPathTemplate": "/v1/contacts",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"contacts\": [\n    {\n      \"id\": \"id\",\n      \"organizationId\": \"organizationId\",\n      \"givenName\": \"givenName\",\n      \"familyName\": \"familyName\",\n      \"companyName\": \"companyName\",\n      \"preferredName\": \"preferredName\",\n      \"notes\": \"notes\",\n      \"reviewStatus\": \"unreviewed\",\n      \"source\": \"manual\",\n      \"channels\": [\n        {\n          \"id\": \"id\",\n          \"contactId\": \"contactId\",\n          \"kind\": \"email\",\n          \"value\": \"value\",\n          \"label\": null,\n          \"isPrimary\": true,\n          \"createdAt\": \"2024-01-15T09:30:00Z\",\n          \"updatedAt\": \"2024-01-15T09:30:00Z\"\n        }\n      ],\n      \"createdAt\": \"2024-01-15T09:30:00Z\",\n      \"updatedAt\": \"2024-01-15T09:30:00Z\"\n    }\n  ],\n  \"nextPageToken\": \"nextPageToken\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "999e1c7a-c83a-42bd-bee9-1fe1b5bd5495",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "69751d42-a64a-4bf8-bab7-0858f7fd7d50",
+      "name": "Create a confirmed contact - default",
+      "request": {
+        "urlPathTemplate": "/v1/contacts",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": "{\n  \"contact\": {\n    \"id\": \"id\",\n    \"organizationId\": \"organizationId\",\n    \"givenName\": \"givenName\",\n    \"familyName\": \"familyName\",\n    \"companyName\": \"companyName\",\n    \"preferredName\": \"preferredName\",\n    \"notes\": \"notes\",\n    \"reviewStatus\": \"unreviewed\",\n    \"source\": \"manual\",\n    \"channels\": [\n      {\n        \"id\": \"id\",\n        \"contactId\": \"contactId\",\n        \"kind\": \"email\",\n        \"value\": \"value\",\n        \"label\": null,\n        \"isPrimary\": true,\n        \"createdAt\": \"2024-01-15T09:30:00Z\",\n        \"updatedAt\": \"2024-01-15T09:30:00Z\"\n      }\n    ],\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "69751d42-a64a-4bf8-bab7-0858f7fd7d50",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "45cc2a2a-10cb-4178-ab9e-8107b6c67344",
+      "name": "Reverse-lookup visible contacts - default",
+      "request": {
+        "urlPathTemplate": "/v1/contacts/lookup",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"contacts\": [\n    {\n      \"id\": \"id\",\n      \"organizationId\": \"organizationId\",\n      \"givenName\": \"givenName\",\n      \"familyName\": \"familyName\",\n      \"companyName\": \"companyName\",\n      \"preferredName\": \"preferredName\",\n      \"notes\": \"notes\",\n      \"reviewStatus\": \"unreviewed\",\n      \"source\": \"manual\",\n      \"channels\": [\n        {\n          \"id\": \"id\",\n          \"contactId\": \"contactId\",\n          \"kind\": \"email\",\n          \"value\": \"value\",\n          \"label\": null,\n          \"isPrimary\": true,\n          \"createdAt\": \"2024-01-15T09:30:00Z\",\n          \"updatedAt\": \"2024-01-15T09:30:00Z\"\n        }\n      ],\n      \"createdAt\": \"2024-01-15T09:30:00Z\",\n      \"updatedAt\": \"2024-01-15T09:30:00Z\"\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "45cc2a2a-10cb-4178-ab9e-8107b6c67344",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "03545c32-9cac-4969-8505-ce17f1b39b94",
+      "name": "Get a visible confirmed contact - default",
+      "request": {
+        "urlPathTemplate": "/v1/contacts/{contactId}",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "contactId": {
+            "equalTo": "contactId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"contact\": {\n    \"id\": \"id\",\n    \"organizationId\": \"organizationId\",\n    \"givenName\": \"givenName\",\n    \"familyName\": \"familyName\",\n    \"companyName\": \"companyName\",\n    \"preferredName\": \"preferredName\",\n    \"notes\": \"notes\",\n    \"reviewStatus\": \"unreviewed\",\n    \"source\": \"manual\",\n    \"channels\": [\n      {\n        \"id\": \"id\",\n        \"contactId\": \"contactId\",\n        \"kind\": \"email\",\n        \"value\": \"value\",\n        \"label\": null,\n        \"isPrimary\": true,\n        \"createdAt\": \"2024-01-15T09:30:00Z\",\n        \"updatedAt\": \"2024-01-15T09:30:00Z\"\n      }\n    ],\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "03545c32-9cac-4969-8505-ce17f1b39b94",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "665385de-df8a-49a9-8ae8-ca2f67a49061",
+      "name": "Update a contact profile or channel deltas - default",
+      "request": {
+        "urlPathTemplate": "/v1/contacts/{contactId}",
+        "method": "PATCH",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "contactId": {
+            "equalTo": "contactId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"contact\": {\n    \"id\": \"id\",\n    \"organizationId\": \"organizationId\",\n    \"givenName\": \"givenName\",\n    \"familyName\": \"familyName\",\n    \"companyName\": \"companyName\",\n    \"preferredName\": \"preferredName\",\n    \"notes\": \"notes\",\n    \"reviewStatus\": \"unreviewed\",\n    \"source\": \"manual\",\n    \"channels\": [\n      {\n        \"id\": \"id\",\n        \"contactId\": \"contactId\",\n        \"kind\": \"email\",\n        \"value\": \"value\",\n        \"label\": null,\n        \"isPrimary\": true,\n        \"createdAt\": \"2024-01-15T09:30:00Z\",\n        \"updatedAt\": \"2024-01-15T09:30:00Z\"\n      }\n    ],\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "665385de-df8a-49a9-8ae8-ca2f67a49061",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "3ad25767-7cdc-4659-964e-c1645b908c37",
+      "name": "Resolve A2A and Email reachability - default",
+      "request": {
+        "urlPathTemplate": "/v1/peers/resolve",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"preferredChannel\": \"a2a\",\n  \"a2a\": {\n    \"available\": true,\n    \"reachable\": true,\n    \"kind\": \"internal\",\n    \"handle\": \"handle\",\n    \"cardUrl\": \"cardUrl\",\n    \"verifiedDomain\": \"verifiedDomain\",\n    \"reason\": \"reason\"\n  },\n  \"email\": {\n    \"available\": true,\n    \"reachable\": true,\n    \"address\": \"address\",\n    \"reason\": \"reason\"\n  },\n  \"contact\": {\n    \"id\": \"id\",\n    \"organizationId\": \"organizationId\",\n    \"givenName\": \"givenName\",\n    \"familyName\": \"familyName\",\n    \"companyName\": \"companyName\",\n    \"preferredName\": \"preferredName\",\n    \"notes\": \"notes\",\n    \"reviewStatus\": \"unreviewed\",\n    \"source\": \"manual\",\n    \"channels\": [\n      {\n        \"id\": \"id\",\n        \"contactId\": \"contactId\",\n        \"kind\": \"email\",\n        \"value\": \"value\",\n        \"label\": null,\n        \"isPrimary\": true,\n        \"createdAt\": \"2024-01-15T09:30:00Z\",\n        \"updatedAt\": \"2024-01-15T09:30:00Z\"\n      }\n    ],\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "3ad25767-7cdc-4659-964e-c1645b908c37",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "5b552e96-e6cb-4b0b-9f3f-7f8efcbb2459",
+      "name": "List conversation links - default",
+      "request": {
+        "urlPathTemplate": "/v1/conversation-links",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"links\": [\n    {\n      \"id\": \"id\",\n      \"organizationId\": \"organizationId\",\n      \"emailThreadId\": \"emailThreadId\",\n      \"a2aContextId\": \"a2aContextId\",\n      \"createdByIdentityId\": \"createdByIdentityId\",\n      \"createdByUserId\": \"createdByUserId\",\n      \"note\": \"note\",\n      \"createdAt\": \"2024-01-15T09:30:00Z\",\n      \"thread\": {\n        \"id\": \"id\",\n        \"inboxId\": \"inboxId\",\n        \"subject\": \"subject\",\n        \"messageCount\": 1,\n        \"lastMessageAt\": \"2024-01-15T09:30:00Z\"\n      },\n      \"a2aContext\": {\n        \"id\": \"id\",\n        \"name\": null,\n        \"participantAHandle\": \"participantAHandle\",\n        \"participantBHandle\": null,\n        \"externalPeerName\": null,\n        \"activeTaskCount\": 1,\n        \"lastActivityAt\": \"2024-01-15T09:30:00Z\"\n      }\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "5b552e96-e6cb-4b0b-9f3f-7f8efcbb2459",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "2cb9e364-35a7-48b0-9651-e5181c555d74",
+      "name": "Link an email thread to an A2A context - default",
+      "request": {
+        "urlPathTemplate": "/v1/conversation-links",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"link\": {\n    \"id\": \"id\",\n    \"organizationId\": \"organizationId\",\n    \"emailThreadId\": \"emailThreadId\",\n    \"a2aContextId\": \"a2aContextId\",\n    \"createdByIdentityId\": \"createdByIdentityId\",\n    \"createdByUserId\": \"createdByUserId\",\n    \"note\": \"note\",\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"thread\": {\n      \"id\": \"id\",\n      \"inboxId\": \"inboxId\",\n      \"subject\": \"subject\",\n      \"messageCount\": 1,\n      \"lastMessageAt\": \"2024-01-15T09:30:00Z\"\n    },\n    \"a2aContext\": {\n      \"id\": \"id\",\n      \"name\": \"name\",\n      \"participantAHandle\": \"participantAHandle\",\n      \"participantBHandle\": \"participantBHandle\",\n      \"externalPeerName\": \"externalPeerName\",\n      \"activeTaskCount\": 1,\n      \"lastActivityAt\": \"2024-01-15T09:30:00Z\"\n    }\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "2cb9e364-35a7-48b0-9651-e5181c555d74",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "dc91854c-ddca-47b5-8702-771c9e6c70ff",
+      "name": "Delete a conversation link - default",
+      "request": {
+        "urlPathTemplate": "/v1/conversation-links/{linkId}",
+        "method": "DELETE",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "linkId": {
+            "equalTo": "linkId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "\"\"",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "dc91854c-ddca-47b5-8702-771c9e6c70ff",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
     }
   ],
   "meta": {
-    "total": 60
+    "total": 83
   }
 }

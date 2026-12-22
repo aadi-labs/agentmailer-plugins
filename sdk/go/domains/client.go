@@ -38,9 +38,11 @@ func NewClient(options *core.RequestOptions) *Client {
 	}
 }
 
+// List custom domains
+//
 // Example:
 //
-//	client.Domains.List(
+//	_, err := client.Domains.List(
 //	    context.TODO(),
 //	)
 func (c *Client) List(
@@ -57,12 +59,14 @@ func (c *Client) List(
 	return response.Body, nil
 }
 
+// Create a custom domain
+//
 // Example:
 //
 //	request := &_go.DomainCreate{
 //	    Domain: "domain",
 //	}
-//	client.Domains.Create(
+//	_, err := client.Domains.Create(
 //	    context.TODO(),
 //	    request,
 //	)
@@ -82,9 +86,11 @@ func (c *Client) Create(
 	return response.Body, nil
 }
 
+// Get a custom domain
+//
 // Example:
 //
-//	client.Domains.Get(
+//	_, err := client.Domains.Get(
 //	    context.TODO(),
 //	    "domainId",
 //	)
@@ -104,9 +110,11 @@ func (c *Client) Get(
 	return response.Body, nil
 }
 
+// Delete a custom domain
+//
 // Example:
 //
-//	client.Domains.Delete(
+//	err := client.Domains.Delete(
 //	    context.TODO(),
 //	    "domainId",
 //	)
@@ -126,9 +134,11 @@ func (c *Client) Delete(
 	return nil
 }
 
+// Verify a custom domain's DNS records
+//
 // Example:
 //
-//	client.Domains.Verify(
+//	_, err := client.Domains.Verify(
 //	    context.TODO(),
 //	    "domainId",
 //	)

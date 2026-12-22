@@ -498,4 +498,66 @@ import AgentMailer
         )
         try #require(response == expectedResponse)
     }
+
+    @Test func test1() async throws -> Void {
+        let stub = HTTPStub()
+        stub.setResponse(
+            body: Foundation.Data(
+                #"""
+                {
+                  "deliveryId": "deliveryId",
+                  "eventType": "inbox.provisioning",
+                  "sentAt": "2024-01-15T09:30:00Z"
+                }
+                """#.utf8
+            )
+        )
+        let client = AgentMailer(
+            baseURL: "https://api.fern.com",
+            apiKey: "<token>",
+            urlSession: stub.urlSession
+        )
+        let expectedResponse = WebhookTestResponse(
+            deliveryId: "deliveryId",
+            eventType: WebhookTestResponseEventType.inboxProvisioning,
+            sentAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
+        )
+        let response = try await client.webhooks.test(
+            webhookId: "webhookId",
+            request: .init(),
+            requestOptions: RequestOptions(additionalHeaders: stub.headers)
+        )
+        try #require(response == expectedResponse)
+    }
+
+    @Test func test2() async throws -> Void {
+        let stub = HTTPStub()
+        stub.setResponse(
+            body: Foundation.Data(
+                #"""
+                {
+                  "deliveryId": "x",
+                  "eventType": "inbox.provisioning",
+                  "sentAt": "2024-01-15T09:30:00Z"
+                }
+                """#.utf8
+            )
+        )
+        let client = AgentMailer(
+            baseURL: "https://api.fern.com",
+            apiKey: "<token>",
+            urlSession: stub.urlSession
+        )
+        let expectedResponse = WebhookTestResponse(
+            deliveryId: "x",
+            eventType: WebhookTestResponseEventType.inboxProvisioning,
+            sentAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
+        )
+        let response = try await client.webhooks.test(
+            webhookId: "webhookId",
+            request: .init(),
+            requestOptions: RequestOptions(additionalHeaders: stub.headers)
+        )
+        try #require(response == expectedResponse)
+    }
 }

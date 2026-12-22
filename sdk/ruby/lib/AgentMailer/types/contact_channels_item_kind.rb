@@ -1,0 +1,15 @@
+# frozen_string_literal: true
+
+require_relative "../../AgentMailer"
+
+module AgentMailer
+  module Types
+    module ContactChannelsItemKind
+      extend AgentMailer::Internal::Types::Enum
+
+      EMAIL = "email"
+      A2A_HANDLE = "a2a_handle"
+      A2A_CARD_URL = "a2a_card_url"
+    end
+  end
+end

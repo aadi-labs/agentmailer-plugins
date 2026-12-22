@@ -10,6 +10,8 @@ module AgentMailer
         @client = client
       end
 
+      # Create a direct attachment upload
+      #
       # @param request_options [Hash]
       # @param params [AgentMailer::Attachments::Types::AttachmentUploadCreate]
       # @option request_options [String] :base_url
@@ -50,12 +52,24 @@ module AgentMailer
           raise AgentMailer::Errors::TimeoutError
         end
         code = response.code.to_i
-        return if code.between?(200, 299)
-
-        error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        if code.between?(200, 299)
+          AgentMailer::Internal::Types::Utils.coerce(Internal::Types::Hash[String, Object], (response.body.to_s.empty? ? nil : JSON.parse(response.body, symbolize_names: true)))
+        else
+          error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
+          error_types = {
+            400 => AgentMailer::Types::Error,
+            401 => AgentMailer::Types::Error,
+            403 => AgentMailer::Types::Error,
+            429 => AgentMailer::Types::Error,
+            500 => AgentMailer::Types::Error
+          }
+          error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
+        end
       end
 
+      # Complete a direct attachment upload
+      #
       # @param request_options [Hash]
       # @param params [Hash]
       # @option request_options [String] :base_url
@@ -88,13 +102,23 @@ module AgentMailer
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          AgentMailer::Attachments::Types::CompleteAttachmentsResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : AgentMailer::Attachments::Types::CompleteAttachmentsResponse.load(response.body))
         else
           error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          error_types = {
+            400 => AgentMailer::Types::Error,
+            401 => AgentMailer::Types::Error,
+            403 => AgentMailer::Types::Error,
+            429 => AgentMailer::Types::Error,
+            500 => AgentMailer::Types::Error
+          }
+          error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
         end
       end
 
+      # Create a short-lived attachment download
+      #
       # @param request_options [Hash]
       # @param params [Hash]
       # @option request_options [String] :base_url
@@ -127,10 +151,18 @@ module AgentMailer
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          AgentMailer::Attachments::Types::DownloadAttachmentsResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : AgentMailer::Attachments::Types::DownloadAttachmentsResponse.load(response.body))
         else
           error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          error_types = {
+            400 => AgentMailer::Types::Error,
+            401 => AgentMailer::Types::Error,
+            403 => AgentMailer::Types::Error,
+            429 => AgentMailer::Types::Error,
+            500 => AgentMailer::Types::Error
+          }
+          error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
         end
       end
     end

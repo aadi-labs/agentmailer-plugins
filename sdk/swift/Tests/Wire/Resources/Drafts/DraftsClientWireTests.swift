@@ -29,12 +29,20 @@ import AgentMailer
                       "headers": {
                         "key": "value"
                       },
-                      "attachments": [],
+                      "attachments": [
+                        {
+                          "filename": "filename",
+                          "contentType": "contentType",
+                          "content": "content",
+                          "disposition": "attachment"
+                        }
+                      ],
                       "replyToMessageId": "replyToMessageId",
                       "forwardMessageId": "forwardMessageId",
                       "sendAt": "2024-01-15T09:30:00Z",
                       "id": "id",
                       "inboxId": "inboxId",
+                      "version": 1,
                       "createdAt": "2024-01-15T09:30:00Z",
                       "updatedAt": "2024-01-15T09:30:00Z",
                       "sendStatus": "scheduled"
@@ -78,12 +86,22 @@ import AgentMailer
                     headers: Optional([
                         "key": "value"
                     ]),
-                    attachments: [],
+                    attachments: [
+                        DraftAttachmentsItem.draftAttachmentsItemContent(
+                            DraftAttachmentsItemContent(
+                                filename: "filename",
+                                contentType: "contentType",
+                                content: "content",
+                                disposition: DraftAttachmentsItemContentDisposition.attachment
+                            )
+                        )
+                    ],
                     replyToMessageId: Optional("replyToMessageId"),
                     forwardMessageId: Optional("forwardMessageId"),
                     sendAt: Optional(Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601))),
                     id: "id",
                     inboxId: "inboxId",
+                    version: Optional(1),
                     createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                     updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                     sendStatus: Nullable<DraftSendStatus>.value(DraftSendStatus.scheduled)
@@ -130,18 +148,14 @@ import AgentMailer
                       "attachments": [
                         {
                           "filename": "x",
-                          "contentType": {
-                            "key": "value"
-                          },
+                          "contentType": "contentType",
                           "content": "content",
                           "contentId": "contentId",
                           "disposition": "attachment"
                         },
                         {
                           "filename": "x",
-                          "contentType": {
-                            "key": "value"
-                          },
+                          "contentType": "contentType",
                           "content": "content",
                           "contentId": "contentId",
                           "disposition": "attachment"
@@ -152,6 +166,7 @@ import AgentMailer
                       "sendAt": "2024-01-15T09:30:00Z",
                       "id": "id",
                       "inboxId": "inboxId",
+                      "version": 1,
                       "createdAt": "2024-01-15T09:30:00Z",
                       "updatedAt": "2024-01-15T09:30:00Z",
                       "sendStatus": "scheduled"
@@ -182,18 +197,14 @@ import AgentMailer
                       "attachments": [
                         {
                           "filename": "x",
-                          "contentType": {
-                            "key": "value"
-                          },
+                          "contentType": "contentType",
                           "content": "content",
                           "contentId": "contentId",
                           "disposition": "attachment"
                         },
                         {
                           "filename": "x",
-                          "contentType": {
-                            "key": "value"
-                          },
+                          "contentType": "contentType",
                           "content": "content",
                           "contentId": "contentId",
                           "disposition": "attachment"
@@ -204,6 +215,7 @@ import AgentMailer
                       "sendAt": "2024-01-15T09:30:00Z",
                       "id": "id",
                       "inboxId": "inboxId",
+                      "version": 1,
                       "createdAt": "2024-01-15T09:30:00Z",
                       "updatedAt": "2024-01-15T09:30:00Z",
                       "sendStatus": "scheduled"
@@ -263,11 +275,7 @@ import AgentMailer
                         DraftAttachmentsItem.draftAttachmentsItemContent(
                             DraftAttachmentsItemContent(
                                 filename: "x",
-                                contentType: JSONValue.object(
-                                    [
-                                        "key": JSONValue.string("value")
-                                    ]
-                                ),
+                                contentType: "contentType",
                                 content: "content",
                                 contentId: Optional("contentId"),
                                 disposition: DraftAttachmentsItemContentDisposition.attachment
@@ -276,11 +284,7 @@ import AgentMailer
                         DraftAttachmentsItem.draftAttachmentsItemContent(
                             DraftAttachmentsItemContent(
                                 filename: "x",
-                                contentType: JSONValue.object(
-                                    [
-                                        "key": JSONValue.string("value")
-                                    ]
-                                ),
+                                contentType: "contentType",
                                 content: "content",
                                 contentId: Optional("contentId"),
                                 disposition: DraftAttachmentsItemContentDisposition.attachment
@@ -292,6 +296,7 @@ import AgentMailer
                     sendAt: Optional(Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601))),
                     id: "id",
                     inboxId: "inboxId",
+                    version: Optional(1),
                     createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                     updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                     sendStatus: Nullable<DraftSendStatus>.value(DraftSendStatus.scheduled)
@@ -339,11 +344,7 @@ import AgentMailer
                         DraftAttachmentsItem.draftAttachmentsItemContent(
                             DraftAttachmentsItemContent(
                                 filename: "x",
-                                contentType: JSONValue.object(
-                                    [
-                                        "key": JSONValue.string("value")
-                                    ]
-                                ),
+                                contentType: "contentType",
                                 content: "content",
                                 contentId: Optional("contentId"),
                                 disposition: DraftAttachmentsItemContentDisposition.attachment
@@ -352,11 +353,7 @@ import AgentMailer
                         DraftAttachmentsItem.draftAttachmentsItemContent(
                             DraftAttachmentsItemContent(
                                 filename: "x",
-                                contentType: JSONValue.object(
-                                    [
-                                        "key": JSONValue.string("value")
-                                    ]
-                                ),
+                                contentType: "contentType",
                                 content: "content",
                                 contentId: Optional("contentId"),
                                 disposition: DraftAttachmentsItemContentDisposition.attachment
@@ -368,6 +365,7 @@ import AgentMailer
                     sendAt: Optional(Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601))),
                     id: "id",
                     inboxId: "inboxId",
+                    version: Optional(1),
                     createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                     updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                     sendStatus: Nullable<DraftSendStatus>.value(DraftSendStatus.scheduled)
@@ -406,12 +404,20 @@ import AgentMailer
                     "headers": {
                       "key": "value"
                     },
-                    "attachments": [],
+                    "attachments": [
+                      {
+                        "filename": "filename",
+                        "contentType": "contentType",
+                        "content": "content",
+                        "disposition": "attachment"
+                      }
+                    ],
                     "replyToMessageId": "replyToMessageId",
                     "forwardMessageId": "forwardMessageId",
                     "sendAt": "2024-01-15T09:30:00Z",
                     "id": "id",
                     "inboxId": "inboxId",
+                    "version": 1,
                     "createdAt": "2024-01-15T09:30:00Z",
                     "updatedAt": "2024-01-15T09:30:00Z",
                     "sendStatus": "scheduled"
@@ -453,12 +459,22 @@ import AgentMailer
                 headers: Optional([
                     "key": "value"
                 ]),
-                attachments: [],
+                attachments: [
+                    DraftAttachmentsItem.draftAttachmentsItemContent(
+                        DraftAttachmentsItemContent(
+                            filename: "filename",
+                            contentType: "contentType",
+                            content: "content",
+                            disposition: DraftAttachmentsItemContentDisposition.attachment
+                        )
+                    )
+                ],
                 replyToMessageId: Optional("replyToMessageId"),
                 forwardMessageId: Optional("forwardMessageId"),
                 sendAt: Optional(Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601))),
                 id: "id",
                 inboxId: "inboxId",
+                version: Optional(1),
                 createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                 updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                 sendStatus: Nullable<DraftSendStatus>.value(DraftSendStatus.scheduled)
@@ -504,18 +520,14 @@ import AgentMailer
                     "attachments": [
                       {
                         "filename": "x",
-                        "contentType": {
-                          "key": "value"
-                        },
+                        "contentType": "contentType",
                         "content": "content",
                         "contentId": "contentId",
                         "disposition": "attachment"
                       },
                       {
                         "filename": "x",
-                        "contentType": {
-                          "key": "value"
-                        },
+                        "contentType": "contentType",
                         "content": "content",
                         "contentId": "contentId",
                         "disposition": "attachment"
@@ -526,6 +538,7 @@ import AgentMailer
                     "sendAt": "2024-01-15T09:30:00Z",
                     "id": "id",
                     "inboxId": "inboxId",
+                    "version": 1,
                     "createdAt": "2024-01-15T09:30:00Z",
                     "updatedAt": "2024-01-15T09:30:00Z",
                     "sendStatus": "scheduled"
@@ -583,11 +596,7 @@ import AgentMailer
                     DraftAttachmentsItem.draftAttachmentsItemContent(
                         DraftAttachmentsItemContent(
                             filename: "x",
-                            contentType: JSONValue.object(
-                                [
-                                    "key": JSONValue.string("value")
-                                ]
-                            ),
+                            contentType: "contentType",
                             content: "content",
                             contentId: Optional("contentId"),
                             disposition: DraftAttachmentsItemContentDisposition.attachment
@@ -596,11 +605,7 @@ import AgentMailer
                     DraftAttachmentsItem.draftAttachmentsItemContent(
                         DraftAttachmentsItemContent(
                             filename: "x",
-                            contentType: JSONValue.object(
-                                [
-                                    "key": JSONValue.string("value")
-                                ]
-                            ),
+                            contentType: "contentType",
                             content: "content",
                             contentId: Optional("contentId"),
                             disposition: DraftAttachmentsItemContentDisposition.attachment
@@ -612,6 +617,7 @@ import AgentMailer
                 sendAt: Optional(Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601))),
                 id: "id",
                 inboxId: "inboxId",
+                version: Optional(1),
                 createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                 updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                 sendStatus: Nullable<DraftSendStatus>.value(DraftSendStatus.scheduled)
@@ -650,12 +656,20 @@ import AgentMailer
                     "headers": {
                       "key": "value"
                     },
-                    "attachments": [],
+                    "attachments": [
+                      {
+                        "filename": "filename",
+                        "contentType": "contentType",
+                        "content": "content",
+                        "disposition": "attachment"
+                      }
+                    ],
                     "replyToMessageId": "replyToMessageId",
                     "forwardMessageId": "forwardMessageId",
                     "sendAt": "2024-01-15T09:30:00Z",
                     "id": "id",
                     "inboxId": "inboxId",
+                    "version": 1,
                     "createdAt": "2024-01-15T09:30:00Z",
                     "updatedAt": "2024-01-15T09:30:00Z",
                     "sendStatus": "scheduled"
@@ -697,12 +711,22 @@ import AgentMailer
                 headers: Optional([
                     "key": "value"
                 ]),
-                attachments: [],
+                attachments: [
+                    DraftAttachmentsItem.draftAttachmentsItemContent(
+                        DraftAttachmentsItemContent(
+                            filename: "filename",
+                            contentType: "contentType",
+                            content: "content",
+                            disposition: DraftAttachmentsItemContentDisposition.attachment
+                        )
+                    )
+                ],
                 replyToMessageId: Optional("replyToMessageId"),
                 forwardMessageId: Optional("forwardMessageId"),
                 sendAt: Optional(Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601))),
                 id: "id",
                 inboxId: "inboxId",
+                version: Optional(1),
                 createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                 updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                 sendStatus: Nullable<DraftSendStatus>.value(DraftSendStatus.scheduled)
@@ -748,18 +772,14 @@ import AgentMailer
                     "attachments": [
                       {
                         "filename": "x",
-                        "contentType": {
-                          "key": "value"
-                        },
+                        "contentType": "contentType",
                         "content": "content",
                         "contentId": "contentId",
                         "disposition": "attachment"
                       },
                       {
                         "filename": "x",
-                        "contentType": {
-                          "key": "value"
-                        },
+                        "contentType": "contentType",
                         "content": "content",
                         "contentId": "contentId",
                         "disposition": "attachment"
@@ -770,6 +790,7 @@ import AgentMailer
                     "sendAt": "2024-01-15T09:30:00Z",
                     "id": "id",
                     "inboxId": "inboxId",
+                    "version": 1,
                     "createdAt": "2024-01-15T09:30:00Z",
                     "updatedAt": "2024-01-15T09:30:00Z",
                     "sendStatus": "scheduled"
@@ -827,11 +848,7 @@ import AgentMailer
                     DraftAttachmentsItem.draftAttachmentsItemContent(
                         DraftAttachmentsItemContent(
                             filename: "x",
-                            contentType: JSONValue.object(
-                                [
-                                    "key": JSONValue.string("value")
-                                ]
-                            ),
+                            contentType: "contentType",
                             content: "content",
                             contentId: Optional("contentId"),
                             disposition: DraftAttachmentsItemContentDisposition.attachment
@@ -840,11 +857,7 @@ import AgentMailer
                     DraftAttachmentsItem.draftAttachmentsItemContent(
                         DraftAttachmentsItemContent(
                             filename: "x",
-                            contentType: JSONValue.object(
-                                [
-                                    "key": JSONValue.string("value")
-                                ]
-                            ),
+                            contentType: "contentType",
                             content: "content",
                             contentId: Optional("contentId"),
                             disposition: DraftAttachmentsItemContentDisposition.attachment
@@ -856,6 +869,7 @@ import AgentMailer
                 sendAt: Optional(Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601))),
                 id: "id",
                 inboxId: "inboxId",
+                version: Optional(1),
                 createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                 updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                 sendStatus: Nullable<DraftSendStatus>.value(DraftSendStatus.scheduled)
@@ -894,12 +908,20 @@ import AgentMailer
                     "headers": {
                       "key": "value"
                     },
-                    "attachments": [],
+                    "attachments": [
+                      {
+                        "filename": "filename",
+                        "contentType": "contentType",
+                        "content": "content",
+                        "disposition": "attachment"
+                      }
+                    ],
                     "replyToMessageId": "replyToMessageId",
                     "forwardMessageId": "forwardMessageId",
                     "sendAt": "2024-01-15T09:30:00Z",
                     "id": "id",
                     "inboxId": "inboxId",
+                    "version": 1,
                     "createdAt": "2024-01-15T09:30:00Z",
                     "updatedAt": "2024-01-15T09:30:00Z",
                     "sendStatus": "scheduled"
@@ -941,12 +963,22 @@ import AgentMailer
                 headers: Optional([
                     "key": "value"
                 ]),
-                attachments: [],
+                attachments: [
+                    DraftAttachmentsItem.draftAttachmentsItemContent(
+                        DraftAttachmentsItemContent(
+                            filename: "filename",
+                            contentType: "contentType",
+                            content: "content",
+                            disposition: DraftAttachmentsItemContentDisposition.attachment
+                        )
+                    )
+                ],
                 replyToMessageId: Optional("replyToMessageId"),
                 forwardMessageId: Optional("forwardMessageId"),
                 sendAt: Optional(Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601))),
                 id: "id",
                 inboxId: "inboxId",
+                version: Optional(1),
                 createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                 updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                 sendStatus: Nullable<DraftSendStatus>.value(DraftSendStatus.scheduled)
@@ -993,18 +1025,14 @@ import AgentMailer
                     "attachments": [
                       {
                         "filename": "x",
-                        "contentType": {
-                          "key": "value"
-                        },
+                        "contentType": "contentType",
                         "content": "content",
                         "contentId": "contentId",
                         "disposition": "attachment"
                       },
                       {
                         "filename": "x",
-                        "contentType": {
-                          "key": "value"
-                        },
+                        "contentType": "contentType",
                         "content": "content",
                         "contentId": "contentId",
                         "disposition": "attachment"
@@ -1015,6 +1043,7 @@ import AgentMailer
                     "sendAt": "2024-01-15T09:30:00Z",
                     "id": "id",
                     "inboxId": "inboxId",
+                    "version": 1,
                     "createdAt": "2024-01-15T09:30:00Z",
                     "updatedAt": "2024-01-15T09:30:00Z",
                     "sendStatus": "scheduled"
@@ -1072,11 +1101,7 @@ import AgentMailer
                     DraftAttachmentsItem.draftAttachmentsItemContent(
                         DraftAttachmentsItemContent(
                             filename: "x",
-                            contentType: JSONValue.object(
-                                [
-                                    "key": JSONValue.string("value")
-                                ]
-                            ),
+                            contentType: "contentType",
                             content: "content",
                             contentId: Optional("contentId"),
                             disposition: DraftAttachmentsItemContentDisposition.attachment
@@ -1085,11 +1110,7 @@ import AgentMailer
                     DraftAttachmentsItem.draftAttachmentsItemContent(
                         DraftAttachmentsItemContent(
                             filename: "x",
-                            contentType: JSONValue.object(
-                                [
-                                    "key": JSONValue.string("value")
-                                ]
-                            ),
+                            contentType: "contentType",
                             content: "content",
                             contentId: Optional("contentId"),
                             disposition: DraftAttachmentsItemContentDisposition.attachment
@@ -1101,6 +1122,7 @@ import AgentMailer
                 sendAt: Optional(Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601))),
                 id: "id",
                 inboxId: "inboxId",
+                version: Optional(1),
                 createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                 updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                 sendStatus: Nullable<DraftSendStatus>.value(DraftSendStatus.scheduled)
@@ -1162,6 +1184,10 @@ import AgentMailer
                         "disposition": "attachment"
                       }
                     ],
+                    "isRead": true,
+                    "readAt": "2024-01-15T09:30:00Z",
+                    "isStarred": true,
+                    "archivedAt": "2024-01-15T09:30:00Z",
                     "createdAt": "2024-01-15T09:30:00Z",
                     "sentAt": "2024-01-15T09:30:00Z",
                     "receivedAt": "2024-01-15T09:30:00Z"
@@ -1227,6 +1253,10 @@ import AgentMailer
                         disposition: MessageAttachmentsItemDisposition.attachment
                     )
                 ],
+                isRead: Optional(true),
+                readAt: Optional(Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601))),
+                isStarred: Optional(true),
+                archivedAt: Optional(Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601))),
                 createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                 sentAt: Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)),
                 receivedAt: Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601))
@@ -1235,6 +1265,8 @@ import AgentMailer
         let response = try await client.drafts.send(
             inboxId: "inboxId",
             draftId: "draftId",
+            idempotencyKey: "Idempotency-Key",
+            request: .init(),
             requestOptions: RequestOptions(additionalHeaders: stub.headers)
         )
         try #require(response == expectedResponse)
@@ -1300,6 +1332,10 @@ import AgentMailer
                         "disposition": "attachment"
                       }
                     ],
+                    "isRead": true,
+                    "readAt": "2024-01-15T09:30:00Z",
+                    "isStarred": true,
+                    "archivedAt": "2024-01-15T09:30:00Z",
                     "createdAt": "2024-01-15T09:30:00Z",
                     "sentAt": "2024-01-15T09:30:00Z",
                     "receivedAt": "2024-01-15T09:30:00Z"
@@ -1386,6 +1422,10 @@ import AgentMailer
                         disposition: MessageAttachmentsItemDisposition.attachment
                     )
                 ],
+                isRead: Optional(true),
+                readAt: Optional(Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601))),
+                isStarred: Optional(true),
+                archivedAt: Optional(Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601))),
                 createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                 sentAt: Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)),
                 receivedAt: Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601))
@@ -1394,6 +1434,8 @@ import AgentMailer
         let response = try await client.drafts.send(
             inboxId: "inboxId",
             draftId: "draftId",
+            idempotencyKey: "idempotencyKey",
+            request: .init(),
             requestOptions: RequestOptions(additionalHeaders: stub.headers)
         )
         try #require(response == expectedResponse)

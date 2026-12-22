@@ -5,7 +5,7 @@ public struct A2ATaskArtifactsItem: Codable, Hashable, Sendable {
     public let name: String?
     public let description: String?
     public let parts: [A2ATaskArtifactsItemPartsItem]
-    public let metadata: [String: JSONValue]?
+    public let metadata: [String: Nullable<A2ATaskSchema0>]?
     public let extensions: [String]?
     /// Additional properties that are not explicitly defined in the schema
     public let additionalProperties: [String: JSONValue]
@@ -15,7 +15,7 @@ public struct A2ATaskArtifactsItem: Codable, Hashable, Sendable {
         name: String? = nil,
         description: String? = nil,
         parts: [A2ATaskArtifactsItemPartsItem],
-        metadata: [String: JSONValue]? = nil,
+        metadata: [String: Nullable<A2ATaskSchema0>]? = nil,
         extensions: [String]? = nil,
         additionalProperties: [String: JSONValue] = .init()
     ) {
@@ -34,7 +34,7 @@ public struct A2ATaskArtifactsItem: Codable, Hashable, Sendable {
         self.name = try container.decodeIfPresent(String.self, forKey: .name)
         self.description = try container.decodeIfPresent(String.self, forKey: .description)
         self.parts = try container.decode([A2ATaskArtifactsItemPartsItem].self, forKey: .parts)
-        self.metadata = try container.decodeIfPresent([String: JSONValue].self, forKey: .metadata)
+        self.metadata = try container.decodeIfPresent([String: Nullable<A2ATaskSchema0>].self, forKey: .metadata)
         self.extensions = try container.decodeIfPresent([String].self, forKey: .extensions)
         self.additionalProperties = try decoder.decodeAdditionalProperties(using: CodingKeys.self)
     }

@@ -38,10 +38,14 @@ func NewClient(options *core.RequestOptions) *Client {
 	}
 }
 
+// Create an approved agent's inbox
+//
 // Example:
 //
-//	request := &_go.BootstrapRequest{}
-//	client.Agent.Bootstrap(
+//	request := &_go.BootstrapRequest{
+//	    IdempotencyKey: "Idempotency-Key",
+//	}
+//	_, err := client.Agent.Bootstrap(
 //	    context.TODO(),
 //	    request,
 //	)
@@ -61,13 +65,15 @@ func (c *Client) Bootstrap(
 	return response.Body, nil
 }
 
+// Start human approval for an agent
+//
 // Example:
 //
 //	request := &_go.SignUpAgentRequest{
 //	    HumanEmail: "human_email",
 //	    Username: "username",
 //	}
-//	client.Agent.SignUp(
+//	_, err := client.Agent.SignUp(
 //	    context.TODO(),
 //	    request,
 //	)

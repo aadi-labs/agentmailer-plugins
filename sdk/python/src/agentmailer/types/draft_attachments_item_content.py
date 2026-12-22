@@ -12,7 +12,7 @@ from .draft_attachments_item_content_disposition import DraftAttachmentsItemCont
 class DraftAttachmentsItemContent(UniversalBaseModel):
     filename: str
     content_type: typing_extensions.Annotated[
-        typing.Any, FieldMetadata(alias="contentType"), pydantic.Field(alias="contentType")
+        str, FieldMetadata(alias="contentType"), pydantic.Field(alias="contentType")
     ]
     content: str
     content_id: typing_extensions.Annotated[

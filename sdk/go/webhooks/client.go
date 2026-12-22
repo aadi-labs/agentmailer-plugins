@@ -38,9 +38,11 @@ func NewClient(options *core.RequestOptions) *Client {
 	}
 }
 
+// List webhook endpoints
+//
 // Example:
 //
-//	client.Webhooks.List(
+//	_, err := client.Webhooks.List(
 //	    context.TODO(),
 //	)
 func (c *Client) List(
@@ -57,12 +59,14 @@ func (c *Client) List(
 	return response.Body, nil
 }
 
+// Create a webhook endpoint
+//
 // Example:
 //
 //	request := &_go.WebhookCreate{
 //	    URL: "url",
 //	}
-//	client.Webhooks.Create(
+//	_, err := client.Webhooks.Create(
 //	    context.TODO(),
 //	    request,
 //	)
@@ -82,9 +86,11 @@ func (c *Client) Create(
 	return response.Body, nil
 }
 
+// Get a webhook endpoint
+//
 // Example:
 //
-//	client.Webhooks.Get(
+//	_, err := client.Webhooks.Get(
 //	    context.TODO(),
 //	    "webhookId",
 //	)
@@ -104,9 +110,11 @@ func (c *Client) Get(
 	return response.Body, nil
 }
 
+// Delete a webhook endpoint
+//
 // Example:
 //
-//	client.Webhooks.Delete(
+//	err := client.Webhooks.Delete(
 //	    context.TODO(),
 //	    "webhookId",
 //	)
@@ -126,10 +134,12 @@ func (c *Client) Delete(
 	return nil
 }
 
+// Update a webhook endpoint
+//
 // Example:
 //
 //	request := &_go.WebhookUpdate{}
-//	client.Webhooks.Update(
+//	_, err := client.Webhooks.Update(
 //	    context.TODO(),
 //	    "webhookId",
 //	    request,
@@ -152,9 +162,11 @@ func (c *Client) Update(
 	return response.Body, nil
 }
 
+// Rotate a webhook signing secret
+//
 // Example:
 //
-//	client.Webhooks.RotateSecret(
+//	_, err := client.Webhooks.RotateSecret(
 //	    context.TODO(),
 //	    "webhookId",
 //	)
@@ -166,6 +178,34 @@ func (c *Client) RotateSecret(
 	response, err := c.WithRawResponse.RotateSecret(
 		ctx,
 		webhookID,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Send a test event to a webhook endpoint
+//
+// Example:
+//
+//	request := &_go.WebhookTestRequest{}
+//	_, err := client.Webhooks.Test(
+//	    context.TODO(),
+//	    "webhookId",
+//	    request,
+//	)
+func (c *Client) Test(
+	ctx context.Context,
+	webhookID string,
+	request *_go.WebhookTestRequest,
+	opts ...option.RequestOption,
+) (*_go.WebhookTestResponse, error) {
+	response, err := c.WithRawResponse.Test(
+		ctx,
+		webhookID,
+		request,
 		opts...,
 	)
 	if err != nil {

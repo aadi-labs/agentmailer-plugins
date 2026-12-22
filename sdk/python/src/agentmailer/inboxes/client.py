@@ -40,6 +40,8 @@ class InboxesClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ListInboxesResponse:
         """
+        List inboxes
+
         Parameters
         ----------
         limit : typing.Optional[int]
@@ -69,6 +71,7 @@ class InboxesClient:
     def create(
         self,
         *,
+        idempotency_key: typing.Optional[str] = None,
         username: typing.Optional[str] = OMIT,
         pod_id: typing.Optional[str] = OMIT,
         domain_id: typing.Optional[str] = OMIT,
@@ -78,8 +81,13 @@ class InboxesClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> CreateInboxesResponse:
         """
+        Create an inbox
+
         Parameters
         ----------
+        idempotency_key : typing.Optional[str]
+            Stable caller-generated key used to make retries safe without duplicating the operation.
+
         username : typing.Optional[str]
 
         pod_id : typing.Optional[str]
@@ -110,6 +118,7 @@ class InboxesClient:
         client.inboxes.create()
         """
         _response = self._raw_client.create(
+            idempotency_key=idempotency_key,
             username=username,
             pod_id=pod_id,
             domain_id=domain_id,
@@ -122,6 +131,8 @@ class InboxesClient:
 
     def get(self, inbox_id: str, *, request_options: typing.Optional[RequestOptions] = None) -> GetInboxesResponse:
         """
+        Get an inbox
+
         Parameters
         ----------
         inbox_id : str
@@ -150,6 +161,8 @@ class InboxesClient:
 
     def delete(self, inbox_id: str, *, request_options: typing.Optional[RequestOptions] = None) -> None:
         """
+        Delete an inbox
+
         Parameters
         ----------
         inbox_id : str
@@ -182,9 +195,14 @@ class InboxesClient:
         display_name: typing.Optional[str] = OMIT,
         client_id: typing.Optional[str] = OMIT,
         metadata: typing.Optional[typing.Dict[str, typing.Optional[InboxUpdateMetadataValue]]] = OMIT,
+        signature_enabled: typing.Optional[bool] = OMIT,
+        signature_text: typing.Optional[str] = OMIT,
+        signature_html: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> UpdateInboxesResponse:
         """
+        Update an inbox
+
         Parameters
         ----------
         inbox_id : str
@@ -194,6 +212,12 @@ class InboxesClient:
         client_id : typing.Optional[str]
 
         metadata : typing.Optional[typing.Dict[str, typing.Optional[InboxUpdateMetadataValue]]]
+
+        signature_enabled : typing.Optional[bool]
+
+        signature_text : typing.Optional[str]
+
+        signature_html : typing.Optional[str]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -215,7 +239,14 @@ class InboxesClient:
         )
         """
         _response = self._raw_client.update(
-            inbox_id, display_name=display_name, client_id=client_id, metadata=metadata, request_options=request_options
+            inbox_id,
+            display_name=display_name,
+            client_id=client_id,
+            metadata=metadata,
+            signature_enabled=signature_enabled,
+            signature_text=signature_text,
+            signature_html=signature_html,
+            request_options=request_options,
         )
         return _response.data
 
@@ -223,6 +254,8 @@ class InboxesClient:
         self, inbox_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> IssueCredentialsInboxesResponse:
         """
+        Issue new IMAP and SMTP credentials
+
         Parameters
         ----------
         inbox_id : str
@@ -273,6 +306,8 @@ class AsyncInboxesClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ListInboxesResponse:
         """
+        List inboxes
+
         Parameters
         ----------
         limit : typing.Optional[int]
@@ -310,6 +345,7 @@ class AsyncInboxesClient:
     async def create(
         self,
         *,
+        idempotency_key: typing.Optional[str] = None,
         username: typing.Optional[str] = OMIT,
         pod_id: typing.Optional[str] = OMIT,
         domain_id: typing.Optional[str] = OMIT,
@@ -319,8 +355,13 @@ class AsyncInboxesClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> CreateInboxesResponse:
         """
+        Create an inbox
+
         Parameters
         ----------
+        idempotency_key : typing.Optional[str]
+            Stable caller-generated key used to make retries safe without duplicating the operation.
+
         username : typing.Optional[str]
 
         pod_id : typing.Optional[str]
@@ -359,6 +400,7 @@ class AsyncInboxesClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.create(
+            idempotency_key=idempotency_key,
             username=username,
             pod_id=pod_id,
             domain_id=domain_id,
@@ -373,6 +415,8 @@ class AsyncInboxesClient:
         self, inbox_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> GetInboxesResponse:
         """
+        Get an inbox
+
         Parameters
         ----------
         inbox_id : str
@@ -409,6 +453,8 @@ class AsyncInboxesClient:
 
     async def delete(self, inbox_id: str, *, request_options: typing.Optional[RequestOptions] = None) -> None:
         """
+        Delete an inbox
+
         Parameters
         ----------
         inbox_id : str
@@ -449,9 +495,14 @@ class AsyncInboxesClient:
         display_name: typing.Optional[str] = OMIT,
         client_id: typing.Optional[str] = OMIT,
         metadata: typing.Optional[typing.Dict[str, typing.Optional[InboxUpdateMetadataValue]]] = OMIT,
+        signature_enabled: typing.Optional[bool] = OMIT,
+        signature_text: typing.Optional[str] = OMIT,
+        signature_html: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> UpdateInboxesResponse:
         """
+        Update an inbox
+
         Parameters
         ----------
         inbox_id : str
@@ -461,6 +512,12 @@ class AsyncInboxesClient:
         client_id : typing.Optional[str]
 
         metadata : typing.Optional[typing.Dict[str, typing.Optional[InboxUpdateMetadataValue]]]
+
+        signature_enabled : typing.Optional[bool]
+
+        signature_text : typing.Optional[str]
+
+        signature_html : typing.Optional[str]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -490,7 +547,14 @@ class AsyncInboxesClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.update(
-            inbox_id, display_name=display_name, client_id=client_id, metadata=metadata, request_options=request_options
+            inbox_id,
+            display_name=display_name,
+            client_id=client_id,
+            metadata=metadata,
+            signature_enabled=signature_enabled,
+            signature_text=signature_text,
+            signature_html=signature_html,
+            request_options=request_options,
         )
         return _response.data
 
@@ -498,6 +562,8 @@ class AsyncInboxesClient:
         self, inbox_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> IssueCredentialsInboxesResponse:
         """
+        Issue new IMAP and SMTP credentials
+
         Parameters
         ----------
         inbox_id : str

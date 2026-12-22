@@ -35,6 +35,8 @@ pub struct Draft {
     #[serde(rename = "inboxId")]
     #[serde(default)]
     pub inbox_id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub version: Option<i64>,
     #[serde(rename = "createdAt")]
     #[serde(default)]
     #[serde(with = "crate::core::flexible_datetime::offset")]
@@ -71,6 +73,7 @@ pub struct DraftBuilder {
     send_at: Option<DateTime<FixedOffset>>,
     id: Option<String>,
     inbox_id: Option<String>,
+    version: Option<i64>,
     created_at: Option<DateTime<FixedOffset>>,
     updated_at: Option<DateTime<FixedOffset>>,
     send_status: Option<DraftSendStatus>,
@@ -147,6 +150,11 @@ impl DraftBuilder {
         self
     }
 
+    pub fn version(mut self, value: i64) -> Self {
+        self.version = Some(value);
+        self
+    }
+
     pub fn created_at(mut self, value: DateTime<FixedOffset>) -> Self {
         self.created_at = Some(value);
         self
@@ -190,6 +198,7 @@ impl DraftBuilder {
             inbox_id: self
                 .inbox_id
                 .ok_or_else(|| BuildError::missing_field("inbox_id"))?,
+            version: self.version,
             created_at: self
                 .created_at
                 .ok_or_else(|| BuildError::missing_field("created_at"))?,

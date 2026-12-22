@@ -60,14 +60,55 @@ describe("AgentMailerWorkflows", () => {
       text: "Hello",
     });
 
-    expect(send).toHaveBeenCalledWith(
-      "inb_sender",
-      {
+    expect(send).toHaveBeenCalledWith("inb_sender", {
+      "Idempotency-Key": "send-welcome-42",
+      body: {
         to: ["recipient@example.com"],
         subject: "Welcome",
         text: "Hello",
       },
-      { headers: { "Idempotency-Key": "send-welcome-42" } },
-    );
+    });
+  });
+
+  it("resolves peers with optional caller identity header", async () => {
+    const resolution = { preferredChannel: "a2a" as const };
+    const resolve = vi.fn().mockResolvedValue(resolution);
+    const client = { peers: { resolve } } as unknown as AgentMailerClient;
+
+    const result = await new AgentMailerWorkflows(client).resolvePeer({
+      handle: "partner-bot",
+      inboxId: "inb_sender",
+      agentMailerIdentity: "my-bot",
+    });
+
+    expect(result).toBe(resolution);
+    expect(resolve).toHaveBeenCalledWith({
+      email: undefined,
+      handle: "partner-bot",
+      contactId: undefined,
+      inboxId: "inb_sender",
+      "AgentMailer-Identity": "my-bot",
+    });
+  });
+
+  it("looks up contacts and returns the contact list", async () => {
+    const contact = { id: "cnt_123" };
+    const lookup = vi.fn().mockResolvedValue({ contacts: [contact] });
+    const client = { contacts: { lookup } } as unknown as AgentMailerClient;
+
+    const result = await new AgentMailerWorkflows(client).lookupContacts({
+      emailDomain: "example.com",
+      agentMailerIdentity: "my-bot",
+    });
+
+    expect(result).toEqual([contact]);
+    expect(lookup).toHaveBeenCalledWith({
+      email: undefined,
+      emailContains: undefined,
+      emailDomain: "example.com",
+      a2aHandle: undefined,
+      a2aCardUrl: undefined,
+      "AgentMailer-Identity": "my-bot",
+    });
   });
 });

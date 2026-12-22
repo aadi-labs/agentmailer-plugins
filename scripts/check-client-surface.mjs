@@ -17,25 +17,61 @@ for (const [path, pathItem] of Object.entries(document.paths ?? {})) {
   }
 }
 
-const minimumOperations = 60;
+const minimumOperations = 83;
 if (operations.length < minimumOperations) {
   throw new Error(
     `Client surface regressed to ${operations.length} operations; expected at least ${minimumOperations}`,
   );
 }
 
+for (const operation of operations) {
+  if (
+    operation.key.includes("/v1/dashboard/") ||
+    operation.key.includes("/v1/webhooks/planetscale") ||
+    operation.key.includes("/v1/billing/webhook") ||
+    operation.key === "POST /mcp"
+  ) {
+    throw new Error(
+      `Operator or internal route leaked into public client surface: ${operation.key}`,
+    );
+  }
+}
+
 const required = [
   "GET /v1/inboxes",
   "POST /v1/inboxes/{inboxId}/credentials",
   "POST /v1/inboxes/{inboxId}/messages/send",
+  "PATCH /v1/inboxes/{inboxId}/messages/{messageId}",
+  "PATCH /v1/inboxes/{inboxId}/threads/{threadId}",
   "GET /v1/inboxes/{inboxId}/attachments/{attachmentId}/download",
   "PATCH /v1/pods/{podId}",
   "POST /v1/domains/{domainId}/verify",
   "POST /v1/webhooks/{webhookId}/rotate-secret",
+  "POST /v1/webhooks/{webhookId}/test",
   "PATCH /v1/messages/{messageId}/labels",
   "POST /v1/lists/{listId}/entries",
   "GET /a2a/{handle}/.well-known/agent-card.json",
   "POST /v1/a2a/tasks/{taskId}",
+  "GET /v1/a2a/directory",
+  "POST /v1/a2a/call",
+  "GET /v1/a2a/contexts",
+  "GET /v1/a2a/contexts/{contextId}",
+  "PATCH /v1/a2a/contexts/{contextId}",
+  "GET /v1/a2a/tasks",
+  "GET /v1/a2a/tasks/{taskId}",
+  "POST /v1/a2a/tasks/{taskId}/sync",
+  "POST /v1/a2a/tasks/{taskId}/cancel",
+  "GET /v1/a2a/messages",
+  "GET /v1/a2a/invitations/{token}",
+  "GET /v1/contacts",
+  "POST /v1/contacts",
+  "GET /v1/contacts/lookup",
+  "GET /v1/contacts/{contactId}",
+  "PATCH /v1/contacts/{contactId}",
+  "GET /v1/peers/resolve",
+  "GET /v1/conversation-links",
+  "POST /v1/conversation-links",
+  "DELETE /v1/conversation-links/{linkId}",
 ];
 const keys = new Set(operations.map(({ key }) => key));
 const missing = required.filter((key) => !keys.has(key));

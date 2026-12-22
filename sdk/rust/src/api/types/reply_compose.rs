@@ -21,6 +21,9 @@ pub struct ReplyCompose {
     pub headers: Option<HashMap<String, String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub attachments: Option<Vec<ReplyComposeAttachmentsItem>>,
+    #[serde(rename = "includeSignature")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub include_signature: Option<bool>,
 }
 
 impl ReplyCompose {
@@ -41,6 +44,7 @@ pub struct ReplyComposeBuilder {
     html: Option<String>,
     headers: Option<HashMap<String, String>>,
     attachments: Option<Vec<ReplyComposeAttachmentsItem>>,
+    include_signature: Option<bool>,
 }
 
 impl ReplyComposeBuilder {
@@ -89,6 +93,11 @@ impl ReplyComposeBuilder {
         self
     }
 
+    pub fn include_signature(mut self, value: bool) -> Self {
+        self.include_signature = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`ReplyCompose`].
     pub fn build(self) -> Result<ReplyCompose, BuildError> {
         Ok(ReplyCompose {
@@ -101,6 +110,7 @@ impl ReplyComposeBuilder {
             html: self.html,
             headers: self.headers,
             attachments: self.attachments,
+            include_signature: self.include_signature,
         })
     }
 }

@@ -14,6 +14,7 @@ api:
       settings:
         inline-path-parameters: false
         respect-forward-compatible-enums: true
+        only-include-referenced-schemas: true
   settings:
     auto-generate-idempotency-key:
       header-name: Idempotency-Key
@@ -42,7 +43,7 @@ groups:
   typescript-sdk:
     generators:
       - name: fern-typescript-sdk
-        version: 3.88.3
+        version: 3.109.3
         output:
           location: local-file-system
           path: ../sdk/typescript
@@ -70,7 +71,7 @@ groups:
   python-sdk:
     generators:
       - name: fern-python-sdk
-        version: 5.29.2
+        version: 5.42.4
         output:
           location: local-file-system
           path: ../sdk/python
@@ -82,7 +83,7 @@ groups:
   rust-sdk:
     generators:
       - name: fern-rust-sdk
-        version: 0.46.4
+        version: 0.53.9
         output:
           location: local-file-system
           path: ../sdk/rust
@@ -97,7 +98,7 @@ groups:
   ruby-sdk:
     generators:
       - name: fern-ruby-sdk
-        version: 1.23.2
+        version: 1.45.4
         output:
           location: local-file-system
           path: ../sdk/ruby
@@ -107,7 +108,7 @@ groups:
   go-sdk:
     generators:
       - name: fern-go-sdk
-        version: 1.57.9
+        version: 1.72.3
         output:
           location: local-file-system
           path: ../sdk/go
@@ -120,7 +121,7 @@ groups:
   swift-sdk:
     generators:
       - name: fern-swift-sdk
-        version: 0.36.1
+        version: 0.37.7
         output:
           location: local-file-system
           path: ../sdk/swift
@@ -132,7 +133,7 @@ groups:
   cli:
     generators:
       - name: fern-cli-generator
-        version: 0.38.7
+        version: 0.62.6
         output:
           location: local-file-system
           path: ../cli

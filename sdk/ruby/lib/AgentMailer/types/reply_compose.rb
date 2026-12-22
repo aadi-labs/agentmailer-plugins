@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../../AgentMailer"
+
 module AgentMailer
   module Types
     class ReplyCompose < Internal::Types::Model
@@ -20,6 +22,8 @@ module AgentMailer
       field :headers, -> { Internal::Types::Hash[String, String] }, optional: true, nullable: false
 
       field :attachments, -> { Internal::Types::Array[AgentMailer::Types::ReplyComposeAttachmentsItem] }, optional: true, nullable: false
+
+      field :include_signature, -> { Internal::Types::Boolean }, optional: true, nullable: false, api_name: "includeSignature"
     end
   end
 end

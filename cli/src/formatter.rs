@@ -5,6 +5,8 @@
 //! Transforms JSON API responses into human-readable formats (table, YAML, CSV).
 
 use serde_json::Value;
+
+use crate::table_layout::{one_line, truncate, ColumnFit, TableStyle};
 use std::fmt::Write;
 use std::io::IsTerminal;
 
@@ -50,6 +52,20 @@ pub struct OutputPipeline {
     pub quiet: bool,
     /// Optional JMESPath expression applied to every response before formatting.
     pub query: Option<String>,
+    /// Columns from the operation's `x-fern-cli-table` extension. Used only
+    /// for `table` output without `--query`; `None` keeps the generic table.
+    pub table_columns: Option<Vec<crate::table_columns::TableColumn>>,
+    /// Widths shared by the pages of a streamed `--page-all` table.
+    #[doc(hidden)]
+    pub table_page_widths: crate::table_columns::PageWidths,
+    /// One-line confirmation the root `CliApp` writes to stderr after the
+    /// output, e.g. `✓ Send a message: 201 Created`. Set by the OpenAPI
+    /// binding for mutating operations run from a terminal.
+    pub confirmation: Option<String>,
+    /// Fields picked with the configured field picker (`--properties`).
+    /// Non-table formats keep only these fields of each record; `table`
+    /// output uses `table_columns`.
+    pub projection: Option<Vec<crate::table_columns::TableColumn>>,
 }
 
 impl OutputPipeline {
@@ -85,7 +101,17 @@ impl OutputPipeline {
             None if flag("human") => OutputFormat::Table,
             None => {
                 let env_var = format!("{}_OUTPUT", app_name.to_uppercase().replace('-', "_"));
-                let env_value = std::env::var(env_var).ok();
+                // Profile above env when one is selected, as everywhere
+                // else (`outranks_env`). `profiles create`
+                // validated the stored value, so an unparseable one here can
+                // only come from a hand-edited file — treated the same way a
+                // bad `<NAME>_OUTPUT` is, by falling through to the
+                // TTY-aware default rather than failing the command.
+                let env_value = if crate::profiles::outranks_env() {
+                    crate::profiles::format().or_else(|| std::env::var(env_var).ok())
+                } else {
+                    std::env::var(env_var).ok().or_else(crate::profiles::format)
+                };
                 resolve_default_format(env_value.as_deref(), std::io::stdout().is_terminal())
             }
         };
@@ -111,7 +137,62 @@ impl OutputPipeline {
             color_mode: ColorMode::Auto,
             quiet,
             query,
+            table_columns: None,
+            table_page_widths: Default::default(),
+            confirmation: None,
+            projection: None,
         })
+    }
+
+    /// Render `table` output with these columns instead of every field.
+    pub fn with_table_columns(
+        mut self,
+        columns: Option<Vec<crate::table_columns::TableColumn>>,
+    ) -> Self {
+        self.table_columns = columns;
+        self
+    }
+
+    fn render(&self, value: &Value, paginated: bool, is_first_page: bool) -> String {
+        let projected;
+        let value = match (&self.format, &self.projection) {
+            (OutputFormat::Table, _) | (_, None) => value,
+            (_, Some(columns)) => {
+                projected = crate::table_columns::project(value, columns);
+                &projected
+            }
+        };
+        if let (OutputFormat::Table, None, Some(columns)) =
+            (&self.format, &self.query, &self.table_columns)
+        {
+            let emit_header = !paginated || is_first_page;
+            let rendered = if paginated {
+                self.table_page_widths.with(|widths| {
+                    if is_first_page {
+                        *widths = None;
+                    }
+                    crate::table_columns::render(value, columns, emit_header, Some(widths))
+                })
+            } else {
+                crate::table_columns::render(value, columns, emit_header, None)
+            };
+            if let Some(rendered) = rendered {
+                return rendered;
+            }
+        }
+        if paginated && self.format == OutputFormat::Table {
+            return self.table_page_widths.with_generic(|layout| {
+                if is_first_page {
+                    *layout = None;
+                }
+                format_table_styled(value, is_first_page, TableStyle::detect(), Some(layout))
+            });
+        }
+        if paginated {
+            format_value_paginated(value, &self.format, is_first_page)
+        } else {
+            format_value(value, &self.format)
+        }
     }
 
     /// Whether the pipeline is in raw mode (bypass formatting).
@@ -147,10 +228,36 @@ impl OutputPipeline {
             }
             None => value,
         };
-        let rendered = if paginated {
-            format_value_paginated(effective, &self.format, is_first_page)
-        } else {
-            format_value(effective, &self.format)
+        let rendered = self.render(effective, paginated, is_first_page);
+        writeln!(out, "{rendered}")?;
+        Ok(())
+    }
+
+    /// Render a single record (a request preview, a status object) to `out`.
+    ///
+    /// Same as [`emit`](Self::emit) except that in `table` mode the value is
+    /// always laid out as a key/value table. The list heuristic used for API
+    /// responses would otherwise pick the first non-empty array in the object
+    /// (for example a `headers` list) and render only that.
+    pub fn emit_record<W: std::io::Write>(
+        &self,
+        out: &mut W,
+        value: &Value,
+    ) -> Result<(), FormatError> {
+        if self.quiet {
+            return Ok(());
+        }
+        let owned;
+        let effective = match &self.query {
+            Some(_) => {
+                owned = self.apply_query(value)?;
+                &owned
+            }
+            None => value,
+        };
+        let rendered = match self.format {
+            OutputFormat::Table => format_record_table(effective),
+            _ => format_value(effective, &self.format),
         };
         writeln!(out, "{rendered}")?;
         Ok(())
@@ -170,11 +277,7 @@ impl OutputPipeline {
         if self.quiet {
             return Ok(());
         }
-        let rendered = if paginated {
-            format_value_paginated(value, &self.format, is_first_page)
-        } else {
-            format_value(value, &self.format)
-        };
+        let rendered = self.render(value, paginated, is_first_page);
         writeln!(out, "{rendered}")?;
         Ok(())
     }
@@ -231,6 +334,10 @@ fn resolve_default_format(env_value: Option<&str>, stdout_is_terminal: bool) -> 
         OutputFormat::Json
     }
 }
+
+/// `--format` value placeholder: the accepted values, so `--help` reads
+/// `--format <json|table|...>` instead of an opaque `<FORMAT>`.
+pub const FORMAT_VALUE_NAME: &str = "json|table|yaml|csv|raw|jsonl|http";
 
 /// Supported output formats.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -420,7 +527,7 @@ fn format_jsonl_array(arr: &[Value]) -> String {
 /// Extract a "data array" from a typical API list response.
 /// APIs often return lists as `{ "collection": [...], "pagination": {...} }`
 /// where the array key varies by resource type.
-fn extract_items(value: &Value) -> Option<(&str, &Vec<Value>)> {
+pub(crate) fn extract_items(value: &Value) -> Option<(&str, &Vec<Value>)> {
     if let Value::Object(obj) = value {
         for (key, val) in obj {
             if key == "nextPageToken" || key == "kind" || key.starts_with('_') {
@@ -440,11 +547,26 @@ fn format_table(value: &Value) -> String {
     format_table_page(value, true)
 }
 
-/// Recursively flatten a JSON object into `(dot.notation.key, string_value)` pairs.
+/// Render `value` as a key/value table regardless of its shape.
 ///
-/// Nested objects become `parent.child` key names so that `--format table` can
-/// render them as individual columns instead of raw JSON blobs.
-fn flatten_object(obj: &serde_json::Map<String, Value>, prefix: &str) -> Vec<(String, String)> {
+/// Objects are flattened like a single-object response, with one addition:
+/// an array of `[name, value]` pairs (how request headers and query
+/// parameters are modelled) is expanded into `key.name  value` rows instead
+/// of being squashed into one comma-joined cell.
+fn format_record_table(value: &Value) -> String {
+    let Value::Object(obj) = value else {
+        return format_table(value);
+    };
+    let flat = flatten_record(obj, "");
+    let max_key_len = flat.iter().map(|(k, _)| k.len()).max().unwrap_or(0);
+    let mut output = String::new();
+    for (key, val_str) in &flat {
+        let _ = writeln!(output, "{key:max_key_len$}  {val_str}");
+    }
+    output
+}
+
+fn flatten_record(obj: &serde_json::Map<String, Value>, prefix: &str) -> Vec<(String, String)> {
     let mut out = Vec::new();
     for (key, val) in obj {
         let full_key = if prefix.is_empty() {
@@ -453,8 +575,55 @@ fn flatten_object(obj: &serde_json::Map<String, Value>, prefix: &str) -> Vec<(St
             format!("{prefix}.{key}")
         };
         match val {
+            Value::Object(nested) if !nested.is_empty() => {
+                out.extend(flatten_record(nested, &full_key))
+            }
+            Value::Array(arr) if !arr.is_empty() => match as_name_value_pairs(arr) {
+                Some(pairs) => out.extend(
+                    pairs
+                        .into_iter()
+                        .map(|(name, value)| (format!("{full_key}.{name}"), value_to_cell(value))),
+                ),
+                None => out.push((full_key, value_to_cell(val))),
+            },
+            _ => out.push((full_key, value_to_cell(val))),
+        }
+    }
+    out
+}
+
+/// `Some` when every element is a `[string, value]` pair.
+fn as_name_value_pairs(arr: &[Value]) -> Option<Vec<(&str, &Value)>> {
+    arr.iter()
+        .map(|item| match item {
+            Value::Array(pair) if pair.len() == 2 => pair[0].as_str().map(|name| (name, &pair[1])),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Recursively flatten a JSON object into `(dot.notation.key, string_value)` pairs.
+///
+/// Nested objects become `parent.child` key names so that `--format table` can
+/// render them as individual columns instead of raw JSON blobs.
+fn flatten_object(
+    obj: &serde_json::Map<String, Value>,
+    prefix: &str,
+    skip_nulls: bool,
+) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    for (key, val) in obj {
+        if skip_nulls && val.is_null() {
+            continue;
+        }
+        let full_key = if prefix.is_empty() {
+            key.clone()
+        } else {
+            format!("{prefix}.{key}")
+        };
+        match val {
             Value::Object(nested) => {
-                out.extend(flatten_object(nested, &full_key));
+                out.extend(flatten_object(nested, &full_key, skip_nulls));
             }
             _ => {
                 out.push((full_key, value_to_cell(val)));
@@ -470,20 +639,42 @@ fn flatten_object(obj: &serde_json::Map<String, Value>, prefix: &str) -> Vec<(St
 /// so the combined terminal output doesn't repeat column names and separator
 /// lines between pages.
 fn format_table_page(value: &Value, emit_header: bool) -> String {
+    format_table_styled(value, emit_header, TableStyle::detect(), None)
+}
+
+/// [`format_table_page`] laid out for `style`. `layout` is set for streamed
+/// pages on a terminal: the first page with rows fixes the columns and widths
+/// that later pages reuse.
+fn format_table_styled(
+    value: &Value,
+    emit_header: bool,
+    style: TableStyle,
+    layout: Option<&mut Option<GenericLayout>>,
+) -> String {
     // Try to extract a list of items from standard API response
     let items = extract_items(value);
 
     if let Some((_key, arr)) = items {
-        format_array_as_table(arr, emit_header)
+        format_array_as_table(arr, emit_header, style, layout)
     } else if let Value::Array(arr) = value {
-        format_array_as_table(arr, emit_header)
+        format_array_as_table(arr, emit_header, style, layout)
     } else if let Value::Object(obj) = value {
-        // Single object: key/value table — flatten nested objects first
+        // Single object: key/value table — flatten nested objects first.
+        // Null fields would render as a key with no value, so they're skipped.
         let mut output = String::new();
-        let flat = flatten_object(obj, "");
+        let flat = flatten_object(obj, "", true);
         let max_key_len = flat.iter().map(|(k, _)| k.len()).max().unwrap_or(0);
+        let value_width = style
+            .width
+            .map(|w| w.saturating_sub(max_key_len + 2).max(1));
         for (key, val_str) in &flat {
-            let _ = writeln!(output, "{key:max_key_len$}  {val_str}");
+            let key = style.header(&format!("{key:max_key_len$}"));
+            let val = one_line(val_str);
+            let val = match value_width {
+                Some(w) => truncate(&val, w),
+                None => val,
+            };
+            let _ = writeln!(output, "{key}  {val}");
         }
         output
     } else {
@@ -491,8 +682,16 @@ fn format_table_page(value: &Value, emit_header: bool) -> String {
     }
 }
 
-fn format_array_as_table(arr: &[Value], emit_header: bool) -> String {
+fn format_array_as_table(
+    arr: &[Value],
+    emit_header: bool,
+    style: TableStyle,
+    layout: Option<&mut Option<GenericLayout>>,
+) -> String {
     if arr.is_empty() {
+        if matches!(layout, Some(Some(_))) {
+            return String::new();
+        }
         return "(empty)\n".to_string();
     }
 
@@ -500,7 +699,7 @@ fn format_array_as_table(arr: &[Value], emit_header: bool) -> String {
     let flat_rows: Vec<Vec<(String, String)>> = arr
         .iter()
         .map(|item| match item {
-            Value::Object(obj) => flatten_object(obj, ""),
+            Value::Object(obj) => flatten_object(obj, "", false),
             _ => vec![(String::new(), value_to_cell(item))],
         })
         .collect();
@@ -515,6 +714,15 @@ fn format_array_as_table(arr: &[Value], emit_header: bool) -> String {
         }
     }
 
+    // A later streamed page may omit a carried column; keep it as blank cells.
+    if let Some(Some(carried)) = &layout {
+        for (name, _) in &carried.shown {
+            if !columns.contains(name) {
+                columns.push(name.clone());
+            }
+        }
+    }
+
     if columns.is_empty() {
         // Array of non-objects
         let mut output = String::new();
@@ -524,80 +732,140 @@ fn format_array_as_table(arr: &[Value], emit_header: bool) -> String {
         return output;
     }
 
-    // Build lookup: row_index -> column_name -> cell_value
-    let row_maps: Vec<std::collections::HashMap<&str, &str>> = flat_rows
+    // One line per cell, looked up by row index then column name.
+    let row_maps: Vec<std::collections::HashMap<&str, String>> = flat_rows
         .iter()
         .map(|pairs| {
             pairs
                 .iter()
-                .map(|(k, v)| (k.as_str(), v.as_str()))
+                .map(|(k, v)| (k.as_str(), one_line(v)))
                 .collect()
         })
         .collect();
-
-    // Calculate column widths (char-count, not byte-count).
-    let mut widths: Vec<usize> = columns.iter().map(|c| c.chars().count()).collect();
-    let rows: Vec<Vec<String>> = row_maps
+    let rows: Vec<Vec<&str>> = row_maps
         .iter()
         .map(|row| {
             columns
                 .iter()
-                .enumerate()
-                .map(|(i, col)| {
-                    let cell = row.get(col.as_str()).copied().unwrap_or("").to_string();
-                    let char_len = cell.chars().count();
-                    if char_len > widths[i] {
-                        widths[i] = char_len;
-                    }
-                    // Cap column width at 60 chars
-                    if widths[i] > 60 {
-                        widths[i] = 60;
-                    }
-                    cell
-                })
+                .map(|col| row.get(col.as_str()).map_or("", String::as_str))
                 .collect()
         })
         .collect();
 
+    // Later streamed pages keep the first page's columns and widths.
+    let (shown, emit_header): (Vec<(usize, usize)>, bool) = match layout {
+        Some(Some(carried)) => (
+            carried
+                .shown
+                .iter()
+                .filter_map(|(name, w)| columns.iter().position(|c| c == name).map(|i| (i, *w)))
+                .collect(),
+            false,
+        ),
+        slot => {
+            let shown = generic_layout(&columns, &rows, style);
+            if let Some(slot) = slot {
+                if style.width.is_some() {
+                    *slot = Some(GenericLayout {
+                        shown: shown
+                            .iter()
+                            .map(|&(i, w)| (columns[i].clone(), w))
+                            .collect(),
+                    });
+                }
+            }
+            (shown, emit_header)
+        }
+    };
+
     let mut output = String::new();
 
     if emit_header {
-        // Header
-        let header: Vec<String> = columns
+        let header: Vec<String> = shown
             .iter()
-            .enumerate()
-            .map(|(i, c)| format!("{:width$}", c, width = widths[i]))
+            .map(|&(i, w)| format!("{:w$}", truncate(&columns[i], w)))
             .collect();
-        let _ = writeln!(output, "{}", header.join("  "));
-
-        // Separator
-        let sep: Vec<String> = widths.iter().map(|w| "─".repeat(*w)).collect();
+        let _ = writeln!(output, "{}", style.header(&header.join("  ")));
+        let sep: Vec<String> = shown.iter().map(|&(_, w)| "─".repeat(w)).collect();
         let _ = writeln!(output, "{}", sep.join("  "));
+        if shown.len() < columns.len() {
+            crate::table_layout::print_note(&crate::table_layout::hidden_note(
+                shown.len(),
+                columns.len(),
+                "Use --format json to see every field.",
+            ));
+        }
     }
 
-    // Rows — truncate by char count to avoid panicking on multi-byte UTF-8.
     for row in &rows {
-        let cells: Vec<String> = row
+        let cells: Vec<String> = shown
             .iter()
-            .enumerate()
-            .map(|(i, c)| {
-                let char_len = c.chars().count();
-                let truncated = if char_len > widths[i] {
-                    // Safe char-boundary slice: take widths[i]-1 chars, then append ellipsis.
-                    let truncated_str: String = c.chars().take(widths[i] - 1).collect();
-                    format!("{truncated_str}…")
-                } else {
-                    c.clone()
-                };
-                // Pad to column width (by char count)
-                let pad = widths[i].saturating_sub(truncated.chars().count());
-                format!("{truncated}{}", " ".repeat(pad))
-            })
+            .map(|&(i, w)| format!("{:w$}", truncate(row[i], w)))
             .collect();
         let _ = writeln!(output, "{}", cells.join("  "));
     }
 
     output
+}
+
+/// Columns and widths a streamed generic table keeps after its first page.
+#[derive(Debug, Clone)]
+pub(crate) struct GenericLayout {
+    shown: Vec<(String, usize)>,
+}
+
+/// Widest a generic column grows.
+const GENERIC_MAX_WIDTH: usize = 60;
+
+/// The generic columns to show, as `(index, width)` in display order. Piped
+/// output shows every column in field order. On a terminal the columns are
+/// fitted to its width and ordered by [`rank_generic_column`], so `id` and
+/// `status` lead and links trail.
+///
+/// [`rank_generic_column`]: crate::table_layout::rank_generic_column
+fn generic_layout(
+    columns: &[String],
+    rows: &[Vec<&str>],
+    style: TableStyle,
+) -> Vec<(usize, usize)> {
+    let natural: Vec<usize> = columns
+        .iter()
+        .enumerate()
+        .map(|(i, c)| {
+            rows.iter()
+                .map(|r| r[i].chars().count())
+                .chain(std::iter::once(c.chars().count()))
+                .max()
+                .unwrap_or(0)
+                .min(GENERIC_MAX_WIDTH)
+        })
+        .collect();
+    let Some(available) = style.width else {
+        return natural.into_iter().enumerate().collect();
+    };
+    let fits: Vec<ColumnFit> = columns
+        .iter()
+        .enumerate()
+        .map(|(i, c)| {
+            let values: Vec<&str> = rows.iter().map(|r| r[i]).collect();
+            let rank = crate::table_layout::rank_generic_column(c, &values);
+            // Rank first, then field order. Identifiers are never shortened.
+            let mut fit =
+                ColumnFit::shrinkable(natural[i], c.chars().count(), rank * columns.len() + i);
+            if rank == 0 {
+                fit.min = natural[i];
+            }
+            fit
+        })
+        .collect();
+    let widths = crate::table_layout::fit(&fits, available);
+    let mut shown: Vec<(usize, usize)> = widths
+        .iter()
+        .enumerate()
+        .filter_map(|(i, w)| w.map(|w| (i, w)))
+        .collect();
+    shown.sort_by_key(|&(i, _)| fits[i].rank);
+    shown
 }
 
 fn format_yaml(value: &Value) -> String {
@@ -767,7 +1035,7 @@ fn csv_escape(s: &str) -> String {
     }
 }
 
-fn value_to_cell(value: &Value) -> String {
+pub(crate) fn value_to_cell(value: &Value) -> String {
     match value {
         Value::Null => String::new(),
         Value::String(s) => s.clone(),
@@ -868,6 +1136,120 @@ mod tests {
         let output = format_value(&val, &OutputFormat::Table);
         assert!(output.contains("id"));
         assert!(output.contains("abc"));
+    }
+
+    #[test]
+    fn test_format_table_single_object_skips_null_fields() {
+        let val = json!({
+            "operationId": "op_1",
+            "statusUrl": null,
+            "links": {"self": "/x", "next": null}
+        });
+        let output = format_value(&val, &OutputFormat::Table);
+        assert!(output.contains("op_1"));
+        assert!(output.contains("links.self"));
+        assert!(!output.contains("statusUrl"), "{output}");
+        assert!(!output.contains("links.next"), "{output}");
+    }
+
+    #[test]
+    fn emit_record_table_keeps_every_field_of_a_request_preview() {
+        // Regression: a dry-run preview has a non-empty `headers` array, which
+        // the list heuristic used to pick as "the items" — rendering a single
+        // header row and dropping url/method/body.
+        let val = json!({
+            "dry_run": true,
+            "url": "https://api.example.com/v1/Messages",
+            "method": "GET",
+            "query_params": [],
+            "headers": [["Twilio-Api-Version", "2026-11-01.preview"]],
+            "body": {},
+            "auth": {"credentials": "resolved"},
+        });
+        let pipeline = OutputPipeline {
+            table_columns: None,
+            table_page_widths: Default::default(),
+            confirmation: None,
+            projection: None,
+            format: OutputFormat::Table,
+            color_mode: ColorMode::Never,
+            quiet: false,
+            query: None,
+        };
+        let mut out = Vec::new();
+        pipeline.emit_record(&mut out, &val).unwrap();
+        let text = String::from_utf8(out).unwrap();
+        for needle in [
+            "dry_run",
+            "https://api.example.com/v1/Messages",
+            "method",
+            "GET",
+            "headers.Twilio-Api-Version  2026-11-01.preview",
+            "auth.credentials",
+            "resolved",
+            "body",
+        ] {
+            assert!(text.contains(needle), "missing {needle:?} in:\n{text}");
+        }
+        assert!(
+            !text.contains("---"),
+            "record rendering must not emit a list header rule:\n{text}"
+        );
+    }
+
+    #[test]
+    fn emit_record_non_table_formats_are_unchanged() {
+        let val = json!({"headers": [["X-A", "1"]], "url": "u"});
+        let pipeline = OutputPipeline {
+            table_columns: None,
+            table_page_widths: Default::default(),
+            confirmation: None,
+            projection: None,
+            format: OutputFormat::Json,
+            color_mode: ColorMode::Never,
+            quiet: false,
+            query: None,
+        };
+        let mut out = Vec::new();
+        pipeline.emit_record(&mut out, &val).unwrap();
+        assert_eq!(
+            String::from_utf8(out).unwrap(),
+            format!("{}\n", format_value(&val, &OutputFormat::Json))
+        );
+    }
+
+    #[test]
+    fn emit_record_respects_quiet_and_query() {
+        let val = json!({"headers": [["X-A", "1"]], "url": "u"});
+        let quiet = OutputPipeline {
+            table_columns: None,
+            table_page_widths: Default::default(),
+            confirmation: None,
+            projection: None,
+            format: OutputFormat::Table,
+            color_mode: ColorMode::Never,
+            quiet: true,
+            query: None,
+        };
+        let mut out = Vec::new();
+        quiet.emit_record(&mut out, &val).unwrap();
+        assert!(out.is_empty());
+
+        let queried = OutputPipeline {
+            table_columns: None,
+            table_page_widths: Default::default(),
+            confirmation: None,
+            projection: None,
+            format: OutputFormat::Table,
+            color_mode: ColorMode::Never,
+            quiet: false,
+            query: Some("url".to_string()),
+        };
+        let mut out = Vec::new();
+        queried.emit_record(&mut out, &val).unwrap();
+        let text = String::from_utf8(out).unwrap();
+        assert!(text.contains('u'), "{text}");
+        assert!(!text.contains("X-A"), "{text}");
     }
 
     #[test]
@@ -1499,6 +1881,10 @@ mod tests {
     #[test]
     fn pipeline_emit_single_page_json_is_pretty_with_trailing_newline() {
         let pipeline = OutputPipeline {
+            table_columns: None,
+            table_page_widths: Default::default(),
+            confirmation: None,
+            projection: None,
             format: OutputFormat::Json,
             color_mode: ColorMode::Never,
             quiet: false,
@@ -1517,6 +1903,10 @@ mod tests {
     #[test]
     fn pipeline_emit_paginated_json_is_compact_one_line() {
         let pipeline = OutputPipeline {
+            table_columns: None,
+            table_page_widths: Default::default(),
+            confirmation: None,
+            projection: None,
             format: OutputFormat::Json,
             color_mode: ColorMode::Never,
             quiet: false,
@@ -1537,6 +1927,10 @@ mod tests {
     #[test]
     fn pipeline_emit_quiet_suppresses_output() {
         let pipeline = OutputPipeline {
+            table_columns: None,
+            table_page_widths: Default::default(),
+            confirmation: None,
+            projection: None,
             format: OutputFormat::Json,
             color_mode: ColorMode::Never,
             quiet: true,
@@ -1579,6 +1973,10 @@ mod tests {
     #[test]
     fn pipeline_emit_with_query_projects_value() {
         let pipeline = OutputPipeline {
+            table_columns: None,
+            table_page_widths: Default::default(),
+            confirmation: None,
+            projection: None,
             format: OutputFormat::Json,
             color_mode: ColorMode::Never,
             quiet: false,
@@ -1595,6 +1993,10 @@ mod tests {
     #[test]
     fn pipeline_apply_query_streaming_suppresses_null() {
         let pipeline = OutputPipeline {
+            table_columns: None,
+            table_page_widths: Default::default(),
+            confirmation: None,
+            projection: None,
             format: OutputFormat::Json,
             color_mode: ColorMode::Never,
             quiet: false,
@@ -1608,6 +2010,10 @@ mod tests {
     #[test]
     fn pipeline_apply_query_streaming_passes_non_null() {
         let pipeline = OutputPipeline {
+            table_columns: None,
+            table_page_widths: Default::default(),
+            confirmation: None,
+            projection: None,
             format: OutputFormat::Json,
             color_mode: ColorMode::Never,
             quiet: false,
@@ -1632,6 +2038,10 @@ mod tests {
     #[test]
     fn is_raw_returns_true_for_raw_format() {
         let pipeline = OutputPipeline {
+            table_columns: None,
+            table_page_widths: Default::default(),
+            confirmation: None,
+            projection: None,
             format: OutputFormat::Raw,
             color_mode: ColorMode::Never,
             quiet: false,
@@ -1644,6 +2054,10 @@ mod tests {
     fn is_raw_returns_false_for_other_formats() {
         for fmt in [OutputFormat::Json, OutputFormat::Table, OutputFormat::Yaml, OutputFormat::Csv, OutputFormat::Jsonl, OutputFormat::Http] {
             let pipeline = OutputPipeline {
+                table_columns: None,
+                table_page_widths: Default::default(),
+                confirmation: None,
+                projection: None,
                 format: fmt,
                 color_mode: ColorMode::Never,
                 quiet: false,
@@ -1766,6 +2180,10 @@ mod tests {
     #[test]
     fn pipeline_emit_jsonl_flattens_array() {
         let pipeline = OutputPipeline {
+            table_columns: None,
+            table_page_widths: Default::default(),
+            confirmation: None,
+            projection: None,
             format: OutputFormat::Jsonl,
             color_mode: ColorMode::Never,
             quiet: false,
@@ -1793,6 +2211,10 @@ mod tests {
     #[test]
     fn is_http_returns_true_for_http_format() {
         let pipeline = OutputPipeline {
+            table_columns: None,
+            table_page_widths: Default::default(),
+            confirmation: None,
+            projection: None,
             format: OutputFormat::Http,
             color_mode: ColorMode::Never,
             quiet: false,
@@ -1805,6 +2227,10 @@ mod tests {
     fn is_http_returns_false_for_other_formats() {
         for fmt in [OutputFormat::Json, OutputFormat::Table, OutputFormat::Yaml, OutputFormat::Csv, OutputFormat::Raw, OutputFormat::Jsonl] {
             let pipeline = OutputPipeline {
+                table_columns: None,
+                table_page_widths: Default::default(),
+                confirmation: None,
+                projection: None,
                 format: fmt,
                 color_mode: ColorMode::Never,
                 quiet: false,
@@ -1841,5 +2267,127 @@ mod tests {
         let second = format_value_paginated(&val, &OutputFormat::Http, false);
         assert!(!first.contains('\n'));
         assert_eq!(first, second, "http paginated fallback ignores is_first_page");
+    }
+}
+
+#[cfg(test)]
+mod table_fit_tests {
+    use super::*;
+    use crate::table_layout::TableStyle;
+    use serde_json::json;
+
+    fn messages() -> Value {
+        json!({ "messages": [
+            {
+                "body": "Bright Smile Dental hours:\nMon-Fri 9-5\nSat 10-2",
+                "from": "+15005550006", "to": "+15558675310", "status": "delivered",
+                "direction": "outbound-api", "accountId": "AC123", "errorCode": null,
+                "url": "https://api.twilio.com/v1/Messages/SM1",
+                "id": "SM1", "links": { "media": "https://api.twilio.com/v1/Messages/SM1/Media" }
+            },
+            {
+                "body": "Your code is 1234", "from": "+15005550006", "to": "+15558675311",
+                "status": "failed", "direction": "outbound-api", "accountId": "AC123",
+                "errorCode": null, "url": "https://api.twilio.com/v1/Messages/SM2",
+                "id": "SM2", "links": { "media": "https://api.twilio.com/v1/Messages/SM2/Media" }
+            }
+        ]})
+    }
+
+    fn lines(out: &str) -> Vec<&str> {
+        out.lines().collect()
+    }
+
+    #[test]
+    fn a_terminal_table_fits_its_width_and_keeps_the_useful_columns() {
+        let style = TableStyle {
+            width: Some(80),
+            bold: false,
+        };
+        let out = format_table_styled(&messages(), true, style, None);
+        for line in lines(&out) {
+            assert!(line.chars().count() <= 80, "{line:?} in\n{out}");
+        }
+        let header = lines(&out)[0];
+        for kept in ["id", "status", "body", "from", "to"] {
+            assert!(
+                header.split_whitespace().any(|h| h == kept),
+                "{kept} in {header}"
+            );
+        }
+        for hidden in ["url", "links.media", "errorCode", "accountId"] {
+            assert!(!header.contains(hidden), "{hidden} in {header}");
+        }
+        assert!(header.starts_with("id  "), "{header}");
+        assert_eq!(lines(&out).len(), 4, "{out}");
+        assert!(out.contains("Bright Smile Dental h…"), "{out}");
+    }
+
+    #[test]
+    fn piped_tables_keep_every_column_on_one_line_per_row() {
+        let out = format_table_styled(&messages(), true, TableStyle::default(), None);
+        assert!(lines(&out)[0].starts_with("accountId"), "{out}");
+        assert!(lines(&out)[0].contains("links.media"), "{out}");
+        assert!(out.contains("hours:↵Mon-Fri 9-5↵Sat"), "{out}");
+        assert_eq!(lines(&out).len(), 4, "{out}");
+        assert!(!out.contains('\x1b'), "{out}");
+    }
+
+    #[test]
+    fn bold_headers_leave_the_rows_plain() {
+        let style = TableStyle {
+            width: Some(200),
+            bold: true,
+        };
+        let out = format_table_styled(&messages(), true, style, None);
+        assert!(lines(&out)[0].starts_with("\x1b[1m"), "{out}");
+        assert!(
+            lines(&out)[1..].iter().all(|l| !l.contains('\x1b')),
+            "{out}"
+        );
+    }
+
+    #[test]
+    fn streamed_terminal_pages_reuse_the_first_page_columns() {
+        let style = TableStyle {
+            width: Some(80),
+            bold: false,
+        };
+        let mut layout = None;
+        let first = format_table_styled(&messages(), true, style, Some(&mut layout));
+        let next = format_table_styled(&messages(), false, style, Some(&mut layout));
+        let width = |out: &str| lines(out).last().unwrap().chars().count();
+        assert_eq!(width(&first), width(&next));
+        assert_eq!(lines(&next).len(), 2, "{next}");
+    }
+
+    #[test]
+    fn a_terminal_record_keeps_each_field_on_one_line_within_the_width() {
+        let style = TableStyle {
+            width: Some(40),
+            bold: true,
+        };
+        let record = json!({"id": "SM1", "body": "Hours:\nMon 9-5", "url": "https://api.twilio.com/v1/Messages/SM1"});
+        let out = format_table_styled(&record, true, style, None);
+        assert_eq!(lines(&out).len(), 3, "{out}");
+        assert!(out.contains("\x1b[1mbody\x1b[0m  Hours:↵Mon 9-5"), "{out}");
+        let plain = out.replace("\x1b[1m", "").replace("\x1b[0m", "");
+        assert!(lines(&plain).iter().all(|l| l.chars().count() <= 40), "{plain}");
+    }
+
+    #[test]
+    fn a_streamed_page_missing_a_column_keeps_the_others_aligned() {
+        let style = TableStyle {
+            width: Some(80),
+            bold: false,
+        };
+        let mut layout = None;
+        let first = json!([{"name": "a", "status": "ok", "price": "1"}]);
+        let next = json!([{"name": "b", "price": "2"}]);
+        let first = format_table_styled(&first, true, style, Some(&mut layout));
+        let next = format_table_styled(&next, false, style, Some(&mut layout));
+        let header = lines(&first)[0];
+        let row = lines(&next)[0];
+        assert_eq!(row.find('2'), header.find("price"), "{first}{next}");
     }
 }

@@ -11,31 +11,43 @@ import (
 )
 
 var (
-	inboxCreateFieldUsername    = big.NewInt(1 << 0)
-	inboxCreateFieldPodID       = big.NewInt(1 << 1)
-	inboxCreateFieldDomainID    = big.NewInt(1 << 2)
-	inboxCreateFieldClientID    = big.NewInt(1 << 3)
-	inboxCreateFieldDisplayName = big.NewInt(1 << 4)
-	inboxCreateFieldMetadata    = big.NewInt(1 << 5)
+	inboxCreateFieldIdempotencyKey = big.NewInt(1 << 0)
+	inboxCreateFieldUsername       = big.NewInt(1 << 1)
+	inboxCreateFieldPodID          = big.NewInt(1 << 2)
+	inboxCreateFieldDomainID       = big.NewInt(1 << 3)
+	inboxCreateFieldClientID       = big.NewInt(1 << 4)
+	inboxCreateFieldDisplayName    = big.NewInt(1 << 5)
+	inboxCreateFieldMetadata       = big.NewInt(1 << 6)
 )
 
 type InboxCreate struct {
-	Username    *string                              `json:"username,omitempty" url:"-"`
-	PodID       *string                              `json:"podId,omitempty" url:"-"`
-	DomainID    *string                              `json:"domainId,omitempty" url:"-"`
-	ClientID    *string                              `json:"clientId,omitempty" url:"-"`
-	DisplayName *string                              `json:"displayName,omitempty" url:"-"`
-	Metadata    map[string]*InboxCreateMetadataValue `json:"metadata,omitempty" url:"-"`
+	// Stable caller-generated key used to make retries safe without duplicating the operation.
+	IdempotencyKey *string                              `json:"-" url:"-"`
+	Username       *string                              `json:"username,omitempty" url:"-"`
+	PodID          *string                              `json:"podId,omitempty" url:"-"`
+	DomainID       *string                              `json:"domainId,omitempty" url:"-"`
+	ClientID       *string                              `json:"clientId,omitempty" url:"-"`
+	DisplayName    *string                              `json:"displayName,omitempty" url:"-"`
+	Metadata       map[string]*InboxCreateMetadataValue `json:"metadata,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
 }
 
 func (i *InboxCreate) require(field *big.Int) {
-	if i.explicitFields == nil {
-		i.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if i.explicitFields != nil {
+		next.Set(i.explicitFields)
 	}
-	i.explicitFields.Or(i.explicitFields, field)
+	next.Or(next, field)
+	i.explicitFields = next
+}
+
+// SetIdempotencyKey sets the IdempotencyKey field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InboxCreate) SetIdempotencyKey(idempotencyKey *string) {
+	i.IdempotencyKey = idempotencyKey
+	i.require(inboxCreateFieldIdempotencyKey)
 }
 
 // SetUsername sets the Username field and marks it as non-optional;
@@ -115,10 +127,12 @@ type ListInboxesRequest struct {
 }
 
 func (l *ListInboxesRequest) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetLimit sets the Limit field and marks it as non-optional;
@@ -136,27 +150,45 @@ func (l *ListInboxesRequest) SetPageToken(pageToken *string) {
 }
 
 var (
-	inboxFieldID          = big.NewInt(1 << 0)
-	inboxFieldPodID       = big.NewInt(1 << 1)
-	inboxFieldAddress     = big.NewInt(1 << 2)
-	inboxFieldDisplayName = big.NewInt(1 << 3)
-	inboxFieldClientID    = big.NewInt(1 << 4)
-	inboxFieldMetadata    = big.NewInt(1 << 5)
-	inboxFieldStatus      = big.NewInt(1 << 6)
-	inboxFieldCreatedAt   = big.NewInt(1 << 7)
-	inboxFieldUpdatedAt   = big.NewInt(1 << 8)
+	inboxFieldID                      = big.NewInt(1 << 0)
+	inboxFieldPodID                   = big.NewInt(1 << 1)
+	inboxFieldAddress                 = big.NewInt(1 << 2)
+	inboxFieldDisplayName             = big.NewInt(1 << 3)
+	inboxFieldClientID                = big.NewInt(1 << 4)
+	inboxFieldMetadata                = big.NewInt(1 << 5)
+	inboxFieldStatus                  = big.NewInt(1 << 6)
+	inboxFieldSignatureEnabled        = big.NewInt(1 << 7)
+	inboxFieldSignatureText           = big.NewInt(1 << 8)
+	inboxFieldSignatureHTML           = big.NewInt(1 << 9)
+	inboxFieldEmailInboundFilterMode  = big.NewInt(1 << 10)
+	inboxFieldEmailOutboundFilterMode = big.NewInt(1 << 11)
+	inboxFieldCreatedAt               = big.NewInt(1 << 12)
+	inboxFieldUpdatedAt               = big.NewInt(1 << 13)
 )
 
+// inboxNullableFields maps the wire names of Inbox's nullable fields (required or optional) to their field bits.
+var inboxNullableFields = map[string]*big.Int{
+	"displayName":   inboxFieldDisplayName,
+	"clientId":      inboxFieldClientID,
+	"signatureText": inboxFieldSignatureText,
+	"signatureHtml": inboxFieldSignatureHTML,
+}
+
 type Inbox struct {
-	ID          string                         `json:"id" url:"id"`
-	PodID       string                         `json:"podId" url:"podId"`
-	Address     string                         `json:"address" url:"address"`
-	DisplayName *string                        `json:"displayName,omitempty" url:"displayName,omitempty"`
-	ClientID    *string                        `json:"clientId,omitempty" url:"clientId,omitempty"`
-	Metadata    map[string]*InboxMetadataValue `json:"metadata" url:"metadata"`
-	Status      InboxStatus                    `json:"status" url:"status"`
-	CreatedAt   time.Time                      `json:"createdAt" url:"createdAt"`
-	UpdatedAt   time.Time                      `json:"updatedAt" url:"updatedAt"`
+	ID                      string                         `json:"id" url:"id"`
+	PodID                   string                         `json:"podId" url:"podId"`
+	Address                 string                         `json:"address" url:"address"`
+	DisplayName             *string                        `json:"displayName,omitempty" url:"displayName,omitempty"`
+	ClientID                *string                        `json:"clientId,omitempty" url:"clientId,omitempty"`
+	Metadata                map[string]*InboxMetadataValue `json:"metadata" url:"metadata"`
+	Status                  InboxStatus                    `json:"status" url:"status"`
+	SignatureEnabled        *bool                          `json:"signatureEnabled,omitempty" url:"signatureEnabled,omitempty"`
+	SignatureText           *string                        `json:"signatureText,omitempty" url:"signatureText,omitempty"`
+	SignatureHTML           *string                        `json:"signatureHtml,omitempty" url:"signatureHtml,omitempty"`
+	EmailInboundFilterMode  *InboxEmailInboundFilterMode   `json:"emailInboundFilterMode,omitempty" url:"emailInboundFilterMode,omitempty"`
+	EmailOutboundFilterMode *InboxEmailOutboundFilterMode  `json:"emailOutboundFilterMode,omitempty" url:"emailOutboundFilterMode,omitempty"`
+	CreatedAt               time.Time                      `json:"createdAt" url:"createdAt"`
+	UpdatedAt               time.Time                      `json:"updatedAt" url:"updatedAt"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -214,6 +246,41 @@ func (i *Inbox) GetStatus() InboxStatus {
 	return i.Status
 }
 
+func (i *Inbox) GetSignatureEnabled() *bool {
+	if i == nil {
+		return nil
+	}
+	return i.SignatureEnabled
+}
+
+func (i *Inbox) GetSignatureText() *string {
+	if i == nil {
+		return nil
+	}
+	return i.SignatureText
+}
+
+func (i *Inbox) GetSignatureHTML() *string {
+	if i == nil {
+		return nil
+	}
+	return i.SignatureHTML
+}
+
+func (i *Inbox) GetEmailInboundFilterMode() *InboxEmailInboundFilterMode {
+	if i == nil {
+		return nil
+	}
+	return i.EmailInboundFilterMode
+}
+
+func (i *Inbox) GetEmailOutboundFilterMode() *InboxEmailOutboundFilterMode {
+	if i == nil {
+		return nil
+	}
+	return i.EmailOutboundFilterMode
+}
+
 func (i *Inbox) GetCreatedAt() time.Time {
 	if i == nil {
 		return time.Time{}
@@ -236,10 +303,12 @@ func (i *Inbox) GetExtraProperties() map[string]interface{} {
 }
 
 func (i *Inbox) require(field *big.Int) {
-	if i.explicitFields == nil {
-		i.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if i.explicitFields != nil {
+		next.Set(i.explicitFields)
 	}
-	i.explicitFields.Or(i.explicitFields, field)
+	next.Or(next, field)
+	i.explicitFields = next
 }
 
 // SetID sets the ID field and marks it as non-optional;
@@ -291,6 +360,41 @@ func (i *Inbox) SetStatus(status InboxStatus) {
 	i.require(inboxFieldStatus)
 }
 
+// SetSignatureEnabled sets the SignatureEnabled field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Inbox) SetSignatureEnabled(signatureEnabled *bool) {
+	i.SignatureEnabled = signatureEnabled
+	i.require(inboxFieldSignatureEnabled)
+}
+
+// SetSignatureText sets the SignatureText field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Inbox) SetSignatureText(signatureText *string) {
+	i.SignatureText = signatureText
+	i.require(inboxFieldSignatureText)
+}
+
+// SetSignatureHTML sets the SignatureHTML field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Inbox) SetSignatureHTML(signatureHTML *string) {
+	i.SignatureHTML = signatureHTML
+	i.require(inboxFieldSignatureHTML)
+}
+
+// SetEmailInboundFilterMode sets the EmailInboundFilterMode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Inbox) SetEmailInboundFilterMode(emailInboundFilterMode *InboxEmailInboundFilterMode) {
+	i.EmailInboundFilterMode = emailInboundFilterMode
+	i.require(inboxFieldEmailInboundFilterMode)
+}
+
+// SetEmailOutboundFilterMode sets the EmailOutboundFilterMode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Inbox) SetEmailOutboundFilterMode(emailOutboundFilterMode *InboxEmailOutboundFilterMode) {
+	i.EmailOutboundFilterMode = emailOutboundFilterMode
+	i.require(inboxFieldEmailOutboundFilterMode)
+}
+
 // SetCreatedAt sets the CreatedAt field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (i *Inbox) SetCreatedAt(createdAt time.Time) {
@@ -325,6 +429,13 @@ func (i *Inbox) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	i.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, inboxNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		i.require(presentFields)
+	}
 	i.rawJSON = json.RawMessage(data)
 	return nil
 }
@@ -357,6 +468,50 @@ func (i *Inbox) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", i)
+}
+
+type InboxEmailInboundFilterMode string
+
+const (
+	InboxEmailInboundFilterModeWhitelist InboxEmailInboundFilterMode = "whitelist"
+	InboxEmailInboundFilterModeBlacklist InboxEmailInboundFilterMode = "blacklist"
+)
+
+func NewInboxEmailInboundFilterModeFromString(s string) (InboxEmailInboundFilterMode, error) {
+	switch s {
+	case "whitelist":
+		return InboxEmailInboundFilterModeWhitelist, nil
+	case "blacklist":
+		return InboxEmailInboundFilterModeBlacklist, nil
+	}
+	var t InboxEmailInboundFilterMode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (i InboxEmailInboundFilterMode) Ptr() *InboxEmailInboundFilterMode {
+	return &i
+}
+
+type InboxEmailOutboundFilterMode string
+
+const (
+	InboxEmailOutboundFilterModeWhitelist InboxEmailOutboundFilterMode = "whitelist"
+	InboxEmailOutboundFilterModeBlacklist InboxEmailOutboundFilterMode = "blacklist"
+)
+
+func NewInboxEmailOutboundFilterModeFromString(s string) (InboxEmailOutboundFilterMode, error) {
+	switch s {
+	case "whitelist":
+		return InboxEmailOutboundFilterModeWhitelist, nil
+	case "blacklist":
+		return InboxEmailOutboundFilterModeBlacklist, nil
+	}
+	var t InboxEmailOutboundFilterMode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (i InboxEmailOutboundFilterMode) Ptr() *InboxEmailOutboundFilterMode {
+	return &i
 }
 
 type InboxMetadataValue struct {
@@ -514,10 +669,12 @@ func (m *MailProtocolEndpoint) GetExtraProperties() map[string]interface{} {
 }
 
 func (m *MailProtocolEndpoint) require(field *big.Int) {
-	if m.explicitFields == nil {
-		m.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if m.explicitFields != nil {
+		next.Set(m.explicitFields)
 	}
-	m.explicitFields.Or(m.explicitFields, field)
+	next.Or(next, field)
+	m.explicitFields = next
 }
 
 // SetHost sets the Host field and marks it as non-optional;
@@ -634,10 +791,12 @@ func (c *CreateInboxesResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (c *CreateInboxesResponse) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetInbox sets the Inbox field and marks it as non-optional;
@@ -718,10 +877,12 @@ func (g *GetInboxesResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (g *GetInboxesResponse) require(field *big.Int) {
-	if g.explicitFields == nil {
-		g.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
 	}
-	g.explicitFields.Or(g.explicitFields, field)
+	next.Or(next, field)
+	g.explicitFields = next
 }
 
 // SetInbox sets the Inbox field and marks it as non-optional;
@@ -995,10 +1156,12 @@ func (i *IssueCredentialsInboxesResponse) GetExtraProperties() map[string]interf
 }
 
 func (i *IssueCredentialsInboxesResponse) require(field *big.Int) {
-	if i.explicitFields == nil {
-		i.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if i.explicitFields != nil {
+		next.Set(i.explicitFields)
 	}
-	i.explicitFields.Or(i.explicitFields, field)
+	next.Or(next, field)
+	i.explicitFields = next
 }
 
 // SetUsername sets the Username field and marks it as non-optional;
@@ -1109,10 +1272,12 @@ func (l *ListInboxesResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (l *ListInboxesResponse) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetInboxes sets the Inboxes field and marks it as non-optional;
@@ -1200,10 +1365,12 @@ func (u *UpdateInboxesResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (u *UpdateInboxesResponse) require(field *big.Int) {
-	if u.explicitFields == nil {
-		u.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if u.explicitFields != nil {
+		next.Set(u.explicitFields)
 	}
-	u.explicitFields.Or(u.explicitFields, field)
+	next.Or(next, field)
+	u.explicitFields = next
 }
 
 // SetInbox sets the Inbox field and marks it as non-optional;
@@ -1256,25 +1423,33 @@ func (u *UpdateInboxesResponse) String() string {
 }
 
 var (
-	inboxUpdateFieldDisplayName = big.NewInt(1 << 0)
-	inboxUpdateFieldClientID    = big.NewInt(1 << 1)
-	inboxUpdateFieldMetadata    = big.NewInt(1 << 2)
+	inboxUpdateFieldDisplayName      = big.NewInt(1 << 0)
+	inboxUpdateFieldClientID         = big.NewInt(1 << 1)
+	inboxUpdateFieldMetadata         = big.NewInt(1 << 2)
+	inboxUpdateFieldSignatureEnabled = big.NewInt(1 << 3)
+	inboxUpdateFieldSignatureText    = big.NewInt(1 << 4)
+	inboxUpdateFieldSignatureHTML    = big.NewInt(1 << 5)
 )
 
 type InboxUpdate struct {
-	DisplayName *string                              `json:"displayName,omitempty" url:"-"`
-	ClientID    *string                              `json:"clientId,omitempty" url:"-"`
-	Metadata    map[string]*InboxUpdateMetadataValue `json:"metadata,omitempty" url:"-"`
+	DisplayName      *string                              `json:"displayName,omitempty" url:"-"`
+	ClientID         *string                              `json:"clientId,omitempty" url:"-"`
+	Metadata         map[string]*InboxUpdateMetadataValue `json:"metadata,omitempty" url:"-"`
+	SignatureEnabled *bool                                `json:"signatureEnabled,omitempty" url:"-"`
+	SignatureText    *string                              `json:"signatureText,omitempty" url:"-"`
+	SignatureHTML    *string                              `json:"signatureHtml,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
 }
 
 func (i *InboxUpdate) require(field *big.Int) {
-	if i.explicitFields == nil {
-		i.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if i.explicitFields != nil {
+		next.Set(i.explicitFields)
 	}
-	i.explicitFields.Or(i.explicitFields, field)
+	next.Or(next, field)
+	i.explicitFields = next
 }
 
 // SetDisplayName sets the DisplayName field and marks it as non-optional;
@@ -1296,6 +1471,27 @@ func (i *InboxUpdate) SetClientID(clientID *string) {
 func (i *InboxUpdate) SetMetadata(metadata map[string]*InboxUpdateMetadataValue) {
 	i.Metadata = metadata
 	i.require(inboxUpdateFieldMetadata)
+}
+
+// SetSignatureEnabled sets the SignatureEnabled field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InboxUpdate) SetSignatureEnabled(signatureEnabled *bool) {
+	i.SignatureEnabled = signatureEnabled
+	i.require(inboxUpdateFieldSignatureEnabled)
+}
+
+// SetSignatureText sets the SignatureText field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InboxUpdate) SetSignatureText(signatureText *string) {
+	i.SignatureText = signatureText
+	i.require(inboxUpdateFieldSignatureText)
+}
+
+// SetSignatureHTML sets the SignatureHTML field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InboxUpdate) SetSignatureHTML(signatureHTML *string) {
+	i.SignatureHTML = signatureHTML
+	i.require(inboxUpdateFieldSignatureHTML)
 }
 
 func (i *InboxUpdate) UnmarshalJSON(data []byte) error {

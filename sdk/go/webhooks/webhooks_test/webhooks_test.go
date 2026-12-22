@@ -218,3 +218,28 @@ func TestWebhooksRotateSecretWithWireMock(
 	require.NoError(t, invocationErr, "Client method call should succeed")
 	VerifyRequestCount(t, "TestWebhooksRotateSecretWithWireMock", "POST", "/v1/webhooks/webhookId/rotate-secret", nil, 1)
 }
+
+func TestWebhooksTestWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.New(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithAPIKey("test-token"),
+	)
+	request := &_go.WebhookTestRequest{}
+	_, invocationErr := client.Webhooks.Test(
+		context.TODO(),
+		"webhookId",
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestWebhooksTestWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestWebhooksTestWithWireMock", "POST", "/v1/webhooks/webhookId/test", nil, 1)
+}

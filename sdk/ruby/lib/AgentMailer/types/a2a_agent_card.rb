@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../../AgentMailer"
+
 module AgentMailer
   module Types
     class A2AAgentCard < Internal::Types::Model
@@ -26,6 +28,8 @@ module AgentMailer
       field :default_output_modes, -> { Internal::Types::Array[String] }, optional: false, nullable: false, api_name: "defaultOutputModes"
 
       field :skills, -> { Internal::Types::Array[AgentMailer::Types::A2AAgentCardSkillsItem] }, optional: false, nullable: false
+
+      field :verified_domain, -> { AgentMailer::Types::A2AAgentCardVerifiedDomain }, optional: true, nullable: false, api_name: "verifiedDomain"
     end
   end
 end

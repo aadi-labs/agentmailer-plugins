@@ -10,7 +10,7 @@ from ..core.serialization import FieldMetadata
 
 class ListEntriesItem(UniversalBaseModel):
     address_pattern: typing_extensions.Annotated[
-        typing.Any, FieldMetadata(alias="addressPattern"), pydantic.Field(alias="addressPattern")
+        str, FieldMetadata(alias="addressPattern"), pydantic.Field(alias="addressPattern")
     ]
     note: typing.Optional[str] = None
 

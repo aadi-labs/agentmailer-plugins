@@ -24,12 +24,30 @@ describe AgentMailer::Internal::Types::Model do
     field :type, String, default: "example"
   end
 
+  class ExampleWithBooleans < AgentMailer::Internal::Types::Model
+    field :enabled, AgentMailer::Internal::Types::Boolean
+    field :archived, AgentMailer::Internal::Types::Boolean, default: true
+  end
+
+  class ExampleWithFalseDefault < AgentMailer::Internal::Types::Model
+    field :archived, AgentMailer::Internal::Types::Boolean, default: false
+  end
+
   class ExampleChild < AgentMailer::Internal::Types::Model
     field :value, String
   end
 
   class ExampleParent < AgentMailer::Internal::Types::Model
     field :child, ExampleChild
+  end
+
+  class ExampleWithNumericKeyMaps < AgentMailer::Internal::Types::Model
+    field :rates, AgentMailer::Internal::Types::Hash[Float, Integer]
+    field :counts, AgentMailer::Internal::Types::Hash[Integer, String]
+  end
+
+  class ExampleWithCoercedDefault < AgentMailer::Internal::Types::Model
+    field :count, Integer, default: "3"
   end
 
   describe ".field" do
@@ -88,6 +106,29 @@ describe AgentMailer::Internal::Types::Model do
       assert_equal "Christopher Nolan", example.director
     end
 
+    it "drops extra keys that match a declared field case-insensitively" do
+      example = ExampleModel.load({ name: "Inception", NAME: "Other", YearOfRelease: 1999, Year: 1998 }.to_json)
+
+      assert_equal "Inception", example.name
+      assert_equal({ "name" => "Inception" }, example.to_h)
+      refute_respond_to example, :NAME
+    end
+
+    it "drops case-insensitive collisions even when the declared field is absent" do
+      example = ExampleModel.new({ "NAME" => "Other", "yearofrelease" => 1999 })
+
+      assert_nil example.name
+      refute example.to_h.key?("NAME")
+      refute example.to_h.key?("yearofrelease")
+    end
+
+    it "keeps non-colliding extra keys" do
+      example = ExampleModel.load({ name: "Inception", brand_new_field: "kept" }.to_json)
+
+      assert_equal "kept", example.brand_new_field
+      assert_equal({ "name" => "Inception", "brand_new_field" => "kept" }, example.to_h)
+    end
+
     it "sets the defaults where applicable" do
       example_using_defaults = ExampleWithDefaults.new
 
@@ -98,10 +139,48 @@ describe AgentMailer::Internal::Types::Model do
       assert_equal "not example", example_without_defaults.type
     end
 
+    it "coerces numeric map keys when loading JSON" do
+      model = ExampleWithNumericKeyMaps.load('{"rates":{"1.5":10},"counts":{"2":"two"}}')
+
+      assert_equal({ 1.5 => 10 }, model.rates)
+      assert_equal({ 2 => "two" }, model.counts)
+    end
+
     it "coerces child models" do
       parent = ExampleParent.new(child: { value: "foobar" })
 
       assert_kind_of ExampleChild, parent.child
+    end
+
+    it "preserves false values instead of treating them as absent" do
+      example = ExampleWithBooleans.new(enabled: false)
+
+      refute example.enabled
+      assert_equal({ "enabled" => false, "archived" => true }, example.to_h)
+
+      loaded = ExampleWithBooleans.load({ enabled: false, archived: false }.to_json)
+
+      refute loaded.enabled
+      refute loaded.archived
+    end
+
+    it "prefers the first non-nil value when both api_name and field name are given" do
+      example = ExampleModel.new({ name: "Ruby", yearOfRelease: nil, year: 2014 })
+
+      assert_equal 2014, example.year
+      assert_equal({ "name" => "Ruby", "yearOfRelease" => 2014 }, example.to_h)
+
+      example = ExampleModel.new({ name: "Ruby", yearOfRelease: 2010, year: 2014 })
+
+      assert_equal 2010, example.year
+      assert_equal({ "name" => "Ruby", "yearOfRelease" => 2010 }, example.to_h)
+    end
+
+    it "applies a default of false" do
+      example = ExampleWithFalseDefault.new
+
+      refute example.archived
+      assert_equal({ "archived" => false }, example.to_h)
     end
 
     it "uses the api_name to pull the value" do
@@ -109,6 +188,24 @@ describe AgentMailer::Internal::Types::Model do
 
       assert_equal 2014, example.year
       refute_respond_to example, :yearOfRelease
+    end
+
+    it "does not modify the input hash" do
+      input = { name: "Inception", yearOfRelease: 2014, extra: "kept" }
+      ExampleModel.new(input)
+
+      assert_equal({ name: "Inception", yearOfRelease: 2014, extra: "kept" }, input)
+    end
+
+    it "marks a field explicit when it is set through either key" do
+      assert_equal({ "name" => "Ruby", "yearOfRelease" => nil }, ExampleModel.new({ name: "Ruby", year: nil }).to_h)
+      assert_equal({ "name" => "Ruby", "yearOfRelease" => nil },
+                   ExampleModel.new({ name: "Ruby", yearOfRelease: nil, year: nil }).to_h)
+      assert_equal({ "name" => "Ruby" }, ExampleModel.new({ name: "Ruby" }).to_h)
+    end
+
+    it "coerces the default of a field whose value is nil" do
+      assert_equal 3, ExampleWithCoercedDefault.new(count: nil).count
     end
   end
 

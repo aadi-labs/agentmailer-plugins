@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../../../AgentMailer"
+
 module AgentMailer
   module A2A
     module Types
@@ -10,9 +12,9 @@ module AgentMailer
 
         field :url, -> { String }, optional: true, nullable: false
 
-        field :data, -> { Object }, optional: true, nullable: false
+        field :data, -> { AgentMailer::Types::A2ATaskUpdateSchema0 }, optional: true, nullable: true
 
-        field :metadata, -> { Internal::Types::Hash[String, Object] }, optional: true, nullable: false
+        field :metadata, -> { Internal::Types::Hash[String, AgentMailer::Types::A2ATaskUpdateSchema0] }, optional: true, nullable: false
 
         field :filename, -> { String }, optional: true, nullable: false
 

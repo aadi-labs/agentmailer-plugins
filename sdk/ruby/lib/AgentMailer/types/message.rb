@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../../AgentMailer"
+
 module AgentMailer
   module Types
     class Message < Internal::Types::Model
@@ -40,6 +42,14 @@ module AgentMailer
       field :references, -> { Internal::Types::Array[String] }, optional: false, nullable: false
 
       field :attachments, -> { Internal::Types::Array[AgentMailer::Types::MessageAttachmentsItem] }, optional: false, nullable: false
+
+      field :is_read, -> { Internal::Types::Boolean }, optional: true, nullable: false, api_name: "isRead"
+
+      field :read_at, -> { String }, optional: true, nullable: true, api_name: "readAt"
+
+      field :is_starred, -> { Internal::Types::Boolean }, optional: true, nullable: false, api_name: "isStarred"
+
+      field :archived_at, -> { String }, optional: true, nullable: true, api_name: "archivedAt"
 
       field :created_at, -> { String }, optional: false, nullable: false, api_name: "createdAt"
 

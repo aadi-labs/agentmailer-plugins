@@ -38,9 +38,11 @@ func NewClient(options *core.RequestOptions) *Client {
 	}
 }
 
+// Get plan and subscription entitlement
+//
 // Example:
 //
-//	client.Billing.Get(
+//	_, err := client.Billing.Get(
 //	    context.TODO(),
 //	)
 func (c *Client) Get(
@@ -57,10 +59,12 @@ func (c *Client) Get(
 	return response.Body, nil
 }
 
+// Create a subscription checkout session
+//
 // Example:
 //
 //	request := &_go.BillingSelection{}
-//	client.Billing.CreateCheckout(
+//	_, err := client.Billing.CreateCheckout(
 //	    context.TODO(),
 //	    request,
 //	)
@@ -80,9 +84,11 @@ func (c *Client) CreateCheckout(
 	return response.Body, nil
 }
 
+// Create a billing management session
+//
 // Example:
 //
-//	client.Billing.CreatePortal(
+//	_, err := client.Billing.CreatePortal(
 //	    context.TODO(),
 //	)
 func (c *Client) CreatePortal(

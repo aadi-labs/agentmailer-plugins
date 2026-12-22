@@ -16,6 +16,9 @@
 //! - **events**
 //! - **billing**
 //! - **a2a**
+//! - **contacts**
+//! - **peers**
+//! - **ConversationLinks**
 
 use crate::{ApiError, ClientConfig};
 
@@ -23,6 +26,8 @@ pub mod a2a;
 pub mod agent;
 pub mod attachments;
 pub mod billing;
+pub mod contacts;
+pub mod conversation_links;
 pub mod domains;
 pub mod drafts;
 pub mod events;
@@ -30,6 +35,7 @@ pub mod inboxes;
 pub mod labels;
 pub mod lists;
 pub mod messages;
+pub mod peers;
 pub mod pods;
 pub mod threads;
 pub mod webhooks;
@@ -49,6 +55,9 @@ pub struct AgentMailer {
     pub events: EventsClient,
     pub billing: BillingClient,
     pub a2a: A2AClient,
+    pub contacts: ContactsClient,
+    pub peers: PeersClient,
+    pub conversation_links: ConversationLinksClient,
 }
 
 impl AgentMailer {
@@ -69,6 +78,9 @@ impl AgentMailer {
             events: EventsClient::new(config.clone())?,
             billing: BillingClient::new(config.clone())?,
             a2a: A2AClient::new(config.clone())?,
+            contacts: ContactsClient::new(config.clone())?,
+            peers: PeersClient::new(config.clone())?,
+            conversation_links: ConversationLinksClient::new(config.clone())?,
         })
     }
 }
@@ -77,6 +89,8 @@ pub use a2a::A2AClient;
 pub use agent::AgentClient;
 pub use attachments::AttachmentsClient;
 pub use billing::BillingClient;
+pub use contacts::ContactsClient;
+pub use conversation_links::ConversationLinksClient;
 pub use domains::DomainsClient;
 pub use drafts::DraftsClient;
 pub use events::EventsClient;
@@ -84,6 +98,7 @@ pub use inboxes::InboxesClient;
 pub use labels::LabelsClient;
 pub use lists::ListsClient;
 pub use messages::MessagesClient;
+pub use peers::PeersClient;
 pub use pods::PodsClient;
 pub use threads::ThreadsClient;
 pub use webhooks::WebhooksClient;

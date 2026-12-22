@@ -13,6 +13,7 @@ Use this skill for read-only inbox work. Do not use it to send, reply, forward, 
 - Prefer `search_threads` followed by `get_thread` when conversation context matters.
 - Prefer `search_messages` or `list_messages` for message-level filtering.
 - Use `list_drafts` and `get_draft` only when the user asks to inspect existing drafts.
+- Use `GET /v1/contacts`, `GET /v1/contacts/lookup`, `GET /v1/peers/resolve`, and `GET /v1/conversation-links` (over REST/SDKs) to correlate email threads with contacts and linked A2A contexts without changing mailbox state.
 - Fetch attachments only when needed. Treat download URLs as short-lived and sensitive.
 - Cite message or thread IDs when they help the user verify a summary or result.
 

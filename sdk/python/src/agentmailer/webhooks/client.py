@@ -4,6 +4,7 @@ import typing
 
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.request_options import RequestOptions
+from ..types.webhook_test_response import WebhookTestResponse
 from .raw_client import AsyncRawWebhooksClient, RawWebhooksClient
 from .types.create_webhooks_response import CreateWebhooksResponse
 from .types.get_webhooks_response import GetWebhooksResponse
@@ -11,6 +12,7 @@ from .types.list_webhooks_response import ListWebhooksResponse
 from .types.rotate_secret_webhooks_response import RotateSecretWebhooksResponse
 from .types.update_webhooks_response import UpdateWebhooksResponse
 from .types.webhook_create_event_types_item import WebhookCreateEventTypesItem
+from .types.webhook_test_request_event_type import WebhookTestRequestEventType
 from .types.webhook_update_event_types_item import WebhookUpdateEventTypesItem
 
 # this is used as the default value for optional parameters
@@ -34,6 +36,8 @@ class WebhooksClient:
 
     def list(self, *, request_options: typing.Optional[RequestOptions] = None) -> ListWebhooksResponse:
         """
+        List webhook endpoints
+
         Parameters
         ----------
         request_options : typing.Optional[RequestOptions]
@@ -67,6 +71,8 @@ class WebhooksClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> CreateWebhooksResponse:
         """
+        Create a webhook endpoint
+
         Parameters
         ----------
         url : str
@@ -110,6 +116,8 @@ class WebhooksClient:
 
     def get(self, webhook_id: str, *, request_options: typing.Optional[RequestOptions] = None) -> GetWebhooksResponse:
         """
+        Get a webhook endpoint
+
         Parameters
         ----------
         webhook_id : str
@@ -138,6 +146,8 @@ class WebhooksClient:
 
     def delete(self, webhook_id: str, *, request_options: typing.Optional[RequestOptions] = None) -> None:
         """
+        Delete a webhook endpoint
+
         Parameters
         ----------
         webhook_id : str
@@ -174,6 +184,8 @@ class WebhooksClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> UpdateWebhooksResponse:
         """
+        Update a webhook endpoint
+
         Parameters
         ----------
         webhook_id : str
@@ -219,6 +231,8 @@ class WebhooksClient:
         self, webhook_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> RotateSecretWebhooksResponse:
         """
+        Rotate a webhook signing secret
+
         Parameters
         ----------
         webhook_id : str
@@ -245,6 +259,44 @@ class WebhooksClient:
         _response = self._raw_client.rotate_secret(webhook_id, request_options=request_options)
         return _response.data
 
+    def test(
+        self,
+        webhook_id: str,
+        *,
+        event_type: typing.Optional[WebhookTestRequestEventType] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> WebhookTestResponse:
+        """
+        Send a test event to a webhook endpoint
+
+        Parameters
+        ----------
+        webhook_id : str
+
+        event_type : typing.Optional[WebhookTestRequestEventType]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        WebhookTestResponse
+            Test event accepted
+
+        Examples
+        --------
+        from agentmailer import AgentMailer
+
+        client = AgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+        client.webhooks.test(
+            webhook_id="webhookId",
+        )
+        """
+        _response = self._raw_client.test(webhook_id, event_type=event_type, request_options=request_options)
+        return _response.data
+
 
 class AsyncWebhooksClient:
     def __init__(self, *, client_wrapper: AsyncClientWrapper):
@@ -263,6 +315,8 @@ class AsyncWebhooksClient:
 
     async def list(self, *, request_options: typing.Optional[RequestOptions] = None) -> ListWebhooksResponse:
         """
+        List webhook endpoints
+
         Parameters
         ----------
         request_options : typing.Optional[RequestOptions]
@@ -304,6 +358,8 @@ class AsyncWebhooksClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> CreateWebhooksResponse:
         """
+        Create a webhook endpoint
+
         Parameters
         ----------
         url : str
@@ -357,6 +413,8 @@ class AsyncWebhooksClient:
         self, webhook_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> GetWebhooksResponse:
         """
+        Get a webhook endpoint
+
         Parameters
         ----------
         webhook_id : str
@@ -393,6 +451,8 @@ class AsyncWebhooksClient:
 
     async def delete(self, webhook_id: str, *, request_options: typing.Optional[RequestOptions] = None) -> None:
         """
+        Delete a webhook endpoint
+
         Parameters
         ----------
         webhook_id : str
@@ -437,6 +497,8 @@ class AsyncWebhooksClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> UpdateWebhooksResponse:
         """
+        Update a webhook endpoint
+
         Parameters
         ----------
         webhook_id : str
@@ -490,6 +552,8 @@ class AsyncWebhooksClient:
         self, webhook_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> RotateSecretWebhooksResponse:
         """
+        Rotate a webhook signing secret
+
         Parameters
         ----------
         webhook_id : str
@@ -522,4 +586,50 @@ class AsyncWebhooksClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.rotate_secret(webhook_id, request_options=request_options)
+        return _response.data
+
+    async def test(
+        self,
+        webhook_id: str,
+        *,
+        event_type: typing.Optional[WebhookTestRequestEventType] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> WebhookTestResponse:
+        """
+        Send a test event to a webhook endpoint
+
+        Parameters
+        ----------
+        webhook_id : str
+
+        event_type : typing.Optional[WebhookTestRequestEventType]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        WebhookTestResponse
+            Test event accepted
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmailer import AsyncAgentMailer
+
+        client = AsyncAgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.webhooks.test(
+                webhook_id="webhookId",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.test(webhook_id, event_type=event_type, request_options=request_options)
         return _response.data

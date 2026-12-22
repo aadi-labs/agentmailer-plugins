@@ -1,11 +1,12 @@
 pub use crate::prelude::*;
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
 pub struct DraftAttachmentsItemContent {
     #[serde(default)]
     pub filename: String,
     #[serde(rename = "contentType")]
-    pub content_type: serde_json::Value,
+    #[serde(default)]
+    pub content_type: String,
     #[serde(default)]
     pub content: String,
     #[serde(rename = "contentId")]
@@ -24,7 +25,7 @@ impl DraftAttachmentsItemContent {
 #[non_exhaustive]
 pub struct DraftAttachmentsItemContentBuilder {
     filename: Option<String>,
-    content_type: Option<serde_json::Value>,
+    content_type: Option<String>,
     content: Option<String>,
     content_id: Option<String>,
     disposition: Option<DraftAttachmentsItemContentDisposition>,
@@ -36,8 +37,8 @@ impl DraftAttachmentsItemContentBuilder {
         self
     }
 
-    pub fn content_type(mut self, value: serde_json::Value) -> Self {
-        self.content_type = Some(value);
+    pub fn content_type(mut self, value: impl Into<String>) -> Self {
+        self.content_type = Some(value.into());
         self
     }
 

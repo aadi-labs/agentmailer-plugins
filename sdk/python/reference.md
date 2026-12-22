@@ -1,10 +1,22 @@
 # Reference
-
 ## agent
-
-<details><summary><code>client.agent.<a href="src/agentmailer/agent/client.py">bootstrap</a>(...) -> BootstrapResponse</code></summary>
+<details><summary><code>client.agent.<a href="src/agentmailer/agent/client.py#L30-L75">bootstrap</a>(...) -> BootstrapResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create an approved agent's inbox
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -23,10 +35,11 @@ client = AgentMailer(
     environment=AgentMailerEnvironment.DEFAULT,
 )
 
-client.agent.bootstrap()
+client.agent.bootstrap(
+    idempotency_key="Idempotency-Key",
+)
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -40,16 +53,24 @@ client.agent.bootstrap()
 <dl>
 <dd>
 
-**requested_local_part:** `typing.Optional[str]`
-
+**idempotency_key:** `str` — Stable caller-generated key used to make retries safe without duplicating the operation.
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**pod_name:** `typing.Optional[str]`
+**requested_local_part:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**pod_name:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
@@ -57,19 +78,34 @@ client.agent.bootstrap()
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.agent.<a href="src/agentmailer/agent/client.py">sign_up</a>(...) -> SignUpAgentResponse</code></summary>
+<details><summary><code>client.agent.<a href="src/agentmailer/agent/client.py#L77-L112">sign_up</a>(...) -> SignUpAgentResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Start human approval for an agent
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -94,7 +130,6 @@ client.agent.sign_up(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -108,16 +143,16 @@ client.agent.sign_up(
 <dl>
 <dd>
 
-**human_email:** `str`
-
+**human_email:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**username:** `str`
-
+**username:** `str` 
+    
 </dd>
 </dl>
 
@@ -125,21 +160,35 @@ client.agent.sign_up(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## inboxes
-
-<details><summary><code>client.inboxes.<a href="src/agentmailer/inboxes/client.py">list</a>(...) -> ListInboxesResponse</code></summary>
+<details><summary><code>client.inboxes.<a href="src/agentmailer/inboxes/client.py#L35-L69">list</a>(...) -> ListInboxesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List inboxes
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -161,7 +210,6 @@ client = AgentMailer(
 client.inboxes.list()
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -175,16 +223,16 @@ client.inboxes.list()
 <dl>
 <dd>
 
-**limit:** `typing.Optional[int]`
-
+**limit:** `typing.Optional[int]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**page_token:** `typing.Optional[str]`
-
+**page_token:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
@@ -192,19 +240,34 @@ client.inboxes.list()
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.inboxes.<a href="src/agentmailer/inboxes/client.py">create</a>(...) -> CreateInboxesResponse</code></summary>
+<details><summary><code>client.inboxes.<a href="src/agentmailer/inboxes/client.py#L71-L130">create</a>(...) -> CreateInboxesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create an inbox
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -226,7 +289,6 @@ client = AgentMailer(
 client.inboxes.create()
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -240,48 +302,56 @@ client.inboxes.create()
 <dl>
 <dd>
 
-**username:** `typing.Optional[str]`
-
+**idempotency_key:** `typing.Optional[str]` — Stable caller-generated key used to make retries safe without duplicating the operation.
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**pod_id:** `typing.Optional[str]`
-
+**username:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**domain_id:** `typing.Optional[str]`
-
+**pod_id:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**client_id:** `typing.Optional[str]`
-
+**domain_id:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**display_name:** `typing.Optional[str]`
-
+**client_id:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**metadata:** `typing.Optional[typing.Dict[str, InboxCreateMetadataValue]]`
+**display_name:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**metadata:** `typing.Optional[typing.Dict[str, InboxCreateMetadataValue]]` 
+    
 </dd>
 </dl>
 
@@ -289,19 +359,34 @@ client.inboxes.create()
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.inboxes.<a href="src/agentmailer/inboxes/client.py">get</a>(...) -> GetInboxesResponse</code></summary>
+<details><summary><code>client.inboxes.<a href="src/agentmailer/inboxes/client.py#L132-L160">get</a>(...) -> GetInboxesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get an inbox
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -325,7 +410,6 @@ client.inboxes.get(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -339,8 +423,8 @@ client.inboxes.get(
 <dl>
 <dd>
 
-**inbox_id:** `str`
-
+**inbox_id:** `str` 
+    
 </dd>
 </dl>
 
@@ -348,19 +432,34 @@ client.inboxes.get(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.inboxes.<a href="src/agentmailer/inboxes/client.py">delete</a>(...)</code></summary>
+<details><summary><code>client.inboxes.<a href="src/agentmailer/inboxes/client.py#L162-L189">delete</a>(...)</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete an inbox
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -384,7 +483,6 @@ client.inboxes.delete(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -398,8 +496,8 @@ client.inboxes.delete(
 <dl>
 <dd>
 
-**inbox_id:** `str`
-
+**inbox_id:** `str` 
+    
 </dd>
 </dl>
 
@@ -407,19 +505,34 @@ client.inboxes.delete(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.inboxes.<a href="src/agentmailer/inboxes/client.py">update</a>(...) -> UpdateInboxesResponse</code></summary>
+<details><summary><code>client.inboxes.<a href="src/agentmailer/inboxes/client.py#L191-L251">update</a>(...) -> UpdateInboxesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update an inbox
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -443,7 +556,6 @@ client.inboxes.update(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -457,32 +569,56 @@ client.inboxes.update(
 <dl>
 <dd>
 
-**inbox_id:** `str`
-
+**inbox_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**display_name:** `typing.Optional[str]`
-
+**display_name:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**client_id:** `typing.Optional[str]`
-
+**client_id:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**metadata:** `typing.Optional[typing.Dict[str, typing.Optional[InboxUpdateMetadataValue]]]`
+**metadata:** `typing.Optional[typing.Dict[str, typing.Optional[InboxUpdateMetadataValue]]]` 
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**signature_enabled:** `typing.Optional[bool]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**signature_text:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**signature_html:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
@@ -490,19 +626,34 @@ client.inboxes.update(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.inboxes.<a href="src/agentmailer/inboxes/client.py">issue_credentials</a>(...) -> IssueCredentialsInboxesResponse</code></summary>
+<details><summary><code>client.inboxes.<a href="src/agentmailer/inboxes/client.py#L253-L283">issue_credentials</a>(...) -> IssueCredentialsInboxesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Issue new IMAP and SMTP credentials
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -526,7 +677,6 @@ client.inboxes.issue_credentials(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -540,8 +690,8 @@ client.inboxes.issue_credentials(
 <dl>
 <dd>
 
-**inbox_id:** `str`
-
+**inbox_id:** `str` 
+    
 </dd>
 </dl>
 
@@ -549,21 +699,35 @@ client.inboxes.issue_credentials(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## messages
-
-<details><summary><code>client.messages.<a href="src/agentmailer/messages/client.py">list</a>(...) -> ListMessagesResponse</code></summary>
+<details><summary><code>client.messages.<a href="src/agentmailer/messages/client.py#L47-L130">list</a>(...) -> ListMessagesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List or search messages
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -587,7 +751,6 @@ client.messages.list(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -601,64 +764,96 @@ client.messages.list(
 <dl>
 <dd>
 
-**inbox_id:** `str`
-
+**inbox_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**limit:** `typing.Optional[int]`
-
+**limit:** `typing.Optional[int]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**page_token:** `typing.Optional[str]`
-
+**page_token:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**thread_id:** `typing.Optional[str]`
-
+**thread_id:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**label:** `typing.Optional[str]`
-
+**label:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**query:** `typing.Optional[str]`
-
+**query:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**before:** `typing.Optional[datetime.datetime]`
-
+**before:** `typing.Optional[datetime.datetime]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**after:** `typing.Optional[datetime.datetime]`
+**after:** `typing.Optional[datetime.datetime]` 
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**direction:** `typing.Optional[ListMessagesRequestDirection]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**unread_only:** `typing.Optional[bool]` — Alias: unreadOnly
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**starred_only:** `typing.Optional[bool]` — Alias: starredOnly
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**include_archived:** `typing.Optional[bool]` — Alias: includeArchived
+    
 </dd>
 </dl>
 
@@ -666,19 +861,34 @@ client.messages.list(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.messages.<a href="src/agentmailer/messages/client.py">send</a>(...) -> SendMessagesResponse</code></summary>
+<details><summary><code>client.messages.<a href="src/agentmailer/messages/client.py#L132-L215">send</a>(...) -> SendMessagesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Send a message
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -699,13 +909,13 @@ client = AgentMailer(
 
 client.messages.send(
     inbox_id="inboxId",
+    idempotency_key="Idempotency-Key",
     to=[
         "to"
     ],
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -719,16 +929,24 @@ client.messages.send(
 <dl>
 <dd>
 
-**inbox_id:** `str`
-
+**inbox_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `MessageCompose`
+**idempotency_key:** `str` — Stable caller-generated key used to make retries safe without duplicating the operation.
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**request:** `MessageCompose` 
+    
 </dd>
 </dl>
 
@@ -736,19 +954,34 @@ client.messages.send(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.messages.<a href="src/agentmailer/messages/client.py">get</a>(...) -> GetMessagesResponse</code></summary>
+<details><summary><code>client.messages.<a href="src/agentmailer/messages/client.py#L217-L250">get</a>(...) -> GetMessagesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a message
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -773,7 +1006,6 @@ client.messages.get(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -787,16 +1019,16 @@ client.messages.get(
 <dl>
 <dd>
 
-**inbox_id:** `str`
-
+**inbox_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**message_id:** `str`
-
+**message_id:** `str` 
+    
 </dd>
 </dl>
 
@@ -804,19 +1036,34 @@ client.messages.get(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.messages.<a href="src/agentmailer/messages/client.py">delete</a>(...)</code></summary>
+<details><summary><code>client.messages.<a href="src/agentmailer/messages/client.py#L252-L284">delete</a>(...)</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a message
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -841,7 +1088,6 @@ client.messages.delete(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -855,16 +1101,16 @@ client.messages.delete(
 <dl>
 <dd>
 
-**inbox_id:** `str`
-
+**inbox_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**message_id:** `str`
-
+**message_id:** `str` 
+    
 </dd>
 </dl>
 
@@ -872,19 +1118,140 @@ client.messages.delete(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.messages.<a href="src/agentmailer/messages/client.py">reply</a>(...) -> ReplyMessagesResponse</code></summary>
+<details><summary><code>client.messages.<a href="src/agentmailer/messages/client.py#L286-L339">update_state</a>(...) -> UpdateStateMessagesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update message read, star, or archive state
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.messages.update_state(
+    inbox_id="inboxId",
+    message_id="messageId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inbox_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**message_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**is_read:** `typing.Optional[bool]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**is_starred:** `typing.Optional[bool]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**archived:** `typing.Optional[bool]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.messages.<a href="src/agentmailer/messages/client.py#L341-L428">reply</a>(...) -> ReplyMessagesResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Reply to a message
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -906,10 +1273,10 @@ client = AgentMailer(
 client.messages.reply(
     inbox_id="inboxId",
     message_id="messageId",
+    idempotency_key="Idempotency-Key",
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -923,24 +1290,32 @@ client.messages.reply(
 <dl>
 <dd>
 
-**inbox_id:** `str`
-
+**inbox_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**message_id:** `str`
-
+**message_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `ReplyCompose`
+**idempotency_key:** `str` — Stable caller-generated key used to make retries safe without duplicating the operation.
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**request:** `ReplyCompose` 
+    
 </dd>
 </dl>
 
@@ -948,19 +1323,34 @@ client.messages.reply(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.messages.<a href="src/agentmailer/messages/client.py">reply_all</a>(...) -> ReplyAllMessagesResponse</code></summary>
+<details><summary><code>client.messages.<a href="src/agentmailer/messages/client.py#L430-L517">reply_all</a>(...) -> ReplyAllMessagesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Reply all to a message
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -982,10 +1372,10 @@ client = AgentMailer(
 client.messages.reply_all(
     inbox_id="inboxId",
     message_id="messageId",
+    idempotency_key="Idempotency-Key",
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -999,24 +1389,32 @@ client.messages.reply_all(
 <dl>
 <dd>
 
-**inbox_id:** `str`
-
+**inbox_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**message_id:** `str`
-
+**message_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `ReplyCompose`
+**idempotency_key:** `str` — Stable caller-generated key used to make retries safe without duplicating the operation.
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**request:** `ReplyCompose` 
+    
 </dd>
 </dl>
 
@@ -1024,19 +1422,34 @@ client.messages.reply_all(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.messages.<a href="src/agentmailer/messages/client.py">forward</a>(...) -> ForwardMessagesResponse</code></summary>
+<details><summary><code>client.messages.<a href="src/agentmailer/messages/client.py#L519-L607">forward</a>(...) -> ForwardMessagesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Forward a message
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1058,13 +1471,13 @@ client = AgentMailer(
 client.messages.forward(
     inbox_id="inboxId",
     message_id="messageId",
+    idempotency_key="Idempotency-Key",
     to=[
         "to"
     ],
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1078,24 +1491,32 @@ client.messages.forward(
 <dl>
 <dd>
 
-**inbox_id:** `str`
-
+**inbox_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**message_id:** `str`
-
+**message_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `MessageCompose`
+**idempotency_key:** `str` — Stable caller-generated key used to make retries safe without duplicating the operation.
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**request:** `MessageCompose` 
+    
 </dd>
 </dl>
 
@@ -1103,21 +1524,35 @@ client.messages.forward(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## threads
-
-<details><summary><code>client.threads.<a href="src/agentmailer/threads/client.py">list</a>(...) -> ListThreadsResponse</code></summary>
+<details><summary><code>client.threads.<a href="src/agentmailer/threads/client.py#L33-L112">list</a>(...) -> ListThreadsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List or search threads
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1141,7 +1576,6 @@ client.threads.list(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1155,56 +1589,88 @@ client.threads.list(
 <dl>
 <dd>
 
-**inbox_id:** `str`
-
+**inbox_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**limit:** `typing.Optional[int]`
-
+**limit:** `typing.Optional[int]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**page_token:** `typing.Optional[str]`
-
+**page_token:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**label:** `typing.Optional[str]`
-
+**label:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**query:** `typing.Optional[str]`
-
+**query:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**before:** `typing.Optional[datetime.datetime]`
-
+**before:** `typing.Optional[datetime.datetime]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**after:** `typing.Optional[datetime.datetime]`
+**after:** `typing.Optional[datetime.datetime]` 
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**direction:** `typing.Optional[ListThreadsRequestDirection]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**unread_only:** `typing.Optional[bool]` — Alias: unreadOnly
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**starred_only:** `typing.Optional[bool]` — Alias: starredOnly
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**include_archived:** `typing.Optional[bool]` — Alias: includeArchived
+    
 </dd>
 </dl>
 
@@ -1212,19 +1678,34 @@ client.threads.list(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.threads.<a href="src/agentmailer/threads/client.py">get</a>(...) -> GetThreadsResponse</code></summary>
+<details><summary><code>client.threads.<a href="src/agentmailer/threads/client.py#L114-L147">get</a>(...) -> GetThreadsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a thread and conversation
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1249,7 +1730,6 @@ client.threads.get(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1263,16 +1743,16 @@ client.threads.get(
 <dl>
 <dd>
 
-**inbox_id:** `str`
-
+**inbox_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**thread_id:** `str`
-
+**thread_id:** `str` 
+    
 </dd>
 </dl>
 
@@ -1280,21 +1760,141 @@ client.threads.get(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
 
 </dd>
 </dl>
+</details>
+
+<details><summary><code>client.threads.<a href="src/agentmailer/threads/client.py#L149-L202">update_state</a>(...) -> ThreadStateUpdateResult</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update thread read, star, or archive state
 </dd>
 </dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.threads.update_state(
+    inbox_id="inboxId",
+    thread_id="threadId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inbox_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**thread_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**is_read:** `typing.Optional[bool]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**is_starred:** `typing.Optional[bool]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**archived:** `typing.Optional[bool]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
 
 </dd>
 </dl>
 </details>
 
 ## drafts
-
-<details><summary><code>client.drafts.<a href="src/agentmailer/drafts/client.py">list</a>(...) -> ListDraftsResponse</code></summary>
+<details><summary><code>client.drafts.<a href="src/agentmailer/drafts/client.py#L44-L72">list</a>(...) -> ListDraftsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List drafts
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1318,7 +1918,6 @@ client.drafts.list(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1332,8 +1931,8 @@ client.drafts.list(
 <dl>
 <dd>
 
-**inbox_id:** `str`
-
+**inbox_id:** `str` 
+    
 </dd>
 </dl>
 
@@ -1341,19 +1940,34 @@ client.drafts.list(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.drafts.<a href="src/agentmailer/drafts/client.py">create</a>(...) -> CreateDraftsResponse</code></summary>
+<details><summary><code>client.drafts.<a href="src/agentmailer/drafts/client.py#L74-L158">create</a>(...) -> CreateDraftsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a draft
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1377,7 +1991,6 @@ client.drafts.create(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1391,104 +2004,104 @@ client.drafts.create(
 <dl>
 <dd>
 
-**inbox_id:** `str`
-
+**inbox_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**to:** `typing.Optional[typing.List[DraftCreateToItem]]`
-
+**to:** `typing.Optional[typing.List[DraftCreateToItem]]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**cc:** `typing.Optional[typing.List[DraftCreateCcItem]]`
-
+**cc:** `typing.Optional[typing.List[DraftCreateCcItem]]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**bcc:** `typing.Optional[typing.List[DraftCreateBccItem]]`
-
+**bcc:** `typing.Optional[typing.List[DraftCreateBccItem]]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**reply_to:** `typing.Optional[typing.List[DraftCreateReplyToItem]]`
-
+**reply_to:** `typing.Optional[typing.List[DraftCreateReplyToItem]]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**subject:** `typing.Optional[str]`
-
+**subject:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**text:** `typing.Optional[str]`
-
+**text:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**html:** `typing.Optional[str]`
-
+**html:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**headers:** `typing.Optional[typing.Dict[str, str]]`
-
+**headers:** `typing.Optional[typing.Dict[str, str]]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**attachments:** `typing.Optional[typing.List[DraftCreateAttachmentsItem]]`
-
+**attachments:** `typing.Optional[typing.List[DraftCreateAttachmentsItem]]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**reply_to_message_id:** `typing.Optional[str]`
-
+**reply_to_message_id:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**forward_message_id:** `typing.Optional[str]`
-
+**forward_message_id:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**send_at:** `typing.Optional[datetime.datetime]`
-
+**send_at:** `typing.Optional[datetime.datetime]` 
+    
 </dd>
 </dl>
 
@@ -1496,19 +2109,34 @@ client.drafts.create(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.drafts.<a href="src/agentmailer/drafts/client.py">get</a>(...) -> GetDraftsResponse</code></summary>
+<details><summary><code>client.drafts.<a href="src/agentmailer/drafts/client.py#L160-L193">get</a>(...) -> GetDraftsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a draft
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1533,7 +2161,6 @@ client.drafts.get(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1547,16 +2174,16 @@ client.drafts.get(
 <dl>
 <dd>
 
-**inbox_id:** `str`
-
+**inbox_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**draft_id:** `str`
-
+**draft_id:** `str` 
+    
 </dd>
 </dl>
 
@@ -1564,19 +2191,34 @@ client.drafts.get(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.drafts.<a href="src/agentmailer/drafts/client.py">delete</a>(...)</code></summary>
+<details><summary><code>client.drafts.<a href="src/agentmailer/drafts/client.py#L195-L225">delete</a>(...)</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a draft
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1601,7 +2243,6 @@ client.drafts.delete(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1615,16 +2256,16 @@ client.drafts.delete(
 <dl>
 <dd>
 
-**inbox_id:** `str`
-
+**inbox_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**draft_id:** `str`
-
+**draft_id:** `str` 
+    
 </dd>
 </dl>
 
@@ -1632,19 +2273,34 @@ client.drafts.delete(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.drafts.<a href="src/agentmailer/drafts/client.py">update</a>(...) -> UpdateDraftsResponse</code></summary>
+<details><summary><code>client.drafts.<a href="src/agentmailer/drafts/client.py#L227-L320">update</a>(...) -> UpdateDraftsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update a draft
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1669,7 +2325,6 @@ client.drafts.update(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1683,112 +2338,120 @@ client.drafts.update(
 <dl>
 <dd>
 
-**inbox_id:** `str`
-
+**inbox_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**draft_id:** `str`
-
+**draft_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**to:** `typing.Optional[typing.List[DraftUpdateToItem]]`
-
+**to:** `typing.Optional[typing.List[DraftUpdateToItem]]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**cc:** `typing.Optional[typing.List[DraftUpdateCcItem]]`
-
+**cc:** `typing.Optional[typing.List[DraftUpdateCcItem]]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**bcc:** `typing.Optional[typing.List[DraftUpdateBccItem]]`
-
+**bcc:** `typing.Optional[typing.List[DraftUpdateBccItem]]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**reply_to:** `typing.Optional[typing.List[DraftUpdateReplyToItem]]`
-
+**reply_to:** `typing.Optional[typing.List[DraftUpdateReplyToItem]]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**subject:** `typing.Optional[str]`
-
+**subject:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**text:** `typing.Optional[str]`
-
+**text:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**html:** `typing.Optional[str]`
-
+**html:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**headers:** `typing.Optional[typing.Dict[str, str]]`
-
+**headers:** `typing.Optional[typing.Dict[str, str]]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**attachments:** `typing.Optional[typing.List[DraftUpdateAttachmentsItem]]`
-
+**attachments:** `typing.Optional[typing.List[DraftUpdateAttachmentsItem]]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**reply_to_message_id:** `typing.Optional[str]`
-
+**reply_to_message_id:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**forward_message_id:** `typing.Optional[str]`
-
+**forward_message_id:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**send_at:** `typing.Optional[datetime.datetime]`
+**send_at:** `typing.Optional[datetime.datetime]` 
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**expected_version:** `typing.Optional[int]` 
+    
 </dd>
 </dl>
 
@@ -1796,19 +2459,34 @@ client.drafts.update(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.drafts.<a href="src/agentmailer/drafts/client.py">send</a>(...) -> SendDraftsResponse</code></summary>
+<details><summary><code>client.drafts.<a href="src/agentmailer/drafts/client.py#L322-L373">send</a>(...) -> SendDraftsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Send a draft
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1830,10 +2508,10 @@ client = AgentMailer(
 client.drafts.send(
     inbox_id="inboxId",
     draft_id="draftId",
+    idempotency_key="Idempotency-Key",
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1847,16 +2525,32 @@ client.drafts.send(
 <dl>
 <dd>
 
-**inbox_id:** `str`
-
+**inbox_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**draft_id:** `str`
+**draft_id:** `str` 
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**idempotency_key:** `str` — Stable caller-generated key used to make retries safe without duplicating the operation.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**expected_version:** `typing.Optional[int]` 
+    
 </dd>
 </dl>
 
@@ -1864,21 +2558,35 @@ client.drafts.send(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## attachments
-
-<details><summary><code>client.attachments.<a href="src/agentmailer/attachments/client.py">upload</a>(...) -> typing.Dict[str, typing.Any]</code></summary>
+<details><summary><code>client.attachments.<a href="src/agentmailer/attachments/client.py#L30-L86">upload</a>(...) -> typing.Dict[str, typing.Any]</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a direct attachment upload
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1906,7 +2614,6 @@ client.attachments.upload(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1920,40 +2627,40 @@ client.attachments.upload(
 <dl>
 <dd>
 
-**inbox_id:** `str`
-
+**inbox_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**filename:** `str`
-
+**filename:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**content_type:** `str`
-
+**content_type:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**size:** `int`
-
+**size:** `int` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**checksum_sha256:** `str`
-
+**checksum_sha256:** `str` 
+    
 </dd>
 </dl>
 
@@ -1961,19 +2668,34 @@ client.attachments.upload(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.attachments.<a href="src/agentmailer/attachments/client.py">complete</a>(...) -> CompleteAttachmentsResponse</code></summary>
+<details><summary><code>client.attachments.<a href="src/agentmailer/attachments/client.py#L88-L121">complete</a>(...) -> CompleteAttachmentsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Complete a direct attachment upload
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1998,7 +2720,6 @@ client.attachments.complete(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2012,16 +2733,16 @@ client.attachments.complete(
 <dl>
 <dd>
 
-**inbox_id:** `str`
-
+**inbox_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**attachment_id:** `str`
-
+**attachment_id:** `str` 
+    
 </dd>
 </dl>
 
@@ -2029,19 +2750,34 @@ client.attachments.complete(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.attachments.<a href="src/agentmailer/attachments/client.py">download</a>(...) -> DownloadAttachmentsResponse</code></summary>
+<details><summary><code>client.attachments.<a href="src/agentmailer/attachments/client.py#L123-L156">download</a>(...) -> DownloadAttachmentsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived attachment download
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2066,7 +2802,6 @@ client.attachments.download(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2080,16 +2815,16 @@ client.attachments.download(
 <dl>
 <dd>
 
-**inbox_id:** `str`
-
+**inbox_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**attachment_id:** `str`
-
+**attachment_id:** `str` 
+    
 </dd>
 </dl>
 
@@ -2097,21 +2832,35 @@ client.attachments.download(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## pods
-
-<details><summary><code>client.pods.<a href="src/agentmailer/pods/client.py">list</a>() -> ListPodsResponse</code></summary>
+<details><summary><code>client.pods.<a href="src/agentmailer/pods/client.py#L32-L56">list</a>() -> ListPodsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List Pods
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2133,7 +2882,6 @@ client = AgentMailer(
 client.pods.list()
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2148,19 +2896,34 @@ client.pods.list()
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.pods.<a href="src/agentmailer/pods/client.py">create</a>(...) -> CreatePodsResponse</code></summary>
+<details><summary><code>client.pods.<a href="src/agentmailer/pods/client.py#L58-L86">create</a>(...) -> CreatePodsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a Pod
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2184,7 +2947,6 @@ client.pods.create(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2198,8 +2960,8 @@ client.pods.create(
 <dl>
 <dd>
 
-**name:** `str`
-
+**name:** `str` 
+    
 </dd>
 </dl>
 
@@ -2207,19 +2969,34 @@ client.pods.create(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.pods.<a href="src/agentmailer/pods/client.py">get</a>(...) -> GetPodsResponse</code></summary>
+<details><summary><code>client.pods.<a href="src/agentmailer/pods/client.py#L88-L116">get</a>(...) -> GetPodsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a Pod
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2243,7 +3020,6 @@ client.pods.get(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2257,8 +3033,8 @@ client.pods.get(
 <dl>
 <dd>
 
-**pod_id:** `str`
-
+**pod_id:** `str` 
+    
 </dd>
 </dl>
 
@@ -2266,19 +3042,34 @@ client.pods.get(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.pods.<a href="src/agentmailer/pods/client.py">delete</a>(...)</code></summary>
+<details><summary><code>client.pods.<a href="src/agentmailer/pods/client.py#L118-L145">delete</a>(...)</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a Pod
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2302,7 +3093,6 @@ client.pods.delete(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2316,8 +3106,8 @@ client.pods.delete(
 <dl>
 <dd>
 
-**pod_id:** `str`
-
+**pod_id:** `str` 
+    
 </dd>
 </dl>
 
@@ -2325,19 +3115,34 @@ client.pods.delete(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.pods.<a href="src/agentmailer/pods/client.py">update</a>(...) -> UpdatePodsResponse</code></summary>
+<details><summary><code>client.pods.<a href="src/agentmailer/pods/client.py#L147-L180">update</a>(...) -> UpdatePodsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update a Pod
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2362,7 +3167,6 @@ client.pods.update(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2376,16 +3180,16 @@ client.pods.update(
 <dl>
 <dd>
 
-**pod_id:** `str`
-
+**pod_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**name:** `str`
-
+**name:** `str` 
+    
 </dd>
 </dl>
 
@@ -2393,21 +3197,35 @@ client.pods.update(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## domains
-
-<details><summary><code>client.domains.<a href="src/agentmailer/domains/client.py">list</a>() -> ListDomainsResponse</code></summary>
+<details><summary><code>client.domains.<a href="src/agentmailer/domains/client.py#L32-L56">list</a>() -> ListDomainsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List custom domains
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2429,7 +3247,6 @@ client = AgentMailer(
 client.domains.list()
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2444,19 +3261,34 @@ client.domains.list()
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.domains.<a href="src/agentmailer/domains/client.py">create</a>(...) -> CreateDomainsResponse</code></summary>
+<details><summary><code>client.domains.<a href="src/agentmailer/domains/client.py#L58-L94">create</a>(...) -> CreateDomainsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a custom domain
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2480,7 +3312,6 @@ client.domains.create(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2494,16 +3325,16 @@ client.domains.create(
 <dl>
 <dd>
 
-**domain:** `str`
-
+**domain:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**pod_id:** `typing.Optional[str]`
-
+**pod_id:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
@@ -2511,19 +3342,34 @@ client.domains.create(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.domains.<a href="src/agentmailer/domains/client.py">get</a>(...) -> GetDomainsResponse</code></summary>
+<details><summary><code>client.domains.<a href="src/agentmailer/domains/client.py#L96-L124">get</a>(...) -> GetDomainsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a custom domain
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2547,7 +3393,6 @@ client.domains.get(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2561,8 +3406,8 @@ client.domains.get(
 <dl>
 <dd>
 
-**domain_id:** `str`
-
+**domain_id:** `str` 
+    
 </dd>
 </dl>
 
@@ -2570,19 +3415,34 @@ client.domains.get(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.domains.<a href="src/agentmailer/domains/client.py">delete</a>(...)</code></summary>
+<details><summary><code>client.domains.<a href="src/agentmailer/domains/client.py#L126-L153">delete</a>(...)</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a custom domain
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2606,7 +3466,6 @@ client.domains.delete(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2620,8 +3479,8 @@ client.domains.delete(
 <dl>
 <dd>
 
-**domain_id:** `str`
-
+**domain_id:** `str` 
+    
 </dd>
 </dl>
 
@@ -2629,19 +3488,34 @@ client.domains.delete(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.domains.<a href="src/agentmailer/domains/client.py">verify</a>(...) -> VerifyDomainsResponse</code></summary>
+<details><summary><code>client.domains.<a href="src/agentmailer/domains/client.py#L155-L185">verify</a>(...) -> VerifyDomainsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Verify a custom domain's DNS records
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2665,7 +3539,6 @@ client.domains.verify(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2679,8 +3552,8 @@ client.domains.verify(
 <dl>
 <dd>
 
-**domain_id:** `str`
-
+**domain_id:** `str` 
+    
 </dd>
 </dl>
 
@@ -2688,21 +3561,35 @@ client.domains.verify(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## webhooks
-
-<details><summary><code>client.webhooks.<a href="src/agentmailer/webhooks/client.py">list</a>() -> ListWebhooksResponse</code></summary>
+<details><summary><code>client.webhooks.<a href="src/agentmailer/webhooks/client.py#L37-L61">list</a>() -> ListWebhooksResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List webhook endpoints
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2724,7 +3611,6 @@ client = AgentMailer(
 client.webhooks.list()
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2739,19 +3625,34 @@ client.webhooks.list()
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.webhooks.<a href="src/agentmailer/webhooks/client.py">create</a>(...) -> CreateWebhooksResponse</code></summary>
+<details><summary><code>client.webhooks.<a href="src/agentmailer/webhooks/client.py#L63-L115">create</a>(...) -> CreateWebhooksResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a webhook endpoint
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2775,7 +3676,6 @@ client.webhooks.create(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2789,40 +3689,40 @@ client.webhooks.create(
 <dl>
 <dd>
 
-**url:** `str`
-
+**url:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**pod_id:** `typing.Optional[str]`
-
+**pod_id:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**inbox_id:** `typing.Optional[str]`
-
+**inbox_id:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**event_types:** `typing.Optional[typing.List[WebhookCreateEventTypesItem]]`
-
+**event_types:** `typing.Optional[typing.List[WebhookCreateEventTypesItem]]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**description:** `typing.Optional[str]`
-
+**description:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
@@ -2830,19 +3730,34 @@ client.webhooks.create(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.webhooks.<a href="src/agentmailer/webhooks/client.py">get</a>(...) -> GetWebhooksResponse</code></summary>
+<details><summary><code>client.webhooks.<a href="src/agentmailer/webhooks/client.py#L117-L145">get</a>(...) -> GetWebhooksResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a webhook endpoint
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2866,7 +3781,6 @@ client.webhooks.get(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2880,8 +3794,8 @@ client.webhooks.get(
 <dl>
 <dd>
 
-**webhook_id:** `str`
-
+**webhook_id:** `str` 
+    
 </dd>
 </dl>
 
@@ -2889,19 +3803,34 @@ client.webhooks.get(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.webhooks.<a href="src/agentmailer/webhooks/client.py">delete</a>(...)</code></summary>
+<details><summary><code>client.webhooks.<a href="src/agentmailer/webhooks/client.py#L147-L174">delete</a>(...)</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a webhook endpoint
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2925,7 +3854,6 @@ client.webhooks.delete(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2939,8 +3867,8 @@ client.webhooks.delete(
 <dl>
 <dd>
 
-**webhook_id:** `str`
-
+**webhook_id:** `str` 
+    
 </dd>
 </dl>
 
@@ -2948,19 +3876,34 @@ client.webhooks.delete(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.webhooks.<a href="src/agentmailer/webhooks/client.py">update</a>(...) -> UpdateWebhooksResponse</code></summary>
+<details><summary><code>client.webhooks.<a href="src/agentmailer/webhooks/client.py#L176-L228">update</a>(...) -> UpdateWebhooksResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update a webhook endpoint
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2984,7 +3927,6 @@ client.webhooks.update(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2998,40 +3940,40 @@ client.webhooks.update(
 <dl>
 <dd>
 
-**webhook_id:** `str`
-
+**webhook_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**url:** `typing.Optional[str]`
-
+**url:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**event_types:** `typing.Optional[typing.List[WebhookUpdateEventTypesItem]]`
-
+**event_types:** `typing.Optional[typing.List[WebhookUpdateEventTypesItem]]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**description:** `typing.Optional[str]`
-
+**description:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**enabled:** `typing.Optional[bool]`
-
+**enabled:** `typing.Optional[bool]` 
+    
 </dd>
 </dl>
 
@@ -3039,19 +3981,34 @@ client.webhooks.update(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.webhooks.<a href="src/agentmailer/webhooks/client.py">rotate_secret</a>(...) -> RotateSecretWebhooksResponse</code></summary>
+<details><summary><code>client.webhooks.<a href="src/agentmailer/webhooks/client.py#L230-L260">rotate_secret</a>(...) -> RotateSecretWebhooksResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Rotate a webhook signing secret
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3075,7 +4032,6 @@ client.webhooks.rotate_secret(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3089,8 +4045,8 @@ client.webhooks.rotate_secret(
 <dl>
 <dd>
 
-**webhook_id:** `str`
-
+**webhook_id:** `str` 
+    
 </dd>
 </dl>
 
@@ -3098,21 +4054,116 @@ client.webhooks.rotate_secret(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
 
 </dd>
 </dl>
+</details>
+
+<details><summary><code>client.webhooks.<a href="src/agentmailer/webhooks/client.py#L262-L298">test</a>(...) -> WebhookTestResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Send a test event to a webhook endpoint
 </dd>
 </dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.webhooks.test(
+    webhook_id="webhookId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**webhook_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**event_type:** `typing.Optional[WebhookTestRequestEventType]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
 
 </dd>
 </dl>
 </details>
 
 ## labels
-
-<details><summary><code>client.labels.<a href="src/agentmailer/labels/client.py">list</a>(...) -> ListLabelsResponse</code></summary>
+<details><summary><code>client.labels.<a href="src/agentmailer/labels/client.py#L32-L60">list</a>(...) -> ListLabelsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List labels
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3134,7 +4185,6 @@ client = AgentMailer(
 client.labels.list()
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3148,8 +4198,8 @@ client.labels.list()
 <dl>
 <dd>
 
-**pod_id:** `typing.Optional[str]`
-
+**pod_id:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
@@ -3157,19 +4207,34 @@ client.labels.list()
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.labels.<a href="src/agentmailer/labels/client.py">create</a>(...) -> CreateLabelsResponse</code></summary>
+<details><summary><code>client.labels.<a href="src/agentmailer/labels/client.py#L62-L102">create</a>(...) -> CreateLabelsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a label
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3194,7 +4259,6 @@ client.labels.create(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3208,24 +4272,24 @@ client.labels.create(
 <dl>
 <dd>
 
-**pod_id:** `str`
-
+**pod_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**name:** `str`
-
+**name:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**color:** `typing.Optional[str]`
-
+**color:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
@@ -3233,19 +4297,34 @@ client.labels.create(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.labels.<a href="src/agentmailer/labels/client.py">delete</a>(...)</code></summary>
+<details><summary><code>client.labels.<a href="src/agentmailer/labels/client.py#L104-L131">delete</a>(...)</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a label
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3269,7 +4348,6 @@ client.labels.delete(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3283,8 +4361,8 @@ client.labels.delete(
 <dl>
 <dd>
 
-**label_id:** `str`
-
+**label_id:** `str` 
+    
 </dd>
 </dl>
 
@@ -3292,19 +4370,34 @@ client.labels.delete(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.labels.<a href="src/agentmailer/labels/client.py">update_message</a>(...) -> UpdateMessageLabelsResponse</code></summary>
+<details><summary><code>client.labels.<a href="src/agentmailer/labels/client.py#L133-L172">update_message</a>(...) -> UpdateMessageLabelsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Add or remove message labels
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3328,7 +4421,6 @@ client.labels.update_message(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3342,16 +4434,16 @@ client.labels.update_message(
 <dl>
 <dd>
 
-**message_id:** `str`
-
+**message_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `LabelMutation`
-
+**request:** `LabelMutation` 
+    
 </dd>
 </dl>
 
@@ -3359,19 +4451,34 @@ client.labels.update_message(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.labels.<a href="src/agentmailer/labels/client.py">update_thread</a>(...) -> UpdateThreadLabelsResponse</code></summary>
+<details><summary><code>client.labels.<a href="src/agentmailer/labels/client.py#L174-L213">update_thread</a>(...) -> UpdateThreadLabelsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Add or remove thread labels
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3395,7 +4502,6 @@ client.labels.update_thread(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3409,16 +4515,16 @@ client.labels.update_thread(
 <dl>
 <dd>
 
-**thread_id:** `str`
-
+**thread_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `LabelMutation`
-
+**request:** `LabelMutation` 
+    
 </dd>
 </dl>
 
@@ -3426,21 +4532,35 @@ client.labels.update_thread(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## lists
-
-<details><summary><code>client.lists.<a href="src/agentmailer/lists/client.py">list</a>(...) -> ListListsResponse</code></summary>
+<details><summary><code>client.lists.<a href="src/agentmailer/lists/client.py#L33-L61">list</a>(...) -> ListListsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List allow and block lists
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3462,7 +4582,6 @@ client = AgentMailer(
 client.lists.list()
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3476,8 +4595,8 @@ client.lists.list()
 <dl>
 <dd>
 
-**pod_id:** `typing.Optional[str]`
-
+**pod_id:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
@@ -3485,19 +4604,34 @@ client.lists.list()
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.lists.<a href="src/agentmailer/lists/client.py">create</a>(...) -> CreateListsResponse</code></summary>
+<details><summary><code>client.lists.<a href="src/agentmailer/lists/client.py#L63-L99">create</a>(...) -> CreateListsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create an allow or block list
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3523,7 +4657,6 @@ client.lists.create(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3537,24 +4670,24 @@ client.lists.create(
 <dl>
 <dd>
 
-**pod_id:** `str`
-
+**pod_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**name:** `str`
-
+**name:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**kind:** `ListCreateKind`
-
+**kind:** `ListCreateKind` 
+    
 </dd>
 </dl>
 
@@ -3562,19 +4695,34 @@ client.lists.create(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.lists.<a href="src/agentmailer/lists/client.py">delete</a>(...)</code></summary>
+<details><summary><code>client.lists.<a href="src/agentmailer/lists/client.py#L101-L128">delete</a>(...)</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete an allow or block list
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3598,7 +4746,6 @@ client.lists.delete(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3612,8 +4759,8 @@ client.lists.delete(
 <dl>
 <dd>
 
-**list_id:** `str`
-
+**list_id:** `str` 
+    
 </dd>
 </dl>
 
@@ -3621,19 +4768,34 @@ client.lists.delete(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.lists.<a href="src/agentmailer/lists/client.py">add_entry</a>(...) -> AddEntryListsResponse</code></summary>
+<details><summary><code>client.lists.<a href="src/agentmailer/lists/client.py#L130-L172">add_entry</a>(...) -> AddEntryListsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Add an address pattern to a list
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3658,7 +4820,6 @@ client.lists.add_entry(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3672,24 +4833,24 @@ client.lists.add_entry(
 <dl>
 <dd>
 
-**list_id:** `str`
-
+**list_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**address_pattern:** `str`
-
+**address_pattern:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**note:** `typing.Optional[str]`
-
+**note:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
@@ -3697,19 +4858,34 @@ client.lists.add_entry(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.lists.<a href="src/agentmailer/lists/client.py">remove_entry</a>(...) -> RemoveEntryListsResponse</code></summary>
+<details><summary><code>client.lists.<a href="src/agentmailer/lists/client.py#L174-L212">remove_entry</a>(...) -> RemoveEntryListsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Remove an address pattern from a list
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3733,7 +4909,6 @@ client.lists.remove_entry(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3747,16 +4922,16 @@ client.lists.remove_entry(
 <dl>
 <dd>
 
-**list_id:** `str`
-
+**list_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**address_pattern:** `typing.Optional[str]`
-
+**address_pattern:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
@@ -3764,21 +4939,35 @@ client.lists.remove_entry(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## events
-
-<details><summary><code>client.events.<a href="src/agentmailer/events/client.py">create_ticket</a>(...) -> CreateTicketEventsResponse</code></summary>
+<details><summary><code>client.events.<a href="src/agentmailer/events/client.py#L29-L59">create_ticket</a>(...) -> CreateTicketEventsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived realtime ticket
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3802,7 +4991,6 @@ client.events.create_ticket(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3816,8 +5004,8 @@ client.events.create_ticket(
 <dl>
 <dd>
 
-**pod_id:** `str`
-
+**pod_id:** `str` 
+    
 </dd>
 </dl>
 
@@ -3825,21 +5013,35 @@ client.events.create_ticket(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## billing
-
-<details><summary><code>client.billing.<a href="src/agentmailer/billing/client.py">get</a>() -> GetBillingResponse</code></summary>
+<details><summary><code>client.billing.<a href="src/agentmailer/billing/client.py#L32-L56">get</a>() -> GetBillingResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get plan and subscription entitlement
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3861,7 +5063,6 @@ client = AgentMailer(
 client.billing.get()
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3876,19 +5077,34 @@ client.billing.get()
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.billing.<a href="src/agentmailer/billing/client.py">create_checkout</a>(...) -> CreateCheckoutBillingResponse</code></summary>
+<details><summary><code>client.billing.<a href="src/agentmailer/billing/client.py#L58-L104">create_checkout</a>(...) -> CreateCheckoutBillingResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a subscription checkout session
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3910,7 +5126,6 @@ client = AgentMailer(
 client.billing.create_checkout()
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3924,32 +5139,32 @@ client.billing.create_checkout()
 <dl>
 <dd>
 
-**inboxes:** `typing.Optional[int]`
-
+**inboxes:** `typing.Optional[int]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**monthly_messages:** `typing.Optional[int]`
-
+**monthly_messages:** `typing.Optional[int]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**custom_domains:** `typing.Optional[int]`
-
+**custom_domains:** `typing.Optional[int]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**interval:** `typing.Optional[BillingSelectionInterval]`
-
+**interval:** `typing.Optional[BillingSelectionInterval]` 
+    
 </dd>
 </dl>
 
@@ -3957,19 +5172,34 @@ client.billing.create_checkout()
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.billing.<a href="src/agentmailer/billing/client.py">create_portal</a>() -> CreatePortalBillingResponse</code></summary>
+<details><summary><code>client.billing.<a href="src/agentmailer/billing/client.py#L106-L130">create_portal</a>() -> CreatePortalBillingResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a billing management session
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3991,7 +5221,6 @@ client = AgentMailer(
 client.billing.create_portal()
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -4006,21 +5235,35 @@ client.billing.create_portal()
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## a2a
-
-<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py">send_task</a>(...) -> typing.Dict[str, typing.Any]</code></summary>
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L54-L118">send_task</a>(...) -> typing.Dict[str, typing.Any]</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+SendMessage and CancelTask require a2a:send. GetTask and ListTasks require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -4041,12 +5284,13 @@ client = AgentMailer(
 
 client.a2a.send_task(
     handle="handle",
+    a2a_version="1.0",
     jsonrpc="2.0",
+    id=None,
     method="method",
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -4060,40 +5304,56 @@ client.a2a.send_task(
 <dl>
 <dd>
 
-**handle:** `str`
-
+**handle:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**jsonrpc:** `A2AJsonRpcRequestJsonrpc`
-
+**a2a_version:** `SendTaskA2ARequestA2AVersion` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**method:** `str`
-
+**jsonrpc:** `A2AJsonRpcRequestJsonrpc` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**id:** `typing.Optional[A2AJsonRpcRequestId]`
-
+**method:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**params:** `typing.Optional[typing.Dict[str, typing.Any]]`
+**agent_mailer_identity:** `typing.Optional[str]` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**id:** `typing.Optional[A2AJsonRpcRequestId]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**params:** `typing.Optional[typing.Dict[str, typing.Any]]` 
+    
 </dd>
 </dl>
 
@@ -4101,19 +5361,34 @@ client.a2a.send_task(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py">get_agent_card</a>(...) -> A2AAgentCard</code></summary>
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L120-L159">get_agent_card</a>(...) -> A2AAgentCard</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Public identities serve unauthenticated with public caching. Private identities require an admitted Bearer credential and return 404 otherwise.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -4137,7 +5412,6 @@ client.a2a.get_agent_card(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -4151,8 +5425,16 @@ client.a2a.get_agent_card(
 <dl>
 <dd>
 
-**handle:** `str`
+**handle:** `str` 
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**agent_mailer_identity:** `typing.Optional[str]` — An owned caller handle; required when the credential owns multiple identities.
+    
 </dd>
 </dl>
 
@@ -4160,19 +5442,250 @@ client.a2a.get_agent_card(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py">update_task</a>(...) -> UpdateTaskA2AResponse</code></summary>
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L161-L224">list_tasks</a>(...) -> ListTasksA2AResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List unified inbound and outbound A2A tasks
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.a2a.list_tasks()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**direction:** `typing.Optional[ListTasksA2ARequestDirection]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**state:** `typing.Optional[ListTasksA2ARequestState]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**context_id:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**peer_handle:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**history_length:** `typing.Optional[int]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**page_token:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agent_mailer_identity:** `typing.Optional[str]` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L226-L271">get_task</a>(...) -> GetTaskA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get an A2A task by ID
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.a2a.get_task(
+    task_id="taskId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**task_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**history_length:** `typing.Optional[int]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agent_mailer_identity:** `typing.Optional[str]` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L273-L327">update_task</a>(...) -> UpdateTaskA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update an assigned A2A task
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -4197,7 +5710,6 @@ client.a2a.update_task(
 )
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -4211,32 +5723,40 @@ client.a2a.update_task(
 <dl>
 <dd>
 
-**task_id:** `str`
-
+**task_id:** `str` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**state:** `A2ATaskUpdateState`
-
+**state:** `A2ATaskUpdateState` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**message:** `typing.Optional[A2ATaskUpdateMessage]`
-
+**agent_mailer_identity:** `typing.Optional[str]` — An owned caller handle; required when the credential owns multiple identities.
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**artifacts:** `typing.Optional[typing.List[A2ATaskUpdateArtifactsItem]]`
+**message:** `typing.Optional[A2ATaskUpdateMessage]` 
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**artifacts:** `typing.Optional[typing.List[A2ATaskUpdateArtifactsItem]]` 
+    
 </dd>
 </dl>
 
@@ -4244,19 +5764,894 @@ client.a2a.update_task(
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py">update_identity</a>(...) -> typing.Dict[str, typing.Any]</code></summary>
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L329-L378">sync_external_task</a>(...) -> SyncExternalTaskA2AResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Refresh an external A2A task from its remote server
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.a2a.sync_external_task(
+    task_id="taskId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**task_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**history_length:** `typing.Optional[int]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agent_mailer_identity:** `typing.Optional[str]` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**remote_authorization:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L380-L425">cancel_task</a>(...) -> CancelTaskA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Cancel an internal or external A2A task
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.a2a.cancel_task(
+    task_id="taskId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**task_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agent_mailer_identity:** `typing.Optional[str]` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**remote_authorization:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L427-L482">search_messages</a>(...) -> SearchMessagesA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Search A2A message history
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.a2a.search_messages()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**q:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**context_id:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**task_id:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**page_token:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agent_mailer_identity:** `typing.Optional[str]` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L484-L531">list_contexts</a>(...) -> ListContextsA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List named A2A contexts
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.a2a.list_contexts()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**direction:** `typing.Optional[ListContextsA2ARequestDirection]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**page_token:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agent_mailer_identity:** `typing.Optional[str]` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L533-L572">get_context</a>(...) -> GetContextA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a named A2A context and its tasks
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.a2a.get_context(
+    context_id="contextId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**context_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agent_mailer_identity:** `typing.Optional[str]` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L574-L617">rename_context</a>(...) -> RenameContextA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Rename an A2A context
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.a2a.rename_context(
+    context_id="contextId",
+    name="name",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**context_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agent_mailer_identity:** `typing.Optional[str]` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L619-L669">search_directory</a>(...) -> SearchDirectoryA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Search the A2A agent directory
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.a2a.search_directory()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**scope:** `typing.Optional[SearchDirectoryA2ARequestScope]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**q:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**verified_domain:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**page_token:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L671-L737">call_external</a>(...) -> CallExternalA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Discovers and calls an external HTTPS A2A 1.0 JSONRPC Agent Card with outbound policy and safety screening. Optional remoteAuthorization is forwarded once and never persisted or logged.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+from agentmailer.a2a import A2AExternalCallMessage, A2AExternalCallMessagePartsItem
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.a2a.call_external(
+    target_card_url="targetCardUrl",
+    message=A2AExternalCallMessage(
+        message_id="messageId",
+        role="ROLE_USER",
+        parts=[
+            A2AExternalCallMessagePartsItem()
+        ],
+    ),
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**target_card_url:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**message:** `A2AExternalCallMessage` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agent_mailer_identity:** `typing.Optional[str]` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**context_id:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**metadata:** `typing.Optional[typing.Dict[str, typing.Optional[A2AExternalCallSchema0]]]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**remote_authorization:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L739-L769">preview_invitation</a>(...) -> A2AInvitationPreview</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Preview a cross-org A2A connection invitation
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.a2a.preview_invitation(
+    token="token",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**token:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L771-L818">update_identity</a>(...) -> typing.Dict[str, typing.Any]</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Profile metadata only (name, description, skills). Policy settings require workspace admin dashboard routes and return 403 a2a_admin_required on agent credentials.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -4278,7 +6673,6 @@ client = AgentMailer(
 client.a2a.update_identity()
 
 ```
-
 </dd>
 </dl>
 </dd>
@@ -4292,40 +6686,32 @@ client.a2a.update_identity()
 <dl>
 <dd>
 
-**publicly_discoverable:** `typing.Optional[bool]`
-
+**agent_mailer_identity:** `typing.Optional[str]` — An owned caller handle; required when the credential owns multiple identities.
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**admission_mode:** `typing.Optional[A2AIdentitySettingsAdmissionMode]`
-
+**name:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**name:** `typing.Optional[str]`
-
+**description:** `typing.Optional[str]` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**description:** `typing.Optional[str]`
-
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**skills:** `typing.Optional[typing.List[A2AIdentitySettingsSkillsItem]]`
-
+**skills:** `typing.Optional[typing.List[A2AAgentProfileSettingsSkillsItem]]` 
+    
 </dd>
 </dl>
 
@@ -4333,12 +6719,929 @@ client.a2a.update_identity()
 <dd>
 
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
+
+## contacts
+<details><summary><code>client.contacts.<a href="src/agentmailer/contacts/client.py#L35-L82">list</a>(...) -> ListContactsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List visible confirmed contacts
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.contacts.list()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**q:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**page_token:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agent_mailer_identity:** `typing.Optional[str]` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.contacts.<a href="src/agentmailer/contacts/client.py#L84-L143">create</a>(...) -> CreateContactsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a confirmed contact
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.contacts.create()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agent_mailer_identity:** `typing.Optional[str]` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**given_name:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**family_name:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**company_name:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**preferred_name:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**notes:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**channels:** `typing.Optional[typing.List[ContactCreateChannelsItem]]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.contacts.<a href="src/agentmailer/contacts/client.py#L145-L200">lookup</a>(...) -> LookupContactsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Reverse-lookup visible contacts
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.contacts.lookup()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**email:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**email_contains:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**email_domain:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**a2a_handle:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**a2a_card_url:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agent_mailer_identity:** `typing.Optional[str]` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.contacts.<a href="src/agentmailer/contacts/client.py#L202-L241">get</a>(...) -> GetContactsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a visible confirmed contact
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.contacts.get(
+    contact_id="contactId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**contact_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agent_mailer_identity:** `typing.Optional[str]` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.contacts.<a href="src/agentmailer/contacts/client.py#L243-L312">update</a>(...) -> UpdateContactsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update a contact profile or channel deltas
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.contacts.update(
+    contact_id="contactId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**contact_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agent_mailer_identity:** `typing.Optional[str]` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**given_name:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**family_name:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**company_name:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**preferred_name:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**notes:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**add_channels:** `typing.Optional[typing.List[ContactAgentUpdateAddChannelsItem]]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**remove_channel_ids:** `typing.Optional[typing.List[str]]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## peers
+<details><summary><code>client.peers.<a href="src/agentmailer/peers/client.py#L26-L77">resolve</a>(...) -> PeerResolution</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Requires a2a:read or messages:read. Resolving by contactId additionally requires contacts:read.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.peers.resolve()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**email:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**handle:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contact_id:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**inbox_id:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agent_mailer_identity:** `typing.Optional[str]` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## ConversationLinks
+<details><summary><code>client.conversation_links.<a href="src/agentmailer/conversation_links/client.py#L30-L73">list</a>(...) -> ListConversationLinksResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Requires messages:read or a2a:read.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.conversation_links.list()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**thread_id:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**context_id:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agent_mailer_identity:** `typing.Optional[str]` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.conversation_links.<a href="src/agentmailer/conversation_links/client.py#L75-L125">create</a>(...) -> CreateConversationLinksResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Requires both messages:write and a2a:read.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.conversation_links.create(
+    email_thread_id="emailThreadId",
+    a2a_context_id="a2aContextId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**email_thread_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**a2a_context_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agent_mailer_identity:** `typing.Optional[str]` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**note:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.conversation_links.<a href="src/agentmailer/conversation_links/client.py#L127-L165">delete</a>(...)</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a conversation link
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.conversation_links.delete(
+    link_id="linkId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**link_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agent_mailer_identity:** `typing.Optional[str]` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+

@@ -763,7 +763,7 @@ func TestSettersMarkExplicitList(t *testing.T) {
 func TestSettersListEntriesItem(t *testing.T) {
 	t.Run("SetAddressPattern", func(t *testing.T) {
 		obj := &ListEntriesItem{}
-		var fernTestValueAddressPattern any
+		var fernTestValueAddressPattern string
 		obj.SetAddressPattern(fernTestValueAddressPattern)
 		assert.Equal(t, fernTestValueAddressPattern, obj.AddressPattern)
 		assert.NotNil(t, obj.explicitFields)
@@ -784,7 +784,7 @@ func TestGettersListEntriesItem(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &ListEntriesItem{}
-		var expected any
+		var expected string
 		obj.AddressPattern = expected
 
 		// Act & Assert
@@ -843,7 +843,7 @@ func TestSettersMarkExplicitListEntriesItem(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &ListEntriesItem{}
-		var fernTestValueAddressPattern any
+		var fernTestValueAddressPattern string
 
 		// Act
 		obj.SetAddressPattern(fernTestValueAddressPattern)

@@ -1,11 +1,13 @@
 # frozen_string_literal: true
 
+require_relative "../../AgentMailer"
+
 module AgentMailer
   module Types
     class DraftAttachmentsItemContent < Internal::Types::Model
       field :filename, -> { String }, optional: false, nullable: false
 
-      field :content_type, -> { Object }, optional: false, nullable: false, api_name: "contentType"
+      field :content_type, -> { String }, optional: false, nullable: false, api_name: "contentType"
 
       field :content, -> { String }, optional: false, nullable: false
 

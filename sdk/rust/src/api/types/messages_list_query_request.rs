@@ -21,6 +21,17 @@ pub struct MessagesListQueryRequest {
     #[serde(default)]
     #[serde(with = "crate::core::flexible_datetime::offset::option")]
     pub after: Option<DateTime<FixedOffset>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub direction: Option<ListMessagesRequestDirection>,
+    /// Alias: unreadOnly
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unread_only: Option<bool>,
+    /// Alias: starredOnly
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub starred_only: Option<bool>,
+    /// Alias: includeArchived
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub include_archived: Option<bool>,
 }
 
 impl MessagesListQueryRequest {
@@ -39,6 +50,10 @@ pub struct MessagesListQueryRequestBuilder {
     query: Option<String>,
     before: Option<DateTime<FixedOffset>>,
     after: Option<DateTime<FixedOffset>>,
+    direction: Option<ListMessagesRequestDirection>,
+    unread_only: Option<bool>,
+    starred_only: Option<bool>,
+    include_archived: Option<bool>,
 }
 
 impl MessagesListQueryRequestBuilder {
@@ -77,6 +92,26 @@ impl MessagesListQueryRequestBuilder {
         self
     }
 
+    pub fn direction(mut self, value: ListMessagesRequestDirection) -> Self {
+        self.direction = Some(value);
+        self
+    }
+
+    pub fn unread_only(mut self, value: bool) -> Self {
+        self.unread_only = Some(value);
+        self
+    }
+
+    pub fn starred_only(mut self, value: bool) -> Self {
+        self.starred_only = Some(value);
+        self
+    }
+
+    pub fn include_archived(mut self, value: bool) -> Self {
+        self.include_archived = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`MessagesListQueryRequest`].
     pub fn build(self) -> Result<MessagesListQueryRequest, BuildError> {
         Ok(MessagesListQueryRequest {
@@ -87,6 +122,10 @@ impl MessagesListQueryRequestBuilder {
             query: self.query,
             before: self.before,
             after: self.after,
+            direction: self.direction,
+            unread_only: self.unread_only,
+            starred_only: self.starred_only,
+            include_archived: self.include_archived,
         })
     }
 }

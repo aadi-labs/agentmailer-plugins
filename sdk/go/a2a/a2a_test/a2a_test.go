@@ -89,8 +89,9 @@ func TestA2ASendTaskWithWireMock(
 		option.WithAPIKey("test-token"),
 	)
 	request := &_go.A2AJsonRpcRequest{
-		Jsonrpc: _go.A2AJsonRpcRequestJsonrpcTwo0,
-		Method:  "method",
+		A2AVersion: _go.SendTaskA2ARequestA2AVersionOne0,
+		Jsonrpc:    _go.A2AJsonRpcRequestJsonrpcTwo0,
+		Method:     "method",
 	}
 	_, invocationErr := client.A2A.SendTask(
 		context.TODO(),
@@ -114,10 +115,13 @@ func TestA2AGetAgentCardWithWireMock(
 	}
 	client := client.New(
 		option.WithBaseURL(WireMockBaseURL),
+		option.WithAPIKey("test-token"),
 	)
+	request := &_go.GetAgentCardA2ARequest{}
 	_, invocationErr := client.A2A.GetAgentCard(
 		context.TODO(),
 		"handle",
+		request,
 		option.WithHTTPHeader(
 			http.Header{"X-Test-Id": []string{"TestA2AGetAgentCardWithWireMock"}},
 		),
@@ -125,6 +129,55 @@ func TestA2AGetAgentCardWithWireMock(
 
 	require.NoError(t, invocationErr, "Client method call should succeed")
 	VerifyRequestCount(t, "TestA2AGetAgentCardWithWireMock", "GET", "/a2a/handle/.well-known/agent-card.json", nil, 1)
+}
+
+func TestA2AListTasksWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.New(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithAPIKey("test-token"),
+	)
+	request := &_go.ListTasksA2ARequest{}
+	_, invocationErr := client.A2A.ListTasks(
+		context.TODO(),
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestA2AListTasksWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestA2AListTasksWithWireMock", "GET", "/v1/a2a/tasks", nil, 1)
+}
+
+func TestA2AGetTaskWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.New(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithAPIKey("test-token"),
+	)
+	request := &_go.GetTaskA2ARequest{}
+	_, invocationErr := client.A2A.GetTask(
+		context.TODO(),
+		"taskId",
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestA2AGetTaskWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestA2AGetTaskWithWireMock", "GET", "/v1/a2a/tasks/taskId", nil, 1)
 }
 
 func TestA2AUpdateTaskWithWireMock(
@@ -154,6 +207,235 @@ func TestA2AUpdateTaskWithWireMock(
 	VerifyRequestCount(t, "TestA2AUpdateTaskWithWireMock", "POST", "/v1/a2a/tasks/taskId", nil, 1)
 }
 
+func TestA2ASyncExternalTaskWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.New(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithAPIKey("test-token"),
+	)
+	request := &_go.A2ATaskSync{}
+	_, invocationErr := client.A2A.SyncExternalTask(
+		context.TODO(),
+		"taskId",
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestA2ASyncExternalTaskWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestA2ASyncExternalTaskWithWireMock", "POST", "/v1/a2a/tasks/taskId/sync", nil, 1)
+}
+
+func TestA2ACancelTaskWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.New(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithAPIKey("test-token"),
+	)
+	request := &_go.A2ATaskCancel{}
+	_, invocationErr := client.A2A.CancelTask(
+		context.TODO(),
+		"taskId",
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestA2ACancelTaskWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestA2ACancelTaskWithWireMock", "POST", "/v1/a2a/tasks/taskId/cancel", nil, 1)
+}
+
+func TestA2ASearchMessagesWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.New(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithAPIKey("test-token"),
+	)
+	request := &_go.SearchMessagesA2ARequest{}
+	_, invocationErr := client.A2A.SearchMessages(
+		context.TODO(),
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestA2ASearchMessagesWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestA2ASearchMessagesWithWireMock", "GET", "/v1/a2a/messages", nil, 1)
+}
+
+func TestA2AListContextsWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.New(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithAPIKey("test-token"),
+	)
+	request := &_go.ListContextsA2ARequest{}
+	_, invocationErr := client.A2A.ListContexts(
+		context.TODO(),
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestA2AListContextsWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestA2AListContextsWithWireMock", "GET", "/v1/a2a/contexts", nil, 1)
+}
+
+func TestA2AGetContextWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.New(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithAPIKey("test-token"),
+	)
+	request := &_go.GetContextA2ARequest{}
+	_, invocationErr := client.A2A.GetContext(
+		context.TODO(),
+		"contextId",
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestA2AGetContextWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestA2AGetContextWithWireMock", "GET", "/v1/a2a/contexts/contextId", nil, 1)
+}
+
+func TestA2ARenameContextWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.New(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithAPIKey("test-token"),
+	)
+	request := &_go.A2AContextRename{
+		Name: "name",
+	}
+	_, invocationErr := client.A2A.RenameContext(
+		context.TODO(),
+		"contextId",
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestA2ARenameContextWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestA2ARenameContextWithWireMock", "PATCH", "/v1/a2a/contexts/contextId", nil, 1)
+}
+
+func TestA2ASearchDirectoryWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.New(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithAPIKey("test-token"),
+	)
+	request := &_go.SearchDirectoryA2ARequest{}
+	_, invocationErr := client.A2A.SearchDirectory(
+		context.TODO(),
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestA2ASearchDirectoryWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestA2ASearchDirectoryWithWireMock", "GET", "/v1/a2a/directory", nil, 1)
+}
+
+func TestA2ACallExternalWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.New(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithAPIKey("test-token"),
+	)
+	request := &_go.A2AExternalCall{
+		TargetCardURL: "targetCardUrl",
+		Message: &_go.A2AExternalCallMessage{
+			MessageID: "messageId",
+			Role:      _go.A2AExternalCallMessageRoleRoleUser,
+			Parts: []*_go.A2AExternalCallMessagePartsItem{
+				&_go.A2AExternalCallMessagePartsItem{},
+			},
+		},
+	}
+	_, invocationErr := client.A2A.CallExternal(
+		context.TODO(),
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestA2ACallExternalWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestA2ACallExternalWithWireMock", "POST", "/v1/a2a/call", nil, 1)
+}
+
+func TestA2APreviewInvitationWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.New(
+		option.WithBaseURL(WireMockBaseURL),
+	)
+	_, invocationErr := client.A2A.PreviewInvitation(
+		context.TODO(),
+		"token",
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestA2APreviewInvitationWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestA2APreviewInvitationWithWireMock", "GET", "/v1/a2a/invitations/token", nil, 1)
+}
+
 func TestA2AUpdateIdentityWithWireMock(
 	t *testing.T,
 ) {
@@ -165,7 +447,7 @@ func TestA2AUpdateIdentityWithWireMock(
 		option.WithBaseURL(WireMockBaseURL),
 		option.WithAPIKey("test-token"),
 	)
-	request := &_go.A2AIdentitySettings{}
+	request := &_go.A2AAgentProfileSettings{}
 	_, invocationErr := client.A2A.UpdateIdentity(
 		context.TODO(),
 		request,

@@ -11,6 +11,18 @@ pub struct Thread {
     #[serde(rename = "messageCount")]
     #[serde(default)]
     pub message_count: i64,
+    #[serde(rename = "unreadCount")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unread_count: Option<i64>,
+    #[serde(rename = "isStarred")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_starred: Option<bool>,
+    #[serde(rename = "isArchived")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_archived: Option<bool>,
+    #[serde(rename = "linkedA2AContexts")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub linked_a2a_contexts: Option<Vec<ThreadLinkedA2AContextsItem>>,
     #[serde(rename = "lastMessageAt")]
     #[serde(default)]
     #[serde(with = "crate::core::flexible_datetime::offset")]
@@ -30,6 +42,10 @@ pub struct ThreadBuilder {
     subject: Option<String>,
     participants: Option<Vec<ThreadParticipantsItem>>,
     message_count: Option<i64>,
+    unread_count: Option<i64>,
+    is_starred: Option<bool>,
+    is_archived: Option<bool>,
+    linked_a2a_contexts: Option<Vec<ThreadLinkedA2AContextsItem>>,
     last_message_at: Option<DateTime<FixedOffset>>,
 }
 
@@ -51,6 +67,26 @@ impl ThreadBuilder {
 
     pub fn message_count(mut self, value: i64) -> Self {
         self.message_count = Some(value);
+        self
+    }
+
+    pub fn unread_count(mut self, value: i64) -> Self {
+        self.unread_count = Some(value);
+        self
+    }
+
+    pub fn is_starred(mut self, value: bool) -> Self {
+        self.is_starred = Some(value);
+        self
+    }
+
+    pub fn is_archived(mut self, value: bool) -> Self {
+        self.is_archived = Some(value);
+        self
+    }
+
+    pub fn linked_a2a_contexts(mut self, value: Vec<ThreadLinkedA2AContextsItem>) -> Self {
+        self.linked_a2a_contexts = Some(value);
         self
     }
 
@@ -78,6 +114,10 @@ impl ThreadBuilder {
             message_count: self
                 .message_count
                 .ok_or_else(|| BuildError::missing_field("message_count"))?,
+            unread_count: self.unread_count,
+            is_starred: self.is_starred,
+            is_archived: self.is_archived,
+            linked_a2a_contexts: self.linked_a2a_contexts,
             last_message_at: self
                 .last_message_at
                 .ok_or_else(|| BuildError::missing_field("last_message_at"))?,

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../../AgentMailer"
+
 module AgentMailer
   module Types
     module WebhookEventTypesItem
@@ -20,6 +22,12 @@ module AgentMailer
       A2A_TASK_MESSAGE = "a2a.task.message"
       A2A_TASK_CANCELED = "a2a.task.canceled"
       A2A_SENT_TASK_UPDATED = "a2a.sent_task.updated"
+      A2A_INVITATION_ACCEPTED = "a2a.invitation.accepted"
+      A2A_EXTERNAL_TASK_CREATED = "a2a.external_task.created"
+      A2A_EXTERNAL_REPLY_FLAGGED = "a2a.external_reply.flagged"
+      MESSAGE_POLICY_QUARANTINED = "message.policy_quarantined"
+      CONTACT_SUGGESTED = "contact.suggested"
+      CONVERSATION_LINKED = "conversation.linked"
     end
   end
 end

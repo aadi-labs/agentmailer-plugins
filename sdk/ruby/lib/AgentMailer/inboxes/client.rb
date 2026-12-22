@@ -10,6 +10,8 @@ module AgentMailer
         @client = client
       end
 
+      # List inboxes
+      #
       # @param request_options [Hash]
       # @param params [Hash]
       # @option request_options [String] :base_url
@@ -44,13 +46,23 @@ module AgentMailer
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          AgentMailer::Inboxes::Types::ListInboxesResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : AgentMailer::Inboxes::Types::ListInboxesResponse.load(response.body))
         else
           error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          error_types = {
+            400 => AgentMailer::Types::Error,
+            401 => AgentMailer::Types::Error,
+            403 => AgentMailer::Types::Error,
+            429 => AgentMailer::Types::Error,
+            500 => AgentMailer::Types::Error
+          }
+          error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
         end
       end
 
+      # Create an inbox
+      #
       # @param request_options [Hash]
       # @param params [AgentMailer::Inboxes::Types::InboxCreate]
       # @option request_options [String] :base_url
@@ -58,6 +70,7 @@ module AgentMailer
       # @option request_options [Hash{String => Object}] :additional_query_parameters
       # @option request_options [Hash{String => Object}] :additional_body_parameters
       # @option request_options [Integer] :timeout_in_seconds
+      # @option params [String, nil] :idempotency_key
       #
       # @example
       #   client.inboxes.create
@@ -65,13 +78,19 @@ module AgentMailer
       # @return [AgentMailer::Inboxes::Types::CreateInboxesResponse]
       def create(request_options: {}, **params)
         params = AgentMailer::Internal::Types::Utils.normalize_keys(params)
-        headers = { "Idempotency-Key" => AgentMailer::Internal::IdempotencyKey.generate }
+        request_data = AgentMailer::Inboxes::Types::InboxCreate.new(params).to_h
+        non_body_param_names = %w[Idempotency-Key]
+        body = request_data.except(*non_body_param_names)
+
+        headers = {}
+        headers["Idempotency-Key"] = params[:idempotency_key] unless params[:idempotency_key].nil?
+
         request = AgentMailer::Internal::JSON::Request.new(
           base_url: request_options[:base_url],
           method: "POST",
           path: "v1/inboxes",
           headers: headers,
-          body: AgentMailer::Inboxes::Types::InboxCreate.new(params).to_h,
+          body: body,
           request_options: request_options
         )
         begin
@@ -81,13 +100,23 @@ module AgentMailer
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          AgentMailer::Inboxes::Types::CreateInboxesResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : AgentMailer::Inboxes::Types::CreateInboxesResponse.load(response.body))
         else
           error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          error_types = {
+            400 => AgentMailer::Types::Error,
+            401 => AgentMailer::Types::Error,
+            403 => AgentMailer::Types::Error,
+            429 => AgentMailer::Types::Error,
+            500 => AgentMailer::Types::Error
+          }
+          error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
         end
       end
 
+      # Get an inbox
+      #
       # @param request_options [Hash]
       # @param params [Hash]
       # @option request_options [String] :base_url
@@ -116,13 +145,23 @@ module AgentMailer
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          AgentMailer::Inboxes::Types::GetInboxesResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : AgentMailer::Inboxes::Types::GetInboxesResponse.load(response.body))
         else
           error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          error_types = {
+            400 => AgentMailer::Types::Error,
+            401 => AgentMailer::Types::Error,
+            403 => AgentMailer::Types::Error,
+            429 => AgentMailer::Types::Error,
+            500 => AgentMailer::Types::Error
+          }
+          error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
         end
       end
 
+      # Delete an inbox
+      #
       # @param request_options [Hash]
       # @param params [Hash]
       # @option request_options [String] :base_url
@@ -153,9 +192,19 @@ module AgentMailer
         return if code.between?(200, 299)
 
         error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        error_types = {
+          400 => AgentMailer::Types::Error,
+          401 => AgentMailer::Types::Error,
+          403 => AgentMailer::Types::Error,
+          429 => AgentMailer::Types::Error,
+          500 => AgentMailer::Types::Error
+        }
+        error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+        raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
       end
 
+      # Update an inbox
+      #
       # @param request_options [Hash]
       # @param params [AgentMailer::Inboxes::Types::InboxUpdate]
       # @option request_options [String] :base_url
@@ -191,13 +240,23 @@ module AgentMailer
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          AgentMailer::Inboxes::Types::UpdateInboxesResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : AgentMailer::Inboxes::Types::UpdateInboxesResponse.load(response.body))
         else
           error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          error_types = {
+            400 => AgentMailer::Types::Error,
+            401 => AgentMailer::Types::Error,
+            403 => AgentMailer::Types::Error,
+            429 => AgentMailer::Types::Error,
+            500 => AgentMailer::Types::Error
+          }
+          error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
         end
       end
 
+      # Issue new IMAP and SMTP credentials
+      #
       # @param request_options [Hash]
       # @param params [Hash]
       # @option request_options [String] :base_url
@@ -226,10 +285,18 @@ module AgentMailer
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          AgentMailer::Inboxes::Types::IssueCredentialsInboxesResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : AgentMailer::Inboxes::Types::IssueCredentialsInboxesResponse.load(response.body))
         else
           error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          error_types = {
+            400 => AgentMailer::Types::Error,
+            401 => AgentMailer::Types::Error,
+            403 => AgentMailer::Types::Error,
+            429 => AgentMailer::Types::Error,
+            500 => AgentMailer::Types::Error
+          }
+          error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
         end
       end
     end

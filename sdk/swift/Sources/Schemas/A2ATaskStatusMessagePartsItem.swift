@@ -4,8 +4,8 @@ public struct A2ATaskStatusMessagePartsItem: Codable, Hashable, Sendable {
     public let text: String?
     public let raw: String?
     public let url: String?
-    public let data: JSONValue?
-    public let metadata: [String: JSONValue]?
+    public let data: Nullable<A2ATaskSchema0>?
+    public let metadata: [String: Nullable<A2ATaskSchema0>]?
     public let filename: String?
     public let mediaType: String?
     /// Additional properties that are not explicitly defined in the schema
@@ -15,8 +15,8 @@ public struct A2ATaskStatusMessagePartsItem: Codable, Hashable, Sendable {
         text: String? = nil,
         raw: String? = nil,
         url: String? = nil,
-        data: JSONValue? = nil,
-        metadata: [String: JSONValue]? = nil,
+        data: Nullable<A2ATaskSchema0>? = nil,
+        metadata: [String: Nullable<A2ATaskSchema0>]? = nil,
         filename: String? = nil,
         mediaType: String? = nil,
         additionalProperties: [String: JSONValue] = .init()
@@ -36,8 +36,8 @@ public struct A2ATaskStatusMessagePartsItem: Codable, Hashable, Sendable {
         self.text = try container.decodeIfPresent(String.self, forKey: .text)
         self.raw = try container.decodeIfPresent(String.self, forKey: .raw)
         self.url = try container.decodeIfPresent(String.self, forKey: .url)
-        self.data = try container.decodeIfPresent(JSONValue.self, forKey: .data)
-        self.metadata = try container.decodeIfPresent([String: JSONValue].self, forKey: .metadata)
+        self.data = try container.decodeNullableIfPresent(A2ATaskSchema0.self, forKey: .data)
+        self.metadata = try container.decodeIfPresent([String: Nullable<A2ATaskSchema0>].self, forKey: .metadata)
         self.filename = try container.decodeIfPresent(String.self, forKey: .filename)
         self.mediaType = try container.decodeIfPresent(String.self, forKey: .mediaType)
         self.additionalProperties = try decoder.decodeAdditionalProperties(using: CodingKeys.self)
@@ -49,7 +49,7 @@ public struct A2ATaskStatusMessagePartsItem: Codable, Hashable, Sendable {
         try container.encodeIfPresent(self.text, forKey: .text)
         try container.encodeIfPresent(self.raw, forKey: .raw)
         try container.encodeIfPresent(self.url, forKey: .url)
-        try container.encodeIfPresent(self.data, forKey: .data)
+        try container.encodeNullableIfPresent(self.data, forKey: .data)
         try container.encodeIfPresent(self.metadata, forKey: .metadata)
         try container.encodeIfPresent(self.filename, forKey: .filename)
         try container.encodeIfPresent(self.mediaType, forKey: .mediaType)

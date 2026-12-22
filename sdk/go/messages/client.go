@@ -38,10 +38,12 @@ func NewClient(options *core.RequestOptions) *Client {
 	}
 }
 
+// List or search messages
+//
 // Example:
 //
 //	request := &_go.ListMessagesRequest{}
-//	client.Messages.List(
+//	_, err := client.Messages.List(
 //	    context.TODO(),
 //	    "inboxId",
 //	    request,
@@ -64,16 +66,21 @@ func (c *Client) List(
 	return response.Body, nil
 }
 
+// Send a message
+//
 // Example:
 //
-//	request := &_go.MessageCompose{
-//	    To: []*_go.MessageComposeToItem{
-//	        &_go.MessageComposeToItem{
-//	            String: "to",
+//	request := &_go.SendMessagesRequest{
+//	    IdempotencyKey: "Idempotency-Key",
+//	    Body: &_go.MessageCompose{
+//	        To: []*_go.MessageComposeToItem{
+//	            &_go.MessageComposeToItem{
+//	                String: "to",
+//	            },
 //	        },
 //	    },
 //	}
-//	client.Messages.Send(
+//	_, err := client.Messages.Send(
 //	    context.TODO(),
 //	    "inboxId",
 //	    request,
@@ -81,7 +88,7 @@ func (c *Client) List(
 func (c *Client) Send(
 	ctx context.Context,
 	inboxID string,
-	request *_go.MessageCompose,
+	request *_go.SendMessagesRequest,
 	opts ...option.RequestOption,
 ) (*_go.SendMessagesResponse, error) {
 	response, err := c.WithRawResponse.Send(
@@ -96,9 +103,11 @@ func (c *Client) Send(
 	return response.Body, nil
 }
 
+// Get a message
+//
 // Example:
 //
-//	client.Messages.Get(
+//	_, err := client.Messages.Get(
 //	    context.TODO(),
 //	    "inboxId",
 //	    "messageId",
@@ -121,9 +130,11 @@ func (c *Client) Get(
 	return response.Body, nil
 }
 
+// Delete a message
+//
 // Example:
 //
-//	client.Messages.Delete(
+//	err := client.Messages.Delete(
 //	    context.TODO(),
 //	    "inboxId",
 //	    "messageId",
@@ -146,10 +157,46 @@ func (c *Client) Delete(
 	return nil
 }
 
+// Update message read, star, or archive state
+//
 // Example:
 //
-//	request := &_go.ReplyCompose{}
-//	client.Messages.Reply(
+//	request := &_go.MessageStateUpdate{}
+//	_, err := client.Messages.UpdateState(
+//	    context.TODO(),
+//	    "inboxId",
+//	    "messageId",
+//	    request,
+//	)
+func (c *Client) UpdateState(
+	ctx context.Context,
+	inboxID string,
+	messageID string,
+	request *_go.MessageStateUpdate,
+	opts ...option.RequestOption,
+) (*_go.UpdateStateMessagesResponse, error) {
+	response, err := c.WithRawResponse.UpdateState(
+		ctx,
+		inboxID,
+		messageID,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Reply to a message
+//
+// Example:
+//
+//	request := &_go.ReplyMessagesRequest{
+//	    IdempotencyKey: "Idempotency-Key",
+//	    Body: &_go.ReplyCompose{},
+//	}
+//	_, err := client.Messages.Reply(
 //	    context.TODO(),
 //	    "inboxId",
 //	    "messageId",
@@ -159,7 +206,7 @@ func (c *Client) Reply(
 	ctx context.Context,
 	inboxID string,
 	messageID string,
-	request *_go.ReplyCompose,
+	request *_go.ReplyMessagesRequest,
 	opts ...option.RequestOption,
 ) (*_go.ReplyMessagesResponse, error) {
 	response, err := c.WithRawResponse.Reply(
@@ -175,10 +222,15 @@ func (c *Client) Reply(
 	return response.Body, nil
 }
 
+// Reply all to a message
+//
 // Example:
 //
-//	request := &_go.ReplyCompose{}
-//	client.Messages.ReplyAll(
+//	request := &_go.ReplyAllMessagesRequest{
+//	    IdempotencyKey: "Idempotency-Key",
+//	    Body: &_go.ReplyCompose{},
+//	}
+//	_, err := client.Messages.ReplyAll(
 //	    context.TODO(),
 //	    "inboxId",
 //	    "messageId",
@@ -188,7 +240,7 @@ func (c *Client) ReplyAll(
 	ctx context.Context,
 	inboxID string,
 	messageID string,
-	request *_go.ReplyCompose,
+	request *_go.ReplyAllMessagesRequest,
 	opts ...option.RequestOption,
 ) (*_go.ReplyAllMessagesResponse, error) {
 	response, err := c.WithRawResponse.ReplyAll(
@@ -204,16 +256,21 @@ func (c *Client) ReplyAll(
 	return response.Body, nil
 }
 
+// Forward a message
+//
 // Example:
 //
-//	request := &_go.MessageCompose{
-//	    To: []*_go.MessageComposeToItem{
-//	        &_go.MessageComposeToItem{
-//	            String: "to",
+//	request := &_go.ForwardMessagesRequest{
+//	    IdempotencyKey: "Idempotency-Key",
+//	    Body: &_go.MessageCompose{
+//	        To: []*_go.MessageComposeToItem{
+//	            &_go.MessageComposeToItem{
+//	                String: "to",
+//	            },
 //	        },
 //	    },
 //	}
-//	client.Messages.Forward(
+//	_, err := client.Messages.Forward(
 //	    context.TODO(),
 //	    "inboxId",
 //	    "messageId",
@@ -223,7 +280,7 @@ func (c *Client) Forward(
 	ctx context.Context,
 	inboxID string,
 	messageID string,
-	request *_go.MessageCompose,
+	request *_go.ForwardMessagesRequest,
 	opts ...option.RequestOption,
 ) (*_go.ForwardMessagesResponse, error) {
 	response, err := c.WithRawResponse.Forward(

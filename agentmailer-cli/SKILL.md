@@ -1,6 +1,6 @@
 ---
 name: agentmailer-cli
-description: Operate AgentMailer from a shell with the generated CLI for inboxes, messages, threads, drafts, attachments, domains, webhooks, policy, events, billing, and A2A resources.
+description: Operate AgentMailer from a shell with the generated CLI for inboxes, messages, threads, drafts, attachments, contacts, peers, conversation links, domains, webhooks, policy, events, billing, and A2A resources.
 ---
 
 # AgentMailer CLI

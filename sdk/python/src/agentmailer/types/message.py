@@ -58,6 +58,18 @@ class Message(UniversalBaseModel):
     ] = None
     references: typing.List[str]
     attachments: typing.List[MessageAttachmentsItem]
+    is_read: typing_extensions.Annotated[
+        typing.Optional[bool], FieldMetadata(alias="isRead"), pydantic.Field(alias="isRead")
+    ] = None
+    read_at: typing_extensions.Annotated[
+        typing.Optional[dt.datetime], FieldMetadata(alias="readAt"), pydantic.Field(alias="readAt")
+    ] = None
+    is_starred: typing_extensions.Annotated[
+        typing.Optional[bool], FieldMetadata(alias="isStarred"), pydantic.Field(alias="isStarred")
+    ] = None
+    archived_at: typing_extensions.Annotated[
+        typing.Optional[dt.datetime], FieldMetadata(alias="archivedAt"), pydantic.Field(alias="archivedAt")
+    ] = None
     created_at: typing_extensions.Annotated[
         dt.datetime, FieldMetadata(alias="createdAt"), pydantic.Field(alias="createdAt")
     ]

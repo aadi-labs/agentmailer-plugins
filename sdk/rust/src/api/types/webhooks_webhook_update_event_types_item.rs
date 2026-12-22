@@ -18,6 +18,12 @@ pub enum WebhookUpdateEventTypesItem {
     A2ATaskMessage,
     A2ATaskCanceled,
     A2ASentTaskUpdated,
+    A2AInvitationAccepted,
+    A2AExternalTaskCreated,
+    A2AExternalReplyFlagged,
+    MessagePolicyQuarantined,
+    ContactSuggested,
+    ConversationLinked,
     /// This variant is used for forward compatibility.
     /// If the server sends a value not recognized by the current SDK version,
     /// it will be captured here with the raw string value.
@@ -41,6 +47,14 @@ impl Serialize for WebhookUpdateEventTypesItem {
             Self::A2ATaskMessage => serializer.serialize_str("a2a.task.message"),
             Self::A2ATaskCanceled => serializer.serialize_str("a2a.task.canceled"),
             Self::A2ASentTaskUpdated => serializer.serialize_str("a2a.sent_task.updated"),
+            Self::A2AInvitationAccepted => serializer.serialize_str("a2a.invitation.accepted"),
+            Self::A2AExternalTaskCreated => serializer.serialize_str("a2a.external_task.created"),
+            Self::A2AExternalReplyFlagged => serializer.serialize_str("a2a.external_reply.flagged"),
+            Self::MessagePolicyQuarantined => {
+                serializer.serialize_str("message.policy_quarantined")
+            }
+            Self::ContactSuggested => serializer.serialize_str("contact.suggested"),
+            Self::ConversationLinked => serializer.serialize_str("conversation.linked"),
             Self::__Unknown(val) => serializer.serialize_str(val),
         }
     }
@@ -65,6 +79,12 @@ impl<'de> Deserialize<'de> for WebhookUpdateEventTypesItem {
             "a2a.task.message" => Ok(Self::A2ATaskMessage),
             "a2a.task.canceled" => Ok(Self::A2ATaskCanceled),
             "a2a.sent_task.updated" => Ok(Self::A2ASentTaskUpdated),
+            "a2a.invitation.accepted" => Ok(Self::A2AInvitationAccepted),
+            "a2a.external_task.created" => Ok(Self::A2AExternalTaskCreated),
+            "a2a.external_reply.flagged" => Ok(Self::A2AExternalReplyFlagged),
+            "message.policy_quarantined" => Ok(Self::MessagePolicyQuarantined),
+            "contact.suggested" => Ok(Self::ContactSuggested),
+            "conversation.linked" => Ok(Self::ConversationLinked),
             _ => Ok(Self::__Unknown(value)),
         }
     }
@@ -88,6 +108,12 @@ impl fmt::Display for WebhookUpdateEventTypesItem {
             Self::A2ATaskMessage => write!(f, "a2a.task.message"),
             Self::A2ATaskCanceled => write!(f, "a2a.task.canceled"),
             Self::A2ASentTaskUpdated => write!(f, "a2a.sent_task.updated"),
+            Self::A2AInvitationAccepted => write!(f, "a2a.invitation.accepted"),
+            Self::A2AExternalTaskCreated => write!(f, "a2a.external_task.created"),
+            Self::A2AExternalReplyFlagged => write!(f, "a2a.external_reply.flagged"),
+            Self::MessagePolicyQuarantined => write!(f, "message.policy_quarantined"),
+            Self::ContactSuggested => write!(f, "contact.suggested"),
+            Self::ConversationLinked => write!(f, "conversation.linked"),
             Self::__Unknown(val) => write!(f, "{}", val),
         }
     }

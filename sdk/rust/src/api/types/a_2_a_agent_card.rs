@@ -32,6 +32,9 @@ pub struct A2AAgentCard {
     pub default_output_modes: Vec<String>,
     #[serde(default)]
     pub skills: Vec<A2AAgentCardSkillsItem>,
+    #[serde(rename = "verifiedDomain")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub verified_domain: Option<A2AAgentCardVerifiedDomain>,
 }
 
 impl A2AAgentCard {
@@ -55,6 +58,7 @@ pub struct A2AAgentCardBuilder {
     default_input_modes: Option<Vec<String>>,
     default_output_modes: Option<Vec<String>>,
     skills: Option<Vec<A2AAgentCardSkillsItem>>,
+    verified_domain: Option<A2AAgentCardVerifiedDomain>,
 }
 
 impl A2AAgentCardBuilder {
@@ -118,6 +122,11 @@ impl A2AAgentCardBuilder {
         self
     }
 
+    pub fn verified_domain(mut self, value: A2AAgentCardVerifiedDomain) -> Self {
+        self.verified_domain = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`A2AAgentCard`].
     /// This method will fail if any of the following fields are not set:
     /// - [`name`](A2AAgentCardBuilder::name)
@@ -168,6 +177,7 @@ impl A2AAgentCardBuilder {
             skills: self
                 .skills
                 .ok_or_else(|| BuildError::missing_field("skills"))?,
+            verified_domain: self.verified_domain,
         })
     }
 }

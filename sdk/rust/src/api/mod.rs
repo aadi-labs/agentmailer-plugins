@@ -12,8 +12,9 @@ pub mod resources;
 pub mod types;
 
 pub use resources::{
-    A2AClient, AgentClient, AgentMailer, AttachmentsClient, BillingClient, DomainsClient,
-    DraftsClient, EventsClient, InboxesClient, LabelsClient, ListsClient, MessagesClient,
-    PodsClient, ThreadsClient, WebhooksClient,
+    A2AClient, AgentClient, AgentMailer, AttachmentsClient, BillingClient, ContactsClient,
+    ConversationLinksClient, DomainsClient, DraftsClient, EventsClient, InboxesClient,
+    LabelsClient, ListsClient, MessagesClient, PeersClient, PodsClient, ThreadsClient,
+    WebhooksClient,
 };
 pub use types::*;

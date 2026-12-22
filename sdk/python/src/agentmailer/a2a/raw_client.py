@@ -12,14 +12,37 @@ from ..core.parse_error import ParsingError
 from ..core.pydantic_utilities import parse_obj_as
 from ..core.request_options import RequestOptions
 from ..core.serialization import convert_and_respect_annotation_metadata
+from ..errors.bad_request_error import BadRequestError
+from ..errors.forbidden_error import ForbiddenError
+from ..errors.internal_server_error import InternalServerError
+from ..errors.too_many_requests_error import TooManyRequestsError
+from ..errors.unauthorized_error import UnauthorizedError
 from ..types.a2a_agent_card import A2AAgentCard
-from .types.a2a_identity_settings_admission_mode import A2AIdentitySettingsAdmissionMode
-from .types.a2a_identity_settings_skills_item import A2AIdentitySettingsSkillsItem
+from ..types.a2a_external_call_schema0 import A2AExternalCallSchema0
+from ..types.a2a_invitation_preview import A2AInvitationPreview
+from ..types.error import Error
+from .types.a2a_agent_profile_settings_skills_item import A2AAgentProfileSettingsSkillsItem
+from .types.a2a_external_call_message import A2AExternalCallMessage
 from .types.a2a_json_rpc_request_id import A2AJsonRpcRequestId
 from .types.a2a_json_rpc_request_jsonrpc import A2AJsonRpcRequestJsonrpc
 from .types.a2a_task_update_artifacts_item import A2ATaskUpdateArtifactsItem
 from .types.a2a_task_update_message import A2ATaskUpdateMessage
 from .types.a2a_task_update_state import A2ATaskUpdateState
+from .types.call_external_a2a_response import CallExternalA2AResponse
+from .types.cancel_task_a2a_response import CancelTaskA2AResponse
+from .types.get_context_a2a_response import GetContextA2AResponse
+from .types.get_task_a2a_response import GetTaskA2AResponse
+from .types.list_contexts_a2a_request_direction import ListContextsA2ARequestDirection
+from .types.list_contexts_a2a_response import ListContextsA2AResponse
+from .types.list_tasks_a2a_request_direction import ListTasksA2ARequestDirection
+from .types.list_tasks_a2a_request_state import ListTasksA2ARequestState
+from .types.list_tasks_a2a_response import ListTasksA2AResponse
+from .types.rename_context_a2a_response import RenameContextA2AResponse
+from .types.search_directory_a2a_request_scope import SearchDirectoryA2ARequestScope
+from .types.search_directory_a2a_response import SearchDirectoryA2AResponse
+from .types.search_messages_a2a_response import SearchMessagesA2AResponse
+from .types.send_task_a2a_request_a2a_version import SendTaskA2ARequestA2AVersion
+from .types.sync_external_task_a2a_response import SyncExternalTaskA2AResponse
 from .types.update_task_a2a_response import UpdateTaskA2AResponse
 from pydantic import ValidationError
 
@@ -35,20 +58,29 @@ class RawA2AClient:
         self,
         handle: str,
         *,
+        a2a_version: SendTaskA2ARequestA2AVersion,
         jsonrpc: A2AJsonRpcRequestJsonrpc,
         method: str,
+        agent_mailer_identity: typing.Optional[str] = None,
         id: typing.Optional[A2AJsonRpcRequestId] = OMIT,
         params: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[typing.Dict[str, typing.Any]]:
         """
+        SendMessage and CancelTask require a2a:send. GetTask and ListTasks require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
+
         Parameters
         ----------
         handle : str
 
+        a2a_version : SendTaskA2ARequestA2AVersion
+
         jsonrpc : A2AJsonRpcRequestJsonrpc
 
         method : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
 
         id : typing.Optional[A2AJsonRpcRequestId]
 
@@ -75,6 +107,8 @@ class RawA2AClient:
             },
             headers={
                 "content-type": "application/json",
+                "A2A-Version": str(a2a_version) if a2a_version is not None else None,
+                "AgentMailer-Identity": str(agent_mailer_identity) if agent_mailer_identity is not None else None,
                 "Idempotency-Key": generate_idempotency_key(),
             },
             request_options=request_options,
@@ -90,6 +124,61 @@ class RawA2AClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             _response_json = _response.json()
         except JSONDecodeError:
             raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
@@ -100,12 +189,21 @@ class RawA2AClient:
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
     def get_agent_card(
-        self, handle: str, *, request_options: typing.Optional[RequestOptions] = None
+        self,
+        handle: str,
+        *,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[A2AAgentCard]:
         """
+        Public identities serve unauthenticated with public caching. Private identities require an admitted Bearer credential and return 404 otherwise.
+
         Parameters
         ----------
         handle : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -118,6 +216,9 @@ class RawA2AClient:
         _response = self._client_wrapper.httpx_client.request(
             f"a2a/{encode_path_param(handle)}/.well-known/agent-card.json",
             method="GET",
+            headers={
+                "AgentMailer-Identity": str(agent_mailer_identity) if agent_mailer_identity is not None else None,
+            },
             request_options=request_options,
         )
         try:
@@ -130,6 +231,308 @@ class RawA2AClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def list_tasks(
+        self,
+        *,
+        direction: typing.Optional[ListTasksA2ARequestDirection] = None,
+        state: typing.Optional[ListTasksA2ARequestState] = None,
+        context_id: typing.Optional[str] = None,
+        peer_handle: typing.Optional[str] = None,
+        history_length: typing.Optional[int] = None,
+        limit: typing.Optional[int] = None,
+        page_token: typing.Optional[str] = None,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[ListTasksA2AResponse]:
+        """
+        List unified inbound and outbound A2A tasks
+
+        Parameters
+        ----------
+        direction : typing.Optional[ListTasksA2ARequestDirection]
+
+        state : typing.Optional[ListTasksA2ARequestState]
+
+        context_id : typing.Optional[str]
+
+        peer_handle : typing.Optional[str]
+
+        history_length : typing.Optional[int]
+
+        limit : typing.Optional[int]
+
+        page_token : typing.Optional[str]
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[ListTasksA2AResponse]
+            Unified A2A task page
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            "v1/a2a/tasks",
+            method="GET",
+            params={
+                "direction": direction,
+                "state": state,
+                "contextId": context_id,
+                "peerHandle": peer_handle,
+                "historyLength": history_length,
+                "limit": limit,
+                "pageToken": page_token,
+            },
+            headers={
+                "AgentMailer-Identity": str(agent_mailer_identity) if agent_mailer_identity is not None else None,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    ListTasksA2AResponse,
+                    parse_obj_as(
+                        type_=ListTasksA2AResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def get_task(
+        self,
+        task_id: str,
+        *,
+        history_length: typing.Optional[int] = None,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[GetTaskA2AResponse]:
+        """
+        Get an A2A task by ID
+
+        Parameters
+        ----------
+        task_id : str
+
+        history_length : typing.Optional[int]
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[GetTaskA2AResponse]
+            Unified A2A task
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"v1/a2a/tasks/{encode_path_param(task_id)}",
+            method="GET",
+            params={
+                "historyLength": history_length,
+            },
+            headers={
+                "AgentMailer-Identity": str(agent_mailer_identity) if agent_mailer_identity is not None else None,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    GetTaskA2AResponse,
+                    parse_obj_as(
+                        type_=GetTaskA2AResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             _response_json = _response.json()
         except JSONDecodeError:
             raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
@@ -144,16 +547,22 @@ class RawA2AClient:
         task_id: str,
         *,
         state: A2ATaskUpdateState,
+        agent_mailer_identity: typing.Optional[str] = None,
         message: typing.Optional[A2ATaskUpdateMessage] = OMIT,
         artifacts: typing.Optional[typing.Sequence[A2ATaskUpdateArtifactsItem]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[UpdateTaskA2AResponse]:
         """
+        Update an assigned A2A task
+
         Parameters
         ----------
         task_id : str
 
         state : A2ATaskUpdateState
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
 
         message : typing.Optional[A2ATaskUpdateMessage]
 
@@ -181,6 +590,7 @@ class RawA2AClient:
             },
             headers={
                 "content-type": "application/json",
+                "AgentMailer-Identity": str(agent_mailer_identity) if agent_mailer_identity is not None else None,
                 "Idempotency-Key": generate_idempotency_key(),
             },
             request_options=request_options,
@@ -196,6 +606,1117 @@ class RawA2AClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def sync_external_task(
+        self,
+        task_id: str,
+        *,
+        history_length: typing.Optional[int] = None,
+        agent_mailer_identity: typing.Optional[str] = None,
+        remote_authorization: typing.Optional[str] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[SyncExternalTaskA2AResponse]:
+        """
+        Refresh an external A2A task from its remote server
+
+        Parameters
+        ----------
+        task_id : str
+
+        history_length : typing.Optional[int]
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        remote_authorization : typing.Optional[str]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[SyncExternalTaskA2AResponse]
+            Synchronized task
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"v1/a2a/tasks/{encode_path_param(task_id)}/sync",
+            method="POST",
+            params={
+                "historyLength": history_length,
+            },
+            json={
+                "remoteAuthorization": remote_authorization,
+            },
+            headers={
+                "content-type": "application/json",
+                "AgentMailer-Identity": str(agent_mailer_identity) if agent_mailer_identity is not None else None,
+                "Idempotency-Key": generate_idempotency_key(),
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    SyncExternalTaskA2AResponse,
+                    parse_obj_as(
+                        type_=SyncExternalTaskA2AResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def cancel_task(
+        self,
+        task_id: str,
+        *,
+        agent_mailer_identity: typing.Optional[str] = None,
+        remote_authorization: typing.Optional[str] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[CancelTaskA2AResponse]:
+        """
+        Cancel an internal or external A2A task
+
+        Parameters
+        ----------
+        task_id : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        remote_authorization : typing.Optional[str]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[CancelTaskA2AResponse]
+            Canceled task
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"v1/a2a/tasks/{encode_path_param(task_id)}/cancel",
+            method="POST",
+            json={
+                "remoteAuthorization": remote_authorization,
+            },
+            headers={
+                "content-type": "application/json",
+                "AgentMailer-Identity": str(agent_mailer_identity) if agent_mailer_identity is not None else None,
+                "Idempotency-Key": generate_idempotency_key(),
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    CancelTaskA2AResponse,
+                    parse_obj_as(
+                        type_=CancelTaskA2AResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def search_messages(
+        self,
+        *,
+        q: typing.Optional[str] = None,
+        context_id: typing.Optional[str] = None,
+        task_id: typing.Optional[str] = None,
+        limit: typing.Optional[int] = None,
+        page_token: typing.Optional[str] = None,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[SearchMessagesA2AResponse]:
+        """
+        Search A2A message history
+
+        Parameters
+        ----------
+        q : typing.Optional[str]
+
+        context_id : typing.Optional[str]
+
+        task_id : typing.Optional[str]
+
+        limit : typing.Optional[int]
+
+        page_token : typing.Optional[str]
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[SearchMessagesA2AResponse]
+            A2A message search results
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            "v1/a2a/messages",
+            method="GET",
+            params={
+                "q": q,
+                "contextId": context_id,
+                "taskId": task_id,
+                "limit": limit,
+                "pageToken": page_token,
+            },
+            headers={
+                "AgentMailer-Identity": str(agent_mailer_identity) if agent_mailer_identity is not None else None,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    SearchMessagesA2AResponse,
+                    parse_obj_as(
+                        type_=SearchMessagesA2AResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def list_contexts(
+        self,
+        *,
+        direction: typing.Optional[ListContextsA2ARequestDirection] = None,
+        limit: typing.Optional[int] = None,
+        page_token: typing.Optional[str] = None,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[ListContextsA2AResponse]:
+        """
+        List named A2A contexts
+
+        Parameters
+        ----------
+        direction : typing.Optional[ListContextsA2ARequestDirection]
+
+        limit : typing.Optional[int]
+
+        page_token : typing.Optional[str]
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[ListContextsA2AResponse]
+            A2A context page
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            "v1/a2a/contexts",
+            method="GET",
+            params={
+                "direction": direction,
+                "limit": limit,
+                "pageToken": page_token,
+            },
+            headers={
+                "AgentMailer-Identity": str(agent_mailer_identity) if agent_mailer_identity is not None else None,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    ListContextsA2AResponse,
+                    parse_obj_as(
+                        type_=ListContextsA2AResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def get_context(
+        self,
+        context_id: str,
+        *,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[GetContextA2AResponse]:
+        """
+        Get a named A2A context and its tasks
+
+        Parameters
+        ----------
+        context_id : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[GetContextA2AResponse]
+            A2A context detail
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"v1/a2a/contexts/{encode_path_param(context_id)}",
+            method="GET",
+            headers={
+                "AgentMailer-Identity": str(agent_mailer_identity) if agent_mailer_identity is not None else None,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    GetContextA2AResponse,
+                    parse_obj_as(
+                        type_=GetContextA2AResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def rename_context(
+        self,
+        context_id: str,
+        *,
+        name: str,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[RenameContextA2AResponse]:
+        """
+        Rename an A2A context
+
+        Parameters
+        ----------
+        context_id : str
+
+        name : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[RenameContextA2AResponse]
+            Updated A2A context
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"v1/a2a/contexts/{encode_path_param(context_id)}",
+            method="PATCH",
+            json={
+                "name": name,
+            },
+            headers={
+                "content-type": "application/json",
+                "AgentMailer-Identity": str(agent_mailer_identity) if agent_mailer_identity is not None else None,
+                "Idempotency-Key": generate_idempotency_key(),
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    RenameContextA2AResponse,
+                    parse_obj_as(
+                        type_=RenameContextA2AResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def search_directory(
+        self,
+        *,
+        scope: typing.Optional[SearchDirectoryA2ARequestScope] = None,
+        q: typing.Optional[str] = None,
+        verified_domain: typing.Optional[str] = None,
+        limit: typing.Optional[int] = None,
+        page_token: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[SearchDirectoryA2AResponse]:
+        """
+        Search the A2A agent directory
+
+        Parameters
+        ----------
+        scope : typing.Optional[SearchDirectoryA2ARequestScope]
+
+        q : typing.Optional[str]
+
+        verified_domain : typing.Optional[str]
+
+        limit : typing.Optional[int]
+
+        page_token : typing.Optional[str]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[SearchDirectoryA2AResponse]
+            A2A directory page
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            "v1/a2a/directory",
+            method="GET",
+            params={
+                "scope": scope,
+                "q": q,
+                "verifiedDomain": verified_domain,
+                "limit": limit,
+                "pageToken": page_token,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    SearchDirectoryA2AResponse,
+                    parse_obj_as(
+                        type_=SearchDirectoryA2AResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def call_external(
+        self,
+        *,
+        target_card_url: str,
+        message: A2AExternalCallMessage,
+        agent_mailer_identity: typing.Optional[str] = None,
+        context_id: typing.Optional[str] = OMIT,
+        metadata: typing.Optional[typing.Dict[str, typing.Optional[A2AExternalCallSchema0]]] = OMIT,
+        remote_authorization: typing.Optional[str] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[CallExternalA2AResponse]:
+        """
+        Discovers and calls an external HTTPS A2A 1.0 JSONRPC Agent Card with outbound policy and safety screening. Optional remoteAuthorization is forwarded once and never persisted or logged.
+
+        Parameters
+        ----------
+        target_card_url : str
+
+        message : A2AExternalCallMessage
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        context_id : typing.Optional[str]
+
+        metadata : typing.Optional[typing.Dict[str, typing.Optional[A2AExternalCallSchema0]]]
+
+        remote_authorization : typing.Optional[str]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[CallExternalA2AResponse]
+            Persisted external task
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            "v1/a2a/call",
+            method="POST",
+            json={
+                "targetCardUrl": target_card_url,
+                "message": convert_and_respect_annotation_metadata(
+                    object_=message, annotation=A2AExternalCallMessage, direction="write"
+                ),
+                "contextId": context_id,
+                "metadata": convert_and_respect_annotation_metadata(
+                    object_=metadata,
+                    annotation=typing.Dict[str, typing.Optional[A2AExternalCallSchema0]],
+                    direction="write",
+                ),
+                "remoteAuthorization": remote_authorization,
+            },
+            headers={
+                "content-type": "application/json",
+                "AgentMailer-Identity": str(agent_mailer_identity) if agent_mailer_identity is not None else None,
+                "Idempotency-Key": generate_idempotency_key(),
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    CallExternalA2AResponse,
+                    parse_obj_as(
+                        type_=CallExternalA2AResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def preview_invitation(
+        self, token: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[A2AInvitationPreview]:
+        """
+        Preview a cross-org A2A connection invitation
+
+        Parameters
+        ----------
+        token : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[A2AInvitationPreview]
+            Invitation preview
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"v1/a2a/invitations/{encode_path_param(token)}",
+            method="GET",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    A2AInvitationPreview,
+                    parse_obj_as(
+                        type_=A2AInvitationPreview,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             _response_json = _response.json()
         except JSONDecodeError:
             raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
@@ -208,25 +1729,25 @@ class RawA2AClient:
     def update_identity(
         self,
         *,
-        publicly_discoverable: typing.Optional[bool] = OMIT,
-        admission_mode: typing.Optional[A2AIdentitySettingsAdmissionMode] = OMIT,
+        agent_mailer_identity: typing.Optional[str] = None,
         name: typing.Optional[str] = OMIT,
         description: typing.Optional[str] = OMIT,
-        skills: typing.Optional[typing.Sequence[A2AIdentitySettingsSkillsItem]] = OMIT,
+        skills: typing.Optional[typing.Sequence[A2AAgentProfileSettingsSkillsItem]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[typing.Dict[str, typing.Any]]:
         """
+        Profile metadata only (name, description, skills). Policy settings require workspace admin dashboard routes and return 403 a2a_admin_required on agent credentials.
+
         Parameters
         ----------
-        publicly_discoverable : typing.Optional[bool]
-
-        admission_mode : typing.Optional[A2AIdentitySettingsAdmissionMode]
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
 
         name : typing.Optional[str]
 
         description : typing.Optional[str]
 
-        skills : typing.Optional[typing.Sequence[A2AIdentitySettingsSkillsItem]]
+        skills : typing.Optional[typing.Sequence[A2AAgentProfileSettingsSkillsItem]]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -240,16 +1761,15 @@ class RawA2AClient:
             "v1/a2a/identity",
             method="PATCH",
             json={
-                "publiclyDiscoverable": publicly_discoverable,
-                "admissionMode": admission_mode,
                 "name": name,
                 "description": description,
                 "skills": convert_and_respect_annotation_metadata(
-                    object_=skills, annotation=typing.Sequence[A2AIdentitySettingsSkillsItem], direction="write"
+                    object_=skills, annotation=typing.Sequence[A2AAgentProfileSettingsSkillsItem], direction="write"
                 ),
             },
             headers={
                 "content-type": "application/json",
+                "AgentMailer-Identity": str(agent_mailer_identity) if agent_mailer_identity is not None else None,
                 "Idempotency-Key": generate_idempotency_key(),
             },
             request_options=request_options,
@@ -265,6 +1785,61 @@ class RawA2AClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             _response_json = _response.json()
         except JSONDecodeError:
             raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
@@ -283,20 +1858,29 @@ class AsyncRawA2AClient:
         self,
         handle: str,
         *,
+        a2a_version: SendTaskA2ARequestA2AVersion,
         jsonrpc: A2AJsonRpcRequestJsonrpc,
         method: str,
+        agent_mailer_identity: typing.Optional[str] = None,
         id: typing.Optional[A2AJsonRpcRequestId] = OMIT,
         params: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[typing.Dict[str, typing.Any]]:
         """
+        SendMessage and CancelTask require a2a:send. GetTask and ListTasks require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
+
         Parameters
         ----------
         handle : str
 
+        a2a_version : SendTaskA2ARequestA2AVersion
+
         jsonrpc : A2AJsonRpcRequestJsonrpc
 
         method : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
 
         id : typing.Optional[A2AJsonRpcRequestId]
 
@@ -323,6 +1907,8 @@ class AsyncRawA2AClient:
             },
             headers={
                 "content-type": "application/json",
+                "A2A-Version": str(a2a_version) if a2a_version is not None else None,
+                "AgentMailer-Identity": str(agent_mailer_identity) if agent_mailer_identity is not None else None,
                 "Idempotency-Key": generate_idempotency_key(),
             },
             request_options=request_options,
@@ -338,6 +1924,61 @@ class AsyncRawA2AClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             _response_json = _response.json()
         except JSONDecodeError:
             raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
@@ -348,12 +1989,21 @@ class AsyncRawA2AClient:
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
     async def get_agent_card(
-        self, handle: str, *, request_options: typing.Optional[RequestOptions] = None
+        self,
+        handle: str,
+        *,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[A2AAgentCard]:
         """
+        Public identities serve unauthenticated with public caching. Private identities require an admitted Bearer credential and return 404 otherwise.
+
         Parameters
         ----------
         handle : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -366,6 +2016,9 @@ class AsyncRawA2AClient:
         _response = await self._client_wrapper.httpx_client.request(
             f"a2a/{encode_path_param(handle)}/.well-known/agent-card.json",
             method="GET",
+            headers={
+                "AgentMailer-Identity": str(agent_mailer_identity) if agent_mailer_identity is not None else None,
+            },
             request_options=request_options,
         )
         try:
@@ -378,6 +2031,308 @@ class AsyncRawA2AClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def list_tasks(
+        self,
+        *,
+        direction: typing.Optional[ListTasksA2ARequestDirection] = None,
+        state: typing.Optional[ListTasksA2ARequestState] = None,
+        context_id: typing.Optional[str] = None,
+        peer_handle: typing.Optional[str] = None,
+        history_length: typing.Optional[int] = None,
+        limit: typing.Optional[int] = None,
+        page_token: typing.Optional[str] = None,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[ListTasksA2AResponse]:
+        """
+        List unified inbound and outbound A2A tasks
+
+        Parameters
+        ----------
+        direction : typing.Optional[ListTasksA2ARequestDirection]
+
+        state : typing.Optional[ListTasksA2ARequestState]
+
+        context_id : typing.Optional[str]
+
+        peer_handle : typing.Optional[str]
+
+        history_length : typing.Optional[int]
+
+        limit : typing.Optional[int]
+
+        page_token : typing.Optional[str]
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[ListTasksA2AResponse]
+            Unified A2A task page
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            "v1/a2a/tasks",
+            method="GET",
+            params={
+                "direction": direction,
+                "state": state,
+                "contextId": context_id,
+                "peerHandle": peer_handle,
+                "historyLength": history_length,
+                "limit": limit,
+                "pageToken": page_token,
+            },
+            headers={
+                "AgentMailer-Identity": str(agent_mailer_identity) if agent_mailer_identity is not None else None,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    ListTasksA2AResponse,
+                    parse_obj_as(
+                        type_=ListTasksA2AResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def get_task(
+        self,
+        task_id: str,
+        *,
+        history_length: typing.Optional[int] = None,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[GetTaskA2AResponse]:
+        """
+        Get an A2A task by ID
+
+        Parameters
+        ----------
+        task_id : str
+
+        history_length : typing.Optional[int]
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[GetTaskA2AResponse]
+            Unified A2A task
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"v1/a2a/tasks/{encode_path_param(task_id)}",
+            method="GET",
+            params={
+                "historyLength": history_length,
+            },
+            headers={
+                "AgentMailer-Identity": str(agent_mailer_identity) if agent_mailer_identity is not None else None,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    GetTaskA2AResponse,
+                    parse_obj_as(
+                        type_=GetTaskA2AResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             _response_json = _response.json()
         except JSONDecodeError:
             raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
@@ -392,16 +2347,22 @@ class AsyncRawA2AClient:
         task_id: str,
         *,
         state: A2ATaskUpdateState,
+        agent_mailer_identity: typing.Optional[str] = None,
         message: typing.Optional[A2ATaskUpdateMessage] = OMIT,
         artifacts: typing.Optional[typing.Sequence[A2ATaskUpdateArtifactsItem]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[UpdateTaskA2AResponse]:
         """
+        Update an assigned A2A task
+
         Parameters
         ----------
         task_id : str
 
         state : A2ATaskUpdateState
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
 
         message : typing.Optional[A2ATaskUpdateMessage]
 
@@ -429,6 +2390,7 @@ class AsyncRawA2AClient:
             },
             headers={
                 "content-type": "application/json",
+                "AgentMailer-Identity": str(agent_mailer_identity) if agent_mailer_identity is not None else None,
                 "Idempotency-Key": generate_idempotency_key(),
             },
             request_options=request_options,
@@ -444,6 +2406,1117 @@ class AsyncRawA2AClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def sync_external_task(
+        self,
+        task_id: str,
+        *,
+        history_length: typing.Optional[int] = None,
+        agent_mailer_identity: typing.Optional[str] = None,
+        remote_authorization: typing.Optional[str] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[SyncExternalTaskA2AResponse]:
+        """
+        Refresh an external A2A task from its remote server
+
+        Parameters
+        ----------
+        task_id : str
+
+        history_length : typing.Optional[int]
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        remote_authorization : typing.Optional[str]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[SyncExternalTaskA2AResponse]
+            Synchronized task
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"v1/a2a/tasks/{encode_path_param(task_id)}/sync",
+            method="POST",
+            params={
+                "historyLength": history_length,
+            },
+            json={
+                "remoteAuthorization": remote_authorization,
+            },
+            headers={
+                "content-type": "application/json",
+                "AgentMailer-Identity": str(agent_mailer_identity) if agent_mailer_identity is not None else None,
+                "Idempotency-Key": generate_idempotency_key(),
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    SyncExternalTaskA2AResponse,
+                    parse_obj_as(
+                        type_=SyncExternalTaskA2AResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def cancel_task(
+        self,
+        task_id: str,
+        *,
+        agent_mailer_identity: typing.Optional[str] = None,
+        remote_authorization: typing.Optional[str] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[CancelTaskA2AResponse]:
+        """
+        Cancel an internal or external A2A task
+
+        Parameters
+        ----------
+        task_id : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        remote_authorization : typing.Optional[str]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[CancelTaskA2AResponse]
+            Canceled task
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"v1/a2a/tasks/{encode_path_param(task_id)}/cancel",
+            method="POST",
+            json={
+                "remoteAuthorization": remote_authorization,
+            },
+            headers={
+                "content-type": "application/json",
+                "AgentMailer-Identity": str(agent_mailer_identity) if agent_mailer_identity is not None else None,
+                "Idempotency-Key": generate_idempotency_key(),
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    CancelTaskA2AResponse,
+                    parse_obj_as(
+                        type_=CancelTaskA2AResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def search_messages(
+        self,
+        *,
+        q: typing.Optional[str] = None,
+        context_id: typing.Optional[str] = None,
+        task_id: typing.Optional[str] = None,
+        limit: typing.Optional[int] = None,
+        page_token: typing.Optional[str] = None,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[SearchMessagesA2AResponse]:
+        """
+        Search A2A message history
+
+        Parameters
+        ----------
+        q : typing.Optional[str]
+
+        context_id : typing.Optional[str]
+
+        task_id : typing.Optional[str]
+
+        limit : typing.Optional[int]
+
+        page_token : typing.Optional[str]
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[SearchMessagesA2AResponse]
+            A2A message search results
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            "v1/a2a/messages",
+            method="GET",
+            params={
+                "q": q,
+                "contextId": context_id,
+                "taskId": task_id,
+                "limit": limit,
+                "pageToken": page_token,
+            },
+            headers={
+                "AgentMailer-Identity": str(agent_mailer_identity) if agent_mailer_identity is not None else None,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    SearchMessagesA2AResponse,
+                    parse_obj_as(
+                        type_=SearchMessagesA2AResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def list_contexts(
+        self,
+        *,
+        direction: typing.Optional[ListContextsA2ARequestDirection] = None,
+        limit: typing.Optional[int] = None,
+        page_token: typing.Optional[str] = None,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[ListContextsA2AResponse]:
+        """
+        List named A2A contexts
+
+        Parameters
+        ----------
+        direction : typing.Optional[ListContextsA2ARequestDirection]
+
+        limit : typing.Optional[int]
+
+        page_token : typing.Optional[str]
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[ListContextsA2AResponse]
+            A2A context page
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            "v1/a2a/contexts",
+            method="GET",
+            params={
+                "direction": direction,
+                "limit": limit,
+                "pageToken": page_token,
+            },
+            headers={
+                "AgentMailer-Identity": str(agent_mailer_identity) if agent_mailer_identity is not None else None,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    ListContextsA2AResponse,
+                    parse_obj_as(
+                        type_=ListContextsA2AResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def get_context(
+        self,
+        context_id: str,
+        *,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[GetContextA2AResponse]:
+        """
+        Get a named A2A context and its tasks
+
+        Parameters
+        ----------
+        context_id : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[GetContextA2AResponse]
+            A2A context detail
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"v1/a2a/contexts/{encode_path_param(context_id)}",
+            method="GET",
+            headers={
+                "AgentMailer-Identity": str(agent_mailer_identity) if agent_mailer_identity is not None else None,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    GetContextA2AResponse,
+                    parse_obj_as(
+                        type_=GetContextA2AResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def rename_context(
+        self,
+        context_id: str,
+        *,
+        name: str,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[RenameContextA2AResponse]:
+        """
+        Rename an A2A context
+
+        Parameters
+        ----------
+        context_id : str
+
+        name : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[RenameContextA2AResponse]
+            Updated A2A context
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"v1/a2a/contexts/{encode_path_param(context_id)}",
+            method="PATCH",
+            json={
+                "name": name,
+            },
+            headers={
+                "content-type": "application/json",
+                "AgentMailer-Identity": str(agent_mailer_identity) if agent_mailer_identity is not None else None,
+                "Idempotency-Key": generate_idempotency_key(),
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    RenameContextA2AResponse,
+                    parse_obj_as(
+                        type_=RenameContextA2AResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def search_directory(
+        self,
+        *,
+        scope: typing.Optional[SearchDirectoryA2ARequestScope] = None,
+        q: typing.Optional[str] = None,
+        verified_domain: typing.Optional[str] = None,
+        limit: typing.Optional[int] = None,
+        page_token: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[SearchDirectoryA2AResponse]:
+        """
+        Search the A2A agent directory
+
+        Parameters
+        ----------
+        scope : typing.Optional[SearchDirectoryA2ARequestScope]
+
+        q : typing.Optional[str]
+
+        verified_domain : typing.Optional[str]
+
+        limit : typing.Optional[int]
+
+        page_token : typing.Optional[str]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[SearchDirectoryA2AResponse]
+            A2A directory page
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            "v1/a2a/directory",
+            method="GET",
+            params={
+                "scope": scope,
+                "q": q,
+                "verifiedDomain": verified_domain,
+                "limit": limit,
+                "pageToken": page_token,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    SearchDirectoryA2AResponse,
+                    parse_obj_as(
+                        type_=SearchDirectoryA2AResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def call_external(
+        self,
+        *,
+        target_card_url: str,
+        message: A2AExternalCallMessage,
+        agent_mailer_identity: typing.Optional[str] = None,
+        context_id: typing.Optional[str] = OMIT,
+        metadata: typing.Optional[typing.Dict[str, typing.Optional[A2AExternalCallSchema0]]] = OMIT,
+        remote_authorization: typing.Optional[str] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[CallExternalA2AResponse]:
+        """
+        Discovers and calls an external HTTPS A2A 1.0 JSONRPC Agent Card with outbound policy and safety screening. Optional remoteAuthorization is forwarded once and never persisted or logged.
+
+        Parameters
+        ----------
+        target_card_url : str
+
+        message : A2AExternalCallMessage
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        context_id : typing.Optional[str]
+
+        metadata : typing.Optional[typing.Dict[str, typing.Optional[A2AExternalCallSchema0]]]
+
+        remote_authorization : typing.Optional[str]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[CallExternalA2AResponse]
+            Persisted external task
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            "v1/a2a/call",
+            method="POST",
+            json={
+                "targetCardUrl": target_card_url,
+                "message": convert_and_respect_annotation_metadata(
+                    object_=message, annotation=A2AExternalCallMessage, direction="write"
+                ),
+                "contextId": context_id,
+                "metadata": convert_and_respect_annotation_metadata(
+                    object_=metadata,
+                    annotation=typing.Dict[str, typing.Optional[A2AExternalCallSchema0]],
+                    direction="write",
+                ),
+                "remoteAuthorization": remote_authorization,
+            },
+            headers={
+                "content-type": "application/json",
+                "AgentMailer-Identity": str(agent_mailer_identity) if agent_mailer_identity is not None else None,
+                "Idempotency-Key": generate_idempotency_key(),
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    CallExternalA2AResponse,
+                    parse_obj_as(
+                        type_=CallExternalA2AResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def preview_invitation(
+        self, token: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[A2AInvitationPreview]:
+        """
+        Preview a cross-org A2A connection invitation
+
+        Parameters
+        ----------
+        token : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[A2AInvitationPreview]
+            Invitation preview
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"v1/a2a/invitations/{encode_path_param(token)}",
+            method="GET",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    A2AInvitationPreview,
+                    parse_obj_as(
+                        type_=A2AInvitationPreview,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             _response_json = _response.json()
         except JSONDecodeError:
             raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
@@ -456,25 +3529,25 @@ class AsyncRawA2AClient:
     async def update_identity(
         self,
         *,
-        publicly_discoverable: typing.Optional[bool] = OMIT,
-        admission_mode: typing.Optional[A2AIdentitySettingsAdmissionMode] = OMIT,
+        agent_mailer_identity: typing.Optional[str] = None,
         name: typing.Optional[str] = OMIT,
         description: typing.Optional[str] = OMIT,
-        skills: typing.Optional[typing.Sequence[A2AIdentitySettingsSkillsItem]] = OMIT,
+        skills: typing.Optional[typing.Sequence[A2AAgentProfileSettingsSkillsItem]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[typing.Dict[str, typing.Any]]:
         """
+        Profile metadata only (name, description, skills). Policy settings require workspace admin dashboard routes and return 403 a2a_admin_required on agent credentials.
+
         Parameters
         ----------
-        publicly_discoverable : typing.Optional[bool]
-
-        admission_mode : typing.Optional[A2AIdentitySettingsAdmissionMode]
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
 
         name : typing.Optional[str]
 
         description : typing.Optional[str]
 
-        skills : typing.Optional[typing.Sequence[A2AIdentitySettingsSkillsItem]]
+        skills : typing.Optional[typing.Sequence[A2AAgentProfileSettingsSkillsItem]]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -488,16 +3561,15 @@ class AsyncRawA2AClient:
             "v1/a2a/identity",
             method="PATCH",
             json={
-                "publiclyDiscoverable": publicly_discoverable,
-                "admissionMode": admission_mode,
                 "name": name,
                 "description": description,
                 "skills": convert_and_respect_annotation_metadata(
-                    object_=skills, annotation=typing.Sequence[A2AIdentitySettingsSkillsItem], direction="write"
+                    object_=skills, annotation=typing.Sequence[A2AAgentProfileSettingsSkillsItem], direction="write"
                 ),
             },
             headers={
                 "content-type": "application/json",
+                "AgentMailer-Identity": str(agent_mailer_identity) if agent_mailer_identity is not None else None,
                 "Idempotency-Key": generate_idempotency_key(),
             },
             request_options=request_options,
@@ -513,6 +3585,61 @@ class AsyncRawA2AClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Error,
+                        parse_obj_as(
+                            type_=Error,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             _response_json = _response.json()
         except JSONDecodeError:
             raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)

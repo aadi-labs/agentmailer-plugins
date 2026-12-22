@@ -7,6 +7,8 @@ public final class WebhooksClient: Sendable {
         self.httpClient = HTTPClient(config: config)
     }
 
+    /// List webhook endpoints
+    ///
     /// ```swift
     /// import Foundation
     /// import AgentMailer
@@ -30,6 +32,8 @@ public final class WebhooksClient: Sendable {
         )
     }
 
+    /// Create a webhook endpoint
+    ///
     /// ```swift
     /// import Foundation
     /// import AgentMailer
@@ -54,6 +58,8 @@ public final class WebhooksClient: Sendable {
         )
     }
 
+    /// Get a webhook endpoint
+    ///
     /// ```swift
     /// import Foundation
     /// import AgentMailer
@@ -77,6 +83,8 @@ public final class WebhooksClient: Sendable {
         )
     }
 
+    /// Delete a webhook endpoint
+    ///
     /// ```swift
     /// import Foundation
     /// import AgentMailer
@@ -99,6 +107,8 @@ public final class WebhooksClient: Sendable {
         )
     }
 
+    /// Update a webhook endpoint
+    ///
     /// ```swift
     /// import Foundation
     /// import AgentMailer
@@ -126,6 +136,8 @@ public final class WebhooksClient: Sendable {
         )
     }
 
+    /// Rotate a webhook signing secret
+    ///
     /// ```swift
     /// import Foundation
     /// import AgentMailer
@@ -146,6 +158,35 @@ public final class WebhooksClient: Sendable {
             path: "/v1/webhooks/\(webhookId)/rotate-secret",
             requestOptions: requestOptions,
             responseType: RotateSecretWebhooksResponse.self
+        )
+    }
+
+    /// Send a test event to a webhook endpoint
+    ///
+    /// ```swift
+    /// import Foundation
+    /// import AgentMailer
+    ///
+    /// private func main() async throws {
+    ///     let client = AgentMailer(apiKey: "<token>")
+    ///
+    ///     _ = try await client.webhooks.test(
+    ///         webhookId: "webhookId",
+    ///         request: .init()
+    ///     )
+    /// }
+    ///
+    /// try await main()
+    /// ```
+    ///
+    /// - Parameter requestOptions: Additional options for configuring the request, such as custom headers or timeout settings.
+    public func test(webhookId: String, request: Requests.WebhookTestRequest, requestOptions: RequestOptions? = nil) async throws -> WebhookTestResponse {
+        return try await httpClient.performRequest(
+            method: .post,
+            path: "/v1/webhooks/\(webhookId)/test",
+            body: request,
+            requestOptions: requestOptions,
+            responseType: WebhookTestResponse.self
         )
     }
 }

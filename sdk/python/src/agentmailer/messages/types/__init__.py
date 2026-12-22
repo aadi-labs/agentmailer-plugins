@@ -8,17 +8,21 @@ from importlib import import_module
 if typing.TYPE_CHECKING:
     from .forward_messages_response import ForwardMessagesResponse
     from .get_messages_response import GetMessagesResponse
+    from .list_messages_request_direction import ListMessagesRequestDirection
     from .list_messages_response import ListMessagesResponse
     from .reply_all_messages_response import ReplyAllMessagesResponse
     from .reply_messages_response import ReplyMessagesResponse
     from .send_messages_response import SendMessagesResponse
+    from .update_state_messages_response import UpdateStateMessagesResponse
 _dynamic_imports: typing.Dict[str, str] = {
     "ForwardMessagesResponse": ".forward_messages_response",
     "GetMessagesResponse": ".get_messages_response",
+    "ListMessagesRequestDirection": ".list_messages_request_direction",
     "ListMessagesResponse": ".list_messages_response",
     "ReplyAllMessagesResponse": ".reply_all_messages_response",
     "ReplyMessagesResponse": ".reply_messages_response",
     "SendMessagesResponse": ".send_messages_response",
+    "UpdateStateMessagesResponse": ".update_state_messages_response",
 }
 
 
@@ -46,8 +50,10 @@ def __dir__():
 __all__ = [
     "ForwardMessagesResponse",
     "GetMessagesResponse",
+    "ListMessagesRequestDirection",
     "ListMessagesResponse",
     "ReplyAllMessagesResponse",
     "ReplyMessagesResponse",
     "SendMessagesResponse",
+    "UpdateStateMessagesResponse",
 ]

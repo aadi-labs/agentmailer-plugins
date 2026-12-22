@@ -11,21 +11,48 @@ import (
 )
 
 var (
-	errorFieldCode      = big.NewInt(1 << 0)
-	errorFieldMessage   = big.NewInt(1 << 1)
-	errorFieldRequestID = big.NewInt(1 << 2)
+	errorFieldType      = big.NewInt(1 << 0)
+	errorFieldTitle     = big.NewInt(1 << 1)
+	errorFieldStatus    = big.NewInt(1 << 2)
+	errorFieldCode      = big.NewInt(1 << 3)
+	errorFieldDetail    = big.NewInt(1 << 4)
+	errorFieldRequestID = big.NewInt(1 << 5)
 )
 
 type Error struct {
+	Type      string  `json:"type" url:"type"`
+	Title     string  `json:"title" url:"title"`
+	Status    int     `json:"status" url:"status"`
 	Code      string  `json:"code" url:"code"`
-	Message   string  `json:"message" url:"message"`
-	RequestID *string `json:"requestId,omitempty" url:"requestId,omitempty"`
+	Detail    *string `json:"detail,omitempty" url:"detail,omitempty"`
+	RequestID string  `json:"requestId" url:"requestId"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (e *Error) GetType() string {
+	if e == nil {
+		return ""
+	}
+	return e.Type
+}
+
+func (e *Error) GetTitle() string {
+	if e == nil {
+		return ""
+	}
+	return e.Title
+}
+
+func (e *Error) GetStatus() int {
+	if e == nil {
+		return 0
+	}
+	return e.Status
 }
 
 func (e *Error) GetCode() string {
@@ -35,16 +62,16 @@ func (e *Error) GetCode() string {
 	return e.Code
 }
 
-func (e *Error) GetMessage() string {
-	if e == nil {
-		return ""
-	}
-	return e.Message
-}
-
-func (e *Error) GetRequestID() *string {
+func (e *Error) GetDetail() *string {
 	if e == nil {
 		return nil
+	}
+	return e.Detail
+}
+
+func (e *Error) GetRequestID() string {
+	if e == nil {
+		return ""
 	}
 	return e.RequestID
 }
@@ -57,10 +84,33 @@ func (e *Error) GetExtraProperties() map[string]interface{} {
 }
 
 func (e *Error) require(field *big.Int) {
-	if e.explicitFields == nil {
-		e.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if e.explicitFields != nil {
+		next.Set(e.explicitFields)
 	}
-	e.explicitFields.Or(e.explicitFields, field)
+	next.Or(next, field)
+	e.explicitFields = next
+}
+
+// SetType sets the Type field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *Error) SetType(type_ string) {
+	e.Type = type_
+	e.require(errorFieldType)
+}
+
+// SetTitle sets the Title field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *Error) SetTitle(title string) {
+	e.Title = title
+	e.require(errorFieldTitle)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *Error) SetStatus(status int) {
+	e.Status = status
+	e.require(errorFieldStatus)
 }
 
 // SetCode sets the Code field and marks it as non-optional;
@@ -70,16 +120,16 @@ func (e *Error) SetCode(code string) {
 	e.require(errorFieldCode)
 }
 
-// SetMessage sets the Message field and marks it as non-optional;
+// SetDetail sets the Detail field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (e *Error) SetMessage(message string) {
-	e.Message = message
-	e.require(errorFieldMessage)
+func (e *Error) SetDetail(detail *string) {
+	e.Detail = detail
+	e.require(errorFieldDetail)
 }
 
 // SetRequestID sets the RequestID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (e *Error) SetRequestID(requestID *string) {
+func (e *Error) SetRequestID(requestID string) {
 	e.RequestID = requestID
 	e.require(errorFieldRequestID)
 }
@@ -146,10 +196,27 @@ var (
 	messageFieldInReplyTo     = big.NewInt(1 << 16)
 	messageFieldReferences    = big.NewInt(1 << 17)
 	messageFieldAttachments   = big.NewInt(1 << 18)
-	messageFieldCreatedAt     = big.NewInt(1 << 19)
-	messageFieldSentAt        = big.NewInt(1 << 20)
-	messageFieldReceivedAt    = big.NewInt(1 << 21)
+	messageFieldIsRead        = big.NewInt(1 << 19)
+	messageFieldReadAt        = big.NewInt(1 << 20)
+	messageFieldIsStarred     = big.NewInt(1 << 21)
+	messageFieldArchivedAt    = big.NewInt(1 << 22)
+	messageFieldCreatedAt     = big.NewInt(1 << 23)
+	messageFieldSentAt        = big.NewInt(1 << 24)
+	messageFieldReceivedAt    = big.NewInt(1 << 25)
 )
+
+// messageNullableFields maps the wire names of Message's nullable fields (required or optional) to their field bits.
+var messageNullableFields = map[string]*big.Int{
+	"text":          messageFieldText,
+	"html":          messageFieldHTML,
+	"extractedText": messageFieldExtractedText,
+	"extractedHtml": messageFieldExtractedHTML,
+	"inReplyTo":     messageFieldInReplyTo,
+	"readAt":        messageFieldReadAt,
+	"archivedAt":    messageFieldArchivedAt,
+	"sentAt":        messageFieldSentAt,
+	"receivedAt":    messageFieldReceivedAt,
+}
 
 type Message struct {
 	ID        string                `json:"id" url:"id"`
@@ -173,6 +240,10 @@ type Message struct {
 	InReplyTo     *string                   `json:"inReplyTo,omitempty" url:"inReplyTo,omitempty"`
 	References    []string                  `json:"references" url:"references"`
 	Attachments   []*MessageAttachmentsItem `json:"attachments" url:"attachments"`
+	IsRead        *bool                     `json:"isRead,omitempty" url:"isRead,omitempty"`
+	ReadAt        *time.Time                `json:"readAt,omitempty" url:"readAt,omitempty"`
+	IsStarred     *bool                     `json:"isStarred,omitempty" url:"isStarred,omitempty"`
+	ArchivedAt    *time.Time                `json:"archivedAt,omitempty" url:"archivedAt,omitempty"`
 	CreatedAt     time.Time                 `json:"createdAt" url:"createdAt"`
 	SentAt        *time.Time                `json:"sentAt,omitempty" url:"sentAt,omitempty"`
 	ReceivedAt    *time.Time                `json:"receivedAt,omitempty" url:"receivedAt,omitempty"`
@@ -317,6 +388,34 @@ func (m *Message) GetAttachments() []*MessageAttachmentsItem {
 	return m.Attachments
 }
 
+func (m *Message) GetIsRead() *bool {
+	if m == nil {
+		return nil
+	}
+	return m.IsRead
+}
+
+func (m *Message) GetReadAt() *time.Time {
+	if m == nil {
+		return nil
+	}
+	return m.ReadAt
+}
+
+func (m *Message) GetIsStarred() *bool {
+	if m == nil {
+		return nil
+	}
+	return m.IsStarred
+}
+
+func (m *Message) GetArchivedAt() *time.Time {
+	if m == nil {
+		return nil
+	}
+	return m.ArchivedAt
+}
+
 func (m *Message) GetCreatedAt() time.Time {
 	if m == nil {
 		return time.Time{}
@@ -346,10 +445,12 @@ func (m *Message) GetExtraProperties() map[string]interface{} {
 }
 
 func (m *Message) require(field *big.Int) {
-	if m.explicitFields == nil {
-		m.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if m.explicitFields != nil {
+		next.Set(m.explicitFields)
 	}
-	m.explicitFields.Or(m.explicitFields, field)
+	next.Or(next, field)
+	m.explicitFields = next
 }
 
 // SetID sets the ID field and marks it as non-optional;
@@ -485,6 +586,34 @@ func (m *Message) SetAttachments(attachments []*MessageAttachmentsItem) {
 	m.require(messageFieldAttachments)
 }
 
+// SetIsRead sets the IsRead field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *Message) SetIsRead(isRead *bool) {
+	m.IsRead = isRead
+	m.require(messageFieldIsRead)
+}
+
+// SetReadAt sets the ReadAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *Message) SetReadAt(readAt *time.Time) {
+	m.ReadAt = readAt
+	m.require(messageFieldReadAt)
+}
+
+// SetIsStarred sets the IsStarred field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *Message) SetIsStarred(isStarred *bool) {
+	m.IsStarred = isStarred
+	m.require(messageFieldIsStarred)
+}
+
+// SetArchivedAt sets the ArchivedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *Message) SetArchivedAt(archivedAt *time.Time) {
+	m.ArchivedAt = archivedAt
+	m.require(messageFieldArchivedAt)
+}
+
 // SetCreatedAt sets the CreatedAt field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (m *Message) SetCreatedAt(createdAt time.Time) {
@@ -510,6 +639,8 @@ func (m *Message) UnmarshalJSON(data []byte) error {
 	type embed Message
 	var unmarshaler = struct {
 		embed
+		ReadAt     *internal.DateTime `json:"readAt,omitempty"`
+		ArchivedAt *internal.DateTime `json:"archivedAt,omitempty"`
 		CreatedAt  *internal.DateTime `json:"createdAt"`
 		SentAt     *internal.DateTime `json:"sentAt,omitempty"`
 		ReceivedAt *internal.DateTime `json:"receivedAt,omitempty"`
@@ -520,6 +651,8 @@ func (m *Message) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	*m = Message(unmarshaler.embed)
+	m.ReadAt = unmarshaler.ReadAt.TimePtr()
+	m.ArchivedAt = unmarshaler.ArchivedAt.TimePtr()
 	m.CreatedAt = unmarshaler.CreatedAt.Time()
 	m.SentAt = unmarshaler.SentAt.TimePtr()
 	m.ReceivedAt = unmarshaler.ReceivedAt.TimePtr()
@@ -528,6 +661,13 @@ func (m *Message) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	m.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, messageNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		m.require(presentFields)
+	}
 	m.rawJSON = json.RawMessage(data)
 	return nil
 }
@@ -536,11 +676,15 @@ func (m *Message) MarshalJSON() ([]byte, error) {
 	type embed Message
 	var marshaler = struct {
 		embed
+		ReadAt     *internal.DateTime `json:"readAt,omitempty"`
+		ArchivedAt *internal.DateTime `json:"archivedAt,omitempty"`
 		CreatedAt  *internal.DateTime `json:"createdAt"`
 		SentAt     *internal.DateTime `json:"sentAt,omitempty"`
 		ReceivedAt *internal.DateTime `json:"receivedAt,omitempty"`
 	}{
 		embed:      embed(*m),
+		ReadAt:     internal.NewOptionalDateTime(m.ReadAt),
+		ArchivedAt: internal.NewOptionalDateTime(m.ArchivedAt),
 		CreatedAt:  internal.NewDateTime(m.CreatedAt),
 		SentAt:     internal.NewOptionalDateTime(m.SentAt),
 		ReceivedAt: internal.NewOptionalDateTime(m.ReceivedAt),
@@ -572,6 +716,11 @@ var (
 	messageAttachmentsItemFieldContentID   = big.NewInt(1 << 4)
 	messageAttachmentsItemFieldDisposition = big.NewInt(1 << 5)
 )
+
+// messageAttachmentsItemNullableFields maps the wire names of MessageAttachmentsItem's nullable fields (required or optional) to their field bits.
+var messageAttachmentsItemNullableFields = map[string]*big.Int{
+	"contentId": messageAttachmentsItemFieldContentID,
+}
 
 type MessageAttachmentsItem struct {
 	ID          string                            `json:"id" url:"id"`
@@ -638,10 +787,12 @@ func (m *MessageAttachmentsItem) GetExtraProperties() map[string]interface{} {
 }
 
 func (m *MessageAttachmentsItem) require(field *big.Int) {
-	if m.explicitFields == nil {
-		m.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if m.explicitFields != nil {
+		next.Set(m.explicitFields)
 	}
-	m.explicitFields.Or(m.explicitFields, field)
+	next.Or(next, field)
+	m.explicitFields = next
 }
 
 // SetID sets the ID field and marks it as non-optional;
@@ -698,6 +849,13 @@ func (m *MessageAttachmentsItem) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	m.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, messageAttachmentsItemNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		m.require(presentFields)
+	}
 	m.rawJSON = json.RawMessage(data)
 	return nil
 }
@@ -778,6 +936,22 @@ func (m *MessageBccItem) UnmarshalJSON(data []byte) error {
 		m.String = valueString
 		return nil
 	}
+	if internal.MatchesObjectKeys(data, []string{"address", "name"}, []string{"address"}) {
+		valueMessageBccItemAddress := new(MessageBccItemAddress)
+		if err := json.Unmarshal(data, &valueMessageBccItemAddress); err == nil {
+			m.typ = "MessageBccItemAddress"
+			m.MessageBccItemAddress = valueMessageBccItemAddress
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"address"}) {
+		valueMessageBccItemAddress := new(MessageBccItemAddress)
+		if err := json.Unmarshal(data, &valueMessageBccItemAddress); err == nil {
+			m.typ = "MessageBccItemAddress"
+			m.MessageBccItemAddress = valueMessageBccItemAddress
+			return nil
+		}
+	}
 	valueMessageBccItemAddress := new(MessageBccItemAddress)
 	if err := json.Unmarshal(data, &valueMessageBccItemAddress); err == nil {
 		m.typ = "MessageBccItemAddress"
@@ -850,10 +1024,12 @@ func (m *MessageBccItemAddress) GetExtraProperties() map[string]interface{} {
 }
 
 func (m *MessageBccItemAddress) require(field *big.Int) {
-	if m.explicitFields == nil {
-		m.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if m.explicitFields != nil {
+		next.Set(m.explicitFields)
 	}
-	m.explicitFields.Or(m.explicitFields, field)
+	next.Or(next, field)
+	m.explicitFields = next
 }
 
 // SetAddress sets the Address field and marks it as non-optional;
@@ -940,6 +1116,22 @@ func (m *MessageCcItem) UnmarshalJSON(data []byte) error {
 		m.String = valueString
 		return nil
 	}
+	if internal.MatchesObjectKeys(data, []string{"address", "name"}, []string{"address"}) {
+		valueMessageCcItemAddress := new(MessageCcItemAddress)
+		if err := json.Unmarshal(data, &valueMessageCcItemAddress); err == nil {
+			m.typ = "MessageCcItemAddress"
+			m.MessageCcItemAddress = valueMessageCcItemAddress
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"address"}) {
+		valueMessageCcItemAddress := new(MessageCcItemAddress)
+		if err := json.Unmarshal(data, &valueMessageCcItemAddress); err == nil {
+			m.typ = "MessageCcItemAddress"
+			m.MessageCcItemAddress = valueMessageCcItemAddress
+			return nil
+		}
+	}
 	valueMessageCcItemAddress := new(MessageCcItemAddress)
 	if err := json.Unmarshal(data, &valueMessageCcItemAddress); err == nil {
 		m.typ = "MessageCcItemAddress"
@@ -1012,10 +1204,12 @@ func (m *MessageCcItemAddress) GetExtraProperties() map[string]interface{} {
 }
 
 func (m *MessageCcItemAddress) require(field *big.Int) {
-	if m.explicitFields == nil {
-		m.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if m.explicitFields != nil {
+		next.Set(m.explicitFields)
 	}
-	m.explicitFields.Or(m.explicitFields, field)
+	next.Or(next, field)
+	m.explicitFields = next
 }
 
 // SetAddress sets the Address field and marks it as non-optional;
@@ -1124,6 +1318,22 @@ func (m *MessageFrom) UnmarshalJSON(data []byte) error {
 		m.String = valueString
 		return nil
 	}
+	if internal.MatchesObjectKeys(data, []string{"address", "name"}, []string{"address"}) {
+		valueMessageFromAddress := new(MessageFromAddress)
+		if err := json.Unmarshal(data, &valueMessageFromAddress); err == nil {
+			m.typ = "MessageFromAddress"
+			m.MessageFromAddress = valueMessageFromAddress
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"address"}) {
+		valueMessageFromAddress := new(MessageFromAddress)
+		if err := json.Unmarshal(data, &valueMessageFromAddress); err == nil {
+			m.typ = "MessageFromAddress"
+			m.MessageFromAddress = valueMessageFromAddress
+			return nil
+		}
+	}
 	valueMessageFromAddress := new(MessageFromAddress)
 	if err := json.Unmarshal(data, &valueMessageFromAddress); err == nil {
 		m.typ = "MessageFromAddress"
@@ -1196,10 +1406,12 @@ func (m *MessageFromAddress) GetExtraProperties() map[string]interface{} {
 }
 
 func (m *MessageFromAddress) require(field *big.Int) {
-	if m.explicitFields == nil {
-		m.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if m.explicitFields != nil {
+		next.Set(m.explicitFields)
 	}
-	m.explicitFields.Or(m.explicitFields, field)
+	next.Or(next, field)
+	m.explicitFields = next
 }
 
 // SetAddress sets the Address field and marks it as non-optional;
@@ -1286,6 +1498,22 @@ func (m *MessageReplyToItem) UnmarshalJSON(data []byte) error {
 		m.String = valueString
 		return nil
 	}
+	if internal.MatchesObjectKeys(data, []string{"address", "name"}, []string{"address"}) {
+		valueMessageReplyToItemAddress := new(MessageReplyToItemAddress)
+		if err := json.Unmarshal(data, &valueMessageReplyToItemAddress); err == nil {
+			m.typ = "MessageReplyToItemAddress"
+			m.MessageReplyToItemAddress = valueMessageReplyToItemAddress
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"address"}) {
+		valueMessageReplyToItemAddress := new(MessageReplyToItemAddress)
+		if err := json.Unmarshal(data, &valueMessageReplyToItemAddress); err == nil {
+			m.typ = "MessageReplyToItemAddress"
+			m.MessageReplyToItemAddress = valueMessageReplyToItemAddress
+			return nil
+		}
+	}
 	valueMessageReplyToItemAddress := new(MessageReplyToItemAddress)
 	if err := json.Unmarshal(data, &valueMessageReplyToItemAddress); err == nil {
 		m.typ = "MessageReplyToItemAddress"
@@ -1358,10 +1586,12 @@ func (m *MessageReplyToItemAddress) GetExtraProperties() map[string]interface{} 
 }
 
 func (m *MessageReplyToItemAddress) require(field *big.Int) {
-	if m.explicitFields == nil {
-		m.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if m.explicitFields != nil {
+		next.Set(m.explicitFields)
 	}
-	m.explicitFields.Or(m.explicitFields, field)
+	next.Or(next, field)
+	m.explicitFields = next
 }
 
 // SetAddress sets the Address field and marks it as non-optional;
@@ -1485,6 +1715,22 @@ func (m *MessageToItem) UnmarshalJSON(data []byte) error {
 		m.String = valueString
 		return nil
 	}
+	if internal.MatchesObjectKeys(data, []string{"address", "name"}, []string{"address"}) {
+		valueMessageToItemAddress := new(MessageToItemAddress)
+		if err := json.Unmarshal(data, &valueMessageToItemAddress); err == nil {
+			m.typ = "MessageToItemAddress"
+			m.MessageToItemAddress = valueMessageToItemAddress
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"address"}) {
+		valueMessageToItemAddress := new(MessageToItemAddress)
+		if err := json.Unmarshal(data, &valueMessageToItemAddress); err == nil {
+			m.typ = "MessageToItemAddress"
+			m.MessageToItemAddress = valueMessageToItemAddress
+			return nil
+		}
+	}
 	valueMessageToItemAddress := new(MessageToItemAddress)
 	if err := json.Unmarshal(data, &valueMessageToItemAddress); err == nil {
 		m.typ = "MessageToItemAddress"
@@ -1557,10 +1803,12 @@ func (m *MessageToItemAddress) GetExtraProperties() map[string]interface{} {
 }
 
 func (m *MessageToItemAddress) require(field *big.Int) {
-	if m.explicitFields == nil {
-		m.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if m.explicitFields != nil {
+		next.Set(m.explicitFields)
 	}
-	m.explicitFields.Or(m.explicitFields, field)
+	next.Or(next, field)
+	m.explicitFields = next
 }
 
 // SetAddress sets the Address field and marks it as non-optional;

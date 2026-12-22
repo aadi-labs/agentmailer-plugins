@@ -13,6 +13,19 @@ impl MessagesClient {
         })
     }
 
+    /// List or search messages
+    ///
+    /// # Arguments
+    ///
+    /// * `unread_only` - Alias: unreadOnly
+    /// * `starred_only` - Alias: starredOnly
+    /// * `include_archived` - Alias: includeArchived
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
     /// # Examples
     ///
     /// ```no_run
@@ -56,12 +69,26 @@ impl MessagesClient {
                     .structured_query("query", request.query.clone())
                     .datetime("before", request.before.clone())
                     .datetime("after", request.after.clone())
+                    .serialize("direction", request.direction.clone())
+                    .bool("unread_only", request.unread_only.clone())
+                    .bool("starred_only", request.starred_only.clone())
+                    .bool("include_archived", request.include_archived.clone())
                     .build(),
                 options,
             )
             .await
     }
 
+    /// Send a message
+    ///
+    /// # Arguments
+    ///
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
     /// # Examples
     ///
     /// ```no_run
@@ -82,7 +109,7 @@ impl MessagesClient {
     ///                 to: vec![MessageComposeToItem::String("to".to_string())],
     ///                 ..Default::default()
     ///             },
-    ///             None,
+    ///             Some(RequestOptions::new().additional_header("Idempotency-Key", "Idempotency-Key")),
     ///         )
     ///         .await;
     /// }
@@ -104,6 +131,16 @@ impl MessagesClient {
             .await
     }
 
+    /// Get a message
+    ///
+    /// # Arguments
+    ///
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
     /// # Examples
     ///
     /// ```no_run
@@ -139,6 +176,16 @@ impl MessagesClient {
             .await
     }
 
+    /// Delete a message
+    ///
+    /// # Arguments
+    ///
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// Empty response
+    ///
     /// # Examples
     ///
     /// ```no_run
@@ -174,6 +221,69 @@ impl MessagesClient {
             .await
     }
 
+    /// Update message read, star, or archive state
+    ///
+    /// # Arguments
+    ///
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use agentmailer::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         token: Some("<token>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = AgentMailer::new(config).expect("Failed to build client");
+    ///     client
+    ///         .messages
+    ///         .update_state(
+    ///             &"inboxId".to_string(),
+    ///             &"messageId".to_string(),
+    ///             &MessageStateUpdate {
+    ///                 ..Default::default()
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn update_state(
+        &self,
+        inbox_id: &str,
+        message_id: &str,
+        request: &MessageStateUpdate,
+        options: Option<RequestOptions>,
+    ) -> Result<UpdateStateMessagesResponse, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::PATCH,
+                &format!("v1/inboxes/{}/messages/{}", inbox_id, message_id),
+                Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
+                None,
+                options,
+            )
+            .await
+    }
+
+    /// Reply to a message
+    ///
+    /// # Arguments
+    ///
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
     /// # Examples
     ///
     /// ```no_run
@@ -194,7 +304,7 @@ impl MessagesClient {
     ///             &ReplyCompose {
     ///                 ..Default::default()
     ///             },
-    ///             None,
+    ///             Some(RequestOptions::new().additional_header("Idempotency-Key", "Idempotency-Key")),
     ///         )
     ///         .await;
     /// }
@@ -217,6 +327,16 @@ impl MessagesClient {
             .await
     }
 
+    /// Reply all to a message
+    ///
+    /// # Arguments
+    ///
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
     /// # Examples
     ///
     /// ```no_run
@@ -237,7 +357,7 @@ impl MessagesClient {
     ///             &ReplyCompose {
     ///                 ..Default::default()
     ///             },
-    ///             None,
+    ///             Some(RequestOptions::new().additional_header("Idempotency-Key", "Idempotency-Key")),
     ///         )
     ///         .await;
     /// }
@@ -260,6 +380,16 @@ impl MessagesClient {
             .await
     }
 
+    /// Forward a message
+    ///
+    /// # Arguments
+    ///
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
     /// # Examples
     ///
     /// ```no_run
@@ -281,7 +411,7 @@ impl MessagesClient {
     ///                 to: vec![MessageComposeToItem::String("to".to_string())],
     ///                 ..Default::default()
     ///             },
-    ///             None,
+    ///             Some(RequestOptions::new().additional_header("Idempotency-Key", "Idempotency-Key")),
     ///         )
     ///         .await;
     /// }

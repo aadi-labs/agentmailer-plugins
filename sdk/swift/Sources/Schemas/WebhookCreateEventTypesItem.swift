@@ -16,4 +16,10 @@ public enum WebhookCreateEventTypesItem: String, Codable, Hashable, CaseIterable
     case a2ATaskMessage = "a2a.task.message"
     case a2ATaskCanceled = "a2a.task.canceled"
     case a2ASentTaskUpdated = "a2a.sent_task.updated"
+    case a2AInvitationAccepted = "a2a.invitation.accepted"
+    case a2AExternalTaskCreated = "a2a.external_task.created"
+    case a2AExternalReplyFlagged = "a2a.external_reply.flagged"
+    case messagePolicyQuarantined = "message.policy_quarantined"
+    case contactSuggested = "contact.suggested"
+    case conversationLinked = "conversation.linked"
 }

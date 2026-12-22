@@ -46,12 +46,14 @@ def get_client(test_id: str) -> AgentMailer:
         return AgentMailer(
             base_url=base_url,
             headers=test_headers,
+            max_retries=0,
             api_key="test_token",
         )
 
     return AgentMailer(
         base_url=base_url,
         httpx_client=httpx.Client(headers=test_headers),
+        max_retries=0,
         api_key="test_token",
     )
 

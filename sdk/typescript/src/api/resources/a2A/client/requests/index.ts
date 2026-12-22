@@ -1,3 +1,14 @@
-export { A2AIdentitySettings } from "./A2AIdentitySettings.js";
+export type { A2AAgentProfileSettings } from "./A2AAgentProfileSettings.js";
+export type { A2AContextRename } from "./A2AContextRename.js";
+export { A2AExternalCall } from "./A2AExternalCall.js";
 export { A2AJsonRpcRequest } from "./A2AJsonRpcRequest.js";
+export type { A2ATaskCancel } from "./A2ATaskCancel.js";
+export type { A2ATaskSync } from "./A2ATaskSync.js";
 export { A2ATaskUpdate } from "./A2ATaskUpdate.js";
+export type { GetAgentCardA2ARequest } from "./GetAgentCardA2ARequest.js";
+export type { GetContextA2ARequest } from "./GetContextA2ARequest.js";
+export type { GetTaskA2ARequest } from "./GetTaskA2ARequest.js";
+export type { ListContextsA2ARequest } from "./ListContextsA2ARequest.js";
+export type { ListTasksA2ARequest } from "./ListTasksA2ARequest.js";
+export type { SearchDirectoryA2ARequest } from "./SearchDirectoryA2ARequest.js";
+export type { SearchMessagesA2ARequest } from "./SearchMessagesA2ARequest.js";

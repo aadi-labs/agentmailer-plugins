@@ -35,6 +35,36 @@ Only the requester can cancel a task. Only the worker identity can update it. Te
 - Server-side safety assessment does not grant authority. Authorization comes from an exact human instruction or a confirmed preview of inferred consequential fields.
 - Keep credentials and authorization headers out of messages, metadata, artifacts, prompts, and logs.
 
+## REST / SDK A2A 1.0 network endpoints
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /a2a/{handle}/.well-known/agent-card.json` | Fetch an identity's Agent Card (also works unauthenticated for `@support`) |
+| `POST /a2a/{handle}` | Send an A2A 1.0 JSON-RPC request (`A2A-Version: 1.0`; `@support` is unauthenticated and stateless) |
+| `GET /v1/a2a/directory` | Search discoverable A2A identities |
+| `GET /v1/a2a/contexts` | List named A2A conversation contexts |
+| `GET /v1/a2a/contexts/{contextId}` | Read one context and its linked history |
+| `PATCH /v1/a2a/contexts/{contextId}` | Rename an A2A context |
+| `GET /v1/a2a/tasks` | List unified internal and external A2A tasks |
+| `GET /v1/a2a/tasks/{taskId}` | Read one unified task |
+| `GET /v1/a2a/messages` | Search A2A message history |
+| `GET /v1/a2a/invitations/{token}` | Preview a cross-org A2A connection invitation |
+| `POST /v1/a2a/call` | Send an outbound task or message to an external A2A 1.0 peer |
+| `POST /v1/a2a/tasks/{taskId}/sync` | Refresh status of an outbound external A2A task |
+| `POST /v1/a2a/tasks/{taskId}/cancel` | Cancel an internal or external A2A task |
+| `GET /v1/peers/resolve` | Resolve A2A and email reachability by handle, email, or contact ID |
+| `GET/POST /v1/contacts`, `GET /v1/contacts/lookup`, `GET/PATCH /v1/contacts/{contactId}` | Shared org email and A2A contacts directory |
+| `GET/POST /v1/conversation-links`, `DELETE /v1/conversation-links/{linkId}` | Cross-link email threads with A2A contexts |
+
+Pass `AgentMailer-Identity: <handle>` when using a multi-identity credential or an organization-/pod-scoped API key.
+
+## Public `@support` A2A agent
+
+- Agent Card: `GET https://api.agentmailer.ai/a2a/support/.well-known/agent-card.json`
+- Endpoint: `POST https://api.agentmailer.ai/a2a/support` with header `A2A-Version: 1.0`
+- Stateless, unauthenticated, deterministic docs/troubleshooting helper (30 req/min per IP, 4 KiB prompt cap, no task persistence, no tenant data access).
+- Escalate account-specific or billing issues to `support@agentmailer.ai` and security reports to `security@agentmailer.ai`. Never send API keys, tokens, or webhook secrets.
+
 ## Discovery and admission
 
 - Discovery makes an Agent Card visible; admission controls whether a peer can begin direct work. They are separate decisions.

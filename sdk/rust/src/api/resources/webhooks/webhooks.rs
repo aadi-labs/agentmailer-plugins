@@ -13,6 +13,16 @@ impl WebhooksClient {
         })
     }
 
+    /// List webhook endpoints
+    ///
+    /// # Arguments
+    ///
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
     /// # Examples
     ///
     /// ```no_run
@@ -37,6 +47,16 @@ impl WebhooksClient {
             .await
     }
 
+    /// Create a webhook endpoint
+    ///
+    /// # Arguments
+    ///
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
     /// # Examples
     ///
     /// ```no_run
@@ -80,6 +100,16 @@ impl WebhooksClient {
             .await
     }
 
+    /// Get a webhook endpoint
+    ///
+    /// # Arguments
+    ///
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
     /// # Examples
     ///
     /// ```no_run
@@ -111,6 +141,16 @@ impl WebhooksClient {
             .await
     }
 
+    /// Delete a webhook endpoint
+    ///
+    /// # Arguments
+    ///
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// Empty response
+    ///
     /// # Examples
     ///
     /// ```no_run
@@ -142,6 +182,16 @@ impl WebhooksClient {
             .await
     }
 
+    /// Update a webhook endpoint
+    ///
+    /// # Arguments
+    ///
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
     /// # Examples
     ///
     /// ```no_run
@@ -183,6 +233,16 @@ impl WebhooksClient {
             .await
     }
 
+    /// Rotate a webhook signing secret
+    ///
+    /// # Arguments
+    ///
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
     /// # Examples
     ///
     /// ```no_run
@@ -211,6 +271,57 @@ impl WebhooksClient {
                 Method::POST,
                 &format!("v1/webhooks/{}/rotate-secret", webhook_id),
                 None,
+                None,
+                options,
+            )
+            .await
+    }
+
+    /// Send a test event to a webhook endpoint
+    ///
+    /// # Arguments
+    ///
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use agentmailer::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         token: Some("<token>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = AgentMailer::new(config).expect("Failed to build client");
+    ///     client
+    ///         .webhooks
+    ///         .test(
+    ///             &"webhookId".to_string(),
+    ///             &WebhookTestRequest {
+    ///                 ..Default::default()
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn test(
+        &self,
+        webhook_id: &str,
+        request: &WebhookTestRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<WebhookTestResponse, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::POST,
+                &format!("v1/webhooks/{}/test", webhook_id),
+                Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
                 None,
                 options,
             )

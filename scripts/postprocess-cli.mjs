@@ -15,12 +15,15 @@ await copyFile(
 
 const replaceRequired = (source, from, to, label) => {
   if (source.includes(to)) return source;
-  if (!source.includes(from)) {
-    throw new Error(
-      `Unable to post-process ${label}; expected content is missing`,
-    );
+  const candidates = Array.isArray(from) ? from : [from];
+  for (const candidate of candidates) {
+    if (source.includes(candidate)) {
+      return source.replace(candidate, to);
+    }
   }
-  return source.replace(from, to);
+  throw new Error(
+    `Unable to post-process ${label}; expected content is missing`,
+  );
 };
 
 let cargo = await readFile(cargoPath, "utf8");
@@ -34,12 +37,9 @@ cargo = replaceRequired(
   'name = "agentmailer-cli"',
   "Cargo package name",
 );
-cargo = replaceRequired(
-  cargo,
-  'version = "0.0.0"',
-  'version = "0.1.0"',
-  "Cargo package version",
-);
+if (cargo.includes('version = "0.0.0"')) {
+  cargo = cargo.replace('version = "0.0.0"', 'version = "0.1.0"');
+}
 cargo = replaceRequired(
   cargo,
   'description = "CLI generator — dynamic command surface from OpenAPI and GraphQL schemas"',
@@ -92,7 +92,8 @@ readme = replaceRequired(
 );
 readme = replaceRequired(
   readme,
-  `List available commands:
+  [
+    `List available commands:
 
 \`\`\`bash
 agentmailer --help
@@ -105,6 +106,20 @@ agentmailer <resource> <method>
 \`\`\`
 
 Run \`agentmailer <resource> --help\` to see available methods for a resource.`,
+    `List available commands:
+
+\`\`\`bash
+agentmailer --help
+\`\`\`
+
+Call an API endpoint:
+
+\`\`\`bash
+agentmailer <resource> <method>
+\`\`\`
+
+Resources can be nested (e.g. \`agentmailer <resource> <sub-resource> <method>\`). Run \`agentmailer <resource> --help\` to see the sub-resources and methods of a resource.`,
+  ],
   `Start with a read-only request:
 
 \`\`\`bash
@@ -150,7 +165,10 @@ const lockPath = resolve(cliRoot, "Cargo.lock");
 let lock = await readFile(lockPath, "utf8");
 lock = replaceRequired(
   lock,
-  'name = "fern-cli-sdk"\nversion = "0.0.0"',
+  [
+    'name = "fern-cli-sdk"\nversion = "0.0.0"',
+    'name = "fern-cli-sdk"\nversion = "0.1.0"',
+  ],
   'name = "agentmailer-cli"\nversion = "0.1.0"',
   "Cargo lock package identity",
 );

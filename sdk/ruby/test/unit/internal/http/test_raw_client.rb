@@ -5,10 +5,40 @@ require "socket"
 require "zlib"
 
 describe AgentMailer::Internal::Http::RawClient do
+  it "preserves false header values without opening a connection" do
+    client = AgentMailer::Internal::Http::RawClient.new(base_url: "https://fixture.invalid")
+    [false, true, nil, "", "false", 0].each do |value|
+      request = client.__send__(
+        :build_http_request,
+        url: URI("https://fixture.invalid"),
+        method: "GET",
+        headers: { "X-Boolean" => value }
+      )
+      if value.nil?
+        assert_nil request["X-Boolean"]
+      else
+        assert_equal value.to_s, request["X-Boolean"]
+      end
+    end
+  end
+
   def make_response(status_code)
     response = Minitest::Mock.new
     response.expect(:code, status_code.to_s)
     response
+  end
+
+  it "omits nil query parameters instead of sending a bare key" do
+    client = AgentMailer::Internal::Http::RawClient.new(base_url: "https://fixture.invalid")
+    build = ->(query) do
+      request = AgentMailer::Internal::JSON::Request.new(base_url: nil, path: "items", method: "GET", query: query)
+      client.__send__(:build_url, request).to_s
+    end
+
+    assert_equal "https://fixture.invalid/items", build.call({ "pageToken" => nil })
+    assert_equal "https://fixture.invalid/items?pageSize=2", build.call({ "pageToken" => nil, "pageSize" => 2 })
+    assert_equal "https://fixture.invalid/items?pageToken=", build.call({ "pageToken" => "" })
+    assert_equal "https://fixture.invalid/items?active=false", build.call({ "active" => false })
   end
 
   describe "#should_retry?" do
@@ -96,6 +126,12 @@ describe AgentMailer::Internal::Http::RawClient do
       server.close
 
       assert(request_lines.any? { |line| line.casecmp("accept-encoding: gzip\r\n").zero? })
+
+      version_header = request_lines.find { |line| line.downcase.start_with?("x-fern-sdk-version:") }
+
+      refute_nil version_header
+      assert_equal AgentMailer::VERSION, version_header.split(":", 2).last.strip
+
       assert_equal "200", response.code
       assert_equal body, response.body
     end
@@ -190,6 +226,107 @@ describe AgentMailer::Internal::Http::RawClient do
 
     it "matches overridable header names case-insensitively" do
       refute_includes client_with(["x-api-version"]).protected_header_keys, "X-Api-Version"
+    end
+  end
+
+  describe "transport failures" do
+    def transport_request(port)
+      AgentMailer::Internal::JSON::Request.new(
+        base_url: "http://127.0.0.1:#{port}",
+        method: "GET",
+        path: "/test"
+      )
+    end
+
+    # Starts a server that handles each connection with the given block and counts connections.
+    def with_server(handler)
+      server = TCPServer.new("127.0.0.1", 0)
+      connections = 0
+      server_thread = Thread.new do
+        loop do
+          socket = server.accept
+          connections += 1
+          handler.call(socket)
+        rescue IOError, SystemCallError
+          break
+        end
+      end
+      yield server.addr[1], -> { connections }
+    ensure
+      server_thread&.kill
+      server&.close
+    end
+
+    def read_request_head(socket)
+      loop do
+        line = socket.gets
+        break if line.nil? || line == "\r\n"
+      end
+    end
+
+    it "raises ConnectionError with the original cause when the connection is refused" do
+      closed = TCPServer.new("127.0.0.1", 0)
+      port = closed.addr[1]
+      closed.close
+      client = AgentMailer::Internal::Http::RawClient.new(base_url: "http://127.0.0.1:#{port}", max_retries: 2)
+
+      error = assert_raises(AgentMailer::Errors::ConnectionError) { client.send(transport_request(port)) }
+
+      assert_kind_of AgentMailer::Errors::ApiError, error
+      assert_kind_of Errno::ECONNREFUSED, error.cause
+    end
+
+    it "raises ConnectionError without retrying when the server closes the connection without answering" do
+      handler = ->(socket) do
+        read_request_head(socket)
+        socket.close
+      end
+      with_server(handler) do |port, connections|
+        client = AgentMailer::Internal::Http::RawClient.new(base_url: "http://127.0.0.1:#{port}", max_retries: 2)
+
+        error = assert_raises(AgentMailer::Errors::ConnectionError) { client.send(transport_request(port)) }
+
+        assert_kind_of EOFError, error.cause
+        assert_equal 1, connections.call
+      end
+    end
+
+    it "raises ConnectionError when the TLS handshake fails" do
+      handler = ->(socket) do
+        socket.write("not a TLS server\r\n\r\n")
+        socket.close
+      end
+      with_server(handler) do |port, _connections|
+        client = AgentMailer::Internal::Http::RawClient.new(base_url: "https://127.0.0.1:#{port}", max_retries: 0)
+        request = AgentMailer::Internal::JSON::Request.new(
+          base_url: "https://127.0.0.1:#{port}",
+          method: "GET",
+          path: "/test"
+        )
+
+        error = assert_raises(AgentMailer::Errors::ConnectionError) { client.send(request) }
+
+        assert_kind_of OpenSSL::SSL::SSLError, error.cause
+      end
+    end
+
+    it "still raises TimeoutError when the server does not answer in time" do
+      handler = ->(socket) do
+        read_request_head(socket)
+        sleep 2
+        socket.close
+      end
+      with_server(handler) do |port, _connections|
+        client = AgentMailer::Internal::Http::RawClient.new(
+          base_url: "http://127.0.0.1:#{port}",
+          max_retries: 0,
+          timeout: 0.2
+        )
+
+        error = assert_raises(AgentMailer::Errors::TimeoutError) { client.send(transport_request(port)) }
+
+        assert_kind_of Net::ReadTimeout, error.cause
+      end
     end
   end
 end

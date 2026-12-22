@@ -15,6 +15,7 @@ public struct Draft: Codable, Hashable, Sendable {
     public let sendAt: Nullable<Date>?
     public let id: String
     public let inboxId: String
+    public let version: Int?
     public let createdAt: Date
     public let updatedAt: Date
     public let sendStatus: Nullable<DraftSendStatus>
@@ -36,6 +37,7 @@ public struct Draft: Codable, Hashable, Sendable {
         sendAt: Nullable<Date>? = nil,
         id: String,
         inboxId: String,
+        version: Int? = nil,
         createdAt: Date,
         updatedAt: Date,
         sendStatus: Nullable<DraftSendStatus>,
@@ -55,6 +57,7 @@ public struct Draft: Codable, Hashable, Sendable {
         self.sendAt = sendAt
         self.id = id
         self.inboxId = inboxId
+        self.version = version
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.sendStatus = sendStatus
@@ -77,6 +80,7 @@ public struct Draft: Codable, Hashable, Sendable {
         self.sendAt = try container.decodeNullableIfPresent(Date.self, forKey: .sendAt)
         self.id = try container.decode(String.self, forKey: .id)
         self.inboxId = try container.decode(String.self, forKey: .inboxId)
+        self.version = try container.decodeIfPresent(Int.self, forKey: .version)
         self.createdAt = try container.decode(Date.self, forKey: .createdAt)
         self.updatedAt = try container.decode(Date.self, forKey: .updatedAt)
         self.sendStatus = try container.decode(Nullable<DraftSendStatus>.self, forKey: .sendStatus)
@@ -100,6 +104,7 @@ public struct Draft: Codable, Hashable, Sendable {
         try container.encodeNullableIfPresent(self.sendAt, forKey: .sendAt)
         try container.encode(self.id, forKey: .id)
         try container.encode(self.inboxId, forKey: .inboxId)
+        try container.encodeIfPresent(self.version, forKey: .version)
         try container.encode(self.createdAt, forKey: .createdAt)
         try container.encode(self.updatedAt, forKey: .updatedAt)
         try container.encode(self.sendStatus, forKey: .sendStatus)
@@ -121,6 +126,7 @@ public struct Draft: Codable, Hashable, Sendable {
         case sendAt
         case id
         case inboxId
+        case version
         case createdAt
         case updatedAt
         case sendStatus

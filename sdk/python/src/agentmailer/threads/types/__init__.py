@@ -7,9 +7,11 @@ from importlib import import_module
 
 if typing.TYPE_CHECKING:
     from .get_threads_response import GetThreadsResponse
+    from .list_threads_request_direction import ListThreadsRequestDirection
     from .list_threads_response import ListThreadsResponse
 _dynamic_imports: typing.Dict[str, str] = {
     "GetThreadsResponse": ".get_threads_response",
+    "ListThreadsRequestDirection": ".list_threads_request_direction",
     "ListThreadsResponse": ".list_threads_response",
 }
 
@@ -35,4 +37,4 @@ def __dir__():
     return sorted(lazy_attrs)
 
 
-__all__ = ["GetThreadsResponse", "ListThreadsResponse"]
+__all__ = ["GetThreadsResponse", "ListThreadsRequestDirection", "ListThreadsResponse"]

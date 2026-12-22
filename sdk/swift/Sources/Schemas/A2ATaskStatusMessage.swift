@@ -6,7 +6,7 @@ public struct A2ATaskStatusMessage: Codable, Hashable, Sendable {
     public let taskId: String?
     public let role: A2ATaskStatusMessageRole
     public let parts: [A2ATaskStatusMessagePartsItem]
-    public let metadata: [String: JSONValue]?
+    public let metadata: [String: Nullable<A2ATaskSchema0>]?
     public let extensions: [String]?
     public let referenceTaskIds: [String]?
     /// Additional properties that are not explicitly defined in the schema
@@ -18,7 +18,7 @@ public struct A2ATaskStatusMessage: Codable, Hashable, Sendable {
         taskId: String? = nil,
         role: A2ATaskStatusMessageRole,
         parts: [A2ATaskStatusMessagePartsItem],
-        metadata: [String: JSONValue]? = nil,
+        metadata: [String: Nullable<A2ATaskSchema0>]? = nil,
         extensions: [String]? = nil,
         referenceTaskIds: [String]? = nil,
         additionalProperties: [String: JSONValue] = .init()
@@ -41,7 +41,7 @@ public struct A2ATaskStatusMessage: Codable, Hashable, Sendable {
         self.taskId = try container.decodeIfPresent(String.self, forKey: .taskId)
         self.role = try container.decode(A2ATaskStatusMessageRole.self, forKey: .role)
         self.parts = try container.decode([A2ATaskStatusMessagePartsItem].self, forKey: .parts)
-        self.metadata = try container.decodeIfPresent([String: JSONValue].self, forKey: .metadata)
+        self.metadata = try container.decodeIfPresent([String: Nullable<A2ATaskSchema0>].self, forKey: .metadata)
         self.extensions = try container.decodeIfPresent([String].self, forKey: .extensions)
         self.referenceTaskIds = try container.decodeIfPresent([String].self, forKey: .referenceTaskIds)
         self.additionalProperties = try decoder.decodeAdditionalProperties(using: CodingKeys.self)

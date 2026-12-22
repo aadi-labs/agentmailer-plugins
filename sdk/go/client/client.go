@@ -9,6 +9,8 @@ import (
 	agent "github.com/aadi-labs/agentmailer-plugins/sdk/go/agent"
 	attachments "github.com/aadi-labs/agentmailer-plugins/sdk/go/attachments"
 	billing "github.com/aadi-labs/agentmailer-plugins/sdk/go/billing"
+	contacts "github.com/aadi-labs/agentmailer-plugins/sdk/go/contacts"
+	conversationlinks "github.com/aadi-labs/agentmailer-plugins/sdk/go/conversationlinks"
 	core "github.com/aadi-labs/agentmailer-plugins/sdk/go/core"
 	domains "github.com/aadi-labs/agentmailer-plugins/sdk/go/domains"
 	drafts "github.com/aadi-labs/agentmailer-plugins/sdk/go/drafts"
@@ -19,26 +21,30 @@ import (
 	lists "github.com/aadi-labs/agentmailer-plugins/sdk/go/lists"
 	messages "github.com/aadi-labs/agentmailer-plugins/sdk/go/messages"
 	option "github.com/aadi-labs/agentmailer-plugins/sdk/go/option"
+	peers "github.com/aadi-labs/agentmailer-plugins/sdk/go/peers"
 	pods "github.com/aadi-labs/agentmailer-plugins/sdk/go/pods"
 	threads "github.com/aadi-labs/agentmailer-plugins/sdk/go/threads"
 	webhooks "github.com/aadi-labs/agentmailer-plugins/sdk/go/webhooks"
 )
 
 type AgentMailer struct {
-	Agent       *agent.Client
-	Inboxes     *inboxes.Client
-	Messages    *messages.Client
-	Threads     *threads.Client
-	Drafts      *drafts.Client
-	Attachments *attachments.Client
-	Pods        *pods.Client
-	Domains     *domains.Client
-	Webhooks    *webhooks.Client
-	Labels      *labels.Client
-	Lists       *lists.Client
-	Events      *events.Client
-	Billing     *billing.Client
-	A2A         *a2a.Client
+	Agent             *agent.Client
+	Inboxes           *inboxes.Client
+	Messages          *messages.Client
+	Threads           *threads.Client
+	Drafts            *drafts.Client
+	Attachments       *attachments.Client
+	Pods              *pods.Client
+	Domains           *domains.Client
+	Webhooks          *webhooks.Client
+	Labels            *labels.Client
+	Lists             *lists.Client
+	Events            *events.Client
+	Billing           *billing.Client
+	A2A               *a2a.Client
+	Contacts          *contacts.Client
+	Peers             *peers.Client
+	ConversationLinks *conversationlinks.Client
 
 	options *core.RequestOptions
 	baseURL string
@@ -51,22 +57,25 @@ func New(opts ...option.RequestOption) *AgentMailer {
 		options.APIKey = os.Getenv("AGENTMAILER_API_KEY")
 	}
 	return &AgentMailer{
-		Agent:       agent.NewClient(options),
-		Inboxes:     inboxes.NewClient(options),
-		Messages:    messages.NewClient(options),
-		Threads:     threads.NewClient(options),
-		Drafts:      drafts.NewClient(options),
-		Attachments: attachments.NewClient(options),
-		Pods:        pods.NewClient(options),
-		Domains:     domains.NewClient(options),
-		Webhooks:    webhooks.NewClient(options),
-		Labels:      labels.NewClient(options),
-		Lists:       lists.NewClient(options),
-		Events:      events.NewClient(options),
-		Billing:     billing.NewClient(options),
-		A2A:         a2a.NewClient(options),
-		options:     options,
-		baseURL:     options.BaseURL,
+		Agent:             agent.NewClient(options),
+		Inboxes:           inboxes.NewClient(options),
+		Messages:          messages.NewClient(options),
+		Threads:           threads.NewClient(options),
+		Drafts:            drafts.NewClient(options),
+		Attachments:       attachments.NewClient(options),
+		Pods:              pods.NewClient(options),
+		Domains:           domains.NewClient(options),
+		Webhooks:          webhooks.NewClient(options),
+		Labels:            labels.NewClient(options),
+		Lists:             lists.NewClient(options),
+		Events:            events.NewClient(options),
+		Billing:           billing.NewClient(options),
+		A2A:               a2a.NewClient(options),
+		Contacts:          contacts.NewClient(options),
+		Peers:             peers.NewClient(options),
+		ConversationLinks: conversationlinks.NewClient(options),
+		options:           options,
+		baseURL:           options.BaseURL,
 		caller: internal.NewCaller(
 			&internal.CallerParams{
 				Client:         options.HTTPClient,

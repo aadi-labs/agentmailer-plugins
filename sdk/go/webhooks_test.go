@@ -211,6 +211,51 @@ func TestSettersMarkExplicitWebhookCreate(t *testing.T) {
 
 }
 
+func TestSettersWebhookTestRequest(t *testing.T) {
+	t.Run("SetEventType", func(t *testing.T) {
+		obj := &WebhookTestRequest{}
+		var fernTestValueEventType *WebhookTestRequestEventType
+		obj.SetEventType(fernTestValueEventType)
+		assert.Equal(t, fernTestValueEventType, obj.EventType)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+}
+
+func TestSettersMarkExplicitWebhookTestRequest(t *testing.T) {
+	t.Run("SetEventType_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WebhookTestRequest{}
+		var fernTestValueEventType *WebhookTestRequestEventType
+
+		// Act
+		obj.SetEventType(fernTestValueEventType)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+}
+
 func TestSettersWebhook(t *testing.T) {
 	t.Run("SetURL", func(t *testing.T) {
 		obj := &Webhook{}
@@ -793,6 +838,201 @@ func TestSettersMarkExplicitWebhook(t *testing.T) {
 
 		// Act
 		obj.SetUpdatedAt(fernTestValueUpdatedAt)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+}
+
+func TestSettersWebhookTestResponse(t *testing.T) {
+	t.Run("SetDeliveryID", func(t *testing.T) {
+		obj := &WebhookTestResponse{}
+		var fernTestValueDeliveryID string
+		obj.SetDeliveryID(fernTestValueDeliveryID)
+		assert.Equal(t, fernTestValueDeliveryID, obj.DeliveryID)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetEventType", func(t *testing.T) {
+		obj := &WebhookTestResponse{}
+		var fernTestValueEventType WebhookTestResponseEventType
+		obj.SetEventType(fernTestValueEventType)
+		assert.Equal(t, fernTestValueEventType, obj.EventType)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetSentAt", func(t *testing.T) {
+		obj := &WebhookTestResponse{}
+		var fernTestValueSentAt time.Time
+		obj.SetSentAt(fernTestValueSentAt)
+		assert.Equal(t, fernTestValueSentAt, obj.SentAt)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+}
+
+func TestGettersWebhookTestResponse(t *testing.T) {
+	t.Run("GetDeliveryID", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WebhookTestResponse{}
+		var expected string
+		obj.DeliveryID = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetDeliveryID(), "getter should return the property value")
+	})
+
+	t.Run("GetDeliveryID_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WebhookTestResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetDeliveryID() // Should return zero value
+	})
+
+	t.Run("GetEventType", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WebhookTestResponse{}
+		var expected WebhookTestResponseEventType
+		obj.EventType = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetEventType(), "getter should return the property value")
+	})
+
+	t.Run("GetEventType_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WebhookTestResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetEventType() // Should return zero value
+	})
+
+	t.Run("GetSentAt", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WebhookTestResponse{}
+		var expected time.Time
+		obj.SentAt = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetSentAt(), "getter should return the property value")
+	})
+
+	t.Run("GetSentAt_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WebhookTestResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetSentAt() // Should return zero value
+	})
+
+}
+
+func TestSettersMarkExplicitWebhookTestResponse(t *testing.T) {
+	t.Run("SetDeliveryID_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WebhookTestResponse{}
+		var fernTestValueDeliveryID string
+
+		// Act
+		obj.SetDeliveryID(fernTestValueDeliveryID)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetEventType_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WebhookTestResponse{}
+		var fernTestValueEventType WebhookTestResponseEventType
+
+		// Act
+		obj.SetEventType(fernTestValueEventType)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetSentAt_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WebhookTestResponse{}
+		var fernTestValueSentAt time.Time
+
+		// Act
+		obj.SetSentAt(fernTestValueSentAt)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -1635,6 +1875,39 @@ func TestJSONMarshalingWebhook(t *testing.T) {
 	})
 }
 
+func TestJSONMarshalingWebhookTestResponse(t *testing.T) {
+	t.Run("MarshalUnmarshal", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WebhookTestResponse{}
+
+		// Act - Marshal to JSON
+		data, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed")
+		assert.NotNil(t, data, "marshaled data should not be nil")
+		assert.NotEmpty(t, data, "marshaled data should not be empty")
+
+		// Unmarshal back and verify round-trip
+		var unmarshaled WebhookTestResponse
+		err = json.Unmarshal(data, &unmarshaled)
+		assert.NoError(t, err, "round-trip unmarshal should succeed")
+	})
+
+	t.Run("UnmarshalInvalidJSON", func(t *testing.T) {
+		t.Parallel()
+		var obj WebhookTestResponse
+		err := json.Unmarshal([]byte(`{invalid json}`), &obj)
+		assert.Error(t, err, "unmarshaling invalid JSON should return an error")
+	})
+
+	t.Run("UnmarshalEmptyObject", func(t *testing.T) {
+		t.Parallel()
+		var obj WebhookTestResponse
+		err := json.Unmarshal([]byte(`{}`), &obj)
+		assert.NoError(t, err, "unmarshaling empty object should succeed")
+	})
+}
+
 func TestStringCreateWebhooksResponse(t *testing.T) {
 	t.Run("StringMethod", func(t *testing.T) {
 		t.Parallel()
@@ -1726,6 +1999,22 @@ func TestStringWebhook(t *testing.T) {
 	t.Run("StringMethod_NilReceiver", func(t *testing.T) {
 		t.Parallel()
 		var obj *Webhook
+		result := obj.String()
+		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
+	})
+}
+
+func TestStringWebhookTestResponse(t *testing.T) {
+	t.Run("StringMethod", func(t *testing.T) {
+		t.Parallel()
+		obj := &WebhookTestResponse{}
+		result := obj.String()
+		assert.NotEmpty(t, result, "String() should return a non-empty representation")
+	})
+
+	t.Run("StringMethod_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WebhookTestResponse
 		result := obj.String()
 		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
 	})
@@ -1835,6 +2124,48 @@ func TestEnumWebhookCreateEventTypesItem(t *testing.T) {
 		val, err := NewWebhookCreateEventTypesItemFromString("a2a.sent_task.updated")
 		assert.NoError(t, err, "valid enum value should not return error")
 		assert.Equal(t, WebhookCreateEventTypesItem("a2a.sent_task.updated"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_a2a_invitation_accepted", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookCreateEventTypesItemFromString("a2a.invitation.accepted")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookCreateEventTypesItem("a2a.invitation.accepted"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_a2a_external_task_created", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookCreateEventTypesItemFromString("a2a.external_task.created")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookCreateEventTypesItem("a2a.external_task.created"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_a2a_external_reply_flagged", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookCreateEventTypesItemFromString("a2a.external_reply.flagged")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookCreateEventTypesItem("a2a.external_reply.flagged"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_message_policy_quarantined", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookCreateEventTypesItemFromString("message.policy_quarantined")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookCreateEventTypesItem("message.policy_quarantined"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_contact_suggested", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookCreateEventTypesItemFromString("contact.suggested")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookCreateEventTypesItem("contact.suggested"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_conversation_linked", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookCreateEventTypesItemFromString("conversation.linked")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookCreateEventTypesItem("conversation.linked"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_Invalid", func(t *testing.T) {
@@ -1957,6 +2288,48 @@ func TestEnumWebhookEventTypesItem(t *testing.T) {
 		assert.Equal(t, WebhookEventTypesItem("a2a.sent_task.updated"), val, "enum value should match expected wire value")
 	})
 
+	t.Run("NewFromString_a2a_invitation_accepted", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookEventTypesItemFromString("a2a.invitation.accepted")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookEventTypesItem("a2a.invitation.accepted"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_a2a_external_task_created", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookEventTypesItemFromString("a2a.external_task.created")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookEventTypesItem("a2a.external_task.created"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_a2a_external_reply_flagged", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookEventTypesItemFromString("a2a.external_reply.flagged")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookEventTypesItem("a2a.external_reply.flagged"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_message_policy_quarantined", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookEventTypesItemFromString("message.policy_quarantined")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookEventTypesItem("message.policy_quarantined"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_contact_suggested", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookEventTypesItemFromString("contact.suggested")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookEventTypesItem("contact.suggested"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_conversation_linked", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookEventTypesItemFromString("conversation.linked")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookEventTypesItem("conversation.linked"), val, "enum value should match expected wire value")
+	})
+
 	t.Run("NewFromString_Invalid", func(t *testing.T) {
 		_, err := NewWebhookEventTypesItemFromString("invalid_value_that_does_not_exist")
 		assert.Error(t, err)
@@ -1993,6 +2366,330 @@ func TestEnumWebhookStatus(t *testing.T) {
 
 	t.Run("Ptr", func(t *testing.T) {
 		val, err := NewWebhookStatusFromString("enabled")
+		assert.NoError(t, err)
+		ptr := val.Ptr()
+		assert.NotNil(t, ptr)
+		assert.Equal(t, val, *ptr)
+	})
+}
+
+func TestEnumWebhookTestRequestEventType(t *testing.T) {
+	t.Run("NewFromString_inbox_provisioning", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestRequestEventTypeFromString("inbox.provisioning")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestRequestEventType("inbox.provisioning"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_inbox_created", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestRequestEventTypeFromString("inbox.created")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestRequestEventType("inbox.created"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_inbox_provisioning_failed", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestRequestEventTypeFromString("inbox.provisioning_failed")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestRequestEventType("inbox.provisioning_failed"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_message_received", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestRequestEventTypeFromString("message.received")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestRequestEventType("message.received"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_message_send_requested", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestRequestEventTypeFromString("message.send.requested")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestRequestEventType("message.send.requested"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_message_sent", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestRequestEventTypeFromString("message.sent")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestRequestEventType("message.sent"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_message_delivered", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestRequestEventTypeFromString("message.delivered")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestRequestEventType("message.delivered"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_message_bounced", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestRequestEventTypeFromString("message.bounced")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestRequestEventType("message.bounced"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_message_complained", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestRequestEventTypeFromString("message.complained")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestRequestEventType("message.complained"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_message_rejected", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestRequestEventTypeFromString("message.rejected")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestRequestEventType("message.rejected"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_domain_verified", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestRequestEventTypeFromString("domain.verified")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestRequestEventType("domain.verified"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_a2a_task_created", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestRequestEventTypeFromString("a2a.task.created")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestRequestEventType("a2a.task.created"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_a2a_task_message", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestRequestEventTypeFromString("a2a.task.message")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestRequestEventType("a2a.task.message"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_a2a_task_canceled", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestRequestEventTypeFromString("a2a.task.canceled")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestRequestEventType("a2a.task.canceled"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_a2a_sent_task_updated", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestRequestEventTypeFromString("a2a.sent_task.updated")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestRequestEventType("a2a.sent_task.updated"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_a2a_invitation_accepted", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestRequestEventTypeFromString("a2a.invitation.accepted")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestRequestEventType("a2a.invitation.accepted"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_a2a_external_task_created", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestRequestEventTypeFromString("a2a.external_task.created")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestRequestEventType("a2a.external_task.created"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_a2a_external_reply_flagged", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestRequestEventTypeFromString("a2a.external_reply.flagged")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestRequestEventType("a2a.external_reply.flagged"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_message_policy_quarantined", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestRequestEventTypeFromString("message.policy_quarantined")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestRequestEventType("message.policy_quarantined"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_contact_suggested", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestRequestEventTypeFromString("contact.suggested")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestRequestEventType("contact.suggested"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_conversation_linked", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestRequestEventTypeFromString("conversation.linked")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestRequestEventType("conversation.linked"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_Invalid", func(t *testing.T) {
+		_, err := NewWebhookTestRequestEventTypeFromString("invalid_value_that_does_not_exist")
+		assert.Error(t, err)
+	})
+
+	t.Run("Ptr", func(t *testing.T) {
+		val, err := NewWebhookTestRequestEventTypeFromString("inbox.provisioning")
+		assert.NoError(t, err)
+		ptr := val.Ptr()
+		assert.NotNil(t, ptr)
+		assert.Equal(t, val, *ptr)
+	})
+}
+
+func TestEnumWebhookTestResponseEventType(t *testing.T) {
+	t.Run("NewFromString_inbox_provisioning", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestResponseEventTypeFromString("inbox.provisioning")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestResponseEventType("inbox.provisioning"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_inbox_created", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestResponseEventTypeFromString("inbox.created")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestResponseEventType("inbox.created"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_inbox_provisioning_failed", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestResponseEventTypeFromString("inbox.provisioning_failed")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestResponseEventType("inbox.provisioning_failed"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_message_received", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestResponseEventTypeFromString("message.received")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestResponseEventType("message.received"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_message_send_requested", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestResponseEventTypeFromString("message.send.requested")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestResponseEventType("message.send.requested"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_message_sent", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestResponseEventTypeFromString("message.sent")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestResponseEventType("message.sent"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_message_delivered", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestResponseEventTypeFromString("message.delivered")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestResponseEventType("message.delivered"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_message_bounced", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestResponseEventTypeFromString("message.bounced")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestResponseEventType("message.bounced"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_message_complained", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestResponseEventTypeFromString("message.complained")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestResponseEventType("message.complained"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_message_rejected", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestResponseEventTypeFromString("message.rejected")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestResponseEventType("message.rejected"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_domain_verified", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestResponseEventTypeFromString("domain.verified")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestResponseEventType("domain.verified"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_a2a_task_created", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestResponseEventTypeFromString("a2a.task.created")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestResponseEventType("a2a.task.created"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_a2a_task_message", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestResponseEventTypeFromString("a2a.task.message")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestResponseEventType("a2a.task.message"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_a2a_task_canceled", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestResponseEventTypeFromString("a2a.task.canceled")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestResponseEventType("a2a.task.canceled"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_a2a_sent_task_updated", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestResponseEventTypeFromString("a2a.sent_task.updated")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestResponseEventType("a2a.sent_task.updated"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_a2a_invitation_accepted", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestResponseEventTypeFromString("a2a.invitation.accepted")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestResponseEventType("a2a.invitation.accepted"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_a2a_external_task_created", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestResponseEventTypeFromString("a2a.external_task.created")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestResponseEventType("a2a.external_task.created"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_a2a_external_reply_flagged", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestResponseEventTypeFromString("a2a.external_reply.flagged")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestResponseEventType("a2a.external_reply.flagged"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_message_policy_quarantined", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestResponseEventTypeFromString("message.policy_quarantined")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestResponseEventType("message.policy_quarantined"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_contact_suggested", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestResponseEventTypeFromString("contact.suggested")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestResponseEventType("contact.suggested"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_conversation_linked", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookTestResponseEventTypeFromString("conversation.linked")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookTestResponseEventType("conversation.linked"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_Invalid", func(t *testing.T) {
+		_, err := NewWebhookTestResponseEventTypeFromString("invalid_value_that_does_not_exist")
+		assert.Error(t, err)
+	})
+
+	t.Run("Ptr", func(t *testing.T) {
+		val, err := NewWebhookTestResponseEventTypeFromString("inbox.provisioning")
 		assert.NoError(t, err)
 		ptr := val.Ptr()
 		assert.NotNil(t, ptr)
@@ -2104,6 +2801,48 @@ func TestEnumWebhookUpdateEventTypesItem(t *testing.T) {
 		val, err := NewWebhookUpdateEventTypesItemFromString("a2a.sent_task.updated")
 		assert.NoError(t, err, "valid enum value should not return error")
 		assert.Equal(t, WebhookUpdateEventTypesItem("a2a.sent_task.updated"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_a2a_invitation_accepted", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookUpdateEventTypesItemFromString("a2a.invitation.accepted")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookUpdateEventTypesItem("a2a.invitation.accepted"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_a2a_external_task_created", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookUpdateEventTypesItemFromString("a2a.external_task.created")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookUpdateEventTypesItem("a2a.external_task.created"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_a2a_external_reply_flagged", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookUpdateEventTypesItemFromString("a2a.external_reply.flagged")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookUpdateEventTypesItem("a2a.external_reply.flagged"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_message_policy_quarantined", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookUpdateEventTypesItemFromString("message.policy_quarantined")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookUpdateEventTypesItem("message.policy_quarantined"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_contact_suggested", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookUpdateEventTypesItemFromString("contact.suggested")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookUpdateEventTypesItem("contact.suggested"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_conversation_linked", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWebhookUpdateEventTypesItemFromString("conversation.linked")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WebhookUpdateEventTypesItem("conversation.linked"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_Invalid", func(t *testing.T) {
@@ -2253,6 +2992,29 @@ func TestExtraPropertiesWebhook(t *testing.T) {
 	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
 		t.Parallel()
 		var obj *Webhook
+		extraProps := obj.GetExtraProperties()
+		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
+	})
+}
+
+func TestExtraPropertiesWebhookTestResponse(t *testing.T) {
+	t.Run("GetExtraProperties", func(t *testing.T) {
+		t.Parallel()
+		obj := &WebhookTestResponse{}
+		// Should not panic when calling GetExtraProperties()
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("GetExtraProperties() panicked: %v", r)
+			}
+		}()
+		extraProps := obj.GetExtraProperties()
+		// Result can be nil or an empty/non-empty map
+		_ = extraProps
+	})
+
+	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WebhookTestResponse
 		extraProps := obj.GetExtraProperties()
 		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
 	})

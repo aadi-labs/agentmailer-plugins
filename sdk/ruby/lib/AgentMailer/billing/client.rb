@@ -10,6 +10,8 @@ module AgentMailer
         @client = client
       end
 
+      # Get plan and subscription entitlement
+      #
       # @param request_options [Hash]
       # @param _params [Hash]
       # @option request_options [String] :base_url
@@ -36,13 +38,23 @@ module AgentMailer
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          AgentMailer::Billing::Types::GetBillingResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : AgentMailer::Billing::Types::GetBillingResponse.load(response.body))
         else
           error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          error_types = {
+            400 => AgentMailer::Types::Error,
+            401 => AgentMailer::Types::Error,
+            403 => AgentMailer::Types::Error,
+            429 => AgentMailer::Types::Error,
+            500 => AgentMailer::Types::Error
+          }
+          error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
         end
       end
 
+      # Create a subscription checkout session
+      #
       # @param request_options [Hash]
       # @param params [AgentMailer::Billing::Types::BillingSelection]
       # @option request_options [String] :base_url
@@ -73,13 +85,23 @@ module AgentMailer
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          AgentMailer::Billing::Types::CreateCheckoutBillingResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : AgentMailer::Billing::Types::CreateCheckoutBillingResponse.load(response.body))
         else
           error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          error_types = {
+            400 => AgentMailer::Types::Error,
+            401 => AgentMailer::Types::Error,
+            403 => AgentMailer::Types::Error,
+            429 => AgentMailer::Types::Error,
+            500 => AgentMailer::Types::Error
+          }
+          error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
         end
       end
 
+      # Create a billing management session
+      #
       # @param request_options [Hash]
       # @param _params [Hash]
       # @option request_options [String] :base_url
@@ -106,10 +128,18 @@ module AgentMailer
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          AgentMailer::Billing::Types::CreatePortalBillingResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : AgentMailer::Billing::Types::CreatePortalBillingResponse.load(response.body))
         else
           error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          error_types = {
+            400 => AgentMailer::Types::Error,
+            401 => AgentMailer::Types::Error,
+            403 => AgentMailer::Types::Error,
+            429 => AgentMailer::Types::Error,
+            500 => AgentMailer::Types::Error
+          }
+          error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
         end
       end
     end

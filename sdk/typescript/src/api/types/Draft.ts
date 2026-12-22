@@ -15,6 +15,7 @@ export interface Draft {
     sendAt?: (string | null) | undefined;
     id: string;
     inboxId: string;
+    version?: number | undefined;
     createdAt: string;
     updatedAt: string;
     sendStatus: Draft.SendStatus | null;
@@ -24,69 +25,69 @@ export namespace Draft {
     export type To = To.Item[];
 
     export namespace To {
-        export type Item =
+        export type Item = 
             | string
             | {
-                  address: string;
-                  name?: string | undefined;
-              };
+                address: string;
+                name?: string | undefined;
+            };
     }
 
     export type Cc = Cc.Item[];
 
     export namespace Cc {
-        export type Item =
+        export type Item = 
             | string
             | {
-                  address: string;
-                  name?: string | undefined;
-              };
+                address: string;
+                name?: string | undefined;
+            };
     }
 
     export type Bcc = Bcc.Item[];
 
     export namespace Bcc {
-        export type Item =
+        export type Item = 
             | string
             | {
-                  address: string;
-                  name?: string | undefined;
-              };
+                address: string;
+                name?: string | undefined;
+            };
     }
 
     export type ReplyTo = ReplyTo.Item[];
 
     export namespace ReplyTo {
-        export type Item =
+        export type Item = 
             | string
             | {
-                  address: string;
-                  name?: string | undefined;
-              };
+                address: string;
+                name?: string | undefined;
+            };
     }
 
     export type Attachments = Attachments.Item[];
 
     export namespace Attachments {
-        export type Item =
+        export type Item = 
             | {
-                  filename: string;
-                  contentType?: unknown | undefined;
-                  content: string;
-                  contentId?: string | undefined;
-                  disposition: "attachment" | "inline";
-              }
+                filename: string;
+                contentType: string;
+                content: string;
+                contentId?: string | undefined;
+                disposition: "attachment" | "inline";
+            }
             | {
-                  attachmentId: string;
-                  contentId?: string | undefined;
-                  disposition: "attachment" | "inline";
-              };
+                attachmentId: string;
+                contentId?: string | undefined;
+                disposition: "attachment" | "inline";
+            };
     }
 
     export const SendStatus = {
-        Scheduled: "scheduled",
-        Sending: "sending",
-        Failed: "failed",
-    } as const;
-    export type SendStatus = (typeof SendStatus)[keyof typeof SendStatus];
+            Scheduled: "scheduled",
+            Sending: "sending",
+            Failed: "failed"
+        } as const;
+    export type SendStatus = typeof SendStatus[keyof typeof SendStatus];
 }

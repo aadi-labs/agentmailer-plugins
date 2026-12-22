@@ -9,9 +9,9 @@ pub struct A2ATaskUpdateArtifactsItemPartsItem {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub url: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub data: Option<serde_json::Value>,
+    pub data: Option<A2ATaskUpdateSchema0>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub metadata: Option<HashMap<String, serde_json::Value>>,
+    pub metadata: Option<HashMap<String, Option<A2ATaskUpdateSchema0>>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub filename: Option<String>,
     #[serde(rename = "mediaType")]
@@ -31,8 +31,8 @@ pub struct A2ATaskUpdateArtifactsItemPartsItemBuilder {
     text: Option<String>,
     raw: Option<String>,
     url: Option<String>,
-    data: Option<serde_json::Value>,
-    metadata: Option<HashMap<String, serde_json::Value>>,
+    data: Option<A2ATaskUpdateSchema0>,
+    metadata: Option<HashMap<String, Option<A2ATaskUpdateSchema0>>>,
     filename: Option<String>,
     media_type: Option<String>,
 }
@@ -53,12 +53,12 @@ impl A2ATaskUpdateArtifactsItemPartsItemBuilder {
         self
     }
 
-    pub fn data(mut self, value: serde_json::Value) -> Self {
+    pub fn data(mut self, value: A2ATaskUpdateSchema0) -> Self {
         self.data = Some(value);
         self
     }
 
-    pub fn metadata(mut self, value: HashMap<String, serde_json::Value>) -> Self {
+    pub fn metadata(mut self, value: HashMap<String, Option<A2ATaskUpdateSchema0>>) -> Self {
         self.metadata = Some(value);
         self
     }

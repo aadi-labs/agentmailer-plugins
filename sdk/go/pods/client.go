@@ -38,9 +38,11 @@ func NewClient(options *core.RequestOptions) *Client {
 	}
 }
 
+// List Pods
+//
 // Example:
 //
-//	client.Pods.List(
+//	_, err := client.Pods.List(
 //	    context.TODO(),
 //	)
 func (c *Client) List(
@@ -57,12 +59,14 @@ func (c *Client) List(
 	return response.Body, nil
 }
 
+// Create a Pod
+//
 // Example:
 //
 //	request := &_go.PodCreate{
 //	    Name: "name",
 //	}
-//	client.Pods.Create(
+//	_, err := client.Pods.Create(
 //	    context.TODO(),
 //	    request,
 //	)
@@ -82,9 +86,11 @@ func (c *Client) Create(
 	return response.Body, nil
 }
 
+// Get a Pod
+//
 // Example:
 //
-//	client.Pods.Get(
+//	_, err := client.Pods.Get(
 //	    context.TODO(),
 //	    "podId",
 //	)
@@ -104,9 +110,11 @@ func (c *Client) Get(
 	return response.Body, nil
 }
 
+// Delete a Pod
+//
 // Example:
 //
-//	client.Pods.Delete(
+//	err := client.Pods.Delete(
 //	    context.TODO(),
 //	    "podId",
 //	)
@@ -126,12 +134,14 @@ func (c *Client) Delete(
 	return nil
 }
 
+// Update a Pod
+//
 // Example:
 //
 //	request := &_go.PodUpdate{
 //	    Name: "name",
 //	}
-//	client.Pods.Update(
+//	_, err := client.Pods.Update(
 //	    context.TODO(),
 //	    "podId",
 //	    request,

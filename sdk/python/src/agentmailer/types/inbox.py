@@ -7,6 +7,8 @@ import pydantic
 import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
+from .inbox_email_inbound_filter_mode import InboxEmailInboundFilterMode
+from .inbox_email_outbound_filter_mode import InboxEmailOutboundFilterMode
 from .inbox_metadata_value import InboxMetadataValue
 from .inbox_status import InboxStatus
 
@@ -23,6 +25,25 @@ class Inbox(UniversalBaseModel):
     ] = None
     metadata: typing.Dict[str, InboxMetadataValue]
     status: InboxStatus
+    signature_enabled: typing_extensions.Annotated[
+        typing.Optional[bool], FieldMetadata(alias="signatureEnabled"), pydantic.Field(alias="signatureEnabled")
+    ] = None
+    signature_text: typing_extensions.Annotated[
+        typing.Optional[str], FieldMetadata(alias="signatureText"), pydantic.Field(alias="signatureText")
+    ] = None
+    signature_html: typing_extensions.Annotated[
+        typing.Optional[str], FieldMetadata(alias="signatureHtml"), pydantic.Field(alias="signatureHtml")
+    ] = None
+    email_inbound_filter_mode: typing_extensions.Annotated[
+        typing.Optional[InboxEmailInboundFilterMode],
+        FieldMetadata(alias="emailInboundFilterMode"),
+        pydantic.Field(alias="emailInboundFilterMode"),
+    ] = None
+    email_outbound_filter_mode: typing_extensions.Annotated[
+        typing.Optional[InboxEmailOutboundFilterMode],
+        FieldMetadata(alias="emailOutboundFilterMode"),
+        pydantic.Field(alias="emailOutboundFilterMode"),
+    ] = None
     created_at: typing_extensions.Annotated[
         dt.datetime, FieldMetadata(alias="createdAt"), pydantic.Field(alias="createdAt")
     ]

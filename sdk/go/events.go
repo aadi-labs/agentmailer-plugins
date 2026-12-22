@@ -21,10 +21,12 @@ type CreateTicketEventsRequest struct {
 }
 
 func (c *CreateTicketEventsRequest) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetPodID sets the PodID field and marks it as non-optional;
@@ -102,10 +104,12 @@ func (c *CreateTicketEventsResponse) GetExtraProperties() map[string]interface{}
 }
 
 func (c *CreateTicketEventsResponse) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetTicket sets the Ticket field and marks it as non-optional;

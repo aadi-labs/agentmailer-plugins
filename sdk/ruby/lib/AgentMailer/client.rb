@@ -5,16 +5,18 @@ module AgentMailer
     # @param base_url [String, nil]
     # @param token [String]
     # @param max_retries [Integer]
+    # @param timeout [Numeric]
     #
     # @return [void]
-    def initialize(base_url: nil, token: ENV.fetch("AGENTMAILER_API_KEY", nil), max_retries: 2)
+    def initialize(base_url: nil, token: ENV.fetch("AGENTMAILER_API_KEY", nil), max_retries: 2, timeout: 60)
       @raw_client = AgentMailer::Internal::Http::RawClient.new(
         base_url: base_url || AgentMailer::Environment::DEFAULT,
         headers: {
           "X-Fern-Language" => "Ruby",
           Authorization: "Bearer #{token}"
         },
-        max_retries: max_retries
+        max_retries: max_retries,
+        timeout: timeout
       )
     end
 
@@ -86,6 +88,21 @@ module AgentMailer
     # @return [AgentMailer::A2A::Client]
     def a2a
       @a2a ||= AgentMailer::A2A::Client.new(client: @raw_client)
+    end
+
+    # @return [AgentMailer::Contacts::Client]
+    def contacts
+      @contacts ||= AgentMailer::Contacts::Client.new(client: @raw_client)
+    end
+
+    # @return [AgentMailer::Peers::Client]
+    def peers
+      @peers ||= AgentMailer::Peers::Client.new(client: @raw_client)
+    end
+
+    # @return [AgentMailer::ConversationLinks::Client]
+    def conversation_links
+      @conversation_links ||= AgentMailer::ConversationLinks::Client.new(client: @raw_client)
     end
   end
 end

@@ -24,10 +24,12 @@ type ListEntry struct {
 }
 
 func (l *ListEntry) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetAddressPattern sets the AddressPattern field and marks it as non-optional;
@@ -81,10 +83,12 @@ type ListCreate struct {
 }
 
 func (l *ListCreate) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetPodID sets the PodID field and marks it as non-optional;
@@ -141,10 +145,12 @@ type ListListsRequest struct {
 }
 
 func (l *ListListsRequest) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetPodID sets the PodID field and marks it as non-optional;
@@ -166,10 +172,12 @@ type RemoveEntryListsRequest struct {
 }
 
 func (r *RemoveEntryListsRequest) require(field *big.Int) {
-	if r.explicitFields == nil {
-		r.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if r.explicitFields != nil {
+		next.Set(r.explicitFields)
 	}
-	r.explicitFields.Or(r.explicitFields, field)
+	next.Or(next, field)
+	r.explicitFields = next
 }
 
 // SetAddressPattern sets the AddressPattern field and marks it as non-optional;
@@ -262,10 +270,12 @@ func (l *List) GetExtraProperties() map[string]interface{} {
 }
 
 func (l *List) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetPodID sets the PodID field and marks it as non-optional;
@@ -377,7 +387,7 @@ var (
 )
 
 type ListEntriesItem struct {
-	AddressPattern any     `json:"addressPattern" url:"addressPattern"`
+	AddressPattern string  `json:"addressPattern" url:"addressPattern"`
 	Note           *string `json:"note,omitempty" url:"note,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -387,9 +397,9 @@ type ListEntriesItem struct {
 	rawJSON         json.RawMessage
 }
 
-func (l *ListEntriesItem) GetAddressPattern() any {
+func (l *ListEntriesItem) GetAddressPattern() string {
 	if l == nil {
-		return nil
+		return ""
 	}
 	return l.AddressPattern
 }
@@ -409,15 +419,17 @@ func (l *ListEntriesItem) GetExtraProperties() map[string]interface{} {
 }
 
 func (l *ListEntriesItem) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetAddressPattern sets the AddressPattern field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (l *ListEntriesItem) SetAddressPattern(addressPattern any) {
+func (l *ListEntriesItem) SetAddressPattern(addressPattern string) {
 	l.AddressPattern = addressPattern
 	l.require(listEntriesItemFieldAddressPattern)
 }
@@ -522,10 +534,12 @@ func (a *AddEntryListsResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (a *AddEntryListsResponse) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
 	}
-	a.explicitFields.Or(a.explicitFields, field)
+	next.Or(next, field)
+	a.explicitFields = next
 }
 
 // SetList sets the List field and marks it as non-optional;
@@ -606,10 +620,12 @@ func (c *CreateListsResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (c *CreateListsResponse) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetList sets the List field and marks it as non-optional;
@@ -712,10 +728,12 @@ func (l *ListListsResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (l *ListListsResponse) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetLists sets the Lists field and marks it as non-optional;
@@ -796,10 +814,12 @@ func (r *RemoveEntryListsResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (r *RemoveEntryListsResponse) require(field *big.Int) {
-	if r.explicitFields == nil {
-		r.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if r.explicitFields != nil {
+		next.Set(r.explicitFields)
 	}
-	r.explicitFields.Or(r.explicitFields, field)
+	next.Or(next, field)
+	r.explicitFields = next
 }
 
 // SetList sets the List field and marks it as non-optional;

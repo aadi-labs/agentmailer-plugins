@@ -18,5 +18,16 @@ test("published clients expose email and A2A without retired phone channels", ()
       /ChannelEndpoint|ChannelMessage|PhoneOrder|Imessage|Whatsapp/i,
     );
   }
+  for (const [path, pathItem] of Object.entries(spec.paths)) {
+    for (const method of ["get", "post", "put", "patch", "delete"]) {
+      const operation = pathItem?.[method];
+      if (!operation || operation["x-fern-ignore"] === true) continue;
+      assert.doesNotMatch(
+        path,
+        /^\/v1\/dashboard\/|^\/v1\/webhooks\/planetscale|^\/v1\/billing\/webhook/,
+        `internal route leaked into public SDK surface: ${method.toUpperCase()} ${path}`,
+      );
+    }
+  }
   assert.deepEqual(read("cli/cli/agentmailer/openapi0.json"), spec);
 });

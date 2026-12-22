@@ -22,6 +22,10 @@ export interface Message {
     inReplyTo: string | null;
     references: string[];
     attachments: Message.Attachments.Item[];
+    isRead?: boolean | undefined;
+    readAt?: (string | null) | undefined;
+    isStarred?: boolean | undefined;
+    archivedAt?: (string | null) | undefined;
     createdAt: string;
     sentAt: string | null;
     receivedAt: string | null;
@@ -29,68 +33,68 @@ export interface Message {
 
 export namespace Message {
     export const Direction = {
-        Inbound: "inbound",
-        Outbound: "outbound",
-    } as const;
-    export type Direction = (typeof Direction)[keyof typeof Direction];
+            Inbound: "inbound",
+            Outbound: "outbound"
+        } as const;
+    export type Direction = typeof Direction[keyof typeof Direction];
     export const Status = {
-        Queued: "queued",
-        Sent: "sent",
-        Delivered: "delivered",
-        Bounced: "bounced",
-        Complained: "complained",
-        Rejected: "rejected",
-        Received: "received",
-    } as const;
-    export type Status = (typeof Status)[keyof typeof Status];
-    export type From =
+            Queued: "queued",
+            Sent: "sent",
+            Delivered: "delivered",
+            Bounced: "bounced",
+            Complained: "complained",
+            Rejected: "rejected",
+            Received: "received"
+        } as const;
+    export type Status = typeof Status[keyof typeof Status];
+    export type From = 
         | string
         | {
-              address: string;
-              name?: string | undefined;
-          };
+            address: string;
+            name?: string | undefined;
+        };
     export type To = To.Item[];
 
     export namespace To {
-        export type Item =
+        export type Item = 
             | string
             | {
-                  address: string;
-                  name?: string | undefined;
-              };
+                address: string;
+                name?: string | undefined;
+            };
     }
 
     export type Cc = Cc.Item[];
 
     export namespace Cc {
-        export type Item =
+        export type Item = 
             | string
             | {
-                  address: string;
-                  name?: string | undefined;
-              };
+                address: string;
+                name?: string | undefined;
+            };
     }
 
     export type Bcc = Bcc.Item[];
 
     export namespace Bcc {
-        export type Item =
+        export type Item = 
             | string
             | {
-                  address: string;
-                  name?: string | undefined;
-              };
+                address: string;
+                name?: string | undefined;
+            };
     }
 
     export type ReplyTo = ReplyTo.Item[];
 
     export namespace ReplyTo {
-        export type Item =
+        export type Item = 
             | string
             | {
-                  address: string;
-                  name?: string | undefined;
-              };
+                address: string;
+                name?: string | undefined;
+            };
     }
 
     export type Attachments = Attachments.Item[];
@@ -107,10 +111,10 @@ export namespace Message {
 
         export namespace Item {
             export const Disposition = {
-                Attachment: "attachment",
-                Inline: "inline",
-            } as const;
-            export type Disposition = (typeof Disposition)[keyof typeof Disposition];
+                    Attachment: "attachment",
+                    Inline: "inline"
+                } as const;
+            export type Disposition = typeof Disposition[keyof typeof Disposition];
         }
     }
 }

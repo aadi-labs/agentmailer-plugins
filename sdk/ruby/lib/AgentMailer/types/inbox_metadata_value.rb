@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../../AgentMailer"
+
 module AgentMailer
   module Types
     class InboxMetadataValue < Internal::Types::Model
@@ -7,7 +9,7 @@ module AgentMailer
 
       member -> { String }
 
-      member -> { Integer }
+      member -> { Float }
 
       member -> { Internal::Types::Boolean }
     end

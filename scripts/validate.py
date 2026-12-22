@@ -272,7 +272,7 @@ def validate() -> None:
     assert pi_package["type"] == "module"
     assert pi_package["openclaw"]["extensions"] == ["./openclaw/index.js"]
     assert pi_package["packageManager"] == "pnpm@11.23.0"
-    assert pi_package["devDependencies"]["fern-api"] == "5.108.0"
+    assert pi_package["devDependencies"]["fern-api"] == "5.255.0"
     assert pi_package["peerDependencies"]["openclaw"].startswith(">=")
     assert pi_package["peerDependenciesMeta"]["openclaw"]["optional"] is True
     for packaged_path in (

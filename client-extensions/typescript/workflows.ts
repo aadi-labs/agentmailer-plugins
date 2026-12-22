@@ -1,7 +1,9 @@
 import type { AgentMailerClient } from "./Client.js";
 import type { A2AAgentCard } from "./api/types/A2AAgentCard.js";
+import type { Contact } from "./api/types/Contact.js";
 import type { Inbox } from "./api/types/Inbox.js";
 import type { Message } from "./api/types/Message.js";
+import type { PeerResolution } from "./api/types/PeerResolution.js";
 
 export interface EnsureInboxRequest {
   username: string;
@@ -17,6 +19,23 @@ export interface SendTextRequest {
   to: string | string[];
   subject: string;
   text: string;
+}
+
+export interface ResolvePeerRequest {
+  email?: string;
+  handle?: string;
+  contactId?: string;
+  inboxId?: string;
+  agentMailerIdentity?: string;
+}
+
+export interface LookupContactsRequest {
+  email?: string;
+  emailContains?: string;
+  emailDomain?: string;
+  a2aHandle?: string;
+  a2aCardUrl?: string;
+  agentMailerIdentity?: string;
 }
 
 /**
@@ -63,19 +82,42 @@ export class AgentMailerWorkflows {
   }
 
   public async sendText(request: SendTextRequest): Promise<Message> {
-    const { message } = await this.client.messages.send(
-      request.inboxId,
-      {
+    const { message } = await this.client.messages.send(request.inboxId, {
+      "Idempotency-Key": request.idempotencyKey,
+      body: {
         to: Array.isArray(request.to) ? request.to : [request.to],
         subject: request.subject,
         text: request.text,
       },
-      { headers: { "Idempotency-Key": request.idempotencyKey } },
-    );
+    });
     return message;
   }
 
   public discoverAgent(handle: string): Promise<A2AAgentCard> {
     return this.client.a2A.getAgentCard(handle);
+  }
+
+  public resolvePeer(request: ResolvePeerRequest): Promise<PeerResolution> {
+    return this.client.peers.resolve({
+      email: request.email,
+      handle: request.handle,
+      contactId: request.contactId,
+      inboxId: request.inboxId,
+      "AgentMailer-Identity": request.agentMailerIdentity,
+    });
+  }
+
+  public async lookupContacts(
+    request: LookupContactsRequest,
+  ): Promise<Contact[]> {
+    const { contacts } = await this.client.contacts.lookup({
+      email: request.email,
+      emailContains: request.emailContains,
+      emailDomain: request.emailDomain,
+      a2aHandle: request.a2aHandle,
+      a2aCardUrl: request.a2aCardUrl,
+      "AgentMailer-Identity": request.agentMailerIdentity,
+    });
+    return contacts;
   }
 }

@@ -16,6 +16,9 @@ public final class AgentMailer: Sendable {
     public let events: EventsClient
     public let billing: BillingClient
     public let a2A: A2AClient
+    public let contacts: ContactsClient
+    public let peers: PeersClient
+    public let conversationLinks: ConversationLinksClient
     private let httpClient: HTTPClient
 
     /// Initialize the client with the specified configuration and a static bearer token.
@@ -112,6 +115,9 @@ public final class AgentMailer: Sendable {
         self.events = EventsClient(config: config)
         self.billing = BillingClient(config: config)
         self.a2A = A2AClient(config: config)
+        self.contacts = ContactsClient(config: config)
+        self.peers = PeersClient(config: config)
+        self.conversationLinks = ConversationLinksClient(config: config)
         self.httpClient = HTTPClient(config: config)
     }
 }

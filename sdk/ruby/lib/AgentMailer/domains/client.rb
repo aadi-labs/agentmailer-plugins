@@ -10,6 +10,8 @@ module AgentMailer
         @client = client
       end
 
+      # List custom domains
+      #
       # @param request_options [Hash]
       # @param _params [Hash]
       # @option request_options [String] :base_url
@@ -36,13 +38,23 @@ module AgentMailer
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          AgentMailer::Domains::Types::ListDomainsResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : AgentMailer::Domains::Types::ListDomainsResponse.load(response.body))
         else
           error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          error_types = {
+            400 => AgentMailer::Types::Error,
+            401 => AgentMailer::Types::Error,
+            403 => AgentMailer::Types::Error,
+            429 => AgentMailer::Types::Error,
+            500 => AgentMailer::Types::Error
+          }
+          error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
         end
       end
 
+      # Create a custom domain
+      #
       # @param request_options [Hash]
       # @param params [AgentMailer::Domains::Types::DomainCreate]
       # @option request_options [String] :base_url
@@ -73,13 +85,23 @@ module AgentMailer
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          AgentMailer::Domains::Types::CreateDomainsResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : AgentMailer::Domains::Types::CreateDomainsResponse.load(response.body))
         else
           error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          error_types = {
+            400 => AgentMailer::Types::Error,
+            401 => AgentMailer::Types::Error,
+            403 => AgentMailer::Types::Error,
+            429 => AgentMailer::Types::Error,
+            500 => AgentMailer::Types::Error
+          }
+          error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
         end
       end
 
+      # Get a custom domain
+      #
       # @param request_options [Hash]
       # @param params [Hash]
       # @option request_options [String] :base_url
@@ -108,13 +130,23 @@ module AgentMailer
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          AgentMailer::Domains::Types::GetDomainsResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : AgentMailer::Domains::Types::GetDomainsResponse.load(response.body))
         else
           error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          error_types = {
+            400 => AgentMailer::Types::Error,
+            401 => AgentMailer::Types::Error,
+            403 => AgentMailer::Types::Error,
+            429 => AgentMailer::Types::Error,
+            500 => AgentMailer::Types::Error
+          }
+          error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
         end
       end
 
+      # Delete a custom domain
+      #
       # @param request_options [Hash]
       # @param params [Hash]
       # @option request_options [String] :base_url
@@ -145,9 +177,19 @@ module AgentMailer
         return if code.between?(200, 299)
 
         error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        error_types = {
+          400 => AgentMailer::Types::Error,
+          401 => AgentMailer::Types::Error,
+          403 => AgentMailer::Types::Error,
+          429 => AgentMailer::Types::Error,
+          500 => AgentMailer::Types::Error
+        }
+        error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+        raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
       end
 
+      # Verify a custom domain's DNS records
+      #
       # @param request_options [Hash]
       # @param params [Hash]
       # @option request_options [String] :base_url
@@ -176,10 +218,18 @@ module AgentMailer
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          AgentMailer::Domains::Types::VerifyDomainsResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : AgentMailer::Domains::Types::VerifyDomainsResponse.load(response.body))
         else
           error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          error_types = {
+            400 => AgentMailer::Types::Error,
+            401 => AgentMailer::Types::Error,
+            403 => AgentMailer::Types::Error,
+            429 => AgentMailer::Types::Error,
+            500 => AgentMailer::Types::Error
+          }
+          error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
         end
       end
     end

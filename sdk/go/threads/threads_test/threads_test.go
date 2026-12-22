@@ -125,3 +125,29 @@ func TestThreadsGetWithWireMock(
 	require.NoError(t, invocationErr, "Client method call should succeed")
 	VerifyRequestCount(t, "TestThreadsGetWithWireMock", "GET", "/v1/inboxes/inboxId/threads/threadId", nil, 1)
 }
+
+func TestThreadsUpdateStateWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.New(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithAPIKey("test-token"),
+	)
+	request := &_go.ThreadStateUpdate{}
+	_, invocationErr := client.Threads.UpdateState(
+		context.TODO(),
+		"inboxId",
+		"threadId",
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestThreadsUpdateStateWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestThreadsUpdateStateWithWireMock", "PATCH", "/v1/inboxes/inboxId/threads/threadId", nil, 1)
+}

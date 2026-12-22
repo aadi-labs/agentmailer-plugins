@@ -45,6 +45,18 @@ pub struct Message {
     pub references: Vec<String>,
     #[serde(default)]
     pub attachments: Vec<MessageAttachmentsItem>,
+    #[serde(rename = "isRead")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_read: Option<bool>,
+    #[serde(rename = "readAt")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub read_at: Option<DateTime<FixedOffset>>,
+    #[serde(rename = "isStarred")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_starred: Option<bool>,
+    #[serde(rename = "archivedAt")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub archived_at: Option<DateTime<FixedOffset>>,
     #[serde(rename = "createdAt")]
     #[serde(default)]
     #[serde(with = "crate::core::flexible_datetime::offset")]
@@ -89,6 +101,10 @@ pub struct MessageBuilder {
     in_reply_to: Option<String>,
     references: Option<Vec<String>>,
     attachments: Option<Vec<MessageAttachmentsItem>>,
+    is_read: Option<bool>,
+    read_at: Option<DateTime<FixedOffset>>,
+    is_starred: Option<bool>,
+    archived_at: Option<DateTime<FixedOffset>>,
     created_at: Option<DateTime<FixedOffset>>,
     sent_at: Option<DateTime<FixedOffset>>,
     received_at: Option<DateTime<FixedOffset>>,
@@ -190,6 +206,26 @@ impl MessageBuilder {
         self
     }
 
+    pub fn is_read(mut self, value: bool) -> Self {
+        self.is_read = Some(value);
+        self
+    }
+
+    pub fn read_at(mut self, value: DateTime<FixedOffset>) -> Self {
+        self.read_at = Some(value);
+        self
+    }
+
+    pub fn is_starred(mut self, value: bool) -> Self {
+        self.is_starred = Some(value);
+        self
+    }
+
+    pub fn archived_at(mut self, value: DateTime<FixedOffset>) -> Self {
+        self.archived_at = Some(value);
+        self
+    }
+
     pub fn created_at(mut self, value: DateTime<FixedOffset>) -> Self {
         self.created_at = Some(value);
         self
@@ -261,6 +297,10 @@ impl MessageBuilder {
             attachments: self
                 .attachments
                 .ok_or_else(|| BuildError::missing_field("attachments"))?,
+            is_read: self.is_read,
+            read_at: self.read_at,
+            is_starred: self.is_starred,
+            archived_at: self.archived_at,
             created_at: self
                 .created_at
                 .ok_or_else(|| BuildError::missing_field("created_at"))?,

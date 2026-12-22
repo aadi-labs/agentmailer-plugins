@@ -10,7 +10,11 @@ use std::collections::HashMap;
 use crate::auth::{AuthCredentialSource, AuthStrategy, DynAuthProvider, SchemeBinding};
 use crate::error::CliError;
 use crate::formatter;
-use crate::openapi::discovery::{GlobalParameter, JsonSchema, RestDescription, RestMethod, RestResource};
+use crate::openapi::commands::{description_group_help, own_tag_description, spec_group_help};
+use crate::openapi::discovery::{
+    GlobalParameter, GroupHelp, JsonSchema, JsonSchemaProperty, RestDescription, RestMethod,
+    RestResource,
+};
 use crate::openapi::executor;
 
 /// Split a slash-delimited prefix string into its path components, dropping
@@ -27,6 +31,10 @@ fn split_prefix(prefix: &str) -> Vec<String> {
 /// path. Empty path = flat top-level merge. Multi-segment path = walk/create
 /// intermediate resources, merge at the leaf.
 ///
+/// Resources that share a key are deep-merged (see [`merge_resources`]), so
+/// two specs can each contribute operations to the same resource tree; only
+/// two methods landing on the same command path error.
+///
 /// **Stutter elision:** at the leaf, if `incoming` contains a top-level
 /// resource whose name matches the leaf namespace, that resource's methods
 /// and sub-resources are *hoisted* into the namespace itself — eliminating
@@ -40,61 +48,107 @@ fn merge_into_path(
     mut incoming: HashMap<String, RestResource>,
 ) -> Result<(), CliError> {
     if path.is_empty() {
-        for key in incoming.keys() {
-            if target.contains_key(key) {
-                return Err(CliError::Discovery(format!(
-                    "Resource key collision: '{key}' appears in multiple specs"
-                )));
-            }
-        }
-        target.extend(incoming);
-        return Ok(());
+        return merge_resources(target, incoming, &mut Vec::new());
     }
 
-    if path.len() == 1 {
-        let leaf = path[0].clone();
-        let entry = target.entry(leaf.clone()).or_insert_with(|| RestResource {
-            resources: HashMap::new(),
+    let mut walked: Vec<String> = Vec::with_capacity(path.len());
+    let mut current = target;
+    for segment in &path[..path.len() - 1] {
+        walked.push(segment.clone());
+        current = &mut current
+            .entry(segment.clone())
+            .or_insert_with(empty_resource)
+            .resources;
+    }
+
+    let leaf = path[path.len() - 1].clone();
+    walked.push(leaf.clone());
+    let entry = current.entry(leaf.clone()).or_insert_with(empty_resource);
+
+    // Hoist a matching-name resource from the spec into the namespace. Its
+    // methods land on the namespace node itself, so `walked` (ending at the
+    // leaf) is already their command path; the remaining resources become
+    // children, and `merge_resources` pushes their names as it recurses.
+    if let Some(matching) = incoming.remove(&leaf) {
+        merge_resource(entry, matching, &mut walked)?;
+    }
+    merge_resource(
+        entry,
+        RestResource {
+            resources: incoming,
             methods: HashMap::new(),
-        });
+        },
+        &mut walked,
+    )
+}
 
-        // Hoist a matching-name resource from the spec into the namespace.
-        if let Some(matching) = incoming.remove(&leaf) {
-            for (k, v) in matching.methods {
-                if entry.methods.contains_key(&k) {
-                    return Err(CliError::Discovery(format!(
-                        "Method key collision: '{k}' under namespace '{leaf}'"
-                    )));
-                }
-                entry.methods.insert(k, v);
-            }
-            for (k, v) in matching.resources {
-                if entry.resources.contains_key(&k) {
-                    return Err(CliError::Discovery(format!(
-                        "Resource key collision: '{k}' under namespace '{leaf}'"
-                    )));
-                }
-                entry.resources.insert(k, v);
-            }
-        }
-
-        for (k, v) in incoming {
-            if entry.resources.contains_key(&k) {
-                return Err(CliError::Discovery(format!(
-                    "Resource key collision: '{k}' under namespace '{leaf}'"
-                )));
-            }
-            entry.resources.insert(k, v);
-        }
-        return Ok(());
-    }
-
-    let head = path[0].clone();
-    let entry = target.entry(head).or_insert_with(|| RestResource {
+fn empty_resource() -> RestResource {
+    RestResource {
         resources: HashMap::new(),
         methods: HashMap::new(),
-    });
-    merge_into_path(&mut entry.resources, &path[1..], incoming)
+    }
+}
+
+/// Deep-merge `incoming` into `target`, where both sit at command path
+/// `path`. Resources sharing a key merge recursively. `target` must not
+/// carry methods: [`merge_resource`] checks child names against those.
+fn merge_resources(
+    target: &mut HashMap<String, RestResource>,
+    incoming: HashMap<String, RestResource>,
+    path: &mut Vec<String>,
+) -> Result<(), CliError> {
+    for (key, resource) in incoming {
+        match target.entry(key.clone()) {
+            std::collections::hash_map::Entry::Vacant(slot) => {
+                slot.insert(resource);
+            }
+            std::collections::hash_map::Entry::Occupied(mut slot) => {
+                path.push(key);
+                merge_resource(slot.get_mut(), resource, path)?;
+                path.pop();
+            }
+        }
+    }
+    Ok(())
+}
+
+fn merge_resource(
+    target: &mut RestResource,
+    incoming: RestResource,
+    path: &mut Vec<String>,
+) -> Result<(), CliError> {
+    for (key, method) in incoming.methods {
+        if target.methods.contains_key(&key) {
+            return Err(command_collision(path, &key, "is defined by multiple specs"));
+        }
+        if target.resources.contains_key(&key) {
+            return Err(command_collision(
+                path,
+                &key,
+                "is a command in one spec and a command group in another",
+            ));
+        }
+        target.methods.insert(key, method);
+    }
+    if let Some(key) = incoming.resources.keys().find(|k| target.methods.contains_key(*k)) {
+        return Err(command_collision(
+            path,
+            key,
+            "is a command in one spec and a command group in another",
+        ));
+    }
+    merge_resources(&mut target.resources, incoming.resources, path)
+}
+
+fn command_collision(path: &[String], key: &str, problem: &str) -> CliError {
+    let mut command = path.join(" ");
+    if !command.is_empty() {
+        command.push(' ');
+    }
+    command.push_str(key);
+    CliError::Discovery(format!(
+        "Method key collision: command '{command}' {problem}"
+    ))
 }
 
 /// Replace `{name}` substrings in `s` with values from `subs`. Variables not
@@ -138,12 +192,87 @@ fn apply_server_var_substitutions(
     }
 }
 
+/// Every URL template in the doc: the top-level root URL and servers, plus
+/// each method's own root URL and servers.
+fn collect_url_templates(doc: &crate::openapi::discovery::RestDescription) -> Vec<String> {
+    fn walk(res: &crate::openapi::discovery::RestResource, out: &mut Vec<String>) {
+        for method in res.methods.values() {
+            out.push(method.root_url.clone());
+            out.extend(method.servers.iter().map(|s| s.url.clone()));
+        }
+        for sub in res.resources.values() {
+            walk(sub, out);
+        }
+    }
+    let mut out = vec![doc.root_url.clone()];
+    out.extend(doc.servers.iter().map(|s| s.url.clone()));
+    for res in doc.resources.values() {
+        walk(res, &mut out);
+    }
+    out
+}
+
+/// Names of the `{placeholders}` in the host part of a URL template.
+fn host_placeholders(template: &str) -> Vec<String> {
+    let Some(start) = template.find("://").map(|i| i + 3) else {
+        return Vec::new();
+    };
+    let rest = &template[start..];
+    let host = &rest[..rest.find(['/', '?', '#']).unwrap_or(rest.len())];
+    let mut names = Vec::new();
+    let mut tail = host;
+    while let Some(open) = tail.find('{') {
+        let Some(close) = tail[open..].find('}') else { break };
+        names.push(tail[open + 1..open + close].to_string());
+        tail = &tail[open + close + 1..];
+    }
+    names
+}
+
+/// Reject server-variable values that could send the request, and its
+/// credentials, somewhere other than the server the spec describes: values
+/// outside a declared `enum`, and host-part values that aren't plain
+/// host-name characters (`/ ? # @ :` and the like would change the host).
+fn validate_server_var_values(
+    templates: &[String],
+    subs: &HashMap<String, String>,
+    spec_vars: &[crate::openapi::discovery::ServerVariable],
+) -> Result<(), CliError> {
+    let in_host: std::collections::HashSet<String> =
+        templates.iter().flat_map(|t| host_placeholders(t)).collect();
+    let mut names: Vec<&String> = subs.keys().collect();
+    names.sort();
+    for name in names {
+        let value = &subs[name];
+        if let Some(var) = spec_vars.iter().find(|v| &v.name == name) {
+            if !var.enum_values.is_empty() && !var.enum_values.contains(value) {
+                return Err(CliError::Validation(format!(
+                    "invalid value {value:?} for server variable `{name}`; expected one of: {}",
+                    var.enum_values.join(", ")
+                )));
+            }
+        }
+        let valid = if in_host.contains(name) {
+            !value.is_empty()
+                && value.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '.')
+        } else {
+            !value.chars().any(|c| c.is_control() || c.is_whitespace() || matches!(c, '?' | '#' | '\\'))
+        };
+        if !valid {
+            return Err(CliError::Validation(format!(
+                "invalid value {value:?} for server variable `{name}`"
+            )));
+        }
+    }
+    Ok(())
+}
+
 /// Collect every server variable declared in the spec's `servers:` blocks
 /// (top-level first, then per-operation overrides sorted by name so the
 /// flag order is stable across runs). First declaration wins on name
 /// collisions — a variable of a given name is one CLI flag, however many
 /// servers reference it.
-fn collect_spec_server_variables(
+pub(crate) fn collect_spec_server_variables(
     doc: &crate::openapi::discovery::RestDescription,
 ) -> Vec<crate::openapi::discovery::ServerVariable> {
     use crate::openapi::discovery::{RestResource, Server, ServerVariable};
@@ -348,17 +477,124 @@ fn merge_schemas(
     acc: &mut HashMap<String, JsonSchema>,
     incoming: HashMap<String, JsonSchema>,
 ) -> Result<(), CliError> {
-    // Multi-spec setups like BigCommerce's Management API share common schema
-    // names (`ErrorResponse`, `Pagination`, `Meta`) across many specs that are
-    // authored from the same template — collisions are the norm, not a bug.
-    // First write wins; schemas are only used for best-effort request-body
-    // validation, so a worst-case mismatch surfaces as a client-side
-    // validation warning, not silent corruption. A future structural-equality
-    // check could promote real differences back to an error.
+    // `build_doc` runs [`rename_colliding_schemas`] on each spec first, so a
+    // key collision only reaches here when a caller merges raw maps. First
+    // write wins rather than erroring: multi-spec setups like BigCommerce's
+    // routinely share names such as `ErrorResponse`.
     for (key, schema) in incoming {
         acc.entry(key).or_insert(schema);
     }
     Ok(())
+}
+
+/// Rename the schemas of `spec_doc` whose names are already taken in `acc`,
+/// rewriting every reference inside `spec_doc` to match, so each operation
+/// keeps resolving to its own spec's schemas once the maps are merged.
+///
+/// Specs are parsed independently, so two specs can each own a
+/// `CreatePhoneNumber_request` (synthetic names derive from the operationId)
+/// or a `Service` component with different shapes. Merging those by name
+/// made the later spec's operations validate against, and document, the
+/// earlier spec's body.
+///
+/// A renamed schema becomes `<prefix>/<name>` (`<name>#2`, `#3`, ... when
+/// the spec has no prefix or that name is taken too).
+fn rename_colliding_schemas(
+    acc: &HashMap<String, JsonSchema>,
+    spec_doc: &mut RestDescription,
+    prefix_path: &[String],
+) {
+    let mut colliding: Vec<String> = spec_doc
+        .schemas
+        .keys()
+        .filter(|name| acc.contains_key(*name))
+        .cloned()
+        .collect();
+    if colliding.is_empty() {
+        return;
+    }
+    colliding.sort();
+
+    let scope = prefix_path.join("/");
+    let mut taken: std::collections::HashSet<String> =
+        acc.keys().chain(spec_doc.schemas.keys()).cloned().collect();
+    let mut renames: HashMap<String, String> = HashMap::new();
+    for name in colliding {
+        let base = if scope.is_empty() {
+            name.clone()
+        } else {
+            format!("{scope}/{name}")
+        };
+        let mut candidate = base.clone();
+        let mut n = 2;
+        while taken.contains(&candidate) {
+            candidate = format!("{base}#{n}");
+            n += 1;
+        }
+        taken.insert(candidate.clone());
+        renames.insert(name, candidate);
+    }
+
+    spec_doc.schemas = std::mem::take(&mut spec_doc.schemas)
+        .into_iter()
+        .map(|(name, mut schema)| {
+            rename_schema_refs(&mut schema, &renames);
+            (renames.get(&name).cloned().unwrap_or(name), schema)
+        })
+        .collect();
+    for resource in spec_doc.resources.values_mut() {
+        rename_resource_schema_refs(resource, &renames);
+    }
+}
+
+fn rename_ref(schema_ref: &mut Option<String>, renames: &HashMap<String, String>) {
+    if let Some(new_name) = schema_ref.as_ref().and_then(|name| renames.get(name)) {
+        *schema_ref = Some(new_name.clone());
+    }
+}
+
+fn rename_resource_schema_refs(resource: &mut RestResource, renames: &HashMap<String, String>) {
+    for method in resource.methods.values_mut() {
+        for schema_ref in [method.request.as_mut(), method.response.as_mut()]
+            .into_iter()
+            .flatten()
+        {
+            rename_ref(&mut schema_ref.schema_ref, renames);
+        }
+    }
+    for child in resource.resources.values_mut() {
+        rename_resource_schema_refs(child, renames);
+    }
+}
+
+fn rename_schema_refs(schema: &mut JsonSchema, renames: &HashMap<String, String>) {
+    rename_ref(&mut schema.schema_ref, renames);
+    let nested = schema
+        .properties
+        .values_mut()
+        .chain(schema.items.as_deref_mut())
+        .chain(schema.one_of.iter_mut())
+        .chain(schema.any_of.iter_mut())
+        .chain(schema.all_of.iter_mut())
+        .chain(schema.additional_properties.as_deref_mut());
+    for prop in nested {
+        rename_property_refs(prop, renames);
+    }
+}
+
+fn rename_property_refs(prop: &mut JsonSchemaProperty, renames: &HashMap<String, String>) {
+    rename_ref(&mut prop.schema_ref, renames);
+    let nested = prop
+        .properties
+        .values_mut()
+        .chain(prop.items.as_deref_mut())
+        .chain(prop.one_of.iter_mut())
+        .chain(prop.any_of.iter_mut())
+        .chain(prop.all_of.iter_mut())
+        .chain(prop.additional_properties.as_deref_mut());
+    for child in nested {
+        rename_property_refs(child, renames);
+    }
 }
 
 /// Merge security-scheme declarations from another spec into the accumulator.
@@ -424,6 +660,81 @@ fn merge_group_operation_counts(
     }
 }
 
+/// `--help` text for the groups a spec mounted under `prefix` adds: the
+/// namespace node itself and each of the spec's top-level groups below it,
+/// resolved from that spec's own metadata. The namespace takes the group
+/// hoisted onto it (or a tag named after it), else the spec's
+/// `info.description`.
+fn namespaced_group_help(
+    spec_doc: &RestDescription,
+    prefix: &[String],
+) -> Vec<(Vec<String>, GroupHelp)> {
+    let Some(leaf) = prefix.last() else {
+        return Vec::new();
+    };
+    let mut help = Vec::new();
+    if let Some(namespace_help) = spec_group_help(spec_doc, leaf)
+        .or_else(|| description_group_help(spec_doc.description.as_deref()))
+    {
+        help.push((prefix.to_vec(), namespace_help));
+    }
+    for name in spec_doc.resources.keys().filter(|name| *name != leaf) {
+        if let Some(group_help) = spec_group_help(spec_doc, name) {
+            let mut path = prefix.to_vec();
+            path.push(name.clone());
+            help.push((path, group_help));
+        }
+    }
+    help
+}
+
+/// `--help` text for the groups nested below a spec's top-level groups, keyed
+/// by command path under `prefix`. A nested group takes the description of
+/// the root tag named after it; `x-fern-groups` entries keep resolving
+/// through the pooled metadata, which they outrank.
+fn nested_group_help(
+    spec_doc: &RestDescription,
+    prefix: &[String],
+) -> Vec<(Vec<String>, GroupHelp)> {
+    fn walk(
+        doc: &RestDescription,
+        path: &mut Vec<String>,
+        resources: &HashMap<String, RestResource>,
+        out: &mut Vec<(Vec<String>, GroupHelp)>,
+    ) {
+        for (name, resource) in resources {
+            path.push(name.clone());
+            let configured = doc
+                .groups
+                .get(name)
+                .is_some_and(|info| info.summary.is_some() || info.description.is_some());
+            if !configured {
+                if let Some(help) = description_group_help(own_tag_description(doc, name)) {
+                    out.push((path.clone(), help));
+                }
+            }
+            walk(doc, path, &resource.resources, out);
+            path.pop();
+        }
+    }
+    let mut out = Vec::new();
+    for (name, resource) in &spec_doc.resources {
+        let mut path = prefix.to_vec();
+        path.push(name.clone());
+        walk(spec_doc, &mut path, &resource.resources, &mut out);
+    }
+    out
+}
+
+fn clear_root_group_metadata(doc: &mut RestDescription) {
+    doc.tag_descriptions.clear();
+    doc.group_tag_names.clear();
+    doc.group_tag_operation_counts.clear();
+    doc.group_operation_counts.clear();
+    doc.tag_group_names.clear();
+    doc.tag_description_order.clear();
+}
+
 fn merge_tag_description_order(acc: &mut Vec<String>, incoming: Vec<String>) {
     for tag in incoming {
         if !acc.iter().any(|existing| existing == &tag) {
@@ -477,7 +788,12 @@ fn merge_sdk_variables(
 /// construction; the caller skips the offending entry and emits a
 /// `tracing::warn!` so the spec author can rename the variable.
 pub(crate) fn sdk_variable_collides_with_builtin(kebab: &str) -> bool {
-    crate::openapi::commands::BUILTIN_FLAG_NAMES.contains(&kebab)
+    // Delegates so the two *config-dependent* reservations are covered too:
+    // a rename via `userAgentSuffixFlag`, and `--profile` when profiles are
+    // enabled. Checking `BUILTIN_FLAG_NAMES` alone let a spec whose server
+    // variable happened to match either one register a duplicate long name,
+    // which makes clap reject the whole command tree at startup.
+    crate::openapi::commands::flag_name_is_reserved(kebab)
 }
 
 /// Merge `x-fern-global-headers` declarations across specs. First write
@@ -652,7 +968,26 @@ fn command_declares_long(cmd: &clap::Command, long: &str) -> bool {
 /// `ArgMatches` (see [`build_global_header_overrides`]), so attaching it
 /// to the leaf is what makes the flag, its env fallback, and its default
 /// available on the operations that don't collide.
+///
+/// The copies are not `global(true)`, so the root post-pass that files
+/// globals under [`crate::cli_args::HELP_HEADING_GLOBAL`] would miss them.
+/// The heading is stamped here instead — once, before the walk — so they
+/// still render alongside the other globals in `--help`.
 fn register_global_header_on_nonconflicting_leaves(
+    cmd: clap::Command,
+    arg: &clap::Arg,
+    long: &str,
+) -> clap::Command {
+    let arg = arg
+        .clone()
+        .help_heading(crate::cli_args::HELP_HEADING_GLOBAL);
+    attach_global_arg_to_nonconflicting_leaves(cmd, &arg, long)
+}
+
+/// The recursive half of [`register_global_header_on_nonconflicting_leaves`],
+/// split out so the help heading is applied to the arg once rather than
+/// re-cloned and re-stamped at every level of the command tree.
+fn attach_global_arg_to_nonconflicting_leaves(
     cmd: clap::Command,
     arg: &clap::Arg,
     long: &str,
@@ -674,7 +1009,7 @@ fn register_global_header_on_nonconflicting_leaves(
         let arg = arg.clone();
         let long = long.to_string();
         out = out.mut_subcommand(name, move |sub| {
-            register_global_header_on_nonconflicting_leaves(sub, &arg, &long)
+            attach_global_arg_to_nonconflicting_leaves(sub, &arg, &long)
         });
     }
     out
@@ -988,6 +1323,54 @@ pub(crate) struct SpecEntry {
     overrides: Vec<String>,
 }
 
+impl SpecEntry {
+    /// The spec's `info.description`, read without lowering the spec. Only
+    /// JSON specs are read; see [`Self::listable_from_prefix`].
+    fn info_description(&self) -> Option<String> {
+        #[derive(serde::Deserialize)]
+        struct Spec {
+            info: Option<Info>,
+        }
+        #[derive(serde::Deserialize)]
+        struct Info {
+            description: Option<String>,
+        }
+        serde_json::from_str::<Spec>(&self.yaml)
+            .ok()?
+            .info?
+            .description
+    }
+
+    /// Whether this spec's top-level group can be listed from its prefix
+    /// alone: a JSON spec with no overlays or overrides that has no tag, SDK
+    /// group or path's first segment the group's metadata could be looked up
+    /// by (any string, or first `/` segment of one, equal to the prefix up to
+    /// case and punctuation). Errs towards parsing.
+    fn listable_from_prefix(&self) -> bool {
+        let Some(top) = self.prefix_path.first() else {
+            return false;
+        };
+        if !self.overlays.is_empty()
+            || !self.overrides.is_empty()
+            || !self.yaml.trim_start().starts_with('{')
+        {
+            return false;
+        }
+        let key = crate::openapi::commands::tag_match_key(top);
+        let names_group = |s: &str| {
+            s.len() <= 4 * top.len() + 8
+                && s.chars()
+                    .filter(|c| c.is_alphanumeric())
+                    .flat_map(char::to_lowercase)
+                    .eq(key.chars())
+        };
+        key != "default"
+            && !self.yaml.split('"').any(|s| {
+                names_group(s) || s.trim_start_matches('/').split('/').next().is_some_and(names_group)
+            })
+    }
+}
+
 /// A server-URL template variable like `{store_hash}` in
 /// `https://api.bigcommerce.com/stores/{store_hash}/v3`. Resolved at runtime
 /// from a CLI flag (`--<name>`), an env var, or a built-in default — first
@@ -1240,7 +1623,8 @@ impl CliApp {
     /// Add an OpenAPI spec whose resources are wrapped under `prefix`. Use
     /// slashes to nest: `"v3/customers"` puts the spec's resources under
     /// `v3.customers.*`. Multiple `spec_under` calls with the same path
-    /// merge into a shared namespace; inner-resource collisions error.
+    /// merge into a shared namespace; resources sharing a key deep-merge and
+    /// only two methods on the same command path error.
     pub fn spec_under(mut self, prefix: &str, yaml: &str) -> Self {
         self.specs.push(SpecEntry {
             yaml: yaml.to_string(),
@@ -1269,8 +1653,8 @@ impl CliApp {
     }
 
     /// Add multiple specs that all merge under the same `prefix` (flat).
-    /// Equivalent to repeated `spec_under` calls; inner-resource collisions
-    /// across the specs error at startup.
+    /// Equivalent to repeated `spec_under` calls; method collisions across
+    /// the specs error at startup.
     pub fn specs_under<I, S>(mut self, prefix: &str, yamls: I) -> Self
     where
         I: IntoIterator<Item = S>,
@@ -1392,6 +1776,64 @@ impl CliApp {
     }
 
     /// Build the merged `RestDescription` from all registered specs.
+    /// Every spec, except while building the tree for a TAB completion:
+    /// - under one top-level command, only unprefixed specs and those mounted
+    ///   under that command, since no other spec can add to its subtree
+    ///   (unrecognised words, e.g. an alias, keep every spec);
+    /// - for the top-level word itself, only the specs whose top-level group
+    ///   can't be listed from its prefix alone (see
+    ///   [`Self::completion_placeholders`]).
+    fn specs_to_build(&self) -> Vec<&SpecEntry> {
+        let all = || self.specs.iter().collect();
+        let Some(focus) = crate::completions::completion_focus() else {
+            return all();
+        };
+        if !self.audiences.is_empty() {
+            return all();
+        }
+        let Some(word) = focus.word.as_deref() else {
+            return self
+                .specs
+                .iter()
+                .filter(|e| !e.listable_from_prefix())
+                .collect();
+        };
+        let mounted_under_focus = |e: &SpecEntry| e.prefix_path.first().is_some_and(|p| p == word);
+        if !focus.outside_specs && !self.specs.iter().any(mounted_under_focus) {
+            return all();
+        }
+        self.specs
+            .iter()
+            .filter(|e| e.prefix_path.is_empty() || mounted_under_focus(e))
+            .collect()
+    }
+
+    /// Top-level groups to list without parsing their specs while completing
+    /// the top-level word: the prefixes of the specs [`Self::specs_to_build`]
+    /// skipped. Their `about` comes from the parsed specs' metadata, exactly
+    /// as it would in a full build.
+    pub(crate) fn completion_placeholders(&self) -> Vec<String> {
+        if !self.listing_top_level_for_completion() {
+            return Vec::new();
+        }
+        let mut names: Vec<String> = self
+            .specs
+            .iter()
+            .filter(|e| e.listable_from_prefix())
+            .map(|e| e.prefix_path[0].clone())
+            .collect();
+        names.sort();
+        names.dedup();
+        names
+    }
+
+    /// Whether this build lists the top-level commands for a TAB completion,
+    /// skipping the specs [`Self::completion_placeholders`] stands in for.
+    fn listing_top_level_for_completion(&self) -> bool {
+        self.audiences.is_empty()
+            && crate::completions::completion_focus().is_some_and(|f| f.word.is_none())
+    }
+
     pub(crate) fn build_doc(&self) -> Result<RestDescription, CliError> {
         if self.specs.is_empty() {
             return Err(CliError::Discovery(
@@ -1400,8 +1842,24 @@ impl CliApp {
         }
 
         let mut merged: Option<RestDescription> = None;
+        let mut scoped_group_help: HashMap<Vec<String>, GroupHelp> = HashMap::new();
+        let to_build = self.specs_to_build();
+        let listing_top_level = self.listing_top_level_for_completion();
 
         for entry in &self.specs {
+            if !to_build.iter().any(|built| std::ptr::eq(*built, entry)) {
+                // A spec skipped while listing top-level commands on TAB still
+                // describes its namespace, as it would in a full build.
+                if listing_top_level && entry.listable_from_prefix() {
+                    if let Some(help) = description_group_help(entry.info_description().as_deref())
+                    {
+                        scoped_group_help
+                            .entry(entry.prefix_path.clone())
+                            .or_insert(help);
+                    }
+                }
+                continue;
+            }
             // 1. Apply overlays (RFC 7396 style) first.
             let effective_yaml = crate::openapi::overlay::apply_overlays_to_spec(
                 &entry.yaml,
@@ -1425,7 +1883,22 @@ impl CliApp {
                 }
                 crate::openapi::load_openapi_spec_from_value(value, &self.name)?
             };
+            let mut spec_doc = spec_doc;
+            for (path, help) in nested_group_help(&spec_doc, &entry.prefix_path) {
+                scoped_group_help.entry(path).or_insert(help);
+            }
+            if !entry.prefix_path.is_empty() {
+                for (path, help) in namespaced_group_help(&spec_doc, &entry.prefix_path) {
+                    scoped_group_help.entry(path).or_insert(help);
+                }
+                // The pooled tag metadata describes root-level groups; a
+                // namespaced spec's groups are not at the root.
+                clear_root_group_metadata(&mut spec_doc);
+            }
 
+            if let Some(acc) = &merged {
+                rename_colliding_schemas(&acc.schemas, &mut spec_doc, &entry.prefix_path);
+            }
             match merged {
                 None => {
                     let mut base = spec_doc;
@@ -1461,7 +1934,9 @@ impl CliApp {
             }
         }
 
-        let mut doc = merged.expect("at least one spec was processed");
+        // Only a focused completion build can skip every spec.
+        let mut doc = merged.unwrap_or_default();
+        doc.scoped_group_help = scoped_group_help;
         if let Some(ref t) = self.title_override {
             doc.title = Some(t.clone());
         }
@@ -1863,13 +2338,39 @@ impl CliApp {
                 );
                 continue;
             }
+            let screaming = crate::text::to_screaming_snake(&var.name);
             let mut arg = clap::Arg::new(var.name.clone())
                 .long(kebab)
                 .global(true)
-                .value_name(crate::text::to_screaming_snake(&var.name))
+                .value_name(screaming.clone())
                 .help(var.description.clone().unwrap_or_else(|| {
                     format!("Value for the {{{}}} URL template variable", var.name)
                 }));
+            // Env rung, so the documented `flag > env > profile > spec default`
+            // order holds for server variables too. Without it `--region` was
+            // flag-or-default only, and a user pinning a region for a shell
+            // session had to repeat the flag on every command.
+            //
+            // Prefixed with the binary name, unlike the `x-fern-sdk-variables`
+            // loop below which uses the bare screaming-snake name: server
+            // variables are overwhelmingly generic (`region`, `edge`, `env`,
+            // `stage`), so a bare `REGION` would collide with unrelated
+            // environment settings. Honoring the bare name too would be
+            // additive later; narrowing from it would not.
+            //
+            // clap resolves CommandLine > EnvVariable > DefaultValue, and
+            // `apply_server_vars` slots the selected profile's value between
+            // the first two. When the profile stores this variable the env
+            // rung is not registered at all: env could never win, and clap
+            // would otherwise reject the invocation on an exported value
+            // outside the enum before the profile's value is ever consulted.
+            if crate::profiles::server_variable(&var.name).is_none() {
+                arg = arg.env(format!(
+                    "{}_{}",
+                    crate::text::env_var_prefix(&self.name),
+                    screaming
+                ));
+            }
             if let Some(default) = &var.default {
                 arg = arg.default_value(default.clone());
             }
@@ -1894,10 +2395,29 @@ impl CliApp {
             }
             let screaming = crate::text::to_screaming_snake(&var.name);
             let mut arg = clap::Arg::new(var.name.clone())
-                .long(kebab)
+                .long(kebab.clone())
                 .global(true)
-                .value_name(screaming.clone())
-                .env(screaming);
+                .value_name(screaming.clone());
+
+            // An SDK variable is the natural way to model a value that
+            // appears on nearly every path — a tenant id, a workspace — so
+            // it is exactly what a profile most wants to carry. Without this
+            // the profile stored the value and the request still failed with
+            // "Missing required SDK variable": the bound path parameter is
+            // excluded from the per-operation flag surface, so the profile
+            // default installed there is never consulted.
+            let profile_value = crate::profiles::parameter_default(&var.name, &kebab);
+            let profile_outranks_env = profile_value.is_some() && crate::profiles::outranks_env();
+            if let Some(value) = profile_value {
+                arg = arg.default_value(value);
+            }
+            // clap resolves EnvVariable above DefaultValue, which is the
+            // documented order — except when the profile was named with
+            // `-p`, where the only way to let it win is to not register the
+            // env var for this arg.
+            if !profile_outranks_env {
+                arg = arg.env(screaming);
+            }
             if let Some(desc) = &var.description {
                 arg = arg.help(desc.clone());
             }
@@ -2092,7 +2612,7 @@ impl CliApp {
                 .collect();
             Some(format!("Global parameters:\n{}", rows.join("\n")))
         };
-        let env_footer = super::commands::after_help_footer(&doc.name);
+        let env_footer = super::commands::after_help_footer(&doc.name, doc);
         // `build_cli` already sets the env-var footer, so appending it
         // unconditionally renders the block twice on the root `--help`.
         let base_footer = match existing_after_help {
@@ -2128,11 +2648,75 @@ impl CliApp {
         !self.server_vars.is_empty() || spec_declares_server_urls_to_resolve(doc)
     }
 
+    /// Names of the generator-registered server variables. Unioned with the
+    /// spec-declared ones to form the `profiles create` vocabulary.
+    pub(crate) fn server_var_names(&self) -> Vec<String> {
+        self.server_vars.iter().map(|v| v.name.clone()).collect()
+    }
+
     pub(crate) fn apply_server_vars(
         &self,
         doc: &mut RestDescription,
         matches: &clap::ArgMatches,
-    ) {
+    ) -> Result<(), CliError> {
+        self.apply_server_vars_for(doc, matches, None)
+    }
+
+    /// [`apply_server_vars`](Self::apply_server_vars) with the profile rung
+    /// read from `profile` instead of the installed selection, for calls
+    /// made on behalf of a profile that is not (yet, or any longer) selected.
+    pub(crate) fn apply_server_vars_for(
+        &self,
+        doc: &mut RestDescription,
+        matches: &clap::ArgMatches,
+        profile: Option<&crate::profiles::ResolvedProfile>,
+    ) -> Result<(), CliError> {
+        let (subs, pinned) = self.resolve_server_var_subs(doc, matches, profile)?;
+        if pinned.is_empty() {
+            apply_default_server_urls(doc);
+        }
+        apply_server_var_substitutions(doc, &subs);
+        Ok(())
+    }
+
+    /// Fill `{name}` server-variable placeholders in a caller-supplied base
+    /// URL (`--base-url`, `<NAME>_BASE_URL`, or a profile's base URL) from the
+    /// same ladder that resolves the spec's own server URLs, so
+    /// `--base-url https://api.stage-{region}.twilio.com` honours `--region`.
+    pub(crate) fn substitute_base_url_vars(
+        &self,
+        url: Option<String>,
+        doc: &RestDescription,
+        matches: &clap::ArgMatches,
+        profile: Option<&crate::profiles::ResolvedProfile>,
+    ) -> Result<Option<String>, CliError> {
+        let Some(url) = url else {
+            return Ok(None);
+        };
+        if !url.contains('{') {
+            return Ok(Some(url));
+        }
+        let (subs, pinned) = self.resolve_server_var_subs(doc, matches, profile)?;
+        validate_server_var_values(
+            std::slice::from_ref(&url),
+            &pinned,
+            &collect_spec_server_variables(doc),
+        )?;
+        Ok(Some(substitute_url_vars(&url, &subs)))
+    }
+
+    /// Server-variable values (command line > profile > env var > spec
+    /// default), plus the subset the caller or a profile pinned.
+    fn resolve_server_var_subs(
+        &self,
+        doc: &RestDescription,
+        matches: &clap::ArgMatches,
+        profile: Option<&crate::profiles::ResolvedProfile>,
+    ) -> Result<(HashMap<String, String>, HashMap<String, String>), CliError> {
+        let profile_var = |name: &str| match profile {
+            Some(p) => p.server_variables.get(name).cloned(),
+            None => crate::profiles::server_variable(name),
+        };
         let spec_vars = collect_spec_server_variables(doc);
         let names = self
             .server_vars
@@ -2141,7 +2725,7 @@ impl CliApp {
             .chain(spec_vars.iter().map(|v| &v.name));
 
         let mut subs = std::collections::HashMap::new();
-        let mut caller_pinned_any = false;
+        let mut pinned = std::collections::HashMap::new();
         for name in names {
             if subs.contains_key(name) {
                 continue;
@@ -2149,9 +2733,31 @@ impl CliApp {
             // `try_get_one` rather than `get_one`: a variable whose flag was
             // skipped (built-in collision) is not a registered arg id, and
             // `get_one` panics on unknown ids.
-            if let Ok(Some(value)) = matches.try_get_one::<String>(name) {
-                if matches.value_source(name) != Some(clap::parser::ValueSource::DefaultValue) {
-                    caller_pinned_any = true;
+            let clap_value = matches.try_get_one::<String>(name).ok().flatten();
+            // Ladder: command line > selected profile > env var > spec
+            // default. The first three all count as "pinned": without that,
+            // `apply_default_server_urls` would prefer `x-fern-default-url`
+            // and quietly discard the server the caller or profile selected.
+            //
+            // `value_source` panics on an unregistered id exactly as
+            // `get_one` does, and a variable whose flag was skipped (built-in
+            // collision) has no arg — so it is only consulted once
+            // `try_get_one` has confirmed the arg exists.
+            let source = clap_value.and_then(|_| matches.value_source(name));
+            if source == Some(clap::parser::ValueSource::CommandLine) {
+                let value = clap_value.expect("source implies present").clone();
+                pinned.insert(name.clone(), value.clone());
+                subs.insert(name.clone(), value);
+                continue;
+            }
+            if let Some(value) = profile_var(name) {
+                pinned.insert(name.clone(), value.clone());
+                subs.insert(name.clone(), value);
+                continue;
+            }
+            if let Some(value) = clap_value {
+                if source == Some(clap::parser::ValueSource::EnvVariable) {
+                        pinned.insert(name.clone(), value.clone());
                 }
                 subs.insert(name.clone(), value.clone());
             }
@@ -2170,10 +2776,10 @@ impl CliApp {
             }
         }
 
-        if !caller_pinned_any {
-            apply_default_server_urls(doc);
-        }
-        apply_server_var_substitutions(doc, &subs);
+        // Only caller-supplied values: spec defaults are the API author's, and
+        // with nothing pinned `x-fern-default-url` may replace them anyway.
+        validate_server_var_values(&collect_url_templates(doc), &pinned, &spec_vars)?;
+        Ok((subs, pinned))
     }
 
     /// Handle the `generate-skills` subcommand: validate the output
@@ -2471,6 +3077,10 @@ impl AppContext {
             color_mode: formatter::ColorMode::default(),
             quiet: self.quiet,
             query: None,
+            table_columns: None,
+            table_page_widths: Default::default(),
+            confirmation: None,
+            projection: None,
         };
         let extra_headers = self.extra_headers_for_entry(entry, method, params_json)?;
         let filtered_global_params = self.extra_global_params_for_entry(entry, method, params_json);
@@ -2734,10 +3344,10 @@ impl AppContext {
     }
 }
 
-
 /// First non-empty per-operation `root_url` in the resource tree, visiting
 /// resources and methods in sorted-name order so the answer is stable across
 /// runs (the trees are `HashMap`s).
+
 fn first_method_root_url(
     resources: &std::collections::HashMap<String, RestResource>,
 ) -> Option<String> {
@@ -2961,6 +3571,14 @@ pub(crate) fn collect_params_from_flags(
                 // literal string.
                 let mut arr: Vec<serde_json::Value> = Vec::new();
                 let mut explicit_null = false;
+                // Object/number/etc. elements are JSON, so `@file` references
+                // inside them resolve like the single-value branch below.
+                // String elements stay literal; an untyped list (`item_type:
+                // None`) is a string list, so it stays literal too.
+                let json_items = param_def
+                    .item_type
+                    .as_deref()
+                    .is_some_and(|t| t != "string");
                 for v in values {
                     // Null sentinel (ADR-0003): on a nullable list, a lone
                     // `null` is the user asking to send JSON null rather
@@ -2970,20 +3588,29 @@ pub(crate) fn collect_params_from_flags(
                         continue;
                     }
                     match serde_json::from_str::<serde_json::Value>(v) {
-                        Ok(serde_json::Value::Array(elems)) => arr.extend(elems),
+                        Ok(serde_json::Value::Array(mut elems)) => {
+                            if json_items {
+                                for elem in &mut elems {
+                                    executor::resolve_file_refs(elem)?;
+                                }
+                            }
+                            arr.extend(elems)
+                        }
                         // A non-string element type means each occurrence is
                         // itself JSON — `--inputs '{"text":"hi"}'` is one
                         // object, not the literal text of one. Keeping it a
                         // string made an array-of-objects flag impossible to
                         // use one element at a time, while `--schema` now
                         // advertises `items: {type: object}`.
-                        Ok(decoded)
-                            if param_def
-                                .item_type
-                                .as_deref()
-                                .is_some_and(|t| t != "string") =>
-                        {
+                        Ok(mut decoded) if json_items => {
+                            executor::resolve_file_refs(&mut decoded)?;
                             arr.push(decoded)
+                        }
+                        // Not JSON at all, on a list of single-field objects:
+                        // each comma-separated value fills that field
+                        // (`--to a@x.com,b@x.com`).
+                        Err(_) if param_def.shorthand_field.is_some() => {
+                            arr.extend(shorthand_objects(param_def, v))
                         }
                         // Anything else — including non-array JSON like "123"
                         // on a string-element flag — stays a literal string.
@@ -3018,7 +3645,16 @@ pub(crate) fn collect_params_from_flags(
         {
             continue;
         }
-        let json_value = match (from_default, &param_def.default_value) {
+        // A profile-supplied default also arrives as clap `DefaultValue`, but
+        // it is a *string the user wrote*, not the spec's typed
+        // `x-fern-default`. Taking the typed branch for it would silently
+        // discard the profile's value and send the spec default instead —
+        // exactly the failure the profile exists to prevent. So the typed
+        // branch is reserved for the case where the spec default is really
+        // what clap surfaced.
+        let profile_supplied =
+            crate::openapi::commands::profile_parameter_default(param_def, param_name).is_some();
+        let json_value = match (from_default && !profile_supplied, &param_def.default_value) {
             (true, Some(typed)) => typed.clone(),
             _ => {
                 // Null sentinel, gated to user-supplied input so a
@@ -3045,7 +3681,11 @@ pub(crate) fn collect_params_from_flags(
                             executor::resolve_file_refs(&mut parsed)?;
                             parsed
                         }
-                        Err(_) => serde_json::Value::String(value.clone()),
+                        Err(_) => match &param_def.shorthand_field {
+                            // `--from a@x.com` on a single-field object.
+                            Some(field) => serde_json::json!({ field.as_str(): value }),
+                            None => serde_json::Value::String(value.clone()),
+                        },
                     }
                 } else {
                     let wire = param_def
@@ -3083,6 +3723,343 @@ pub(crate) fn collect_params_from_flags(
     }
 
     Ok(params)
+}
+
+/// Whether prompts can be shown: both stdin and stderr are terminals. A
+/// script, CI job or agent piping I/O never sees a prompt.
+pub(crate) fn interactive_terminal() -> bool {
+    use std::io::IsTerminal;
+    std::io::stdin().is_terminal() && std::io::stderr().is_terminal()
+}
+
+/// Whether any flag value reads stdin: `--json -`, a multipart file `-`, or
+/// an `@-` reference anywhere in a value. Prompts must not compete for it.
+/// `--output -` is stdout, not stdin.
+pub(crate) fn args_read_stdin(matched_args: &clap::ArgMatches) -> bool {
+    matched_args.ids().filter(|id| id.as_str() != "output").any(|id| {
+        matched_args
+            .get_raw(id.as_str())
+            .into_iter()
+            .flatten()
+            .filter_map(|v| v.to_str())
+            .any(|v| v == "-" || v.contains("@-"))
+    })
+}
+
+/// Required parameters the user supplied by no flag, `--params` or `--json`,
+/// in the spec's order — the same set the executor would report as missing.
+/// `exempt` holds wire names a resolved global parameter will fill.
+pub(crate) fn missing_required_params(
+    matched_args: &clap::ArgMatches,
+    method: &RestMethod,
+    params: &serde_json::Map<String, serde_json::Value>,
+    exempt: &std::collections::HashSet<&str>,
+) -> Vec<String> {
+    let body_json_supplied = matched_args
+        .try_get_one::<String>("json")
+        .ok()
+        .flatten()
+        .is_some();
+    let mut names: Vec<&String> = method.parameter_order.iter().collect();
+    let mut rest: Vec<&String> = method
+        .parameters
+        .keys()
+        .filter(|name| !method.parameter_order.contains(*name))
+        .collect();
+    rest.sort();
+    names.extend(rest);
+
+    let ancestor_object_supplied = |name: &str| {
+        let mut remaining = name;
+        while let Some((prefix, _)) = remaining.rsplit_once('.') {
+            if params.contains_key(prefix)
+                && method
+                    .parameters
+                    .get(prefix)
+                    .and_then(|p| p.param_type.as_deref())
+                    == Some("object")
+            {
+                return true;
+            }
+            remaining = prefix;
+        }
+        false
+    };
+
+    let mut missing: Vec<String> = names
+        .into_iter()
+        .filter(|name| {
+            let Some(def) = method.parameters.get(*name) else {
+                return false;
+            };
+            let is_body = def.location.as_deref() == Some("body");
+            def.required
+                && def.variable_reference.is_none()
+                && !params.contains_key(*name)
+                && !exempt.contains(name.as_str())
+                && !(is_body && body_json_supplied)
+                && !(is_body && ancestor_object_supplied(name))
+                && !(is_body
+                    && name.contains('.')
+                    && crate::openapi::executor::optional_ancestor_omitted(
+                        name,
+                        params,
+                        exempt,
+                        &method.parameters,
+                    ))
+        })
+        .cloned()
+        .collect();
+    if !body_json_supplied {
+        for group in &method.required_one_of {
+            let supplied = group
+                .iter()
+                .any(|name| alternative_supplied(name, params) || exempt.contains(name.as_str()));
+            if supplied {
+                continue;
+            }
+            if let Some(first) = group.iter().find(|name| method.parameters.contains_key(*name)) {
+                if !missing.contains(first) {
+                    missing.push(first.clone());
+                }
+            }
+        }
+    }
+    missing
+}
+
+/// Whether `name` was given, directly or through its leaf flags
+/// (`--from.email` supplies `from`).
+fn alternative_supplied(name: &str, params: &serde_json::Map<String, serde_json::Value>) -> bool {
+    params.contains_key(name)
+        || params
+            .keys()
+            .any(|key| key.strip_prefix(name).is_some_and(|rest| rest.starts_with('.')))
+}
+
+/// The parameters to offer once `name` was left empty: for each unsatisfied
+/// `required_one_of` group `name` belongs to, its next alternative.
+fn next_alternatives(
+    method: &RestMethod,
+    name: &str,
+    params: &serde_json::Map<String, serde_json::Value>,
+    asked: &std::collections::HashSet<String>,
+) -> Vec<String> {
+    let mut next = Vec::new();
+    for group in &method.required_one_of {
+        if group.iter().any(|n| alternative_supplied(n, params)) {
+            continue;
+        }
+        let Some(index) = group.iter().position(|n| n == name) else {
+            continue;
+        };
+        if let Some(alternative) = group[index + 1..]
+            .iter()
+            .find(|n| method.parameters.contains_key(*n) && !asked.contains(*n))
+        {
+            if !next.contains(alternative) {
+                next.push(alternative.clone());
+            }
+        }
+    }
+    next
+}
+
+/// Ask for each of `missing` on `out`, reading answers from `input`. An empty
+/// answer leaves the parameter unset, so the executor still reports it.
+pub(crate) fn prompt_for_params(
+    missing: &[String],
+    method: &RestMethod,
+    params: &mut serde_json::Map<String, serde_json::Value>,
+    input: &mut impl std::io::BufRead,
+    out: &mut impl std::io::Write,
+) -> Result<(), CliError> {
+    let mut queue: std::collections::VecDeque<String> = missing.iter().cloned().collect();
+    let mut asked = std::collections::HashSet::new();
+    while let Some(name) = queue.pop_front() {
+        let name = &name;
+        let Some(def) = method.parameters.get(name) else {
+            continue;
+        };
+        let mut groups = method.required_one_of.iter().filter(|g| g.contains(name)).peekable();
+        let only_an_alternative = !def.required && groups.peek().is_some();
+        if !asked.insert(name.clone())
+            || (only_an_alternative
+                && groups.all(|g| g.iter().any(|n| alternative_supplied(n, params))))
+        {
+            continue;
+        }
+        let next = next_alternatives(method, name, params, &asked);
+        let mut label = prompt_label(def, name);
+        if let Some(next) = next.first() {
+            let next_def = &method.parameters[next];
+            let flag = crate::openapi::commands::resolve_param_flag_name(next_def, next)
+                .unwrap_or_else(|| crate::text::to_kebab_flag(next));
+            label.push_str(&format!(" [leave empty to use --{flag} instead]"));
+        }
+        let _ = write!(out, "{label}: ");
+        let _ = out.flush();
+        let mut answer = String::new();
+        let read = input
+            .read_line(&mut answer)
+            .map_err(|e| CliError::Other(e.into()))?;
+        if read == 0 {
+            // EOF (Ctrl-D): stop asking; the executor reports what's left.
+            let _ = writeln!(out);
+            break;
+        }
+        let answer = answer.trim();
+        if answer.is_empty() {
+            let mut next = next.into_iter();
+            if let Some(first) = next.next() {
+                queue.push_front(first);
+            }
+            for other in next {
+                if !queue.contains(&other) {
+                    queue.push_back(other);
+                }
+            }
+            continue;
+        }
+        params.insert(name.clone(), prompted_value_to_json(def, answer)?);
+    }
+    Ok(())
+}
+
+/// A spec value as prompt text, or `None` when it wouldn't read well inline
+/// (objects, empty or long values).
+fn prompt_hint_value(value: &serde_json::Value) -> Option<String> {
+    let scalar = |v: &serde_json::Value| match v {
+        serde_json::Value::String(s) => Some(s.trim().to_string()),
+        serde_json::Value::Number(n) => Some(n.to_string()),
+        serde_json::Value::Bool(b) => Some(b.to_string()),
+        _ => None,
+    };
+    let text = match value {
+        serde_json::Value::Array(items) => items
+            .iter()
+            .map(scalar)
+            .collect::<Option<Vec<_>>>()?
+            .join(","),
+        other => scalar(other)?,
+    };
+    (!text.is_empty() && text.chars().count() <= 60 && !text.contains('\n')).then_some(text)
+}
+
+/// What a missing-parameter prompt shows: the spec's description as the
+/// question, then the flag and how to type the value, e.g.
+/// `The SID of the Message resource (--message-id)`. Falls back to the bare
+/// flag when the spec has no description.
+fn prompt_label(def: &crate::openapi::discovery::MethodParameter, name: &str) -> String {
+    let flag = crate::openapi::commands::resolve_param_flag_name(def, name)
+        .unwrap_or_else(|| crate::text::to_kebab_flag(name));
+    let mut hints = vec![format!("--{flag}")];
+    if def.repeated {
+        hints.push("comma-separated".to_string());
+    } else if def.param_type.as_deref() == Some("object") && def.shorthand_field.is_none() {
+        hints.push("JSON".to_string());
+    }
+    if let Some(values) = def.enum_values.as_ref().filter(|v| !v.is_empty() && v.len() <= 8) {
+        hints.push(format!("one of: {}", values.join(", ")));
+    }
+    if let Some(shape) = def
+        .pattern
+        .as_deref()
+        .filter(|_| def.enum_values.is_none())
+        .map(crate::text::describe_pattern_brief)
+        .filter(|shape| !shape.contains('`'))
+    {
+        hints.push(shape);
+    }
+    if let Some(example) = def.example.as_ref().and_then(prompt_hint_value) {
+        hints.push(format!("e.g. {example}"));
+    }
+    if let Some(default) = def
+        .documentation_default_value
+        .as_ref()
+        .and_then(prompt_hint_value)
+    {
+        hints.push(format!("default: {default}"));
+    }
+    let question = def
+        .description
+        .as_deref()
+        .map(|d| crate::text::first_sentence(d).replace('`', ""))
+        .map(|d| d.trim().trim_end_matches(['.', ':']).to_string())
+        .filter(|d| !d.is_empty());
+    match question {
+        Some(question) => format!("{question} ({})", hints.join(", ")),
+        None if hints.len() == 1 => hints.remove(0),
+        None => format!("{} ({})", hints[0], hints[1..].join(", ")),
+    }
+}
+
+/// Convert a prompt answer the way the equivalent flag value would be.
+fn prompted_value_to_json(
+    def: &crate::openapi::discovery::MethodParameter,
+    answer: &str,
+) -> Result<serde_json::Value, CliError> {
+    // Null sentinel (ADR-0003), as on the equivalent flag.
+    if def.nullable && answer == "null" {
+        return Ok(serde_json::Value::Null);
+    }
+    let json_items = def.item_type.as_deref().is_some_and(|t| t != "string");
+    if def.repeated {
+        let value = match serde_json::from_str::<serde_json::Value>(answer) {
+            Ok(serde_json::Value::Array(elems)) => serde_json::Value::Array(elems),
+            Ok(decoded) if json_items => serde_json::Value::Array(vec![decoded]),
+            Err(_) if def.shorthand_field.is_some() => {
+                serde_json::Value::Array(shorthand_objects(def, answer))
+            }
+            _ => serde_json::Value::Array(
+                answer
+                    .split(',')
+                    .map(str::trim)
+                    .filter(|part| !part.is_empty())
+                    .map(|part| serde_json::Value::String(part.to_string()))
+                    .collect(),
+            ),
+        };
+        // A `oneOf [string, array<string>]` field keeps one value scalar, as
+        // on the equivalent flag.
+        return Ok(match value {
+            serde_json::Value::Array(mut arr) if def.scalar_or_array && arr.len() == 1 => {
+                arr.remove(0)
+            }
+            other => other,
+        });
+    }
+    if matches!(def.param_type.as_deref(), Some("object") | Some("array")) {
+        return Ok(match serde_json::from_str::<serde_json::Value>(answer) {
+            Ok(mut parsed) => {
+                executor::resolve_file_refs(&mut parsed)?;
+                parsed
+            }
+            Err(_) => match &def.shorthand_field {
+                Some(field) => serde_json::json!({ field.as_str(): answer }),
+                None => serde_json::Value::String(answer.to_string()),
+            },
+        });
+    }
+    Ok(serde_json::Value::String(
+        def.resolve_enum_display_to_wire(answer).into_owned(),
+    ))
+}
+
+/// Expand a non-JSON value on a list-of-objects flag into one object per
+/// comma-separated entry, keyed by [`MethodParameter::shorthand_field`].
+fn shorthand_objects(
+    param_def: &crate::openapi::discovery::MethodParameter,
+    raw: &str,
+) -> Vec<serde_json::Value> {
+    let Some(field) = param_def.shorthand_field.as_deref() else {
+        return Vec::new();
+    };
+    raw.split(',')
+        .map(str::trim)
+        .filter(|part| !part.is_empty())
+        .map(|part| serde_json::json!({ field: part }))
+        .collect()
 }
 
 /// Collect multipart/form-data parts from CLI arg matches. Returns `None`
@@ -3567,6 +4544,8 @@ mod tests {
         );
         let arg = clap::Arg::new("__global_header::X-Country").long("country");
         let cli = register_global_header_on_nonconflicting_leaves(cli, &arg, "country");
+        // Same post-pass `run_async` applies to the finished tree.
+        let cli = crate::cli_args::apply_global_help_heading(cli);
         let products = cli.find_subcommand("products").unwrap();
         let retrieve = products.find_subcommand("retrieve").unwrap();
         let list = products.find_subcommand("list").unwrap();
@@ -3577,12 +4556,25 @@ mod tests {
                 .any(|a| a.get_id().as_str() == "__global_header::X-Country"),
             "colliding leaf must keep only its per-op param",
         );
-        // list has no --country → global-header arg attached.
-        assert!(
-            list.get_arguments()
-                .any(|a| a.get_id().as_str() == "__global_header::X-Country"),
-            "non-colliding leaf must receive the global-header flag",
+        // list has no --country → global-header arg attached, filed with
+        // the other globals in `--help`.
+        let copy = list
+            .get_arguments()
+            .find(|a| a.get_id().as_str() == "__global_header::X-Country")
+            .expect("non-colliding leaf must receive the global-header flag");
+        assert_eq!(
+            copy.get_help_heading(),
+            Some(crate::cli_args::HELP_HEADING_GLOBAL)
         );
+        // Rendered help on the sibling files the copy under Global options
+        // with no residual `Options:` section.
+        let help = list.clone().render_help().to_string();
+        let global_pos = help
+            .find(crate::cli_args::HELP_HEADING_GLOBAL)
+            .expect("Global options heading must render");
+        let country_pos = help.find("--country").expect("--country must render");
+        assert!(global_pos < country_pos, "{help}");
+        assert!(!help.contains("\nOptions:"), "{help}");
     }
 
     /// Full regression for FER-11145: a global header whose flag name
@@ -4749,6 +5741,134 @@ mod tests {
         );
     }
 
+    fn object_list_method(name: &str) -> crate::openapi::discovery::RestMethod {
+        let mut params = std::collections::HashMap::new();
+        params.insert(
+            name.to_string(),
+            crate::openapi::discovery::MethodParameter {
+                param_type: Some("string".to_string()),
+                location: Some("body".to_string()),
+                repeated: true,
+                item_type: Some("object".to_string()),
+                ..Default::default()
+            },
+        );
+        crate::openapi::discovery::RestMethod {
+            parameters: params,
+            ..Default::default()
+        }
+    }
+
+    fn object_list_matches(name: &'static str, values: &[&str]) -> clap::ArgMatches {
+        let cmd = clap::Command::new("test")
+            .arg(
+                clap::Arg::new(name)
+                    .long(name)
+                    .action(clap::ArgAction::Append),
+            )
+            .arg(clap::Arg::new("params").long("params"));
+        let mut argv = vec!["test".to_string()];
+        for v in values {
+            argv.push(format!("--{name}"));
+            argv.push((*v).to_string());
+        }
+        cmd.get_matches_from(argv)
+    }
+
+    #[test]
+    fn test_collect_params_repeated_object_resolves_file_refs() {
+        let tmp = tempfile::NamedTempFile::new().unwrap();
+        std::fs::write(tmp.path(), b"hello").unwrap();
+        let path = tmp.path().to_str().unwrap();
+        let data_ref = format!(r#"{{"content":"@data://{path}","filename":"a.txt"}}"#);
+        let text_ref = format!(r#"{{"content":"@{path}","filename":"b.txt"}}"#);
+        let method = object_list_method("attachments");
+        let matches = object_list_matches("attachments", &[&data_ref, &text_ref]);
+        let result = collect_params_from_flags(&matches, &method, None).unwrap();
+        assert_eq!(
+            result.get("attachments"),
+            Some(&serde_json::json!([
+                {"content": "aGVsbG8=", "filename": "a.txt"},
+                {"content": "hello", "filename": "b.txt"},
+            ])),
+        );
+    }
+
+    #[test]
+    fn test_collect_params_repeated_object_json_array_resolves_file_refs() {
+        let tmp = tempfile::NamedTempFile::new().unwrap();
+        std::fs::write(tmp.path(), b"hello").unwrap();
+        let path = tmp.path().to_str().unwrap();
+        let value = format!(r#"[{{"type":"text/plain","value":"@{path}"}}]"#);
+        let method = object_list_method("content");
+        let matches = object_list_matches("content", &[&value]);
+        let result = collect_params_from_flags(&matches, &method, None).unwrap();
+        assert_eq!(
+            result.get("content"),
+            Some(&serde_json::json!([{"type": "text/plain", "value": "hello"}])),
+        );
+    }
+
+    #[test]
+    fn test_collect_params_repeated_object_missing_file_errors() {
+        let method = object_list_method("attachments");
+        let matches = object_list_matches(
+            "attachments",
+            &[r#"{"content":"@data:///nonexistent/fern-cli-test.txt","filename":"a"}"#],
+        );
+        let err = collect_params_from_flags(&matches, &method, None).unwrap_err();
+        let msg = err.to_string();
+        assert!(msg.contains("/nonexistent/fern-cli-test.txt"), "{msg}");
+    }
+
+    #[test]
+    fn test_collect_params_repeated_string_keeps_at_literal() {
+        let mut params = std::collections::HashMap::new();
+        params.insert(
+            "to".to_string(),
+            crate::openapi::discovery::MethodParameter {
+                param_type: Some("string".to_string()),
+                location: Some("body".to_string()),
+                repeated: true,
+                ..Default::default()
+            },
+        );
+        let method = crate::openapi::discovery::RestMethod {
+            parameters: params,
+            ..Default::default()
+        };
+        let matches = object_list_matches("to", &["@handle", r#"["@other"]"#]);
+        let result = collect_params_from_flags(&matches, &method, None).unwrap();
+        assert_eq!(
+            result.get("to"),
+            Some(&serde_json::json!(["@handle", "@other"]))
+        );
+    }
+
+    #[test]
+    fn test_collect_params_repeated_untyped_json_array_keeps_at_literal() {
+        let mut params = std::collections::HashMap::new();
+        params.insert(
+            "items".to_string(),
+            crate::openapi::discovery::MethodParameter {
+                param_type: Some("string".to_string()),
+                location: Some("body".to_string()),
+                repeated: true,
+                ..Default::default()
+            },
+        );
+        let method = crate::openapi::discovery::RestMethod {
+            parameters: params,
+            ..Default::default()
+        };
+        let matches = object_list_matches("items", &[r#"[{"value":"@data:///nonexistent"}]"#]);
+        let result = collect_params_from_flags(&matches, &method, None).unwrap();
+        assert_eq!(
+            result.get("items"),
+            Some(&serde_json::json!([{"value": "@data:///nonexistent"}])),
+        );
+    }
+
     #[test]
     fn test_collect_params_scalar_or_array_single_value_stays_scalar() {
         // For oneOf [string, array<string>] unions, a single value should be
@@ -5228,6 +6348,221 @@ paths:
         );
     }
 
+    fn about_at(cli: &clap::Command, path: &[&str]) -> String {
+        let mut cmd = cli;
+        for name in path {
+            cmd = cmd
+                .find_subcommand(name)
+                .unwrap_or_else(|| panic!("missing subcommand {name} in {path:?}"));
+        }
+        cmd.get_about().map(|s| s.to_string()).unwrap_or_default()
+    }
+
+    const MESSAGING_SPEC: &str = r#"
+openapi: "3.0.0"
+info:
+  title: Messages
+  description: Send and receive SMS, MMS and WhatsApp messages. Covers every channel.
+  version: "1.0"
+tags:
+  - name: Services
+    description: Create and manage Messaging Services, which group senders into a pool.
+paths:
+  /v1/Messaging/Services:
+    get:
+      tags: [Services]
+      x-fern-sdk-group-name: ["services"]
+      x-fern-sdk-method-name: list
+      responses: { "200": { description: ok } }
+  /v1/Messaging/Services/{Sid}/Senders:
+    get:
+      tags: [Services]
+      x-fern-sdk-group-name: ["services", "senders"]
+      x-fern-sdk-method-name: list
+      parameters:
+        - { name: Sid, in: path, required: true, schema: { type: string } }
+      responses: { "200": { description: ok } }
+"#;
+
+    const VOICE_SPEC: &str = r#"
+openapi: "3.0.0"
+info:
+  title: Voice
+  description: Make and manage phone calls.
+  version: "1.0"
+tags:
+  - name: Services
+    description: Manage Voice services.
+  - name: Calls
+    description: Place and inspect calls.
+paths:
+  /v1/Voice/Services:
+    get:
+      tags: [Services]
+      x-fern-sdk-group-name: ["services"]
+      x-fern-sdk-method-name: list
+      responses: { "200": { description: ok } }
+  /v1/Calls:
+    get:
+      tags: [Calls]
+      x-fern-sdk-group-name: ["calls"]
+      x-fern-sdk-method-name: list
+      responses: { "200": { description: ok } }
+"#;
+
+    #[test]
+    fn test_namespaced_specs_describe_their_own_groups() {
+        let app = CliApp::new("test")
+            .spec_under("messaging", MESSAGING_SPEC)
+            .spec_under("voice", VOICE_SPEC);
+        let doc = app.build_doc().unwrap();
+        let cli = crate::openapi::commands::build_cli(&doc);
+
+        assert_eq!(
+            about_at(&cli, &["messaging"]),
+            "Send and receive SMS, MMS and WhatsApp messages."
+        );
+        assert_eq!(about_at(&cli, &["voice"]), "Make and manage phone calls.");
+        assert_eq!(
+            about_at(&cli, &["messaging", "services"]),
+            "Create and manage Messaging Services, which group senders into a pool."
+        );
+        assert_eq!(
+            about_at(&cli, &["voice", "services"]),
+            "Manage Voice services."
+        );
+        assert_eq!(
+            about_at(&cli, &["voice", "calls"]),
+            "Place and inspect calls."
+        );
+        // A nested group takes only the tag named after it, never its
+        // parent's.
+        assert_eq!(
+            about_at(&cli, &["messaging", "services", "senders"]),
+            "Operations on 'senders'"
+        );
+        let namespace = cli.find_subcommand("messaging").unwrap();
+        assert_eq!(
+            namespace.get_long_about().map(|s| s.to_string()).as_deref(),
+            Some("Send and receive SMS, MMS and WhatsApp messages. Covers every channel."),
+        );
+    }
+
+    #[test]
+    fn test_nested_group_takes_tag_named_after_it() {
+        let spec = r#"
+openapi: "3.0.0"
+info: { title: Messages, version: "1.0" }
+tags:
+  - name: Messages
+    description: Send and fetch messages.
+  - name: Media
+    description: Media attached to a message.
+paths:
+  /v1/Messages:
+    get:
+      tags: [Messages]
+      x-fern-sdk-group-name: ["messages"]
+      x-fern-sdk-method-name: list
+      responses: { "200": { description: ok } }
+  /v1/Messages/{sid}/Media:
+    get:
+      tags: [Media]
+      x-fern-sdk-group-name: ["messages", "media"]
+      x-fern-sdk-method-name: list
+      parameters:
+        - { name: sid, in: path, required: true, schema: { type: string } }
+      responses: { "200": { description: ok } }
+"#;
+        for app in [
+            CliApp::new("test").spec(spec),
+            CliApp::new("test").spec_under("messaging", spec),
+        ] {
+            let prefix: &[&str] = if app.specs[0].prefix_path.is_empty() {
+                &[]
+            } else {
+                &["messaging"]
+            };
+            let doc = app.build_doc().unwrap();
+            let cli = crate::openapi::commands::build_cli(&doc);
+            let at = |rest: &[&str]| {
+                let path: Vec<&str> = prefix.iter().chain(rest).copied().collect();
+                about_at(&cli, &path)
+            };
+            assert_eq!(at(&["messages"]), "Send and fetch messages.");
+            assert_eq!(at(&["messages", "media"]), "Media attached to a message.");
+        }
+    }
+
+    #[test]
+    fn test_nested_namespace_takes_its_own_spec_description() {
+        let bulk = r#"
+openapi: "3.0.0"
+info: { title: Bulk, description: Send one message to many recipients., version: "1.0" }
+paths:
+  /v1/Bulk:
+    post:
+      x-fern-sdk-group-name: ["bulk"]
+      x-fern-sdk-method-name: send
+      responses: { "200": { description: ok } }
+"#;
+        let app = CliApp::new("test").spec_under("messaging/bulk-messages", bulk);
+        let doc = app.build_doc().unwrap();
+        let cli = crate::openapi::commands::build_cli(&doc);
+        assert_eq!(about_at(&cli, &["messaging"]), "Operations on 'messaging'");
+        assert_eq!(
+            about_at(&cli, &["messaging", "bulk-messages"]),
+            "Send one message to many recipients."
+        );
+    }
+
+    #[test]
+    fn test_namespace_tag_outranks_info_description() {
+        let spec = r#"
+openapi: "3.0.0"
+info: { title: Verify, description: Spec overview., version: "1.0" }
+tags:
+  - name: Verify
+    description: Verify phone numbers and emails.
+paths:
+  /v1/Services:
+    get:
+      x-fern-sdk-group-name: ["services"]
+      x-fern-sdk-method-name: list
+      responses: { "200": { description: ok } }
+"#;
+        let doc = CliApp::new("test")
+            .spec_under("verify", spec)
+            .build_doc()
+            .unwrap();
+        let cli = crate::openapi::commands::build_cli(&doc);
+        assert_eq!(
+            about_at(&cli, &["verify"]),
+            "Verify phone numbers and emails."
+        );
+    }
+
+    #[test]
+    fn test_namespaced_spec_tags_do_not_describe_root_groups() {
+        let root = r#"
+openapi: "3.0.0"
+info: { title: Root, version: "1.0" }
+paths:
+  /services:
+    get:
+      x-fern-sdk-group-name: ["services"]
+      x-fern-sdk-method-name: list
+      responses: { "200": { description: ok } }
+"#;
+        let doc = CliApp::new("test")
+            .spec_under("messaging", MESSAGING_SPEC)
+            .spec(root)
+            .build_doc()
+            .unwrap();
+        let cli = crate::openapi::commands::build_cli(&doc);
+        assert_eq!(about_at(&cli, &["services"]), "Operations on 'services'");
+    }
+
     #[test]
     fn test_multi_spec_collision_error() {
         let spec = r#"
@@ -5391,6 +6726,163 @@ paths:
         );
     }
 
+    const PHONE_NUMBERS_CREATE_SPEC: &str = r##"
+openapi: "3.0.0"
+info: { title: Phone Numbers, version: "1.0" }
+components:
+  schemas:
+    Service:
+      type: object
+      required: [PhoneNumber]
+      properties:
+        PhoneNumber: { type: string }
+        Owner: { $ref: "#/components/schemas/Account" }
+    Account:
+      type: object
+      properties:
+        sid: { type: string }
+paths:
+  /v1/PhoneNumbers:
+    post:
+      operationId: CreatePhoneNumber
+      x-fern-sdk-group-name: phoneNumbers
+      x-fern-sdk-method-name: create
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [PhoneNumber]
+              properties:
+                PhoneNumber: { type: string }
+      responses:
+        "201":
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Service" }
+"##;
+
+    const MESSAGING_CREATE_SPEC: &str = r##"
+openapi: "3.0.0"
+info: { title: Messaging, version: "1.0" }
+components:
+  schemas:
+    Service:
+      type: object
+      required: [PhoneNumberSid]
+      properties:
+        PhoneNumberSid: { type: string }
+        Owner: { $ref: "#/components/schemas/Account" }
+    Account:
+      type: object
+      properties:
+        account_sid: { type: string }
+paths:
+  /v1/Services/{ServiceSid}/PhoneNumbers:
+    post:
+      operationId: CreatePhoneNumber
+      x-fern-sdk-group-name: phoneNumbers
+      x-fern-sdk-method-name: create
+      parameters:
+        - { name: ServiceSid, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [PhoneNumberSid]
+              properties:
+                PhoneNumberSid: { type: string }
+      responses:
+        "201":
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Service" }
+"##;
+
+    fn create_method<'a>(doc: &'a RestDescription, path: &[&str]) -> &'a RestMethod {
+        let mut resource = &doc.resources[path[0]];
+        for name in &path[1..] {
+            resource = &resource.resources[*name];
+        }
+        &resource.methods["create"]
+    }
+
+    #[test]
+    fn test_same_operation_id_across_specs_keeps_each_specs_schemas() {
+        let app = CliApp::new("test")
+            .spec_under("messaging", MESSAGING_CREATE_SPEC)
+            .spec_under("phone-numbers", PHONE_NUMBERS_CREATE_SPEC);
+        let doc = app.build_doc().unwrap();
+
+        let cases = [
+            (
+                &["messaging", "phone-numbers"][..],
+                "PhoneNumberSid",
+                "account_sid",
+            ),
+            (&["phone-numbers"][..], "PhoneNumber", "sid"),
+        ];
+        for (path, body_field, owner_field) in cases {
+            let method = create_method(&doc, path);
+            let request = method
+                .request
+                .as_ref()
+                .unwrap()
+                .schema_ref
+                .as_deref()
+                .unwrap();
+            assert_eq!(
+                doc.schemas[request].required,
+                vec![body_field.to_string()],
+                "{path:?}"
+            );
+
+            let response = method
+                .response
+                .as_ref()
+                .unwrap()
+                .schema_ref
+                .as_deref()
+                .unwrap();
+            let service = &doc.schemas[response];
+            assert_eq!(service.required, vec![body_field.to_string()], "{path:?}");
+            // Refs nested inside a renamed spec's schemas follow the rename.
+            let owner = service.properties["Owner"].schema_ref.as_deref().unwrap();
+            assert!(
+                doc.schemas[owner].properties.contains_key(owner_field),
+                "{path:?}"
+            );
+        }
+        assert!(doc
+            .schemas
+            .contains_key("phone-numbers/CreatePhoneNumber_request"));
+    }
+
+    #[test]
+    fn test_same_operation_id_in_unprefixed_specs_keeps_each_specs_schemas() {
+        let app = CliApp::new("test")
+            .spec(MESSAGING_CREATE_SPEC)
+            .spec(&PHONE_NUMBERS_CREATE_SPEC.replace("phoneNumbers", "numbers"));
+        let doc = app.build_doc().unwrap();
+
+        let messaging = create_method(&doc, &["phone-numbers"]);
+        let numbers = create_method(&doc, &["numbers"]);
+        let schema_of = |m: &RestMethod| {
+            doc.schemas[m.request.as_ref().unwrap().schema_ref.as_deref().unwrap()]
+                .required
+                .clone()
+        };
+        assert_eq!(schema_of(messaging), vec!["PhoneNumberSid".to_string()]);
+        assert_eq!(schema_of(numbers), vec!["PhoneNumber".to_string()]);
+        assert_eq!(
+            numbers.request.as_ref().unwrap().schema_ref.as_deref(),
+            Some("CreatePhoneNumber_request#2")
+        );
+    }
+
     #[test]
     fn test_specs_under_batch_helper() {
         // specs_under accepts an iterator of yamls and registers each under
@@ -5485,7 +6977,8 @@ paths:
 
     #[test]
     fn test_spec_under_collides_on_inner_resource() {
-        // Two specs with the same inner resource under the same prefix collide.
+        // Two specs defining the same method on the same inner resource under
+        // the same prefix collide.
         let spec = r#"
 openapi: "3.0.0"
 info: { title: "T", version: "1.0" }
@@ -5503,6 +6996,216 @@ paths:
             .build_doc()
             .expect_err("inner-key collision should error");
         assert!(err.to_string().contains("things"), "error: {err}");
+    }
+
+    #[test]
+    fn test_spec_under_deep_merges_shared_resource_across_specs() {
+        // Two specs under one namespace both produce a top-level `profiles`
+        // resource (shared path prefix); their methods and sub-resources
+        // merge instead of colliding.
+        let crud = r#"
+openapi: "3.0.0"
+info: { title: "Profiles", version: "1.0" }
+servers: [{ url: "https://profiles.example.com" }]
+paths:
+  /v1/ProfileStores/{storeId}/Profiles:
+    get:
+      x-fern-sdk-group-name: ["profiles"]
+      x-fern-sdk-method-name: list
+      parameters:
+        - { name: storeId, in: path, required: true, schema: { type: string } }
+      responses: { "200": { description: ok } }
+  /v1/ProfileStores/{storeId}/Profiles/{profileId}/Traits:
+    get:
+      x-fern-sdk-group-name: ["profiles", "traits"]
+      x-fern-sdk-method-name: list
+      parameters:
+        - { name: storeId, in: path, required: true, schema: { type: string } }
+        - { name: profileId, in: path, required: true, schema: { type: string } }
+      responses: { "200": { description: ok } }
+"#;
+        let identifiers = r#"
+openapi: "3.0.0"
+info: { title: "Identifiers", version: "1.0" }
+servers: [{ url: "https://identifiers.example.com" }]
+paths:
+  /v1/ProfileStores/{storeId}/Profiles/Lookup:
+    post:
+      x-fern-sdk-group-name: ["profiles"]
+      x-fern-sdk-method-name: lookup
+      parameters:
+        - { name: storeId, in: path, required: true, schema: { type: string } }
+      responses: { "200": { description: ok } }
+  /v1/ProfileStores/{storeId}/Profiles/{profileId}/Identifiers:
+    get:
+      x-fern-sdk-group-name: ["profiles", "identifiers"]
+      x-fern-sdk-method-name: fetch
+      parameters:
+        - { name: storeId, in: path, required: true, schema: { type: string } }
+        - { name: profileId, in: path, required: true, schema: { type: string } }
+      responses: { "200": { description: ok } }
+"#;
+        let doc = CliApp::new("test")
+            .spec_under("profile-stores", crud)
+            .spec_under("profile-stores", identifiers)
+            .build_doc()
+            .expect("shared resource keys should deep-merge");
+        let profiles = &doc.resources["profile-stores"].resources["profiles"];
+        let mut methods: Vec<&str> = profiles.methods.keys().map(String::as_str).collect();
+        methods.sort();
+        assert_eq!(methods, ["list", "lookup"]);
+        assert!(profiles.resources["traits"].methods.contains_key("list"));
+        let fetch = &profiles.resources["identifiers"].methods["fetch"];
+        assert_eq!(fetch.root_url, "https://identifiers.example.com");
+        assert_eq!(
+            profiles.methods["list"].root_url,
+            "https://profiles.example.com"
+        );
+    }
+
+    #[test]
+    fn test_spec_under_method_collision_names_full_command() {
+        // Distinct sub-resources merge, but the same method on a shared
+        // nested resource is a real collision and names the full command.
+        let spec_a = r#"
+openapi: "3.0.0"
+info: { title: "A", version: "1.0" }
+servers: [{ url: "https://a.example.com" }]
+paths:
+  /profiles/traits:
+    get:
+      x-fern-sdk-group-name: ["profiles", "traits"]
+      x-fern-sdk-method-name: list
+      responses: { "200": { description: ok } }
+"#;
+        let spec_b = r#"
+openapi: "3.0.0"
+info: { title: "B", version: "1.0" }
+servers: [{ url: "https://b.example.com" }]
+paths:
+  /profiles/traits:
+    get:
+      x-fern-sdk-group-name: ["profiles", "traits"]
+      x-fern-sdk-method-name: list
+      responses: { "200": { description: ok } }
+"#;
+        let err = CliApp::new("test")
+            .spec_under("v1/stores", spec_a)
+            .spec_under("v1/stores", spec_b)
+            .build_doc()
+            .expect_err("same command path should error");
+        assert!(
+            err.to_string().contains("'v1 stores profiles traits list'"),
+            "error: {err}"
+        );
+    }
+
+    #[test]
+    fn test_spec_under_method_vs_resource_name_collision_errors() {
+        // A method in one spec and a sub-resource in another with the same
+        // name on a shared resource would register two clap subcommands with
+        // one name, so it errors at merge time instead.
+        let spec_a = r#"
+openapi: "3.0.0"
+info: { title: "A", version: "1.0" }
+paths:
+  /profiles/traits:
+    get:
+      x-fern-sdk-group-name: ["profiles"]
+      x-fern-sdk-method-name: traits
+      responses: { "200": { description: ok } }
+"#;
+        let spec_b = r#"
+openapi: "3.0.0"
+info: { title: "B", version: "1.0" }
+paths:
+  /profiles/traits/all:
+    get:
+      x-fern-sdk-group-name: ["profiles", "traits"]
+      x-fern-sdk-method-name: list
+      responses: { "200": { description: ok } }
+"#;
+        for (first, second) in [(spec_a, spec_b), (spec_b, spec_a)] {
+            let err = CliApp::new("test")
+                .spec_under("stores", first)
+                .spec_under("stores", second)
+                .build_doc()
+                .expect_err("method/resource name clash should error");
+            assert!(
+                err.to_string().contains("'stores profiles traits' is a command in one spec and a command group in another"),
+                "error: {err}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_multi_spec_deep_merges_top_level_resource() {
+        // Without a namespace, specs sharing a top-level resource merge too.
+        let spec_a = r#"
+openapi: "3.0.0"
+info: { title: "A", version: "1.0" }
+paths:
+  /users:
+    get:
+      x-fern-sdk-group-name: ["users"]
+      x-fern-sdk-method-name: list
+      responses: { "200": { description: ok } }
+"#;
+        let spec_b = r#"
+openapi: "3.0.0"
+info: { title: "B", version: "1.0" }
+paths:
+  /users/{id}:
+    get:
+      x-fern-sdk-group-name: ["users"]
+      x-fern-sdk-method-name: get
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses: { "200": { description: ok } }
+"#;
+        let doc = CliApp::new("test").spec(spec_a).spec(spec_b).build_doc().unwrap();
+        let users = &doc.resources["users"];
+        assert!(users.methods.contains_key("list"));
+        assert!(users.methods.contains_key("get"));
+    }
+
+    #[test]
+    fn test_spec_under_hoist_deep_merges_into_namespace() {
+        // A hoisted (namespace-matching) resource merges with sub-resources
+        // another spec already put under the namespace.
+        let spec_a = r#"
+openapi: "3.0.0"
+info: { title: "A", version: "1.0" }
+paths:
+  /customers/{id}/addresses:
+    get:
+      x-fern-sdk-group-name: ["addresses"]
+      x-fern-sdk-method-name: list
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses: { "200": { description: ok } }
+"#;
+        let spec_b = r#"
+openapi: "3.0.0"
+info: { title: "B", version: "1.0" }
+paths:
+  /customers/{id}/addresses/{addressId}:
+    get:
+      x-fern-sdk-group-name: ["customers", "addresses"]
+      x-fern-sdk-method-name: get
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: addressId, in: path, required: true, schema: { type: string } }
+      responses: { "200": { description: ok } }
+"#;
+        let doc = CliApp::new("test")
+            .spec_under("customers", spec_a)
+            .spec_under("customers", spec_b)
+            .build_doc()
+            .unwrap();
+        let addresses = &doc.resources["customers"].resources["addresses"];
+        assert!(addresses.methods.contains_key("list"));
+        assert!(addresses.methods.contains_key("get"));
     }
 
     #[test]
@@ -5729,7 +7432,7 @@ paths:
         let matches = cli
             .try_get_matches_from(["t", "core", "messages", "list-message"])
             .expect("parses with no flags");
-        app.apply_server_vars(&mut doc, &matches);
+        app.apply_server_vars(&mut doc, &matches).unwrap();
 
         let list = doc.resources["core"].resources["messages"]
             .methods
@@ -5767,7 +7470,7 @@ paths:
         let matches = cli
             .try_get_matches_from(["t", "things", "list"])
             .expect("command tree must still build and parse");
-        app.apply_server_vars(&mut doc, &matches);
+        app.apply_server_vars(&mut doc, &matches).unwrap();
 
         assert_eq!(doc.root_url, "https://api.us1.example.com");
         let list = doc.resources["things"].methods.get("list").unwrap();
@@ -5808,12 +7511,128 @@ paths:
         let matches = cli
             .try_get_matches_from(["t", "messages", "list-message"])
             .expect("parses with no flags");
-        app.apply_server_vars(&mut doc, &matches);
+        app.apply_server_vars(&mut doc, &matches).unwrap();
 
         assert_eq!(doc.root_url, "https://api.twilio.com");
         assert_eq!(doc.servers[0].url, "https://api.twilio.com");
         let list = doc.resources["messages"].methods.get("list-message").unwrap();
         assert_eq!(list.root_url, "https://api.twilio.com");
+    }
+
+    fn server_var_result(args: &[&str]) -> Result<RestDescription, CliError> {
+        let app = CliApp::new("t").spec(TWILIO_SHAPED_SPEC);
+        let mut doc = app.build_doc().unwrap();
+        let cli = app.decorate_command(&doc, crate::openapi::commands::build_cli(&doc));
+        let matches = cli.try_get_matches_from(args).unwrap();
+        app.apply_server_vars(&mut doc, &matches).map(|()| doc)
+    }
+
+    #[test]
+    fn test_validate_server_var_values_rejects_value_outside_enum() {
+        // Flags are already checked by clap; env vars and profiles reach this check.
+        let doc = CliApp::new("t").spec(TWILIO_SHAPED_SPEC).build_doc().unwrap();
+        let subs = HashMap::from([("region".to_string(), "eu9".to_string())]);
+        let err = validate_server_var_values(
+            &collect_url_templates(&doc),
+            &subs,
+            &collect_spec_server_variables(&doc),
+        )
+        .unwrap_err();
+        assert!(err.to_string().contains("expected one of: us1, ie1, au1"), "{err}");
+    }
+
+    #[test]
+    fn test_apply_server_vars_rejects_host_injection_even_without_enum() {
+        let spec = TWILIO_SHAPED_SPEC.replace("        enum: [us1, ie1, au1]\n", "");
+        for bad in ["x@evil.com/?", "evil.com#", "us1:8080", "us1\n", ""] {
+            let app = CliApp::new("t").spec(&spec);
+            let mut doc = app.build_doc().unwrap();
+            let cli = app.decorate_command(&doc, crate::openapi::commands::build_cli(&doc));
+            let matches = cli
+                .try_get_matches_from(["t", "--region", bad, "messages", "list-message"])
+                .unwrap();
+            assert!(
+                app.apply_server_vars(&mut doc, &matches).is_err(),
+                "{bad:?} must be rejected"
+            );
+        }
+    }
+
+    #[test]
+    fn test_apply_server_vars_ignores_unpinned_empty_default() {
+        // Nothing pinned: `x-fern-default-url` replaces the template, so the
+        // spec's empty default never reaches a URL and must not be rejected.
+        let spec = TWILIO_SHAPED_SPEC
+            .replace("        enum: [us1, ie1, au1]\n", "")
+            .replace("default: us1", "default: \"\"");
+        let app = CliApp::new("t").spec(&spec);
+        let mut doc = app.build_doc().unwrap();
+        let cli = app.decorate_command(&doc, crate::openapi::commands::build_cli(&doc));
+        let matches = cli.try_get_matches_from(["t", "messages", "list-message"]).unwrap();
+        app.apply_server_vars(&mut doc, &matches).unwrap();
+        assert_eq!(doc.root_url, "https://api.twilio.com");
+    }
+
+    #[test]
+    fn test_apply_server_vars_accepts_enum_value() {
+        let doc = server_var_result(&["t", "--region", "ie1", "messages", "list-message"]).unwrap();
+        assert_eq!(doc.root_url, "https://api.ie1.twilio.com");
+    }
+
+    #[test]
+    fn test_substitute_base_url_vars_rejects_injected_region() {
+        let spec = TWILIO_SHAPED_SPEC.replace("        enum: [us1, ie1, au1]\n", "");
+        let app = CliApp::new("t").spec(&spec);
+        let doc = app.build_doc().unwrap();
+        let cli = app.decorate_command(&doc, crate::openapi::commands::build_cli(&doc));
+        let matches = cli
+            .try_get_matches_from(["t", "--region", "x@evil.com/?", "messages", "list-message"])
+            .unwrap();
+        assert!(app
+            .substitute_base_url_vars(
+                Some("https://api.stage-{region}.twilio.com".to_string()),
+                &doc,
+                &matches,
+                None,
+            )
+            .is_err());
+    }
+
+    #[test]
+    fn test_substitute_base_url_vars_fills_region_in_caller_base_url() {
+        // `--base-url https://api.stage-{region}.twilio.com` must not reach
+        // the request builder with a literal `{region}`.
+        let app = CliApp::new("t").spec(TWILIO_SHAPED_SPEC);
+        let doc = app.build_doc().unwrap();
+        let cli = app.decorate_command(&doc, crate::openapi::commands::build_cli(&doc));
+        let stage = Some("https://api.stage-{region}.twilio.com".to_string());
+
+        let pinned = cli
+            .clone()
+            .try_get_matches_from(["t", "--region", "ie1", "messages", "list-message"])
+            .unwrap();
+        assert_eq!(
+            app.substitute_base_url_vars(stage.clone(), &doc, &pinned, None).unwrap().as_deref(),
+            Some("https://api.stage-ie1.twilio.com")
+        );
+
+        let defaulted = cli.try_get_matches_from(["t", "messages", "list-message"]).unwrap();
+        assert_eq!(
+            app.substitute_base_url_vars(stage, &doc, &defaulted, None).unwrap().as_deref(),
+            Some("https://api.stage-us1.twilio.com")
+        );
+        assert_eq!(
+            app.substitute_base_url_vars(
+                Some("http://127.0.0.1:8080/{unknown}".to_string()),
+                &doc,
+                &defaulted,
+                None,
+            )
+            .unwrap()
+            .as_deref(),
+            Some("http://127.0.0.1:8080/{unknown}")
+        );
+        assert_eq!(app.substitute_base_url_vars(None, &doc, &defaulted, None).unwrap(), None);
     }
 
     #[test]
@@ -5826,7 +7645,7 @@ paths:
         let matches = cli
             .try_get_matches_from(["t", "--region", "ie1", "messages", "list-message"])
             .expect("parses --region from the spec's server variables");
-        app.apply_server_vars(&mut doc, &matches);
+        app.apply_server_vars(&mut doc, &matches).unwrap();
 
         assert_eq!(doc.root_url, "https://api.ie1.twilio.com");
         let list = doc.resources["messages"].methods.get("list-message").unwrap();
@@ -5868,7 +7687,7 @@ paths:
         let mut doc = app.build_doc().unwrap();
         let cli = app.decorate_command(&doc, crate::openapi::commands::build_cli(&doc));
         let matches = cli.try_get_matches_from(["t", "things", "list"]).unwrap();
-        app.apply_server_vars(&mut doc, &matches);
+        app.apply_server_vars(&mut doc, &matches).unwrap();
 
         assert_eq!(doc.root_url, "https://api.us-east-1.example.com");
     }
@@ -5902,7 +7721,7 @@ paths:
             .clone()
             .try_get_matches_from(["t", "uploads", "create"])
             .unwrap();
-        app.apply_server_vars(&mut doc_default, &matches);
+        app.apply_server_vars(&mut doc_default, &matches).unwrap();
         let create = doc_default.resources["uploads"].methods.get("create").unwrap();
         assert_eq!(create.servers[0].url, "https://upload.example.com");
 
@@ -5911,7 +7730,7 @@ paths:
         let matches = cli
             .try_get_matches_from(["t", "--region", "ie1", "uploads", "create"])
             .unwrap();
-        app.apply_server_vars(&mut doc_pinned, &matches);
+        app.apply_server_vars(&mut doc_pinned, &matches).unwrap();
         let create = doc_pinned.resources["uploads"].methods.get("create").unwrap();
         assert_eq!(create.servers[0].url, "https://upload.ie1.example.com");
     }
@@ -6676,5 +8495,377 @@ paths:
             overrides.is_empty(),
             "optional with no value should be omitted: {overrides:?}"
         );
+    }
+
+    fn shorthand_method() -> crate::openapi::discovery::RestMethod {
+        let mut params = std::collections::HashMap::new();
+        params.insert(
+            "to".to_string(),
+            crate::openapi::discovery::MethodParameter {
+                param_type: Some("string".to_string()),
+                location: Some("body".to_string()),
+                required: true,
+                repeated: true,
+                item_type: Some("object".to_string()),
+                shorthand_field: Some("email".to_string()),
+                ..Default::default()
+            },
+        );
+        params.insert(
+            "from".to_string(),
+            crate::openapi::discovery::MethodParameter {
+                param_type: Some("object".to_string()),
+                location: Some("body".to_string()),
+                shorthand_field: Some("email".to_string()),
+                ..Default::default()
+            },
+        );
+        params.insert(
+            "subject".to_string(),
+            crate::openapi::discovery::MethodParameter {
+                param_type: Some("string".to_string()),
+                location: Some("body".to_string()),
+                required: true,
+                ..Default::default()
+            },
+        );
+        crate::openapi::discovery::RestMethod {
+            parameters: params,
+            parameter_order: vec!["to".to_string(), "subject".to_string()],
+            ..Default::default()
+        }
+    }
+
+    fn shorthand_matches(argv: &[&str]) -> clap::ArgMatches {
+        clap::Command::new("test")
+            .arg(clap::Arg::new("to").long("to").action(clap::ArgAction::Append))
+            .arg(clap::Arg::new("from").long("from"))
+            .arg(clap::Arg::new("subject").long("subject"))
+            .arg(clap::Arg::new("json").long("json"))
+            .arg(clap::Arg::new("params").long("params"))
+            .get_matches_from(std::iter::once("test").chain(argv.iter().copied()))
+    }
+
+    #[test]
+    fn test_collect_params_shorthand_fills_single_required_field() {
+        let matches = shorthand_matches(&[
+            "--to",
+            "a@x.com, b@x.com",
+            "--to",
+            r#"{"email":"c@x.com","name":"C"}"#,
+            "--from",
+            "me@x.com",
+        ]);
+        let result = collect_params_from_flags(&matches, &shorthand_method(), None).unwrap();
+        assert_eq!(
+            result.get("to"),
+            Some(&serde_json::json!([
+                {"email": "a@x.com"},
+                {"email": "b@x.com"},
+                {"email": "c@x.com", "name": "C"},
+            ])),
+        );
+        assert_eq!(result.get("from"), Some(&serde_json::json!({"email": "me@x.com"})));
+    }
+
+    #[test]
+    fn test_missing_required_params_respects_json_and_supplied_flags() {
+        let method = shorthand_method();
+        let empty = std::collections::HashSet::new();
+        let matches = shorthand_matches(&["--to", "a@x.com"]);
+        let params = collect_params_from_flags(&matches, &method, None).unwrap();
+        assert_eq!(missing_required_params(&matches, &method, &params, &empty), vec!["subject"]);
+
+        let matches = shorthand_matches(&["--json", "{}"]);
+        let params = collect_params_from_flags(&matches, &method, None).unwrap();
+        assert!(missing_required_params(&matches, &method, &params, &empty).is_empty());
+    }
+
+    #[test]
+    fn test_missing_required_params_skips_leaf_of_omitted_optional_parent() {
+        use crate::openapi::discovery::MethodParameter;
+        let body = |param_type: &str, required: bool| MethodParameter {
+            location: Some("body".to_string()),
+            param_type: Some(param_type.to_string()),
+            required,
+            required_by_spec: required,
+            ..Default::default()
+        };
+        let mut parameters = std::collections::HashMap::new();
+        parameters.insert("kind".to_string(), body("string", true));
+        parameters.insert("source".to_string(), body("object", false));
+        parameters.insert("source.channel".to_string(), body("string", true));
+        parameters.insert("source.label".to_string(), body("string", false));
+        let method = RestMethod {
+            http_method: "POST".to_string(),
+            path: "captures".to_string(),
+            parameters,
+            ..Default::default()
+        };
+        let matches = clap::Command::new("test")
+            .arg(clap::Arg::new("json").long("json"))
+            .get_matches_from(["test"]);
+        let empty = std::collections::HashSet::new();
+
+        let mut params = serde_json::Map::new();
+        params.insert("kind".to_string(), serde_json::json!("note"));
+        assert!(missing_required_params(&matches, &method, &params, &empty).is_empty());
+
+        params.insert("source.label".to_string(), serde_json::json!("x"));
+        assert_eq!(
+            missing_required_params(&matches, &method, &params, &empty),
+            vec!["source.channel"]
+        );
+    }
+
+    #[test]
+    fn test_prompt_for_params_converts_answers_like_flags() {
+        let method = shorthand_method();
+        let mut params = serde_json::Map::new();
+        let mut input = std::io::Cursor::new(b"a@x.com,b@x.com\n\n".to_vec());
+        let mut out = Vec::new();
+        prompt_for_params(
+            &["to".to_string(), "subject".to_string()],
+            &method,
+            &mut params,
+            &mut input,
+            &mut out,
+        )
+        .unwrap();
+        assert_eq!(
+            params.get("to"),
+            Some(&serde_json::json!([{"email": "a@x.com"}, {"email": "b@x.com"}])),
+        );
+        assert!(!params.contains_key("subject"), "empty answer leaves it unset");
+        let shown = String::from_utf8(out).unwrap();
+        assert!(shown.contains("--to (comma-separated): "), "{shown}");
+        assert!(shown.contains("--subject: "), "{shown}");
+    }
+
+    #[test]
+    fn test_prompted_value_to_json_null_and_scalar_or_array_match_flags() {
+        use crate::openapi::discovery::MethodParameter;
+        let nullable_list = MethodParameter {
+            param_type: Some("string".to_string()),
+            repeated: true,
+            nullable: true,
+            ..Default::default()
+        };
+        assert_eq!(prompted_value_to_json(&nullable_list, "null").unwrap(), serde_json::Value::Null);
+        let nullable_string = MethodParameter {
+            param_type: Some("string".to_string()),
+            nullable: true,
+            ..Default::default()
+        };
+        assert_eq!(prompted_value_to_json(&nullable_string, "null").unwrap(), serde_json::Value::Null);
+        let scalar_or_array = MethodParameter {
+            param_type: Some("string".to_string()),
+            repeated: true,
+            scalar_or_array: true,
+            ..Default::default()
+        };
+        assert_eq!(prompted_value_to_json(&scalar_or_array, "a").unwrap(), serde_json::json!("a"));
+        assert_eq!(
+            prompted_value_to_json(&scalar_or_array, "a,b").unwrap(),
+            serde_json::json!(["a", "b"]),
+        );
+    }
+
+    fn one_of_method() -> crate::openapi::discovery::RestMethod {
+        let body = |desc: &str| crate::openapi::discovery::MethodParameter {
+            param_type: Some("string".to_string()),
+            location: Some("body".to_string()),
+            description: Some(desc.to_string()),
+            ..Default::default()
+        };
+        let mut params = std::collections::HashMap::new();
+        params.insert("to".to_string(), crate::openapi::discovery::MethodParameter {
+            required: true,
+            ..body("The recipient.")
+        });
+        params.insert("from".to_string(), body("The sender."));
+        params.insert("subject".to_string(), body("The sender service."));
+        crate::openapi::discovery::RestMethod {
+            parameters: params,
+            parameter_order: vec!["to".to_string()],
+            required_one_of: vec![vec!["from".to_string(), "subject".to_string()]],
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn test_missing_required_params_offers_first_of_unsatisfied_group() {
+        let method = one_of_method();
+        let none = std::collections::HashSet::new();
+        let mut params = serde_json::Map::new();
+        let matches = shorthand_matches(&[]);
+        assert_eq!(missing_required_params(&matches, &method, &params, &none), vec!["to", "from"]);
+        params.insert("subject".to_string(), serde_json::json!("x"));
+        assert_eq!(missing_required_params(&matches, &method, &params, &none), vec!["to"]);
+        let json = shorthand_matches(&["--json", "{}"]);
+        assert!(missing_required_params(&json, &method, &serde_json::Map::new(), &none).is_empty());
+    }
+
+    #[test]
+    fn test_prompt_for_params_falls_through_group_alternatives() {
+        let method = one_of_method();
+        let mut params = serde_json::Map::new();
+        let mut input = std::io::Cursor::new(b"+1555\n\nMG1\n".to_vec());
+        let mut out = Vec::new();
+        prompt_for_params(
+            &["to".to_string(), "from".to_string()],
+            &method,
+            &mut params,
+            &mut input,
+            &mut out,
+        )
+        .unwrap();
+        assert_eq!(params.get("to"), Some(&serde_json::json!("+1555")));
+        assert!(!params.contains_key("from"));
+        assert_eq!(params.get("subject"), Some(&serde_json::json!("MG1")));
+        let shown = String::from_utf8(out).unwrap();
+        assert!(
+            shown.contains("The sender (--from) [leave empty to use --subject instead]: "),
+            "{shown}"
+        );
+        assert!(shown.contains("The sender service (--subject): "), "{shown}");
+    }
+
+    #[test]
+    fn test_missing_required_params_counts_leaf_flags_as_supplying_an_alternative() {
+        let method = one_of_method();
+        let none = std::collections::HashSet::new();
+        let mut params = serde_json::Map::new();
+        params.insert("from.email".to_string(), serde_json::json!("a@x.com"));
+        let matches = shorthand_matches(&[]);
+        assert_eq!(missing_required_params(&matches, &method, &params, &none), vec!["to"]);
+    }
+
+    #[test]
+    fn test_prompt_for_params_covers_every_group_sharing_a_skipped_alternative() {
+        let mut method = one_of_method();
+        let mut media = method.parameters["subject"].clone();
+        media.description = Some("The media.".to_string());
+        method.parameters.insert("media".to_string(), media);
+        method.required_one_of = vec![
+            vec!["from".to_string(), "subject".to_string()],
+            vec!["from".to_string(), "media".to_string()],
+        ];
+        let mut params = serde_json::Map::new();
+        let mut input = std::io::Cursor::new(b"\nMG1\nhttp://m\n".to_vec());
+        let mut out = Vec::new();
+        prompt_for_params(&["from".to_string()], &method, &mut params, &mut input, &mut out).unwrap();
+        assert_eq!(params.get("subject"), Some(&serde_json::json!("MG1")));
+        assert_eq!(params.get("media"), Some(&serde_json::json!("http://m")));
+    }
+
+    fn overlapping_method(groups: &[&[&str]]) -> crate::openapi::discovery::RestMethod {
+        let mut method = one_of_method();
+        let template = method.parameters["subject"].clone();
+        for name in ["a", "b", "c"] {
+            let mut def = template.clone();
+            def.description = Some(format!("Field {name}."));
+            method.parameters.insert(name.to_string(), def);
+        }
+        method.required_one_of =
+            groups.iter().map(|g| g.iter().map(|n| n.to_string()).collect()).collect();
+        method
+    }
+
+    #[test]
+    fn test_prompt_for_params_skips_alternatives_of_groups_already_satisfied() {
+        let method = overlapping_method(&[&["a", "b"], &["a", "c", "b"]]);
+        let mut params = serde_json::Map::new();
+        let mut input = std::io::Cursor::new(b"\nB\nC\n".to_vec());
+        let mut out = Vec::new();
+        prompt_for_params(&["a".to_string()], &method, &mut params, &mut input, &mut out).unwrap();
+        assert_eq!(params.get("b"), Some(&serde_json::json!("B")));
+        assert!(!params.contains_key("c"), "{params:?}");
+    }
+
+    #[test]
+    fn test_prompt_for_params_asks_each_alternative_at_most_once() {
+        let method = overlapping_method(&[&["a", "b"], &["b", "a"]]);
+        let mut params = serde_json::Map::new();
+        let mut input = std::io::Cursor::new(b"\n\n\n\nlate\n".to_vec());
+        let mut out = Vec::new();
+        prompt_for_params(&["a".to_string()], &method, &mut params, &mut input, &mut out).unwrap();
+        assert!(params.is_empty(), "{params:?}");
+        let shown = String::from_utf8(out).unwrap();
+        assert_eq!(shown.matches("(--a)").count(), 1, "{shown}");
+        assert_eq!(shown.matches("(--b)").count(), 1, "{shown}");
+    }
+
+    #[test]
+    fn test_prompt_label_uses_description_and_choices() {
+        use crate::openapi::discovery::MethodParameter;
+        let described = MethodParameter {
+            param_type: Some("string".to_string()),
+            description: Some("The SID of the `Message` resource. Starts with SM.".to_string()),
+            ..Default::default()
+        };
+        assert_eq!(
+            prompt_label(&described, "message_id"),
+            "The SID of the Message resource (--message-id)"
+        );
+        let choice = MethodParameter {
+            param_type: Some("string".to_string()),
+            enum_values: Some(vec!["voice".to_string(), "sms".to_string()]),
+            ..Default::default()
+        };
+        assert_eq!(prompt_label(&choice, "channel"), "--channel (one of: voice, sms)");
+        assert_eq!(prompt_label(&MethodParameter::default(), "to"), "--to");
+    }
+
+    #[test]
+    fn test_prompt_label_shows_pattern_example_and_default() {
+        use crate::openapi::discovery::MethodParameter;
+        let sid = MethodParameter {
+            description: Some("The SID of the Message resource.".to_string()),
+            pattern: Some("^(SM|MM)[0-9a-fA-F]{32}$".to_string()),
+            ..Default::default()
+        };
+        assert_eq!(
+            prompt_label(&sid, "sid"),
+            "The SID of the Message resource (--sid, SM or MM followed by 32 hexadecimal characters)"
+        );
+        let to = MethodParameter {
+            example: Some(serde_json::json!("+14155552345")),
+            ..Default::default()
+        };
+        assert_eq!(prompt_label(&to, "to"), "--to (e.g. +14155552345)");
+        let size = MethodParameter {
+            documentation_default_value: Some(serde_json::json!(50)),
+            pattern: Some("^(a|b)+$".to_string()),
+            example: Some(serde_json::json!({"nested": true})),
+            ..Default::default()
+        };
+        assert_eq!(prompt_label(&size, "page_size"), "--page-size (default: 50)");
+    }
+
+    #[test]
+    fn test_prompt_for_params_stops_at_eof() {
+        let method = shorthand_method();
+        let mut params = serde_json::Map::new();
+        let mut input = std::io::Cursor::new(Vec::new());
+        let mut out = Vec::new();
+        prompt_for_params(
+            &["to".to_string(), "subject".to_string()],
+            &method,
+            &mut params,
+            &mut input,
+            &mut out,
+        )
+        .unwrap();
+        let shown = String::from_utf8(out).unwrap();
+        assert!(params.is_empty());
+        assert!(!shown.contains("--subject"), "no prompts after EOF: {shown}");
+    }
+
+    #[test]
+    fn test_args_read_stdin_detects_dash_and_at_dash() {
+        assert!(args_read_stdin(&shorthand_matches(&["--json", "-"])));
+        assert!(args_read_stdin(&shorthand_matches(&["--to", r#"{"email":"@-"}"#])));
+        assert!(!args_read_stdin(&shorthand_matches(&["--to", "a@x.com", "--subject", "Hi"])));
     }
 }

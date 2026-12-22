@@ -8,6 +8,11 @@ public struct Inbox: Codable, Hashable, Sendable {
     public let clientId: Nullable<String>
     public let metadata: [String: InboxMetadataValue]
     public let status: InboxStatus
+    public let signatureEnabled: Bool?
+    public let signatureText: Nullable<String>?
+    public let signatureHtml: Nullable<String>?
+    public let emailInboundFilterMode: InboxEmailInboundFilterMode?
+    public let emailOutboundFilterMode: InboxEmailOutboundFilterMode?
     public let createdAt: Date
     public let updatedAt: Date
     /// Additional properties that are not explicitly defined in the schema
@@ -21,6 +26,11 @@ public struct Inbox: Codable, Hashable, Sendable {
         clientId: Nullable<String>,
         metadata: [String: InboxMetadataValue],
         status: InboxStatus,
+        signatureEnabled: Bool? = nil,
+        signatureText: Nullable<String>? = nil,
+        signatureHtml: Nullable<String>? = nil,
+        emailInboundFilterMode: InboxEmailInboundFilterMode? = nil,
+        emailOutboundFilterMode: InboxEmailOutboundFilterMode? = nil,
         createdAt: Date,
         updatedAt: Date,
         additionalProperties: [String: JSONValue] = .init()
@@ -32,6 +42,11 @@ public struct Inbox: Codable, Hashable, Sendable {
         self.clientId = clientId
         self.metadata = metadata
         self.status = status
+        self.signatureEnabled = signatureEnabled
+        self.signatureText = signatureText
+        self.signatureHtml = signatureHtml
+        self.emailInboundFilterMode = emailInboundFilterMode
+        self.emailOutboundFilterMode = emailOutboundFilterMode
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.additionalProperties = additionalProperties
@@ -46,6 +61,11 @@ public struct Inbox: Codable, Hashable, Sendable {
         self.clientId = try container.decode(Nullable<String>.self, forKey: .clientId)
         self.metadata = try container.decode([String: InboxMetadataValue].self, forKey: .metadata)
         self.status = try container.decode(InboxStatus.self, forKey: .status)
+        self.signatureEnabled = try container.decodeIfPresent(Bool.self, forKey: .signatureEnabled)
+        self.signatureText = try container.decodeNullableIfPresent(String.self, forKey: .signatureText)
+        self.signatureHtml = try container.decodeNullableIfPresent(String.self, forKey: .signatureHtml)
+        self.emailInboundFilterMode = try container.decodeIfPresent(InboxEmailInboundFilterMode.self, forKey: .emailInboundFilterMode)
+        self.emailOutboundFilterMode = try container.decodeIfPresent(InboxEmailOutboundFilterMode.self, forKey: .emailOutboundFilterMode)
         self.createdAt = try container.decode(Date.self, forKey: .createdAt)
         self.updatedAt = try container.decode(Date.self, forKey: .updatedAt)
         self.additionalProperties = try decoder.decodeAdditionalProperties(using: CodingKeys.self)
@@ -61,6 +81,11 @@ public struct Inbox: Codable, Hashable, Sendable {
         try container.encode(self.clientId, forKey: .clientId)
         try container.encode(self.metadata, forKey: .metadata)
         try container.encode(self.status, forKey: .status)
+        try container.encodeIfPresent(self.signatureEnabled, forKey: .signatureEnabled)
+        try container.encodeNullableIfPresent(self.signatureText, forKey: .signatureText)
+        try container.encodeNullableIfPresent(self.signatureHtml, forKey: .signatureHtml)
+        try container.encodeIfPresent(self.emailInboundFilterMode, forKey: .emailInboundFilterMode)
+        try container.encodeIfPresent(self.emailOutboundFilterMode, forKey: .emailOutboundFilterMode)
         try container.encode(self.createdAt, forKey: .createdAt)
         try container.encode(self.updatedAt, forKey: .updatedAt)
     }
@@ -74,6 +99,11 @@ public struct Inbox: Codable, Hashable, Sendable {
         case clientId
         case metadata
         case status
+        case signatureEnabled
+        case signatureText
+        case signatureHtml
+        case emailInboundFilterMode
+        case emailOutboundFilterMode
         case createdAt
         case updatedAt
     }

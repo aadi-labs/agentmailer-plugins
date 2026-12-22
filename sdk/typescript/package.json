@@ -172,6 +172,39 @@
             },
             "default": "./dist/cjs/api/resources/a2A/exports.js"
         },
+        "./contacts": {
+            "import": {
+                "types": "./dist/esm/api/resources/contacts/exports.d.mts",
+                "default": "./dist/esm/api/resources/contacts/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/contacts/exports.d.ts",
+                "default": "./dist/cjs/api/resources/contacts/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/contacts/exports.js"
+        },
+        "./peers": {
+            "import": {
+                "types": "./dist/esm/api/resources/peers/exports.d.mts",
+                "default": "./dist/esm/api/resources/peers/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/peers/exports.d.ts",
+                "default": "./dist/cjs/api/resources/peers/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/peers/exports.js"
+        },
+        "./conversationLinks": {
+            "import": {
+                "types": "./dist/esm/api/resources/conversationLinks/exports.d.mts",
+                "default": "./dist/esm/api/resources/conversationLinks/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/conversationLinks/exports.d.ts",
+                "default": "./dist/cjs/api/resources/conversationLinks/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/conversationLinks/exports.js"
+        },
         "./package.json": "./package.json"
     },
     "files": [

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../../AgentMailer"
+
 module AgentMailer
   module Types
     class Draft < Internal::Types::Model
@@ -25,11 +27,13 @@ module AgentMailer
 
       field :forward_message_id, -> { String }, optional: true, nullable: false, api_name: "forwardMessageId"
 
-      field :send_at, -> { String }, optional: true, nullable: false, api_name: "sendAt"
+      field :send_at, -> { String }, optional: true, nullable: true, api_name: "sendAt"
 
       field :id, -> { String }, optional: false, nullable: false
 
       field :inbox_id, -> { String }, optional: false, nullable: false, api_name: "inboxId"
+
+      field :version, -> { Integer }, optional: true, nullable: false
 
       field :created_at, -> { String }, optional: false, nullable: false, api_name: "createdAt"
 

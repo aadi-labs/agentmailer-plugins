@@ -10,6 +10,7 @@ from .a2a_agent_card_capabilities import A2AAgentCardCapabilities
 from .a2a_agent_card_provider import A2AAgentCardProvider
 from .a2a_agent_card_skills_item import A2AAgentCardSkillsItem
 from .a2a_agent_card_supported_interfaces_item import A2AAgentCardSupportedInterfacesItem
+from .a2a_agent_card_verified_domain import A2AAgentCardVerifiedDomain
 
 
 class A2AAgentCard(UniversalBaseModel):
@@ -41,6 +42,11 @@ class A2AAgentCard(UniversalBaseModel):
         typing.List[str], FieldMetadata(alias="defaultOutputModes"), pydantic.Field(alias="defaultOutputModes")
     ]
     skills: typing.List[A2AAgentCardSkillsItem]
+    verified_domain: typing_extensions.Annotated[
+        typing.Optional[A2AAgentCardVerifiedDomain],
+        FieldMetadata(alias="verifiedDomain"),
+        pydantic.Field(alias="verifiedDomain"),
+    ] = None
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

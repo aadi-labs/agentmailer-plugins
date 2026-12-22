@@ -10,11 +10,14 @@ import (
 )
 
 var (
-	bootstrapRequestFieldRequestedLocalPart = big.NewInt(1 << 0)
-	bootstrapRequestFieldPodName            = big.NewInt(1 << 1)
+	bootstrapRequestFieldIdempotencyKey     = big.NewInt(1 << 0)
+	bootstrapRequestFieldRequestedLocalPart = big.NewInt(1 << 1)
+	bootstrapRequestFieldPodName            = big.NewInt(1 << 2)
 )
 
 type BootstrapRequest struct {
+	// Stable caller-generated key used to make retries safe without duplicating the operation.
+	IdempotencyKey     string  `json:"-" url:"-"`
 	RequestedLocalPart *string `json:"requestedLocalPart,omitempty" url:"-"`
 	PodName            *string `json:"podName,omitempty" url:"-"`
 
@@ -23,10 +26,19 @@ type BootstrapRequest struct {
 }
 
 func (b *BootstrapRequest) require(field *big.Int) {
-	if b.explicitFields == nil {
-		b.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
 	}
-	b.explicitFields.Or(b.explicitFields, field)
+	next.Or(next, field)
+	b.explicitFields = next
+}
+
+// SetIdempotencyKey sets the IdempotencyKey field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BootstrapRequest) SetIdempotencyKey(idempotencyKey string) {
+	b.IdempotencyKey = idempotencyKey
+	b.require(bootstrapRequestFieldIdempotencyKey)
 }
 
 // SetRequestedLocalPart sets the RequestedLocalPart field and marks it as non-optional;
@@ -78,10 +90,12 @@ type SignUpAgentRequest struct {
 }
 
 func (s *SignUpAgentRequest) require(field *big.Int) {
-	if s.explicitFields == nil {
-		s.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if s.explicitFields != nil {
+		next.Set(s.explicitFields)
 	}
-	s.explicitFields.Or(s.explicitFields, field)
+	next.Or(next, field)
+	s.explicitFields = next
 }
 
 // SetHumanEmail sets the HumanEmail field and marks it as non-optional;
@@ -211,10 +225,12 @@ func (b *BootstrapResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (b *BootstrapResponse) require(field *big.Int) {
-	if b.explicitFields == nil {
-		b.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
 	}
-	b.explicitFields.Or(b.explicitFields, field)
+	next.Or(next, field)
+	b.explicitFields = next
 }
 
 // SetAgent sets the Agent field and marks it as non-optional;
@@ -353,10 +369,12 @@ func (b *BootstrapResponseAgent) GetExtraProperties() map[string]interface{} {
 }
 
 func (b *BootstrapResponseAgent) require(field *big.Int) {
-	if b.explicitFields == nil {
-		b.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
 	}
-	b.explicitFields.Or(b.explicitFields, field)
+	next.Or(next, field)
+	b.explicitFields = next
 }
 
 // SetID sets the ID field and marks it as non-optional;
@@ -514,10 +532,12 @@ func (b *BootstrapResponseCapabilities) GetExtraProperties() map[string]interfac
 }
 
 func (b *BootstrapResponseCapabilities) require(field *big.Int) {
-	if b.explicitFields == nil {
-		b.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
 	}
-	b.explicitFields.Or(b.explicitFields, field)
+	next.Or(next, field)
+	b.explicitFields = next
 }
 
 // SetReceive sets the Receive field and marks it as non-optional;
@@ -651,10 +671,12 @@ func (b *BootstrapResponseIdentity) GetExtraProperties() map[string]interface{} 
 }
 
 func (b *BootstrapResponseIdentity) require(field *big.Int) {
-	if b.explicitFields == nil {
-		b.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
 	}
-	b.explicitFields.Or(b.explicitFields, field)
+	next.Or(next, field)
+	b.explicitFields = next
 }
 
 // SetID sets the ID field and marks it as non-optional;
@@ -767,10 +789,12 @@ func (b *BootstrapResponseInbox) GetExtraProperties() map[string]interface{} {
 }
 
 func (b *BootstrapResponseInbox) require(field *big.Int) {
-	if b.explicitFields == nil {
-		b.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
 	}
-	b.explicitFields.Or(b.explicitFields, field)
+	next.Or(next, field)
+	b.explicitFields = next
 }
 
 // SetID sets the ID field and marks it as non-optional;
@@ -902,10 +926,12 @@ func (b *BootstrapResponseLimits) GetExtraProperties() map[string]interface{} {
 }
 
 func (b *BootstrapResponseLimits) require(field *big.Int) {
-	if b.explicitFields == nil {
-		b.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
 	}
-	b.explicitFields.Or(b.explicitFields, field)
+	next.Or(next, field)
+	b.explicitFields = next
 }
 
 // SetMessagesPerDay sets the MessagesPerDay field and marks it as non-optional;
@@ -1054,10 +1080,12 @@ func (b *BootstrapResponseLinks) GetExtraProperties() map[string]interface{} {
 }
 
 func (b *BootstrapResponseLinks) require(field *big.Int) {
-	if b.explicitFields == nil {
-		b.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
 	}
-	b.explicitFields.Or(b.explicitFields, field)
+	next.Or(next, field)
+	b.explicitFields = next
 }
 
 // SetInbox sets the Inbox field and marks it as non-optional;
@@ -1180,10 +1208,12 @@ func (b *BootstrapResponseOrganization) GetExtraProperties() map[string]interfac
 }
 
 func (b *BootstrapResponseOrganization) require(field *big.Int) {
-	if b.explicitFields == nil {
-		b.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
 	}
-	b.explicitFields.Or(b.explicitFields, field)
+	next.Or(next, field)
+	b.explicitFields = next
 }
 
 // SetID sets the ID field and marks it as non-optional;
@@ -1273,10 +1303,12 @@ func (b *BootstrapResponsePod) GetExtraProperties() map[string]interface{} {
 }
 
 func (b *BootstrapResponsePod) require(field *big.Int) {
-	if b.explicitFields == nil {
-		b.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
 	}
-	b.explicitFields.Or(b.explicitFields, field)
+	next.Or(next, field)
+	b.explicitFields = next
 }
 
 // SetID sets the ID field and marks it as non-optional;
@@ -1391,10 +1423,12 @@ func (s *SignUpAgentResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (s *SignUpAgentResponse) require(field *big.Int) {
-	if s.explicitFields == nil {
-		s.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if s.explicitFields != nil {
+		next.Set(s.explicitFields)
 	}
-	s.explicitFields.Or(s.explicitFields, field)
+	next.Or(next, field)
+	s.explicitFields = next
 }
 
 // SetStatus sets the Status field and marks it as non-optional;

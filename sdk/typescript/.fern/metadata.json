@@ -1,7 +1,7 @@
 {
-  "cliVersion": "5.108.0",
+  "cliVersion": "5.255.0",
   "generatorName": "fernapi/fern-typescript-sdk",
-  "generatorVersion": "3.88.3",
+  "generatorVersion": "3.109.3",
   "generatorConfig": {
     "naming": {
       "namespace": "AgentMailer",
@@ -28,7 +28,7 @@
       }
     }
   },
-  "originGitCommit": "01bac590618ba364343d3150b20956875128ceb4",
+  "originGitCommit": "87959c9a3a07bc98b6746e8c6fb6b7a0cc404386",
   "originGitCommitIsDirty": true,
   "invokedBy": "manual",
   "requestedVersion": "0.1.0",

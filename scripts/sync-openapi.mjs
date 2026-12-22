@@ -21,6 +21,7 @@ const operations = {
   "GET /v1/inboxes/{inboxId}/messages": ["messages", "list"],
   "POST /v1/inboxes/{inboxId}/messages/send": ["messages", "send"],
   "GET /v1/inboxes/{inboxId}/messages/{messageId}": ["messages", "get"],
+  "PATCH /v1/inboxes/{inboxId}/messages/{messageId}": ["messages", "updateState"],
   "DELETE /v1/inboxes/{inboxId}/messages/{messageId}": ["messages", "delete"],
   "POST /v1/inboxes/{inboxId}/messages/{messageId}/reply": [
     "messages",
@@ -36,6 +37,7 @@ const operations = {
   ],
   "GET /v1/inboxes/{inboxId}/threads": ["threads", "list"],
   "GET /v1/inboxes/{inboxId}/threads/{threadId}": ["threads", "get"],
+  "PATCH /v1/inboxes/{inboxId}/threads/{threadId}": ["threads", "updateState"],
   "GET /v1/inboxes/{inboxId}/drafts": ["drafts", "list"],
   "POST /v1/inboxes/{inboxId}/drafts": ["drafts", "create"],
   "GET /v1/inboxes/{inboxId}/drafts/{draftId}": ["drafts", "get"],
@@ -70,6 +72,7 @@ const operations = {
     "webhooks",
     "rotateSecret",
   ],
+  "POST /v1/webhooks/{webhookId}/test": ["webhooks", "test"],
   "GET /v1/labels": ["labels", "list"],
   "POST /v1/labels": ["labels", "create"],
   "DELETE /v1/labels/{labelId}": ["labels", "delete"],
@@ -86,8 +89,28 @@ const operations = {
   "POST /v1/billing/portal": ["billing", "createPortal"],
   "POST /a2a/{handle}": ["a2a", "sendTask"],
   "GET /a2a/{handle}/.well-known/agent-card.json": ["a2a", "getAgentCard"],
+  "GET /v1/a2a/tasks": ["a2a", "listTasks"],
+  "GET /v1/a2a/tasks/{taskId}": ["a2a", "getTask"],
   "POST /v1/a2a/tasks/{taskId}": ["a2a", "updateTask"],
+  "POST /v1/a2a/tasks/{taskId}/sync": ["a2a", "syncExternalTask"],
+  "POST /v1/a2a/tasks/{taskId}/cancel": ["a2a", "cancelTask"],
+  "GET /v1/a2a/messages": ["a2a", "searchMessages"],
+  "GET /v1/a2a/contexts": ["a2a", "listContexts"],
+  "GET /v1/a2a/contexts/{contextId}": ["a2a", "getContext"],
+  "PATCH /v1/a2a/contexts/{contextId}": ["a2a", "renameContext"],
+  "GET /v1/a2a/directory": ["a2a", "searchDirectory"],
+  "POST /v1/a2a/call": ["a2a", "callExternal"],
+  "GET /v1/a2a/invitations/{token}": ["a2a", "previewInvitation"],
   "PATCH /v1/a2a/identity": ["a2a", "updateIdentity"],
+  "GET /v1/contacts": ["contacts", "list"],
+  "POST /v1/contacts": ["contacts", "create"],
+  "GET /v1/contacts/lookup": ["contacts", "lookup"],
+  "GET /v1/contacts/{contactId}": ["contacts", "get"],
+  "PATCH /v1/contacts/{contactId}": ["contacts", "update"],
+  "GET /v1/peers/resolve": ["peers", "resolve"],
+  "GET /v1/conversation-links": ["conversationLinks", "list"],
+  "POST /v1/conversation-links": ["conversationLinks", "create"],
+  "DELETE /v1/conversation-links/{linkId}": ["conversationLinks", "delete"],
 };
 
 const document = SOURCE_FILE
@@ -108,18 +131,76 @@ if (document.openapi !== "3.1.0" || document.info?.title !== "AgentMailer API") 
   );
 }
 
+function isIgnoredOperation(key, path) {
+  return (
+    key === "POST /mcp" ||
+    path.startsWith("/v1/dashboard/") ||
+    path.startsWith("/v1/webhooks/planetscale") ||
+    path.startsWith("/v1/billing/webhook")
+  );
+}
+
+function assertNoEmptyPropertySchemas(value, location) {
+  if (!value || typeof value !== "object") return;
+  if (Array.isArray(value)) {
+    value.forEach((item, index) =>
+      assertNoEmptyPropertySchemas(item, `${location}[${index}]`),
+    );
+    return;
+  }
+  for (const [k, v] of Object.entries(value)) {
+    if (k === "properties" && v && typeof v === "object") {
+      for (const [propName, propSchema] of Object.entries(v)) {
+        if (
+          propSchema &&
+          typeof propSchema === "object" &&
+          !Array.isArray(propSchema) &&
+          Object.keys(propSchema).length === 0
+        ) {
+          throw new Error(
+            `Empty {} property schema at ${location}.properties.${propName}`,
+          );
+        }
+      }
+    }
+    assertNoEmptyPropertySchemas(v, `${location}.${k}`);
+  }
+}
+
+// Upstream agent-mailer discovery.ts emits one("link") => #/components/schemas/Link
+// on POST /v1/{,dashboard/}conversation-links; normalize to ConversationLink until fixed upstream.
+const BROKEN_SCHEMA_REF_ALIASES = {
+  "#/components/schemas/Link": "#/components/schemas/ConversationLink",
+};
+
+function rewriteKnownSchemaRefAliases(value) {
+  if (!value || typeof value !== "object") return;
+  if (
+    typeof value.$ref === "string" &&
+    Object.hasOwn(BROKEN_SCHEMA_REF_ALIASES, value.$ref)
+  ) {
+    value.$ref = BROKEN_SCHEMA_REF_ALIASES[value.$ref];
+  }
+  for (const child of Object.values(value)) {
+    rewriteKnownSchemaRefAliases(child);
+  }
+}
+
+rewriteKnownSchemaRefAliases(document);
+
 const discovered = new Set();
 for (const [path, pathItem] of Object.entries(document.paths ?? {})) {
   for (const method of ["get", "post", "put", "patch", "delete"]) {
     const operation = pathItem?.[method];
     if (!operation) continue;
     const key = `${method.toUpperCase()} ${path}`;
-    if (key === "POST /mcp") {
+    if (isIgnoredOperation(key, path)) {
       operation["x-fern-ignore"] = true;
       continue;
     }
     const naming = operations[key];
     if (!naming) throw new Error(`Missing SDK naming metadata for ${key}`);
+    assertNoEmptyPropertySchemas(operation, key);
     const [group, name] = naming;
     operation.operationId = `${group}_${name}`;
     operation.tags = [group];
@@ -127,6 +208,10 @@ for (const [path, pathItem] of Object.entries(document.paths ?? {})) {
     operation["x-fern-sdk-method-name"] = name;
     discovered.add(key);
   }
+}
+
+for (const [name, schema] of Object.entries(document.components?.schemas ?? {})) {
+  assertNoEmptyPropertySchemas(schema, `components.schemas.${name}`);
 }
 
 const staleMappings = Object.keys(operations).filter((key) => !discovered.has(key));

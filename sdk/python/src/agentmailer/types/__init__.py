@@ -17,17 +17,34 @@ if typing.TYPE_CHECKING:
     from .a2a_agent_card_supported_interfaces_item_protocol_version import (
         A2AAgentCardSupportedInterfacesItemProtocolVersion,
     )
+    from .a2a_agent_card_verified_domain import A2AAgentCardVerifiedDomain
+    from .a2a_context_detail import A2AContextDetail
+    from .a2a_context_summary import A2AContextSummary
+    from .a2a_directory_entry import A2ADirectoryEntry
+    from .a2a_directory_entry_inbound_filter_mode import A2ADirectoryEntryInboundFilterMode
+    from .a2a_directory_entry_verified_domain import A2ADirectoryEntryVerifiedDomain
+    from .a2a_external_call_schema0 import A2AExternalCallSchema0
+    from .a2a_invitation_preview import A2AInvitationPreview
+    from .a2a_invitation_preview_peers_item import A2AInvitationPreviewPeersItem
+    from .a2a_invitation_preview_peers_item_verified_domain import A2AInvitationPreviewPeersItemVerifiedDomain
+    from .a2a_invitation_preview_status import A2AInvitationPreviewStatus
+    from .a2a_message_search_hit import A2AMessageSearchHit
+    from .a2a_message_search_hit_role import A2AMessageSearchHitRole
     from .a2a_task import A2ATask
     from .a2a_task_artifacts_item import A2ATaskArtifactsItem
     from .a2a_task_artifacts_item_parts_item import A2ATaskArtifactsItemPartsItem
     from .a2a_task_history_item import A2ATaskHistoryItem
     from .a2a_task_history_item_parts_item import A2ATaskHistoryItemPartsItem
     from .a2a_task_history_item_role import A2ATaskHistoryItemRole
+    from .a2a_task_schema0 import A2ATaskSchema0
     from .a2a_task_status import A2ATaskStatus
     from .a2a_task_status_message import A2ATaskStatusMessage
     from .a2a_task_status_message_parts_item import A2ATaskStatusMessagePartsItem
     from .a2a_task_status_message_role import A2ATaskStatusMessageRole
     from .a2a_task_status_state import A2ATaskStatusState
+    from .a2a_task_update_schema0 import A2ATaskUpdateSchema0
+    from .a2a_unified_task import A2AUnifiedTask
+    from .a2a_unified_task_direction import A2AUnifiedTaskDirection
     from .attachment import Attachment
     from .attachment_status import AttachmentStatus
     from .billing_account import BillingAccount
@@ -45,6 +62,14 @@ if typing.TYPE_CHECKING:
     from .bootstrap_response_links import BootstrapResponseLinks
     from .bootstrap_response_organization import BootstrapResponseOrganization
     from .bootstrap_response_pod import BootstrapResponsePod
+    from .contact import Contact
+    from .contact_channels_item import ContactChannelsItem
+    from .contact_channels_item_kind import ContactChannelsItemKind
+    from .contact_review_status import ContactReviewStatus
+    from .contact_source import ContactSource
+    from .conversation_link import ConversationLink
+    from .conversation_link_a2a_context import ConversationLinkA2AContext
+    from .conversation_link_thread import ConversationLinkThread
     from .domain import Domain
     from .domain_records_item import DomainRecordsItem
     from .domain_records_item_type import DomainRecordsItemType
@@ -66,6 +91,8 @@ if typing.TYPE_CHECKING:
     from .draft_to_item_address import DraftToItemAddress
     from .error import Error
     from .inbox import Inbox
+    from .inbox_email_inbound_filter_mode import InboxEmailInboundFilterMode
+    from .inbox_email_outbound_filter_mode import InboxEmailOutboundFilterMode
     from .inbox_metadata_value import InboxMetadataValue
     from .inbox_status import InboxStatus
     from .label import Label
@@ -106,6 +133,16 @@ if typing.TYPE_CHECKING:
     from .message_status import MessageStatus
     from .message_to_item import MessageToItem
     from .message_to_item_address import MessageToItemAddress
+    from .peer_resolution import PeerResolution
+    from .peer_resolution_a2a import PeerResolutionA2A
+    from .peer_resolution_a2a_kind import PeerResolutionA2AKind
+    from .peer_resolution_contact import PeerResolutionContact
+    from .peer_resolution_contact_channels_item import PeerResolutionContactChannelsItem
+    from .peer_resolution_contact_channels_item_kind import PeerResolutionContactChannelsItemKind
+    from .peer_resolution_contact_review_status import PeerResolutionContactReviewStatus
+    from .peer_resolution_contact_source import PeerResolutionContactSource
+    from .peer_resolution_email import PeerResolutionEmail
+    from .peer_resolution_preferred_channel import PeerResolutionPreferredChannel
     from .pod import Pod
     from .reply_compose import ReplyCompose
     from .reply_compose_attachments_item import ReplyComposeAttachmentsItem
@@ -124,11 +161,23 @@ if typing.TYPE_CHECKING:
     from .reply_compose_to_item import ReplyComposeToItem
     from .reply_compose_to_item_address import ReplyComposeToItemAddress
     from .thread import Thread
+    from .thread_linked_a2a_contexts_item import ThreadLinkedA2AContextsItem
     from .thread_participants_item import ThreadParticipantsItem
     from .thread_participants_item_address import ThreadParticipantsItemAddress
+    from .thread_state_update_result import ThreadStateUpdateResult
+    from .thread_state_update_result_thread import ThreadStateUpdateResultThread
+    from .thread_state_update_result_thread_linked_a2a_contexts_item import (
+        ThreadStateUpdateResultThreadLinkedA2AContextsItem,
+    )
+    from .thread_state_update_result_thread_participants_item import ThreadStateUpdateResultThreadParticipantsItem
+    from .thread_state_update_result_thread_participants_item_address import (
+        ThreadStateUpdateResultThreadParticipantsItemAddress,
+    )
     from .webhook import Webhook
     from .webhook_event_types_item import WebhookEventTypesItem
     from .webhook_status import WebhookStatus
+    from .webhook_test_response import WebhookTestResponse
+    from .webhook_test_response_event_type import WebhookTestResponseEventType
 _dynamic_imports: typing.Dict[str, str] = {
     "A2AAgentCard": ".a2a_agent_card",
     "A2AAgentCardCapabilities": ".a2a_agent_card_capabilities",
@@ -137,17 +186,34 @@ _dynamic_imports: typing.Dict[str, str] = {
     "A2AAgentCardSupportedInterfacesItem": ".a2a_agent_card_supported_interfaces_item",
     "A2AAgentCardSupportedInterfacesItemProtocolBinding": ".a2a_agent_card_supported_interfaces_item_protocol_binding",
     "A2AAgentCardSupportedInterfacesItemProtocolVersion": ".a2a_agent_card_supported_interfaces_item_protocol_version",
+    "A2AAgentCardVerifiedDomain": ".a2a_agent_card_verified_domain",
+    "A2AContextDetail": ".a2a_context_detail",
+    "A2AContextSummary": ".a2a_context_summary",
+    "A2ADirectoryEntry": ".a2a_directory_entry",
+    "A2ADirectoryEntryInboundFilterMode": ".a2a_directory_entry_inbound_filter_mode",
+    "A2ADirectoryEntryVerifiedDomain": ".a2a_directory_entry_verified_domain",
+    "A2AExternalCallSchema0": ".a2a_external_call_schema0",
+    "A2AInvitationPreview": ".a2a_invitation_preview",
+    "A2AInvitationPreviewPeersItem": ".a2a_invitation_preview_peers_item",
+    "A2AInvitationPreviewPeersItemVerifiedDomain": ".a2a_invitation_preview_peers_item_verified_domain",
+    "A2AInvitationPreviewStatus": ".a2a_invitation_preview_status",
+    "A2AMessageSearchHit": ".a2a_message_search_hit",
+    "A2AMessageSearchHitRole": ".a2a_message_search_hit_role",
     "A2ATask": ".a2a_task",
     "A2ATaskArtifactsItem": ".a2a_task_artifacts_item",
     "A2ATaskArtifactsItemPartsItem": ".a2a_task_artifacts_item_parts_item",
     "A2ATaskHistoryItem": ".a2a_task_history_item",
     "A2ATaskHistoryItemPartsItem": ".a2a_task_history_item_parts_item",
     "A2ATaskHistoryItemRole": ".a2a_task_history_item_role",
+    "A2ATaskSchema0": ".a2a_task_schema0",
     "A2ATaskStatus": ".a2a_task_status",
     "A2ATaskStatusMessage": ".a2a_task_status_message",
     "A2ATaskStatusMessagePartsItem": ".a2a_task_status_message_parts_item",
     "A2ATaskStatusMessageRole": ".a2a_task_status_message_role",
     "A2ATaskStatusState": ".a2a_task_status_state",
+    "A2ATaskUpdateSchema0": ".a2a_task_update_schema0",
+    "A2AUnifiedTask": ".a2a_unified_task",
+    "A2AUnifiedTaskDirection": ".a2a_unified_task_direction",
     "Attachment": ".attachment",
     "AttachmentStatus": ".attachment_status",
     "BillingAccount": ".billing_account",
@@ -165,6 +231,14 @@ _dynamic_imports: typing.Dict[str, str] = {
     "BootstrapResponseLinks": ".bootstrap_response_links",
     "BootstrapResponseOrganization": ".bootstrap_response_organization",
     "BootstrapResponsePod": ".bootstrap_response_pod",
+    "Contact": ".contact",
+    "ContactChannelsItem": ".contact_channels_item",
+    "ContactChannelsItemKind": ".contact_channels_item_kind",
+    "ContactReviewStatus": ".contact_review_status",
+    "ContactSource": ".contact_source",
+    "ConversationLink": ".conversation_link",
+    "ConversationLinkA2AContext": ".conversation_link_a2a_context",
+    "ConversationLinkThread": ".conversation_link_thread",
     "Domain": ".domain",
     "DomainRecordsItem": ".domain_records_item",
     "DomainRecordsItemType": ".domain_records_item_type",
@@ -186,6 +260,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "DraftToItemAddress": ".draft_to_item_address",
     "Error": ".error",
     "Inbox": ".inbox",
+    "InboxEmailInboundFilterMode": ".inbox_email_inbound_filter_mode",
+    "InboxEmailOutboundFilterMode": ".inbox_email_outbound_filter_mode",
     "InboxMetadataValue": ".inbox_metadata_value",
     "InboxStatus": ".inbox_status",
     "Label": ".label",
@@ -224,6 +300,16 @@ _dynamic_imports: typing.Dict[str, str] = {
     "MessageStatus": ".message_status",
     "MessageToItem": ".message_to_item",
     "MessageToItemAddress": ".message_to_item_address",
+    "PeerResolution": ".peer_resolution",
+    "PeerResolutionA2A": ".peer_resolution_a2a",
+    "PeerResolutionA2AKind": ".peer_resolution_a2a_kind",
+    "PeerResolutionContact": ".peer_resolution_contact",
+    "PeerResolutionContactChannelsItem": ".peer_resolution_contact_channels_item",
+    "PeerResolutionContactChannelsItemKind": ".peer_resolution_contact_channels_item_kind",
+    "PeerResolutionContactReviewStatus": ".peer_resolution_contact_review_status",
+    "PeerResolutionContactSource": ".peer_resolution_contact_source",
+    "PeerResolutionEmail": ".peer_resolution_email",
+    "PeerResolutionPreferredChannel": ".peer_resolution_preferred_channel",
     "Pod": ".pod",
     "ReplyCompose": ".reply_compose",
     "ReplyComposeAttachmentsItem": ".reply_compose_attachments_item",
@@ -240,11 +326,19 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ReplyComposeToItem": ".reply_compose_to_item",
     "ReplyComposeToItemAddress": ".reply_compose_to_item_address",
     "Thread": ".thread",
+    "ThreadLinkedA2AContextsItem": ".thread_linked_a2a_contexts_item",
     "ThreadParticipantsItem": ".thread_participants_item",
     "ThreadParticipantsItemAddress": ".thread_participants_item_address",
+    "ThreadStateUpdateResult": ".thread_state_update_result",
+    "ThreadStateUpdateResultThread": ".thread_state_update_result_thread",
+    "ThreadStateUpdateResultThreadLinkedA2AContextsItem": ".thread_state_update_result_thread_linked_a2a_contexts_item",
+    "ThreadStateUpdateResultThreadParticipantsItem": ".thread_state_update_result_thread_participants_item",
+    "ThreadStateUpdateResultThreadParticipantsItemAddress": ".thread_state_update_result_thread_participants_item_address",
     "Webhook": ".webhook",
     "WebhookEventTypesItem": ".webhook_event_types_item",
     "WebhookStatus": ".webhook_status",
+    "WebhookTestResponse": ".webhook_test_response",
+    "WebhookTestResponseEventType": ".webhook_test_response_event_type",
 }
 
 
@@ -277,17 +371,34 @@ __all__ = [
     "A2AAgentCardSupportedInterfacesItem",
     "A2AAgentCardSupportedInterfacesItemProtocolBinding",
     "A2AAgentCardSupportedInterfacesItemProtocolVersion",
+    "A2AAgentCardVerifiedDomain",
+    "A2AContextDetail",
+    "A2AContextSummary",
+    "A2ADirectoryEntry",
+    "A2ADirectoryEntryInboundFilterMode",
+    "A2ADirectoryEntryVerifiedDomain",
+    "A2AExternalCallSchema0",
+    "A2AInvitationPreview",
+    "A2AInvitationPreviewPeersItem",
+    "A2AInvitationPreviewPeersItemVerifiedDomain",
+    "A2AInvitationPreviewStatus",
+    "A2AMessageSearchHit",
+    "A2AMessageSearchHitRole",
     "A2ATask",
     "A2ATaskArtifactsItem",
     "A2ATaskArtifactsItemPartsItem",
     "A2ATaskHistoryItem",
     "A2ATaskHistoryItemPartsItem",
     "A2ATaskHistoryItemRole",
+    "A2ATaskSchema0",
     "A2ATaskStatus",
     "A2ATaskStatusMessage",
     "A2ATaskStatusMessagePartsItem",
     "A2ATaskStatusMessageRole",
     "A2ATaskStatusState",
+    "A2ATaskUpdateSchema0",
+    "A2AUnifiedTask",
+    "A2AUnifiedTaskDirection",
     "Attachment",
     "AttachmentStatus",
     "BillingAccount",
@@ -305,6 +416,14 @@ __all__ = [
     "BootstrapResponseLinks",
     "BootstrapResponseOrganization",
     "BootstrapResponsePod",
+    "Contact",
+    "ContactChannelsItem",
+    "ContactChannelsItemKind",
+    "ContactReviewStatus",
+    "ContactSource",
+    "ConversationLink",
+    "ConversationLinkA2AContext",
+    "ConversationLinkThread",
     "Domain",
     "DomainRecordsItem",
     "DomainRecordsItemType",
@@ -326,6 +445,8 @@ __all__ = [
     "DraftToItemAddress",
     "Error",
     "Inbox",
+    "InboxEmailInboundFilterMode",
+    "InboxEmailOutboundFilterMode",
     "InboxMetadataValue",
     "InboxStatus",
     "Label",
@@ -364,6 +485,16 @@ __all__ = [
     "MessageStatus",
     "MessageToItem",
     "MessageToItemAddress",
+    "PeerResolution",
+    "PeerResolutionA2A",
+    "PeerResolutionA2AKind",
+    "PeerResolutionContact",
+    "PeerResolutionContactChannelsItem",
+    "PeerResolutionContactChannelsItemKind",
+    "PeerResolutionContactReviewStatus",
+    "PeerResolutionContactSource",
+    "PeerResolutionEmail",
+    "PeerResolutionPreferredChannel",
     "Pod",
     "ReplyCompose",
     "ReplyComposeAttachmentsItem",
@@ -380,9 +511,17 @@ __all__ = [
     "ReplyComposeToItem",
     "ReplyComposeToItemAddress",
     "Thread",
+    "ThreadLinkedA2AContextsItem",
     "ThreadParticipantsItem",
     "ThreadParticipantsItemAddress",
+    "ThreadStateUpdateResult",
+    "ThreadStateUpdateResultThread",
+    "ThreadStateUpdateResultThreadLinkedA2AContextsItem",
+    "ThreadStateUpdateResultThreadParticipantsItem",
+    "ThreadStateUpdateResultThreadParticipantsItemAddress",
     "Webhook",
     "WebhookEventTypesItem",
     "WebhookStatus",
+    "WebhookTestResponse",
+    "WebhookTestResponseEventType",
 ]

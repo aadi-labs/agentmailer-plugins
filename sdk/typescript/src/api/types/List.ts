@@ -12,15 +12,15 @@ export interface List {
 
 export namespace List {
     export const Kind = {
-        Allow: "allow",
-        Block: "block",
-    } as const;
-    export type Kind = (typeof Kind)[keyof typeof Kind];
+            Allow: "allow",
+            Block: "block"
+        } as const;
+    export type Kind = typeof Kind[keyof typeof Kind];
     export type Entries = Entries.Item[];
 
     export namespace Entries {
         export interface Item {
-            addressPattern?: unknown | undefined;
+            addressPattern: string;
             note?: string | undefined;
         }
     }

@@ -12,6 +12,7 @@ if typing.TYPE_CHECKING:
     from .rotate_secret_webhooks_response import RotateSecretWebhooksResponse
     from .update_webhooks_response import UpdateWebhooksResponse
     from .webhook_create_event_types_item import WebhookCreateEventTypesItem
+    from .webhook_test_request_event_type import WebhookTestRequestEventType
     from .webhook_update_event_types_item import WebhookUpdateEventTypesItem
 _dynamic_imports: typing.Dict[str, str] = {
     "CreateWebhooksResponse": ".create_webhooks_response",
@@ -20,6 +21,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "RotateSecretWebhooksResponse": ".rotate_secret_webhooks_response",
     "UpdateWebhooksResponse": ".update_webhooks_response",
     "WebhookCreateEventTypesItem": ".webhook_create_event_types_item",
+    "WebhookTestRequestEventType": ".webhook_test_request_event_type",
     "WebhookUpdateEventTypesItem": ".webhook_update_event_types_item",
 }
 
@@ -52,5 +54,6 @@ __all__ = [
     "RotateSecretWebhooksResponse",
     "UpdateWebhooksResponse",
     "WebhookCreateEventTypesItem",
+    "WebhookTestRequestEventType",
     "WebhookUpdateEventTypesItem",
 ]

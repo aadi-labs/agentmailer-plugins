@@ -13,7 +13,7 @@ pub struct A2ATask {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub history: Option<Vec<A2ATaskHistoryItem>>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub metadata: Option<HashMap<String, serde_json::Value>>,
+    pub metadata: Option<HashMap<String, Option<A2ATaskSchema0>>>,
 }
 
 impl A2ATask {
@@ -30,7 +30,7 @@ pub struct A2ATaskBuilder {
     status: Option<A2ATaskStatus>,
     artifacts: Option<Vec<A2ATaskArtifactsItem>>,
     history: Option<Vec<A2ATaskHistoryItem>>,
-    metadata: Option<HashMap<String, serde_json::Value>>,
+    metadata: Option<HashMap<String, Option<A2ATaskSchema0>>>,
 }
 
 impl A2ATaskBuilder {
@@ -59,7 +59,7 @@ impl A2ATaskBuilder {
         self
     }
 
-    pub fn metadata(mut self, value: HashMap<String, serde_json::Value>) -> Self {
+    pub fn metadata(mut self, value: HashMap<String, Option<A2ATaskSchema0>>) -> Self {
         self.metadata = Some(value);
         self
     }

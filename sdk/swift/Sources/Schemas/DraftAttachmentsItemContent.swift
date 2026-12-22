@@ -2,7 +2,7 @@ import Foundation
 
 public struct DraftAttachmentsItemContent: Codable, Hashable, Sendable {
     public let filename: String
-    public let contentType: JSONValue
+    public let contentType: String
     public let content: String
     public let contentId: String?
     public let disposition: DraftAttachmentsItemContentDisposition
@@ -11,7 +11,7 @@ public struct DraftAttachmentsItemContent: Codable, Hashable, Sendable {
 
     public init(
         filename: String,
-        contentType: JSONValue,
+        contentType: String,
         content: String,
         contentId: String? = nil,
         disposition: DraftAttachmentsItemContentDisposition,
@@ -28,7 +28,7 @@ public struct DraftAttachmentsItemContent: Codable, Hashable, Sendable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.filename = try container.decode(String.self, forKey: .filename)
-        self.contentType = try container.decode(JSONValue.self, forKey: .contentType)
+        self.contentType = try container.decode(String.self, forKey: .contentType)
         self.content = try container.decode(String.self, forKey: .content)
         self.contentId = try container.decodeIfPresent(String.self, forKey: .contentId)
         self.disposition = try container.decode(DraftAttachmentsItemContentDisposition.self, forKey: .disposition)

@@ -10,6 +10,7 @@ public struct MessageCompose: Codable, Hashable, Sendable {
     public let html: String?
     public let headers: [String: String]?
     public let attachments: [MessageComposeAttachmentsItem]?
+    public let includeSignature: Bool?
     /// Additional properties that are not explicitly defined in the schema
     public let additionalProperties: [String: JSONValue]
 
@@ -23,6 +24,7 @@ public struct MessageCompose: Codable, Hashable, Sendable {
         html: String? = nil,
         headers: [String: String]? = nil,
         attachments: [MessageComposeAttachmentsItem]? = nil,
+        includeSignature: Bool? = nil,
         additionalProperties: [String: JSONValue] = .init()
     ) {
         self.to = to
@@ -34,6 +36,7 @@ public struct MessageCompose: Codable, Hashable, Sendable {
         self.html = html
         self.headers = headers
         self.attachments = attachments
+        self.includeSignature = includeSignature
         self.additionalProperties = additionalProperties
     }
 
@@ -48,6 +51,7 @@ public struct MessageCompose: Codable, Hashable, Sendable {
         self.html = try container.decodeIfPresent(String.self, forKey: .html)
         self.headers = try container.decodeIfPresent([String: String].self, forKey: .headers)
         self.attachments = try container.decodeIfPresent([MessageComposeAttachmentsItem].self, forKey: .attachments)
+        self.includeSignature = try container.decodeIfPresent(Bool.self, forKey: .includeSignature)
         self.additionalProperties = try decoder.decodeAdditionalProperties(using: CodingKeys.self)
     }
 
@@ -63,6 +67,7 @@ public struct MessageCompose: Codable, Hashable, Sendable {
         try container.encodeIfPresent(self.html, forKey: .html)
         try container.encodeIfPresent(self.headers, forKey: .headers)
         try container.encodeIfPresent(self.attachments, forKey: .attachments)
+        try container.encodeIfPresent(self.includeSignature, forKey: .includeSignature)
     }
 
     /// Keys for encoding/decoding struct properties.
@@ -76,5 +81,6 @@ public struct MessageCompose: Codable, Hashable, Sendable {
         case html
         case headers
         case attachments
+        case includeSignature
     }
 }

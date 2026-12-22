@@ -15,7 +15,11 @@ import AgentMailer
                       "name": "name",
                       "kind": "allow",
                       "id": "id",
-                      "entries": [],
+                      "entries": [
+                        {
+                          "addressPattern": "addressPattern"
+                        }
+                      ],
                       "createdAt": "2024-01-15T09:30:00Z",
                       "updatedAt": "2024-01-15T09:30:00Z"
                     }
@@ -36,7 +40,11 @@ import AgentMailer
                     name: "name",
                     kind: ListKind.allow,
                     id: "id",
-                    entries: [],
+                    entries: [
+                        ListEntriesItem(
+                            addressPattern: "addressPattern"
+                        )
+                    ],
                     createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                     updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
                 )
@@ -60,15 +68,11 @@ import AgentMailer
                       "id": "id",
                       "entries": [
                         {
-                          "addressPattern": {
-                            "key": "value"
-                          },
+                          "addressPattern": "addressPattern",
                           "note": "note"
                         },
                         {
-                          "addressPattern": {
-                            "key": "value"
-                          },
+                          "addressPattern": "addressPattern",
                           "note": "note"
                         }
                       ],
@@ -82,15 +86,11 @@ import AgentMailer
                       "id": "id",
                       "entries": [
                         {
-                          "addressPattern": {
-                            "key": "value"
-                          },
+                          "addressPattern": "addressPattern",
                           "note": "note"
                         },
                         {
-                          "addressPattern": {
-                            "key": "value"
-                          },
+                          "addressPattern": "addressPattern",
                           "note": "note"
                         }
                       ],
@@ -116,19 +116,11 @@ import AgentMailer
                     id: "id",
                     entries: [
                         ListEntriesItem(
-                            addressPattern: JSONValue.object(
-                                [
-                                    "key": JSONValue.string("value")
-                                ]
-                            ),
+                            addressPattern: "addressPattern",
                             note: Optional("note")
                         ),
                         ListEntriesItem(
-                            addressPattern: JSONValue.object(
-                                [
-                                    "key": JSONValue.string("value")
-                                ]
-                            ),
+                            addressPattern: "addressPattern",
                             note: Optional("note")
                         )
                     ],
@@ -142,19 +134,11 @@ import AgentMailer
                     id: "id",
                     entries: [
                         ListEntriesItem(
-                            addressPattern: JSONValue.object(
-                                [
-                                    "key": JSONValue.string("value")
-                                ]
-                            ),
+                            addressPattern: "addressPattern",
                             note: Optional("note")
                         ),
                         ListEntriesItem(
-                            addressPattern: JSONValue.object(
-                                [
-                                    "key": JSONValue.string("value")
-                                ]
-                            ),
+                            addressPattern: "addressPattern",
                             note: Optional("note")
                         )
                     ],
@@ -178,7 +162,11 @@ import AgentMailer
                     "name": "name",
                     "kind": "allow",
                     "id": "id",
-                    "entries": [],
+                    "entries": [
+                      {
+                        "addressPattern": "addressPattern"
+                      }
+                    ],
                     "createdAt": "2024-01-15T09:30:00Z",
                     "updatedAt": "2024-01-15T09:30:00Z"
                   }
@@ -197,7 +185,11 @@ import AgentMailer
                 name: "name",
                 kind: ListKind.allow,
                 id: "id",
-                entries: [],
+                entries: [
+                    ListEntriesItem(
+                        addressPattern: "addressPattern"
+                    )
+                ],
                 createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                 updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
             )
@@ -226,15 +218,11 @@ import AgentMailer
                     "id": "id",
                     "entries": [
                       {
-                        "addressPattern": {
-                          "key": "value"
-                        },
+                        "addressPattern": "addressPattern",
                         "note": "note"
                       },
                       {
-                        "addressPattern": {
-                          "key": "value"
-                        },
+                        "addressPattern": "addressPattern",
                         "note": "note"
                       }
                     ],
@@ -258,19 +246,11 @@ import AgentMailer
                 id: "id",
                 entries: [
                     ListEntriesItem(
-                        addressPattern: JSONValue.object(
-                            [
-                                "key": JSONValue.string("value")
-                            ]
-                        ),
+                        addressPattern: "addressPattern",
                         note: Optional("note")
                     ),
                     ListEntriesItem(
-                        addressPattern: JSONValue.object(
-                            [
-                                "key": JSONValue.string("value")
-                            ]
-                        ),
+                        addressPattern: "addressPattern",
                         note: Optional("note")
                     )
                 ],
@@ -300,7 +280,11 @@ import AgentMailer
                     "name": "name",
                     "kind": "allow",
                     "id": "id",
-                    "entries": [],
+                    "entries": [
+                      {
+                        "addressPattern": "addressPattern"
+                      }
+                    ],
                     "createdAt": "2024-01-15T09:30:00Z",
                     "updatedAt": "2024-01-15T09:30:00Z"
                   }
@@ -319,7 +303,11 @@ import AgentMailer
                 name: "name",
                 kind: ListKind.allow,
                 id: "id",
-                entries: [],
+                entries: [
+                    ListEntriesItem(
+                        addressPattern: "addressPattern"
+                    )
+                ],
                 createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                 updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
             )
@@ -345,15 +333,11 @@ import AgentMailer
                     "id": "id",
                     "entries": [
                       {
-                        "addressPattern": {
-                          "key": "value"
-                        },
+                        "addressPattern": "addressPattern",
                         "note": "note"
                       },
                       {
-                        "addressPattern": {
-                          "key": "value"
-                        },
+                        "addressPattern": "addressPattern",
                         "note": "note"
                       }
                     ],
@@ -377,19 +361,11 @@ import AgentMailer
                 id: "id",
                 entries: [
                     ListEntriesItem(
-                        addressPattern: JSONValue.object(
-                            [
-                                "key": JSONValue.string("value")
-                            ]
-                        ),
+                        addressPattern: "addressPattern",
                         note: Optional("note")
                     ),
                     ListEntriesItem(
-                        addressPattern: JSONValue.object(
-                            [
-                                "key": JSONValue.string("value")
-                            ]
-                        ),
+                        addressPattern: "addressPattern",
                         note: Optional("note")
                     )
                 ],
@@ -416,7 +392,11 @@ import AgentMailer
                     "name": "name",
                     "kind": "allow",
                     "id": "id",
-                    "entries": [],
+                    "entries": [
+                      {
+                        "addressPattern": "addressPattern"
+                      }
+                    ],
                     "createdAt": "2024-01-15T09:30:00Z",
                     "updatedAt": "2024-01-15T09:30:00Z"
                   }
@@ -435,7 +415,11 @@ import AgentMailer
                 name: "name",
                 kind: ListKind.allow,
                 id: "id",
-                entries: [],
+                entries: [
+                    ListEntriesItem(
+                        addressPattern: "addressPattern"
+                    )
+                ],
                 createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
                 updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
             )
@@ -460,15 +444,11 @@ import AgentMailer
                     "id": "id",
                     "entries": [
                       {
-                        "addressPattern": {
-                          "key": "value"
-                        },
+                        "addressPattern": "addressPattern",
                         "note": "note"
                       },
                       {
-                        "addressPattern": {
-                          "key": "value"
-                        },
+                        "addressPattern": "addressPattern",
                         "note": "note"
                       }
                     ],
@@ -492,19 +472,11 @@ import AgentMailer
                 id: "id",
                 entries: [
                     ListEntriesItem(
-                        addressPattern: JSONValue.object(
-                            [
-                                "key": JSONValue.string("value")
-                            ]
-                        ),
+                        addressPattern: "addressPattern",
                         note: Optional("note")
                     ),
                     ListEntriesItem(
-                        addressPattern: JSONValue.object(
-                            [
-                                "key": JSONValue.string("value")
-                            ]
-                        ),
+                        addressPattern: "addressPattern",
                         note: Optional("note")
                     )
                 ],

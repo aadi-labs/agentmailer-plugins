@@ -5,9 +5,14 @@ import typing
 
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.request_options import RequestOptions
+from ..types.thread_state_update_result import ThreadStateUpdateResult
 from .raw_client import AsyncRawThreadsClient, RawThreadsClient
 from .types.get_threads_response import GetThreadsResponse
+from .types.list_threads_request_direction import ListThreadsRequestDirection
 from .types.list_threads_response import ListThreadsResponse
+
+# this is used as the default value for optional parameters
+OMIT = typing.cast(typing.Any, ...)
 
 
 class ThreadsClient:
@@ -35,9 +40,15 @@ class ThreadsClient:
         query: typing.Optional[str] = None,
         before: typing.Optional[dt.datetime] = None,
         after: typing.Optional[dt.datetime] = None,
+        direction: typing.Optional[ListThreadsRequestDirection] = None,
+        unread_only: typing.Optional[bool] = None,
+        starred_only: typing.Optional[bool] = None,
+        include_archived: typing.Optional[bool] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ListThreadsResponse:
         """
+        List or search threads
+
         Parameters
         ----------
         inbox_id : str
@@ -53,6 +64,17 @@ class ThreadsClient:
         before : typing.Optional[dt.datetime]
 
         after : typing.Optional[dt.datetime]
+
+        direction : typing.Optional[ListThreadsRequestDirection]
+
+        unread_only : typing.Optional[bool]
+            Alias: unreadOnly
+
+        starred_only : typing.Optional[bool]
+            Alias: starredOnly
+
+        include_archived : typing.Optional[bool]
+            Alias: includeArchived
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -81,6 +103,10 @@ class ThreadsClient:
             query=query,
             before=before,
             after=after,
+            direction=direction,
+            unread_only=unread_only,
+            starred_only=starred_only,
+            include_archived=include_archived,
             request_options=request_options,
         )
         return _response.data
@@ -89,6 +115,8 @@ class ThreadsClient:
         self, inbox_id: str, thread_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> GetThreadsResponse:
         """
+        Get a thread and conversation
+
         Parameters
         ----------
         inbox_id : str
@@ -118,6 +146,61 @@ class ThreadsClient:
         _response = self._raw_client.get(inbox_id, thread_id, request_options=request_options)
         return _response.data
 
+    def update_state(
+        self,
+        inbox_id: str,
+        thread_id: str,
+        *,
+        is_read: typing.Optional[bool] = OMIT,
+        is_starred: typing.Optional[bool] = OMIT,
+        archived: typing.Optional[bool] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ThreadStateUpdateResult:
+        """
+        Update thread read, star, or archive state
+
+        Parameters
+        ----------
+        inbox_id : str
+
+        thread_id : str
+
+        is_read : typing.Optional[bool]
+
+        is_starred : typing.Optional[bool]
+
+        archived : typing.Optional[bool]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ThreadStateUpdateResult
+            Updated thread state
+
+        Examples
+        --------
+        from agentmailer import AgentMailer
+
+        client = AgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+        client.threads.update_state(
+            inbox_id="inboxId",
+            thread_id="threadId",
+        )
+        """
+        _response = self._raw_client.update_state(
+            inbox_id,
+            thread_id,
+            is_read=is_read,
+            is_starred=is_starred,
+            archived=archived,
+            request_options=request_options,
+        )
+        return _response.data
+
 
 class AsyncThreadsClient:
     def __init__(self, *, client_wrapper: AsyncClientWrapper):
@@ -144,9 +227,15 @@ class AsyncThreadsClient:
         query: typing.Optional[str] = None,
         before: typing.Optional[dt.datetime] = None,
         after: typing.Optional[dt.datetime] = None,
+        direction: typing.Optional[ListThreadsRequestDirection] = None,
+        unread_only: typing.Optional[bool] = None,
+        starred_only: typing.Optional[bool] = None,
+        include_archived: typing.Optional[bool] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ListThreadsResponse:
         """
+        List or search threads
+
         Parameters
         ----------
         inbox_id : str
@@ -162,6 +251,17 @@ class AsyncThreadsClient:
         before : typing.Optional[dt.datetime]
 
         after : typing.Optional[dt.datetime]
+
+        direction : typing.Optional[ListThreadsRequestDirection]
+
+        unread_only : typing.Optional[bool]
+            Alias: unreadOnly
+
+        starred_only : typing.Optional[bool]
+            Alias: starredOnly
+
+        include_archived : typing.Optional[bool]
+            Alias: includeArchived
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -198,6 +298,10 @@ class AsyncThreadsClient:
             query=query,
             before=before,
             after=after,
+            direction=direction,
+            unread_only=unread_only,
+            starred_only=starred_only,
+            include_archived=include_archived,
             request_options=request_options,
         )
         return _response.data
@@ -206,6 +310,8 @@ class AsyncThreadsClient:
         self, inbox_id: str, thread_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> GetThreadsResponse:
         """
+        Get a thread and conversation
+
         Parameters
         ----------
         inbox_id : str
@@ -241,4 +347,67 @@ class AsyncThreadsClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.get(inbox_id, thread_id, request_options=request_options)
+        return _response.data
+
+    async def update_state(
+        self,
+        inbox_id: str,
+        thread_id: str,
+        *,
+        is_read: typing.Optional[bool] = OMIT,
+        is_starred: typing.Optional[bool] = OMIT,
+        archived: typing.Optional[bool] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ThreadStateUpdateResult:
+        """
+        Update thread read, star, or archive state
+
+        Parameters
+        ----------
+        inbox_id : str
+
+        thread_id : str
+
+        is_read : typing.Optional[bool]
+
+        is_starred : typing.Optional[bool]
+
+        archived : typing.Optional[bool]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ThreadStateUpdateResult
+            Updated thread state
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmailer import AsyncAgentMailer
+
+        client = AsyncAgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.threads.update_state(
+                inbox_id="inboxId",
+                thread_id="threadId",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.update_state(
+            inbox_id,
+            thread_id,
+            is_read=is_read,
+            is_starred=is_starred,
+            archived=archived,
+            request_options=request_options,
+        )
         return _response.data

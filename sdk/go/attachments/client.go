@@ -38,6 +38,8 @@ func NewClient(options *core.RequestOptions) *Client {
 	}
 }
 
+// Create a direct attachment upload
+//
 // Example:
 //
 //	request := &_go.AttachmentUploadCreate{
@@ -46,7 +48,7 @@ func NewClient(options *core.RequestOptions) *Client {
 //	    Size: 1,
 //	    ChecksumSha256: "checksumSha256",
 //	}
-//	client.Attachments.Upload(
+//	_, err := client.Attachments.Upload(
 //	    context.TODO(),
 //	    "inboxId",
 //	    request,
@@ -69,9 +71,11 @@ func (c *Client) Upload(
 	return response.Body, nil
 }
 
+// Complete a direct attachment upload
+//
 // Example:
 //
-//	client.Attachments.Complete(
+//	_, err := client.Attachments.Complete(
 //	    context.TODO(),
 //	    "inboxId",
 //	    "attachmentId",
@@ -94,9 +98,11 @@ func (c *Client) Complete(
 	return response.Body, nil
 }
 
+// Create a short-lived attachment download
+//
 // Example:
 //
-//	client.Attachments.Download(
+//	_, err := client.Attachments.Download(
 //	    context.TODO(),
 //	    "inboxId",
 //	    "attachmentId",

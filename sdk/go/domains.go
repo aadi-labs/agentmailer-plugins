@@ -24,10 +24,12 @@ type DomainCreate struct {
 }
 
 func (d *DomainCreate) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetDomain sets the Domain field and marks it as non-optional;
@@ -74,6 +76,11 @@ var (
 	domainFieldCreatedAt = big.NewInt(1 << 5)
 	domainFieldUpdatedAt = big.NewInt(1 << 6)
 )
+
+// domainNullableFields maps the wire names of Domain's nullable fields (required or optional) to their field bits.
+var domainNullableFields = map[string]*big.Int{
+	"podId": domainFieldPodID,
+}
 
 type Domain struct {
 	ID        string               `json:"id" url:"id"`
@@ -148,10 +155,12 @@ func (d *Domain) GetExtraProperties() map[string]interface{} {
 }
 
 func (d *Domain) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetID sets the ID field and marks it as non-optional;
@@ -223,6 +232,13 @@ func (d *Domain) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	d.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, domainNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		d.require(presentFields)
+	}
 	d.rawJSON = json.RawMessage(data)
 	return nil
 }
@@ -313,10 +329,12 @@ func (d *DomainRecordsItem) GetExtraProperties() map[string]interface{} {
 }
 
 func (d *DomainRecordsItem) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
 	}
-	d.explicitFields.Or(d.explicitFields, field)
+	next.Or(next, field)
+	d.explicitFields = next
 }
 
 // SetType sets the Type field and marks it as non-optional;
@@ -468,10 +486,12 @@ func (c *CreateDomainsResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (c *CreateDomainsResponse) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetDomain sets the Domain field and marks it as non-optional;
@@ -552,10 +572,12 @@ func (g *GetDomainsResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (g *GetDomainsResponse) require(field *big.Int) {
-	if g.explicitFields == nil {
-		g.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
 	}
-	g.explicitFields.Or(g.explicitFields, field)
+	next.Or(next, field)
+	g.explicitFields = next
 }
 
 // SetDomain sets the Domain field and marks it as non-optional;
@@ -636,10 +658,12 @@ func (l *ListDomainsResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (l *ListDomainsResponse) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetDomains sets the Domains field and marks it as non-optional;
@@ -720,10 +744,12 @@ func (v *VerifyDomainsResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (v *VerifyDomainsResponse) require(field *big.Int) {
-	if v.explicitFields == nil {
-		v.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if v.explicitFields != nil {
+		next.Set(v.explicitFields)
 	}
-	v.explicitFields.Or(v.explicitFields, field)
+	next.Or(next, field)
+	v.explicitFields = next
 }
 
 // SetDomain sets the Domain field and marks it as non-optional;

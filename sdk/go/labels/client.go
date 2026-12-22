@@ -38,10 +38,12 @@ func NewClient(options *core.RequestOptions) *Client {
 	}
 }
 
+// List labels
+//
 // Example:
 //
 //	request := &_go.ListLabelsRequest{}
-//	client.Labels.List(
+//	_, err := client.Labels.List(
 //	    context.TODO(),
 //	    request,
 //	)
@@ -61,13 +63,15 @@ func (c *Client) List(
 	return response.Body, nil
 }
 
+// Create a label
+//
 // Example:
 //
 //	request := &_go.LabelCreate{
 //	    PodID: "podId",
 //	    Name: "name",
 //	}
-//	client.Labels.Create(
+//	_, err := client.Labels.Create(
 //	    context.TODO(),
 //	    request,
 //	)
@@ -87,9 +91,11 @@ func (c *Client) Create(
 	return response.Body, nil
 }
 
+// Delete a label
+//
 // Example:
 //
-//	client.Labels.Delete(
+//	err := client.Labels.Delete(
 //	    context.TODO(),
 //	    "labelId",
 //	)
@@ -109,10 +115,12 @@ func (c *Client) Delete(
 	return nil
 }
 
+// Add or remove message labels
+//
 // Example:
 //
 //	request := &_go.LabelMutation{}
-//	client.Labels.UpdateMessage(
+//	_, err := client.Labels.UpdateMessage(
 //	    context.TODO(),
 //	    "messageId",
 //	    request,
@@ -135,10 +143,12 @@ func (c *Client) UpdateMessage(
 	return response.Body, nil
 }
 
+// Add or remove thread labels
+//
 // Example:
 //
 //	request := &_go.LabelMutation{}
-//	client.Labels.UpdateThread(
+//	_, err := client.Labels.UpdateThread(
 //	    context.TODO(),
 //	    "threadId",
 //	    request,

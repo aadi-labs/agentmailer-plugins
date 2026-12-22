@@ -22,31 +22,96 @@ await copyFile(
   resolve("sdk/typescript/src/workflows.ts"),
 );
 await copyFile(
+  resolve("client-extensions/typescript/webhooks.ts"),
+  resolve("sdk/typescript/src/webhooks.ts"),
+);
+await copyFile(
   resolve("client-extensions/python/workflows.py"),
   resolve("sdk/python/src/agentmailer/workflows.py"),
+);
+await copyFile(
+  resolve("client-extensions/python/webhooks.py"),
+  resolve("sdk/python/src/agentmailer/webhook_verification.py"),
 );
 await copyFile(
   resolve("client-extensions/typescript/workflows.test.ts"),
   resolve("sdk/typescript/tests/workflows.test.ts"),
 );
 await copyFile(
+  resolve("client-extensions/typescript/webhooks.test.ts"),
+  resolve("sdk/typescript/tests/webhooks.test.ts"),
+);
+await copyFile(
   resolve("client-extensions/python/test_workflows.py"),
   resolve("sdk/python/tests/test_workflows.py"),
+);
+await copyFile(
+  resolve("client-extensions/python/test_webhooks.py"),
+  resolve("sdk/python/tests/test_webhooks.py"),
 );
 
 const typescriptIndexPath = resolve("sdk/typescript/src/index.ts");
 let typescriptIndex = await readFile(typescriptIndexPath, "utf8");
-if (!typescriptIndex.includes('./workflows.js')) {
+if (!typescriptIndex.includes("./workflows.js")) {
   typescriptIndex += 'export { AgentMailerWorkflows } from "./workflows.js";\n';
-  typescriptIndex += 'export type { EnsureInboxRequest, SendTextRequest } from "./workflows.js";\n';
+  typescriptIndex +=
+    'export type { EnsureInboxRequest, LookupContactsRequest, ResolvePeerRequest, SendTextRequest } from "./workflows.js";\n';
+}
+if (!typescriptIndex.includes("./webhooks.js")) {
+  typescriptIndex +=
+    'export { WebhookSignatureError, parseWebhookEvent, verifyWebhookSignature } from "./webhooks.js";\n';
+  typescriptIndex +=
+    'export type { VerifyWebhookSignatureInput, WebhookEventEnvelope, WebhookHeaders, WebhookSignatureErrorCode } from "./webhooks.js";\n';
 }
 await writeFile(typescriptIndexPath, typescriptIndex);
 
 const pythonIndexPath = resolve("sdk/python/src/agentmailer/__init__.py");
 let pythonIndex = await readFile(pythonIndexPath, "utf8");
-if (!pythonIndex.includes("from .workflows import")) {
-  pythonIndex +=
-    "\nfrom .workflows import AgentMailerWorkflows, EnsureInboxRequest\n";
+// Register helper extensions lazily so zero-dependency webhook verification does
+// not eagerly import httpx/pydantic when accessing agentmailer.webhook_verification.
+pythonIndex = pythonIndex
+  .replace(
+    /\nfrom \.workflows import .*\n?/g,
+    "\n",
+  )
+  .replace(
+    /\nfrom \.webhook_verification import .*\n?/g,
+    "\n",
+  )
+  .replace(
+    /\nfrom \.webhooks import .*\n?/g,
+    "\n",
+  );
+const pythonExtensionExports = {
+  AgentMailerWorkflows: ".workflows",
+  EnsureInboxRequest: ".workflows",
+  LookupContactsRequest: ".workflows",
+  ResolvePeerRequest: ".workflows",
+  WebhookSignatureError: ".webhook_verification",
+  parse_webhook_event: ".webhook_verification",
+  verify_webhook_signature: ".webhook_verification",
+};
+const missingDynamicEntries = Object.entries(pythonExtensionExports).filter(
+  ([name]) => !pythonIndex.includes(`"${name}":`),
+);
+if (missingDynamicEntries.length > 0) {
+  pythonIndex = replaceRequired(
+    pythonIndex,
+    "    \"webhooks\": \".webhooks\",\n}",
+    `    "webhooks": ".webhooks",\n${missingDynamicEntries.map(([name, mod]) => `    "${name}": "${mod}",`).join("\n")}\n}`,
+    "Python lazy extension imports",
+  );
+}
+const missingAllEntries = Object.keys(pythonExtensionExports).filter(
+  (name) => !pythonIndex.match(new RegExp(`^\\s*"${name}",$`, "m")),
+);
+if (missingAllEntries.length > 0) {
+  pythonIndex = replaceRequired(
+    pythonIndex,
+    "    \"webhooks\",\n]",
+    `    "webhooks",\n${missingAllEntries.map((name) => `    "${name}",`).join("\n")}\n]`,
+    "Python __all__ extension exports",
+  );
 }
 await writeFile(pythonIndexPath, pythonIndex);
 
@@ -63,10 +128,16 @@ for (const sdk of languages) {
   let readme = await readFile(readmePath, "utf8");
   const language = displayNames[sdk];
   readme = readme
-    .replace(`# AadiLabs ${language} Library`, `# AgentMailer ${language} SDK`)
+    .replaceAll(`# AadiLabs ${language} Library`, `# AgentMailer ${language} SDK`)
+    .replaceAll(`# Aadilabs ${language} Library`, `# AgentMailer ${language} SDK`)
     .replaceAll("AadiLabs%2F", "AgentMailer%2F")
+    .replaceAll("Aadilabs%2F", "AgentMailer%2F")
     .replace(
       `The AadiLabs ${language} library provides convenient access to the AadiLabs APIs from ${language}.`,
+      `The official ${language} SDK for AgentMailer: durable email inboxes and agent-to-agent communication for AI agents.`,
+    )
+    .replace(
+      `The Aadilabs ${language} library provides convenient access to the Aadilabs APIs from ${language}.`,
       `The official ${language} SDK for AgentMailer: durable email inboxes and agent-to-agent communication for AI agents.`,
     );
   if (!readme.includes("Pre-release: generated clients are tested from source.")) {
@@ -156,18 +227,31 @@ await replaceInFile(
 );
 await replaceInFile(
   "sdk/go/README.md",
-  [`    request := &_go.BootstrapRequest{}
+  [
+    `    request := &_go.BootstrapRequest{}
     client.Agent.Bootstrap(
         context.TODO(),
         request,
     )`,
-  `    request := &_go.BootstrapRequest{
+    `    request := &_go.BootstrapRequest{
         IdempotencyKey: "Idempotency-Key",
     }
     client.Agent.Bootstrap(
         context.TODO(),
         request,
-    )`],
+    )`,
+    `    request := &_go.BootstrapRequest{
+        IdempotencyKey: "Idempotency-Key",
+    }
+    _, err := client.Agent.Bootstrap(
+        context.TODO(),
+        request,
+    )
+    if err != nil {
+        return err
+    }
+    return nil`,
+  ],
   `    response, err := client.Inboxes.List(
         context.TODO(),
         &_go.ListInboxesRequest{},

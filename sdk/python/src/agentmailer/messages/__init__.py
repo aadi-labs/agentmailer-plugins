@@ -9,18 +9,22 @@ if typing.TYPE_CHECKING:
     from .types import (
         ForwardMessagesResponse,
         GetMessagesResponse,
+        ListMessagesRequestDirection,
         ListMessagesResponse,
         ReplyAllMessagesResponse,
         ReplyMessagesResponse,
         SendMessagesResponse,
+        UpdateStateMessagesResponse,
     )
 _dynamic_imports: typing.Dict[str, str] = {
     "ForwardMessagesResponse": ".types",
     "GetMessagesResponse": ".types",
+    "ListMessagesRequestDirection": ".types",
     "ListMessagesResponse": ".types",
     "ReplyAllMessagesResponse": ".types",
     "ReplyMessagesResponse": ".types",
     "SendMessagesResponse": ".types",
+    "UpdateStateMessagesResponse": ".types",
 }
 
 
@@ -48,8 +52,10 @@ def __dir__():
 __all__ = [
     "ForwardMessagesResponse",
     "GetMessagesResponse",
+    "ListMessagesRequestDirection",
     "ListMessagesResponse",
     "ReplyAllMessagesResponse",
     "ReplyMessagesResponse",
     "SendMessagesResponse",
+    "UpdateStateMessagesResponse",
 ]

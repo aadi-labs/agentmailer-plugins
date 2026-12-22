@@ -51,7 +51,7 @@ Set the following environment variable(s) before using the CLI:
 export AGENTMAILER_API_KEY="<your token>"
 ```
 
-A `.env` file in the working directory is also supported — the CLI auto-loads it on startup.
+A `.env` file in the working directory is also supported — the CLI auto-loads credentials and output preferences from it on startup. Transport settings (`*_BASE_URL`, `*_PROXY`, `*_NO_PROXY`, `*_INSECURE`, `*_CA_BUNDLE`, `HTTP(S)_PROXY`, `NO_PROXY`, `SSL_CERT_FILE`) are ignored when they come from `.env` and must be exported in the shell.
 
 ## Quick start
 
@@ -74,9 +74,9 @@ Run `agentmailer <resource> --help` for flags and `agentmailer --help --format j
 
 ## Usage
 
-Every API resource appears as a subcommand (e.g. `agentmailer <resource> <method>`). Run `agentmailer <resource> --help` to see available methods.
+Every API resource appears as a subcommand (e.g. `agentmailer <resource> <method>`). Resources can be nested several levels deep (e.g. `agentmailer <resource> <sub-resource> <method>`). Run `agentmailer <resource> --help` to see available sub-resources and methods.
 
-Provide request parameters as flags or as JSON:
+Provide request parameters as flags, or (for operations with a request body) as JSON:
 
 ```bash
 agentmailer <resource> <method> --json '{"key": "value"}'
@@ -90,29 +90,69 @@ See [reference.md](./reference.md) for the full command reference.
 
 ### Common flags
 
+These flags are accepted anywhere on the command line:
+
+| Flag | Description |
+|------|-------------|
+| `--format <json\|table\|yaml\|csv\|jsonl\|raw\|http>` | Output format (default `table` on a terminal, `json` when piped) |
+| `--human` | Keep the interactive (`table`) rendering when piping |
+| `--base-url <URL>` | Override the API base URL |
+
 These flags are available on every operation:
 
 | Flag | Description |
 |------|-------------|
 | `--dry-run` | Validate the request locally and print the HTTP request without sending it |
-| `--json <JSON\|->` | Supply a request body as JSON (or `-` to read stdin) |
 | `--params <JSON>` | Merge extra parameters as JSON (overrides individual flags) |
-| `--format <json\|table\|yaml\|csv>` | Output format (default `json`) |
-| `--output <PATH>` | Write binary responses to a file |
-| `--base-url <URL>` | Override the API base URL |
+| `--no-extract` | Print the full response body instead of only the part the command returns by default |
+| `--retries <N>` | Override the retry count (falls back to `AGENTMAILER_RETRIES`, then the active profile) |
+| `--no-retry` | Disable automatic retries, including retries on network errors |
+| `-q, --quiet` | Suppress stdout output on success (errors still go to stderr) |
+
+Operations with a request body also accept:
+
+| Flag | Description |
+|------|-------------|
+| `--json <JSON\|->` | Supply the request body as JSON (or `-` to read stdin) |
+
+Operations that return binary data also accept:
+
+| Flag | Description |
+|------|-------------|
+| `-o, --output <PATH>` | Write the binary response to a file (`-` streams to stdout) |
+
+Paginated commands also accept:
+
+| Flag | Description |
+|------|-------------|
 | `--page-all` | Auto-paginate and stream results as NDJSON |
 | `--page-limit <N>` | Max pages to fetch when auto-paginating (default `10`) |
-| `-q, --quiet` | Suppress stdout output on success (errors still go to stderr) |
+| `--page-delay <MS>` | Delay between page fetches in milliseconds (default `100`) |
+| `--no-pager` | Disable the pager even on interactive terminals |
+
+Streaming commands also accept:
+
+| Flag | Description |
+|------|-------------|
+| `--no-stream` | Buffer the streaming response and print it as a single value once complete |
+
+Run `agentmailer <resource> <method> --help` to see exactly which flags an operation accepts.
 
 ### Environment variables
 
 | Variable | Description |
 |----------|-------------|
 | `AGENTMAILER_BASE_URL` | Override the API base URL |
+| `AGENTMAILER_OUTPUT` | Default output format (same values as `--format`) |
+| `AGENTMAILER_RETRIES` | Default retry count (same as `--retries`) |
+| `AGENTMAILER_PROFILE` | Name of the stored credential profile to use |
 | `AGENTMAILER_CA_BUNDLE` | Path to PEM file with extra trust roots (or `SSL_CERT_FILE`) |
 | `AGENTMAILER_INSECURE=1` | Skip TLS verification (debugging only) |
 | `AGENTMAILER_PROXY` | HTTP(S) proxy URL |
-| `AGENTMAILER_TIMEOUT_SECS` | Total request timeout in seconds |
+| `AGENTMAILER_NO_PROXY` | Comma-separated hosts that bypass `AGENTMAILER_PROXY` |
+| `AGENTMAILER_TIMEOUT_SECS` | Total request timeout in seconds (default: none) |
+| `AGENTMAILER_CONNECT_TIMEOUT_SECS` | Connection-establishment timeout in seconds |
+| `AGENTMAILER_USER_AGENT_SUFFIX` | Product token appended to the `User-Agent` header |
 
 Standard environment variables (`HTTPS_PROXY` / `HTTP_PROXY` / `NO_PROXY` / `SSL_CERT_FILE`) are also honored.
 

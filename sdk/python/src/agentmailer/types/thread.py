@@ -7,6 +7,7 @@ import pydantic
 import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
+from .thread_linked_a2a_contexts_item import ThreadLinkedA2AContextsItem
 from .thread_participants_item import ThreadParticipantsItem
 
 
@@ -17,6 +18,20 @@ class Thread(UniversalBaseModel):
     message_count: typing_extensions.Annotated[
         int, FieldMetadata(alias="messageCount"), pydantic.Field(alias="messageCount")
     ]
+    unread_count: typing_extensions.Annotated[
+        typing.Optional[int], FieldMetadata(alias="unreadCount"), pydantic.Field(alias="unreadCount")
+    ] = None
+    is_starred: typing_extensions.Annotated[
+        typing.Optional[bool], FieldMetadata(alias="isStarred"), pydantic.Field(alias="isStarred")
+    ] = None
+    is_archived: typing_extensions.Annotated[
+        typing.Optional[bool], FieldMetadata(alias="isArchived"), pydantic.Field(alias="isArchived")
+    ] = None
+    linked_a2a_contexts: typing_extensions.Annotated[
+        typing.Optional[typing.List[ThreadLinkedA2AContextsItem]],
+        FieldMetadata(alias="linkedA2AContexts"),
+        pydantic.Field(alias="linkedA2AContexts"),
+    ] = None
     last_message_at: typing_extensions.Annotated[
         dt.datetime, FieldMetadata(alias="lastMessageAt"), pydantic.Field(alias="lastMessageAt")
     ]

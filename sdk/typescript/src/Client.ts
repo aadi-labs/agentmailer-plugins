@@ -4,6 +4,8 @@ import { A2AClient } from "./api/resources/a2A/client/Client.js";
 import { AgentClient } from "./api/resources/agent/client/Client.js";
 import { AttachmentsClient } from "./api/resources/attachments/client/Client.js";
 import { BillingClient } from "./api/resources/billing/client/Client.js";
+import { ContactsClient } from "./api/resources/contacts/client/Client.js";
+import { ConversationLinksClient } from "./api/resources/conversationLinks/client/Client.js";
 import { DomainsClient } from "./api/resources/domains/client/Client.js";
 import { DraftsClient } from "./api/resources/drafts/client/Client.js";
 import { EventsClient } from "./api/resources/events/client/Client.js";
@@ -11,17 +13,20 @@ import { InboxesClient } from "./api/resources/inboxes/client/Client.js";
 import { LabelsClient } from "./api/resources/labels/client/Client.js";
 import { ListsClient } from "./api/resources/lists/client/Client.js";
 import { MessagesClient } from "./api/resources/messages/client/Client.js";
+import { PeersClient } from "./api/resources/peers/client/Client.js";
 import { PodsClient } from "./api/resources/pods/client/Client.js";
 import { ThreadsClient } from "./api/resources/threads/client/Client.js";
 import { WebhooksClient } from "./api/resources/webhooks/client/Client.js";
 import type { BaseClientOptions, BaseRequestOptions } from "./BaseClient.js";
-import { type NormalizedClientOptionsWithAuth, normalizeClientOptionsWithAuth } from "./BaseClient.js";
+import { normalizeClientOptionsWithAuth, type NormalizedClientOptionsWithAuth } from "./BaseClient.js";
 import * as core from "./core/index.js";
+import * as environments from "./environments.js";
 
 export declare namespace AgentMailerClient {
     export type Options = BaseClientOptions;
 
-    export interface RequestOptions extends BaseRequestOptions {}
+    export interface RequestOptions extends BaseRequestOptions {
+    }
 }
 
 export class AgentMailerClient {
@@ -40,8 +45,12 @@ export class AgentMailerClient {
     protected _events: EventsClient | undefined;
     protected _billing: BillingClient | undefined;
     protected _a2A: A2AClient | undefined;
+    protected _contacts: ContactsClient | undefined;
+    protected _peers: PeersClient | undefined;
+    protected _conversationLinks: ConversationLinksClient | undefined;
 
     constructor(options: AgentMailerClient.Options = {}) {
+
         this._options = normalizeClientOptionsWithAuth(options);
     }
 
@@ -101,6 +110,18 @@ export class AgentMailerClient {
         return (this._a2A ??= new A2AClient(this._options));
     }
 
+    public get contacts(): ContactsClient {
+        return (this._contacts ??= new ContactsClient(this._options));
+    }
+
+    public get peers(): PeersClient {
+        return (this._peers ??= new PeersClient(this._options));
+    }
+
+    public get conversationLinks(): ConversationLinksClient {
+        return (this._conversationLinks ??= new ConversationLinksClient(this._options));
+    }
+
     /**
      * Make a passthrough request using the SDK's configured auth, retry, logging, etc.
      * This is useful for making requests to endpoints not yet supported in the SDK.
@@ -111,24 +132,16 @@ export class AgentMailerClient {
      * @param {core.PassthroughRequest.RequestOptions} requestOptions - Per-request overrides (timeout, retries, headers, abort signal).
      * @returns {Promise<Response>} A standard Response object.
      */
-    public async fetch(
-        input: Request | string | URL,
-        init?: RequestInit,
-        requestOptions?: core.PassthroughRequest.RequestOptions,
-    ): Promise<Response> {
-        return core.makePassthroughRequest(
-            input,
-            init,
-            {
-                baseUrl: this._options.baseUrl ?? this._options.environment,
-                headers: this._options.headers,
-                timeoutInSeconds: this._options.timeoutInSeconds,
-                maxRetries: this._options.maxRetries,
-                fetch: this._options.fetch,
-                logging: this._options.logging,
-                getAuthHeaders: async () => (await this._options.authProvider.getAuthRequest()).headers,
-            },
-            requestOptions,
-        );
+    public async fetch(input: Request | string | URL, init?: RequestInit, requestOptions?: core.PassthroughRequest.RequestOptions): Promise<Response> {
+
+        return core.makePassthroughRequest(input, init, {
+            baseUrl: this._options.baseUrl ?? this._options.environment,
+            headers: this._options.headers,
+            timeoutInSeconds: this._options.timeoutInSeconds,
+            maxRetries: this._options.maxRetries,
+            fetch: this._options.fetch,
+            logging: this._options.logging,
+            getAuthHeaders: async () => (await this._options.authProvider.getAuthRequest()).headers,
+        }, requestOptions);
     }
 }

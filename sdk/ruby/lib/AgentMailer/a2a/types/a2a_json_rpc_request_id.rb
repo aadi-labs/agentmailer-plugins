@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../../../AgentMailer"
+
 module AgentMailer
   module A2A
     module Types
@@ -8,7 +10,7 @@ module AgentMailer
 
         member -> { String }
 
-        member -> { Integer }
+        member -> { Float }
       end
     end
   end

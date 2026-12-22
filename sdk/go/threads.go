@@ -11,31 +11,44 @@ import (
 )
 
 var (
-	listThreadsRequestFieldLimit     = big.NewInt(1 << 0)
-	listThreadsRequestFieldPageToken = big.NewInt(1 << 1)
-	listThreadsRequestFieldLabel     = big.NewInt(1 << 2)
-	listThreadsRequestFieldQuery     = big.NewInt(1 << 3)
-	listThreadsRequestFieldBefore    = big.NewInt(1 << 4)
-	listThreadsRequestFieldAfter     = big.NewInt(1 << 5)
+	listThreadsRequestFieldLimit           = big.NewInt(1 << 0)
+	listThreadsRequestFieldPageToken       = big.NewInt(1 << 1)
+	listThreadsRequestFieldLabel           = big.NewInt(1 << 2)
+	listThreadsRequestFieldQuery           = big.NewInt(1 << 3)
+	listThreadsRequestFieldBefore          = big.NewInt(1 << 4)
+	listThreadsRequestFieldAfter           = big.NewInt(1 << 5)
+	listThreadsRequestFieldDirection       = big.NewInt(1 << 6)
+	listThreadsRequestFieldUnreadOnly      = big.NewInt(1 << 7)
+	listThreadsRequestFieldStarredOnly     = big.NewInt(1 << 8)
+	listThreadsRequestFieldIncludeArchived = big.NewInt(1 << 9)
 )
 
 type ListThreadsRequest struct {
-	Limit     *int       `json:"-" url:"limit,omitempty"`
-	PageToken *string    `json:"-" url:"page_token,omitempty"`
-	Label     *string    `json:"-" url:"label,omitempty"`
-	Query     *string    `json:"-" url:"query,omitempty"`
-	Before    *time.Time `json:"-" url:"before,omitempty"`
-	After     *time.Time `json:"-" url:"after,omitempty"`
+	Limit     *int                         `json:"-" url:"limit,omitempty"`
+	PageToken *string                      `json:"-" url:"page_token,omitempty"`
+	Label     *string                      `json:"-" url:"label,omitempty"`
+	Query     *string                      `json:"-" url:"query,omitempty"`
+	Before    *time.Time                   `json:"-" url:"before,omitempty"`
+	After     *time.Time                   `json:"-" url:"after,omitempty"`
+	Direction *ListThreadsRequestDirection `json:"-" url:"direction,omitempty"`
+	// Alias: unreadOnly
+	UnreadOnly *bool `json:"-" url:"unread_only,omitempty"`
+	// Alias: starredOnly
+	StarredOnly *bool `json:"-" url:"starred_only,omitempty"`
+	// Alias: includeArchived
+	IncludeArchived *bool `json:"-" url:"include_archived,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
 }
 
 func (l *ListThreadsRequest) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetLimit sets the Limit field and marks it as non-optional;
@@ -80,20 +93,56 @@ func (l *ListThreadsRequest) SetAfter(after *time.Time) {
 	l.require(listThreadsRequestFieldAfter)
 }
 
+// SetDirection sets the Direction field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListThreadsRequest) SetDirection(direction *ListThreadsRequestDirection) {
+	l.Direction = direction
+	l.require(listThreadsRequestFieldDirection)
+}
+
+// SetUnreadOnly sets the UnreadOnly field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListThreadsRequest) SetUnreadOnly(unreadOnly *bool) {
+	l.UnreadOnly = unreadOnly
+	l.require(listThreadsRequestFieldUnreadOnly)
+}
+
+// SetStarredOnly sets the StarredOnly field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListThreadsRequest) SetStarredOnly(starredOnly *bool) {
+	l.StarredOnly = starredOnly
+	l.require(listThreadsRequestFieldStarredOnly)
+}
+
+// SetIncludeArchived sets the IncludeArchived field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListThreadsRequest) SetIncludeArchived(includeArchived *bool) {
+	l.IncludeArchived = includeArchived
+	l.require(listThreadsRequestFieldIncludeArchived)
+}
+
 var (
-	threadFieldID            = big.NewInt(1 << 0)
-	threadFieldSubject       = big.NewInt(1 << 1)
-	threadFieldParticipants  = big.NewInt(1 << 2)
-	threadFieldMessageCount  = big.NewInt(1 << 3)
-	threadFieldLastMessageAt = big.NewInt(1 << 4)
+	threadFieldID                = big.NewInt(1 << 0)
+	threadFieldSubject           = big.NewInt(1 << 1)
+	threadFieldParticipants      = big.NewInt(1 << 2)
+	threadFieldMessageCount      = big.NewInt(1 << 3)
+	threadFieldUnreadCount       = big.NewInt(1 << 4)
+	threadFieldIsStarred         = big.NewInt(1 << 5)
+	threadFieldIsArchived        = big.NewInt(1 << 6)
+	threadFieldLinkedA2AContexts = big.NewInt(1 << 7)
+	threadFieldLastMessageAt     = big.NewInt(1 << 8)
 )
 
 type Thread struct {
-	ID            string                    `json:"id" url:"id"`
-	Subject       string                    `json:"subject" url:"subject"`
-	Participants  []*ThreadParticipantsItem `json:"participants" url:"participants"`
-	MessageCount  int                       `json:"messageCount" url:"messageCount"`
-	LastMessageAt time.Time                 `json:"lastMessageAt" url:"lastMessageAt"`
+	ID                string                         `json:"id" url:"id"`
+	Subject           string                         `json:"subject" url:"subject"`
+	Participants      []*ThreadParticipantsItem      `json:"participants" url:"participants"`
+	MessageCount      int                            `json:"messageCount" url:"messageCount"`
+	UnreadCount       *int                           `json:"unreadCount,omitempty" url:"unreadCount,omitempty"`
+	IsStarred         *bool                          `json:"isStarred,omitempty" url:"isStarred,omitempty"`
+	IsArchived        *bool                          `json:"isArchived,omitempty" url:"isArchived,omitempty"`
+	LinkedA2AContexts []*ThreadLinkedA2AContextsItem `json:"linkedA2AContexts,omitempty" url:"linkedA2AContexts,omitempty"`
+	LastMessageAt     time.Time                      `json:"lastMessageAt" url:"lastMessageAt"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -130,6 +179,34 @@ func (t *Thread) GetMessageCount() int {
 	return t.MessageCount
 }
 
+func (t *Thread) GetUnreadCount() *int {
+	if t == nil {
+		return nil
+	}
+	return t.UnreadCount
+}
+
+func (t *Thread) GetIsStarred() *bool {
+	if t == nil {
+		return nil
+	}
+	return t.IsStarred
+}
+
+func (t *Thread) GetIsArchived() *bool {
+	if t == nil {
+		return nil
+	}
+	return t.IsArchived
+}
+
+func (t *Thread) GetLinkedA2AContexts() []*ThreadLinkedA2AContextsItem {
+	if t == nil {
+		return nil
+	}
+	return t.LinkedA2AContexts
+}
+
 func (t *Thread) GetLastMessageAt() time.Time {
 	if t == nil {
 		return time.Time{}
@@ -145,10 +222,12 @@ func (t *Thread) GetExtraProperties() map[string]interface{} {
 }
 
 func (t *Thread) require(field *big.Int) {
-	if t.explicitFields == nil {
-		t.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if t.explicitFields != nil {
+		next.Set(t.explicitFields)
 	}
-	t.explicitFields.Or(t.explicitFields, field)
+	next.Or(next, field)
+	t.explicitFields = next
 }
 
 // SetID sets the ID field and marks it as non-optional;
@@ -177,6 +256,34 @@ func (t *Thread) SetParticipants(participants []*ThreadParticipantsItem) {
 func (t *Thread) SetMessageCount(messageCount int) {
 	t.MessageCount = messageCount
 	t.require(threadFieldMessageCount)
+}
+
+// SetUnreadCount sets the UnreadCount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *Thread) SetUnreadCount(unreadCount *int) {
+	t.UnreadCount = unreadCount
+	t.require(threadFieldUnreadCount)
+}
+
+// SetIsStarred sets the IsStarred field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *Thread) SetIsStarred(isStarred *bool) {
+	t.IsStarred = isStarred
+	t.require(threadFieldIsStarred)
+}
+
+// SetIsArchived sets the IsArchived field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *Thread) SetIsArchived(isArchived *bool) {
+	t.IsArchived = isArchived
+	t.require(threadFieldIsArchived)
+}
+
+// SetLinkedA2AContexts sets the LinkedA2AContexts field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *Thread) SetLinkedA2AContexts(linkedA2AContexts []*ThreadLinkedA2AContextsItem) {
+	t.LinkedA2AContexts = linkedA2AContexts
+	t.require(threadFieldLinkedA2AContexts)
 }
 
 // SetLastMessageAt sets the LastMessageAt field and marks it as non-optional;
@@ -236,6 +343,247 @@ func (t *Thread) String() string {
 	return fmt.Sprintf("%#v", t)
 }
 
+var (
+	threadLinkedA2AContextsItemFieldLinkID           = big.NewInt(1 << 0)
+	threadLinkedA2AContextsItemFieldContextID        = big.NewInt(1 << 1)
+	threadLinkedA2AContextsItemFieldName             = big.NewInt(1 << 2)
+	threadLinkedA2AContextsItemFieldPeerHandle       = big.NewInt(1 << 3)
+	threadLinkedA2AContextsItemFieldExternalPeerName = big.NewInt(1 << 4)
+	threadLinkedA2AContextsItemFieldActiveTaskCount  = big.NewInt(1 << 5)
+	threadLinkedA2AContextsItemFieldLastActivityAt   = big.NewInt(1 << 6)
+	threadLinkedA2AContextsItemFieldNote             = big.NewInt(1 << 7)
+	threadLinkedA2AContextsItemFieldCreatedAt        = big.NewInt(1 << 8)
+)
+
+// threadLinkedA2AContextsItemNullableFields maps the wire names of ThreadLinkedA2AContextsItem's nullable fields (required or optional) to their field bits.
+var threadLinkedA2AContextsItemNullableFields = map[string]*big.Int{
+	"name":             threadLinkedA2AContextsItemFieldName,
+	"peerHandle":       threadLinkedA2AContextsItemFieldPeerHandle,
+	"externalPeerName": threadLinkedA2AContextsItemFieldExternalPeerName,
+	"note":             threadLinkedA2AContextsItemFieldNote,
+}
+
+type ThreadLinkedA2AContextsItem struct {
+	LinkID           string    `json:"linkId" url:"linkId"`
+	ContextID        string    `json:"contextId" url:"contextId"`
+	Name             *string   `json:"name,omitempty" url:"name,omitempty"`
+	PeerHandle       *string   `json:"peerHandle,omitempty" url:"peerHandle,omitempty"`
+	ExternalPeerName *string   `json:"externalPeerName,omitempty" url:"externalPeerName,omitempty"`
+	ActiveTaskCount  int       `json:"activeTaskCount" url:"activeTaskCount"`
+	LastActivityAt   time.Time `json:"lastActivityAt" url:"lastActivityAt"`
+	Note             *string   `json:"note,omitempty" url:"note,omitempty"`
+	CreatedAt        time.Time `json:"createdAt" url:"createdAt"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (t *ThreadLinkedA2AContextsItem) GetLinkID() string {
+	if t == nil {
+		return ""
+	}
+	return t.LinkID
+}
+
+func (t *ThreadLinkedA2AContextsItem) GetContextID() string {
+	if t == nil {
+		return ""
+	}
+	return t.ContextID
+}
+
+func (t *ThreadLinkedA2AContextsItem) GetName() *string {
+	if t == nil {
+		return nil
+	}
+	return t.Name
+}
+
+func (t *ThreadLinkedA2AContextsItem) GetPeerHandle() *string {
+	if t == nil {
+		return nil
+	}
+	return t.PeerHandle
+}
+
+func (t *ThreadLinkedA2AContextsItem) GetExternalPeerName() *string {
+	if t == nil {
+		return nil
+	}
+	return t.ExternalPeerName
+}
+
+func (t *ThreadLinkedA2AContextsItem) GetActiveTaskCount() int {
+	if t == nil {
+		return 0
+	}
+	return t.ActiveTaskCount
+}
+
+func (t *ThreadLinkedA2AContextsItem) GetLastActivityAt() time.Time {
+	if t == nil {
+		return time.Time{}
+	}
+	return t.LastActivityAt
+}
+
+func (t *ThreadLinkedA2AContextsItem) GetNote() *string {
+	if t == nil {
+		return nil
+	}
+	return t.Note
+}
+
+func (t *ThreadLinkedA2AContextsItem) GetCreatedAt() time.Time {
+	if t == nil {
+		return time.Time{}
+	}
+	return t.CreatedAt
+}
+
+func (t *ThreadLinkedA2AContextsItem) GetExtraProperties() map[string]interface{} {
+	if t == nil {
+		return nil
+	}
+	return t.extraProperties
+}
+
+func (t *ThreadLinkedA2AContextsItem) require(field *big.Int) {
+	next := new(big.Int)
+	if t.explicitFields != nil {
+		next.Set(t.explicitFields)
+	}
+	next.Or(next, field)
+	t.explicitFields = next
+}
+
+// SetLinkID sets the LinkID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadLinkedA2AContextsItem) SetLinkID(linkID string) {
+	t.LinkID = linkID
+	t.require(threadLinkedA2AContextsItemFieldLinkID)
+}
+
+// SetContextID sets the ContextID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadLinkedA2AContextsItem) SetContextID(contextID string) {
+	t.ContextID = contextID
+	t.require(threadLinkedA2AContextsItemFieldContextID)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadLinkedA2AContextsItem) SetName(name *string) {
+	t.Name = name
+	t.require(threadLinkedA2AContextsItemFieldName)
+}
+
+// SetPeerHandle sets the PeerHandle field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadLinkedA2AContextsItem) SetPeerHandle(peerHandle *string) {
+	t.PeerHandle = peerHandle
+	t.require(threadLinkedA2AContextsItemFieldPeerHandle)
+}
+
+// SetExternalPeerName sets the ExternalPeerName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadLinkedA2AContextsItem) SetExternalPeerName(externalPeerName *string) {
+	t.ExternalPeerName = externalPeerName
+	t.require(threadLinkedA2AContextsItemFieldExternalPeerName)
+}
+
+// SetActiveTaskCount sets the ActiveTaskCount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadLinkedA2AContextsItem) SetActiveTaskCount(activeTaskCount int) {
+	t.ActiveTaskCount = activeTaskCount
+	t.require(threadLinkedA2AContextsItemFieldActiveTaskCount)
+}
+
+// SetLastActivityAt sets the LastActivityAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadLinkedA2AContextsItem) SetLastActivityAt(lastActivityAt time.Time) {
+	t.LastActivityAt = lastActivityAt
+	t.require(threadLinkedA2AContextsItemFieldLastActivityAt)
+}
+
+// SetNote sets the Note field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadLinkedA2AContextsItem) SetNote(note *string) {
+	t.Note = note
+	t.require(threadLinkedA2AContextsItemFieldNote)
+}
+
+// SetCreatedAt sets the CreatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadLinkedA2AContextsItem) SetCreatedAt(createdAt time.Time) {
+	t.CreatedAt = createdAt
+	t.require(threadLinkedA2AContextsItemFieldCreatedAt)
+}
+
+func (t *ThreadLinkedA2AContextsItem) UnmarshalJSON(data []byte) error {
+	type embed ThreadLinkedA2AContextsItem
+	var unmarshaler = struct {
+		embed
+		LastActivityAt *internal.DateTime `json:"lastActivityAt"`
+		CreatedAt      *internal.DateTime `json:"createdAt"`
+	}{
+		embed: embed(*t),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*t = ThreadLinkedA2AContextsItem(unmarshaler.embed)
+	t.LastActivityAt = unmarshaler.LastActivityAt.Time()
+	t.CreatedAt = unmarshaler.CreatedAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *t)
+	if err != nil {
+		return err
+	}
+	t.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, threadLinkedA2AContextsItemNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		t.require(presentFields)
+	}
+	t.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (t *ThreadLinkedA2AContextsItem) MarshalJSON() ([]byte, error) {
+	type embed ThreadLinkedA2AContextsItem
+	var marshaler = struct {
+		embed
+		LastActivityAt *internal.DateTime `json:"lastActivityAt"`
+		CreatedAt      *internal.DateTime `json:"createdAt"`
+	}{
+		embed:          embed(*t),
+		LastActivityAt: internal.NewDateTime(t.LastActivityAt),
+		CreatedAt:      internal.NewDateTime(t.CreatedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (t *ThreadLinkedA2AContextsItem) String() string {
+	if t == nil {
+		return "<nil>"
+	}
+	if len(t.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(t.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(t); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", t)
+}
+
 type ThreadParticipantsItem struct {
 	String                        string
 	ThreadParticipantsItemAddress *ThreadParticipantsItemAddress
@@ -263,6 +611,22 @@ func (t *ThreadParticipantsItem) UnmarshalJSON(data []byte) error {
 		t.typ = "String"
 		t.String = valueString
 		return nil
+	}
+	if internal.MatchesObjectKeys(data, []string{"address", "name"}, []string{"address"}) {
+		valueThreadParticipantsItemAddress := new(ThreadParticipantsItemAddress)
+		if err := json.Unmarshal(data, &valueThreadParticipantsItemAddress); err == nil {
+			t.typ = "ThreadParticipantsItemAddress"
+			t.ThreadParticipantsItemAddress = valueThreadParticipantsItemAddress
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"address"}) {
+		valueThreadParticipantsItemAddress := new(ThreadParticipantsItemAddress)
+		if err := json.Unmarshal(data, &valueThreadParticipantsItemAddress); err == nil {
+			t.typ = "ThreadParticipantsItemAddress"
+			t.ThreadParticipantsItemAddress = valueThreadParticipantsItemAddress
+			return nil
+		}
 	}
 	valueThreadParticipantsItemAddress := new(ThreadParticipantsItemAddress)
 	if err := json.Unmarshal(data, &valueThreadParticipantsItemAddress); err == nil {
@@ -336,10 +700,12 @@ func (t *ThreadParticipantsItemAddress) GetExtraProperties() map[string]interfac
 }
 
 func (t *ThreadParticipantsItemAddress) require(field *big.Int) {
-	if t.explicitFields == nil {
-		t.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if t.explicitFields != nil {
+		next.Set(t.explicitFields)
 	}
-	t.explicitFields.Or(t.explicitFields, field)
+	next.Or(next, field)
+	t.explicitFields = next
 }
 
 // SetAddress sets the Address field and marks it as non-optional;
@@ -399,6 +765,751 @@ func (t *ThreadParticipantsItemAddress) String() string {
 }
 
 var (
+	threadStateUpdateResultFieldThread       = big.NewInt(1 << 0)
+	threadStateUpdateResultFieldUpdatedCount = big.NewInt(1 << 1)
+)
+
+type ThreadStateUpdateResult struct {
+	Thread       *ThreadStateUpdateResultThread `json:"thread" url:"thread"`
+	UpdatedCount int                            `json:"updatedCount" url:"updatedCount"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (t *ThreadStateUpdateResult) GetThread() *ThreadStateUpdateResultThread {
+	if t == nil {
+		return nil
+	}
+	return t.Thread
+}
+
+func (t *ThreadStateUpdateResult) GetUpdatedCount() int {
+	if t == nil {
+		return 0
+	}
+	return t.UpdatedCount
+}
+
+func (t *ThreadStateUpdateResult) GetExtraProperties() map[string]interface{} {
+	if t == nil {
+		return nil
+	}
+	return t.extraProperties
+}
+
+func (t *ThreadStateUpdateResult) require(field *big.Int) {
+	next := new(big.Int)
+	if t.explicitFields != nil {
+		next.Set(t.explicitFields)
+	}
+	next.Or(next, field)
+	t.explicitFields = next
+}
+
+// SetThread sets the Thread field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadStateUpdateResult) SetThread(thread *ThreadStateUpdateResultThread) {
+	t.Thread = thread
+	t.require(threadStateUpdateResultFieldThread)
+}
+
+// SetUpdatedCount sets the UpdatedCount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadStateUpdateResult) SetUpdatedCount(updatedCount int) {
+	t.UpdatedCount = updatedCount
+	t.require(threadStateUpdateResultFieldUpdatedCount)
+}
+
+func (t *ThreadStateUpdateResult) UnmarshalJSON(data []byte) error {
+	type unmarshaler ThreadStateUpdateResult
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*t = ThreadStateUpdateResult(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *t)
+	if err != nil {
+		return err
+	}
+	t.extraProperties = extraProperties
+	t.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (t *ThreadStateUpdateResult) MarshalJSON() ([]byte, error) {
+	type embed ThreadStateUpdateResult
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*t),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (t *ThreadStateUpdateResult) String() string {
+	if t == nil {
+		return "<nil>"
+	}
+	if len(t.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(t.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(t); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", t)
+}
+
+var (
+	threadStateUpdateResultThreadFieldID                = big.NewInt(1 << 0)
+	threadStateUpdateResultThreadFieldSubject           = big.NewInt(1 << 1)
+	threadStateUpdateResultThreadFieldParticipants      = big.NewInt(1 << 2)
+	threadStateUpdateResultThreadFieldMessageCount      = big.NewInt(1 << 3)
+	threadStateUpdateResultThreadFieldUnreadCount       = big.NewInt(1 << 4)
+	threadStateUpdateResultThreadFieldIsStarred         = big.NewInt(1 << 5)
+	threadStateUpdateResultThreadFieldIsArchived        = big.NewInt(1 << 6)
+	threadStateUpdateResultThreadFieldLinkedA2AContexts = big.NewInt(1 << 7)
+	threadStateUpdateResultThreadFieldLastMessageAt     = big.NewInt(1 << 8)
+)
+
+type ThreadStateUpdateResultThread struct {
+	ID                string                                                `json:"id" url:"id"`
+	Subject           string                                                `json:"subject" url:"subject"`
+	Participants      []*ThreadStateUpdateResultThreadParticipantsItem      `json:"participants" url:"participants"`
+	MessageCount      int                                                   `json:"messageCount" url:"messageCount"`
+	UnreadCount       *int                                                  `json:"unreadCount,omitempty" url:"unreadCount,omitempty"`
+	IsStarred         *bool                                                 `json:"isStarred,omitempty" url:"isStarred,omitempty"`
+	IsArchived        *bool                                                 `json:"isArchived,omitempty" url:"isArchived,omitempty"`
+	LinkedA2AContexts []*ThreadStateUpdateResultThreadLinkedA2AContextsItem `json:"linkedA2AContexts,omitempty" url:"linkedA2AContexts,omitempty"`
+	LastMessageAt     time.Time                                             `json:"lastMessageAt" url:"lastMessageAt"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (t *ThreadStateUpdateResultThread) GetID() string {
+	if t == nil {
+		return ""
+	}
+	return t.ID
+}
+
+func (t *ThreadStateUpdateResultThread) GetSubject() string {
+	if t == nil {
+		return ""
+	}
+	return t.Subject
+}
+
+func (t *ThreadStateUpdateResultThread) GetParticipants() []*ThreadStateUpdateResultThreadParticipantsItem {
+	if t == nil {
+		return nil
+	}
+	return t.Participants
+}
+
+func (t *ThreadStateUpdateResultThread) GetMessageCount() int {
+	if t == nil {
+		return 0
+	}
+	return t.MessageCount
+}
+
+func (t *ThreadStateUpdateResultThread) GetUnreadCount() *int {
+	if t == nil {
+		return nil
+	}
+	return t.UnreadCount
+}
+
+func (t *ThreadStateUpdateResultThread) GetIsStarred() *bool {
+	if t == nil {
+		return nil
+	}
+	return t.IsStarred
+}
+
+func (t *ThreadStateUpdateResultThread) GetIsArchived() *bool {
+	if t == nil {
+		return nil
+	}
+	return t.IsArchived
+}
+
+func (t *ThreadStateUpdateResultThread) GetLinkedA2AContexts() []*ThreadStateUpdateResultThreadLinkedA2AContextsItem {
+	if t == nil {
+		return nil
+	}
+	return t.LinkedA2AContexts
+}
+
+func (t *ThreadStateUpdateResultThread) GetLastMessageAt() time.Time {
+	if t == nil {
+		return time.Time{}
+	}
+	return t.LastMessageAt
+}
+
+func (t *ThreadStateUpdateResultThread) GetExtraProperties() map[string]interface{} {
+	if t == nil {
+		return nil
+	}
+	return t.extraProperties
+}
+
+func (t *ThreadStateUpdateResultThread) require(field *big.Int) {
+	next := new(big.Int)
+	if t.explicitFields != nil {
+		next.Set(t.explicitFields)
+	}
+	next.Or(next, field)
+	t.explicitFields = next
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadStateUpdateResultThread) SetID(id string) {
+	t.ID = id
+	t.require(threadStateUpdateResultThreadFieldID)
+}
+
+// SetSubject sets the Subject field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadStateUpdateResultThread) SetSubject(subject string) {
+	t.Subject = subject
+	t.require(threadStateUpdateResultThreadFieldSubject)
+}
+
+// SetParticipants sets the Participants field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadStateUpdateResultThread) SetParticipants(participants []*ThreadStateUpdateResultThreadParticipantsItem) {
+	t.Participants = participants
+	t.require(threadStateUpdateResultThreadFieldParticipants)
+}
+
+// SetMessageCount sets the MessageCount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadStateUpdateResultThread) SetMessageCount(messageCount int) {
+	t.MessageCount = messageCount
+	t.require(threadStateUpdateResultThreadFieldMessageCount)
+}
+
+// SetUnreadCount sets the UnreadCount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadStateUpdateResultThread) SetUnreadCount(unreadCount *int) {
+	t.UnreadCount = unreadCount
+	t.require(threadStateUpdateResultThreadFieldUnreadCount)
+}
+
+// SetIsStarred sets the IsStarred field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadStateUpdateResultThread) SetIsStarred(isStarred *bool) {
+	t.IsStarred = isStarred
+	t.require(threadStateUpdateResultThreadFieldIsStarred)
+}
+
+// SetIsArchived sets the IsArchived field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadStateUpdateResultThread) SetIsArchived(isArchived *bool) {
+	t.IsArchived = isArchived
+	t.require(threadStateUpdateResultThreadFieldIsArchived)
+}
+
+// SetLinkedA2AContexts sets the LinkedA2AContexts field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadStateUpdateResultThread) SetLinkedA2AContexts(linkedA2AContexts []*ThreadStateUpdateResultThreadLinkedA2AContextsItem) {
+	t.LinkedA2AContexts = linkedA2AContexts
+	t.require(threadStateUpdateResultThreadFieldLinkedA2AContexts)
+}
+
+// SetLastMessageAt sets the LastMessageAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadStateUpdateResultThread) SetLastMessageAt(lastMessageAt time.Time) {
+	t.LastMessageAt = lastMessageAt
+	t.require(threadStateUpdateResultThreadFieldLastMessageAt)
+}
+
+func (t *ThreadStateUpdateResultThread) UnmarshalJSON(data []byte) error {
+	type embed ThreadStateUpdateResultThread
+	var unmarshaler = struct {
+		embed
+		LastMessageAt *internal.DateTime `json:"lastMessageAt"`
+	}{
+		embed: embed(*t),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*t = ThreadStateUpdateResultThread(unmarshaler.embed)
+	t.LastMessageAt = unmarshaler.LastMessageAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *t)
+	if err != nil {
+		return err
+	}
+	t.extraProperties = extraProperties
+	t.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (t *ThreadStateUpdateResultThread) MarshalJSON() ([]byte, error) {
+	type embed ThreadStateUpdateResultThread
+	var marshaler = struct {
+		embed
+		LastMessageAt *internal.DateTime `json:"lastMessageAt"`
+	}{
+		embed:         embed(*t),
+		LastMessageAt: internal.NewDateTime(t.LastMessageAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (t *ThreadStateUpdateResultThread) String() string {
+	if t == nil {
+		return "<nil>"
+	}
+	if len(t.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(t.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(t); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", t)
+}
+
+var (
+	threadStateUpdateResultThreadLinkedA2AContextsItemFieldLinkID           = big.NewInt(1 << 0)
+	threadStateUpdateResultThreadLinkedA2AContextsItemFieldContextID        = big.NewInt(1 << 1)
+	threadStateUpdateResultThreadLinkedA2AContextsItemFieldName             = big.NewInt(1 << 2)
+	threadStateUpdateResultThreadLinkedA2AContextsItemFieldPeerHandle       = big.NewInt(1 << 3)
+	threadStateUpdateResultThreadLinkedA2AContextsItemFieldExternalPeerName = big.NewInt(1 << 4)
+	threadStateUpdateResultThreadLinkedA2AContextsItemFieldActiveTaskCount  = big.NewInt(1 << 5)
+	threadStateUpdateResultThreadLinkedA2AContextsItemFieldLastActivityAt   = big.NewInt(1 << 6)
+	threadStateUpdateResultThreadLinkedA2AContextsItemFieldNote             = big.NewInt(1 << 7)
+	threadStateUpdateResultThreadLinkedA2AContextsItemFieldCreatedAt        = big.NewInt(1 << 8)
+)
+
+// threadStateUpdateResultThreadLinkedA2AContextsItemNullableFields maps the wire names of ThreadStateUpdateResultThreadLinkedA2AContextsItem's nullable fields (required or optional) to their field bits.
+var threadStateUpdateResultThreadLinkedA2AContextsItemNullableFields = map[string]*big.Int{
+	"name":             threadStateUpdateResultThreadLinkedA2AContextsItemFieldName,
+	"peerHandle":       threadStateUpdateResultThreadLinkedA2AContextsItemFieldPeerHandle,
+	"externalPeerName": threadStateUpdateResultThreadLinkedA2AContextsItemFieldExternalPeerName,
+	"note":             threadStateUpdateResultThreadLinkedA2AContextsItemFieldNote,
+}
+
+type ThreadStateUpdateResultThreadLinkedA2AContextsItem struct {
+	LinkID           string    `json:"linkId" url:"linkId"`
+	ContextID        string    `json:"contextId" url:"contextId"`
+	Name             *string   `json:"name,omitempty" url:"name,omitempty"`
+	PeerHandle       *string   `json:"peerHandle,omitempty" url:"peerHandle,omitempty"`
+	ExternalPeerName *string   `json:"externalPeerName,omitempty" url:"externalPeerName,omitempty"`
+	ActiveTaskCount  int       `json:"activeTaskCount" url:"activeTaskCount"`
+	LastActivityAt   time.Time `json:"lastActivityAt" url:"lastActivityAt"`
+	Note             *string   `json:"note,omitempty" url:"note,omitempty"`
+	CreatedAt        time.Time `json:"createdAt" url:"createdAt"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (t *ThreadStateUpdateResultThreadLinkedA2AContextsItem) GetLinkID() string {
+	if t == nil {
+		return ""
+	}
+	return t.LinkID
+}
+
+func (t *ThreadStateUpdateResultThreadLinkedA2AContextsItem) GetContextID() string {
+	if t == nil {
+		return ""
+	}
+	return t.ContextID
+}
+
+func (t *ThreadStateUpdateResultThreadLinkedA2AContextsItem) GetName() *string {
+	if t == nil {
+		return nil
+	}
+	return t.Name
+}
+
+func (t *ThreadStateUpdateResultThreadLinkedA2AContextsItem) GetPeerHandle() *string {
+	if t == nil {
+		return nil
+	}
+	return t.PeerHandle
+}
+
+func (t *ThreadStateUpdateResultThreadLinkedA2AContextsItem) GetExternalPeerName() *string {
+	if t == nil {
+		return nil
+	}
+	return t.ExternalPeerName
+}
+
+func (t *ThreadStateUpdateResultThreadLinkedA2AContextsItem) GetActiveTaskCount() int {
+	if t == nil {
+		return 0
+	}
+	return t.ActiveTaskCount
+}
+
+func (t *ThreadStateUpdateResultThreadLinkedA2AContextsItem) GetLastActivityAt() time.Time {
+	if t == nil {
+		return time.Time{}
+	}
+	return t.LastActivityAt
+}
+
+func (t *ThreadStateUpdateResultThreadLinkedA2AContextsItem) GetNote() *string {
+	if t == nil {
+		return nil
+	}
+	return t.Note
+}
+
+func (t *ThreadStateUpdateResultThreadLinkedA2AContextsItem) GetCreatedAt() time.Time {
+	if t == nil {
+		return time.Time{}
+	}
+	return t.CreatedAt
+}
+
+func (t *ThreadStateUpdateResultThreadLinkedA2AContextsItem) GetExtraProperties() map[string]interface{} {
+	if t == nil {
+		return nil
+	}
+	return t.extraProperties
+}
+
+func (t *ThreadStateUpdateResultThreadLinkedA2AContextsItem) require(field *big.Int) {
+	next := new(big.Int)
+	if t.explicitFields != nil {
+		next.Set(t.explicitFields)
+	}
+	next.Or(next, field)
+	t.explicitFields = next
+}
+
+// SetLinkID sets the LinkID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadStateUpdateResultThreadLinkedA2AContextsItem) SetLinkID(linkID string) {
+	t.LinkID = linkID
+	t.require(threadStateUpdateResultThreadLinkedA2AContextsItemFieldLinkID)
+}
+
+// SetContextID sets the ContextID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadStateUpdateResultThreadLinkedA2AContextsItem) SetContextID(contextID string) {
+	t.ContextID = contextID
+	t.require(threadStateUpdateResultThreadLinkedA2AContextsItemFieldContextID)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadStateUpdateResultThreadLinkedA2AContextsItem) SetName(name *string) {
+	t.Name = name
+	t.require(threadStateUpdateResultThreadLinkedA2AContextsItemFieldName)
+}
+
+// SetPeerHandle sets the PeerHandle field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadStateUpdateResultThreadLinkedA2AContextsItem) SetPeerHandle(peerHandle *string) {
+	t.PeerHandle = peerHandle
+	t.require(threadStateUpdateResultThreadLinkedA2AContextsItemFieldPeerHandle)
+}
+
+// SetExternalPeerName sets the ExternalPeerName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadStateUpdateResultThreadLinkedA2AContextsItem) SetExternalPeerName(externalPeerName *string) {
+	t.ExternalPeerName = externalPeerName
+	t.require(threadStateUpdateResultThreadLinkedA2AContextsItemFieldExternalPeerName)
+}
+
+// SetActiveTaskCount sets the ActiveTaskCount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadStateUpdateResultThreadLinkedA2AContextsItem) SetActiveTaskCount(activeTaskCount int) {
+	t.ActiveTaskCount = activeTaskCount
+	t.require(threadStateUpdateResultThreadLinkedA2AContextsItemFieldActiveTaskCount)
+}
+
+// SetLastActivityAt sets the LastActivityAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadStateUpdateResultThreadLinkedA2AContextsItem) SetLastActivityAt(lastActivityAt time.Time) {
+	t.LastActivityAt = lastActivityAt
+	t.require(threadStateUpdateResultThreadLinkedA2AContextsItemFieldLastActivityAt)
+}
+
+// SetNote sets the Note field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadStateUpdateResultThreadLinkedA2AContextsItem) SetNote(note *string) {
+	t.Note = note
+	t.require(threadStateUpdateResultThreadLinkedA2AContextsItemFieldNote)
+}
+
+// SetCreatedAt sets the CreatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadStateUpdateResultThreadLinkedA2AContextsItem) SetCreatedAt(createdAt time.Time) {
+	t.CreatedAt = createdAt
+	t.require(threadStateUpdateResultThreadLinkedA2AContextsItemFieldCreatedAt)
+}
+
+func (t *ThreadStateUpdateResultThreadLinkedA2AContextsItem) UnmarshalJSON(data []byte) error {
+	type embed ThreadStateUpdateResultThreadLinkedA2AContextsItem
+	var unmarshaler = struct {
+		embed
+		LastActivityAt *internal.DateTime `json:"lastActivityAt"`
+		CreatedAt      *internal.DateTime `json:"createdAt"`
+	}{
+		embed: embed(*t),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*t = ThreadStateUpdateResultThreadLinkedA2AContextsItem(unmarshaler.embed)
+	t.LastActivityAt = unmarshaler.LastActivityAt.Time()
+	t.CreatedAt = unmarshaler.CreatedAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *t)
+	if err != nil {
+		return err
+	}
+	t.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, threadStateUpdateResultThreadLinkedA2AContextsItemNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		t.require(presentFields)
+	}
+	t.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (t *ThreadStateUpdateResultThreadLinkedA2AContextsItem) MarshalJSON() ([]byte, error) {
+	type embed ThreadStateUpdateResultThreadLinkedA2AContextsItem
+	var marshaler = struct {
+		embed
+		LastActivityAt *internal.DateTime `json:"lastActivityAt"`
+		CreatedAt      *internal.DateTime `json:"createdAt"`
+	}{
+		embed:          embed(*t),
+		LastActivityAt: internal.NewDateTime(t.LastActivityAt),
+		CreatedAt:      internal.NewDateTime(t.CreatedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (t *ThreadStateUpdateResultThreadLinkedA2AContextsItem) String() string {
+	if t == nil {
+		return "<nil>"
+	}
+	if len(t.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(t.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(t); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", t)
+}
+
+type ThreadStateUpdateResultThreadParticipantsItem struct {
+	String                                               string
+	ThreadStateUpdateResultThreadParticipantsItemAddress *ThreadStateUpdateResultThreadParticipantsItemAddress
+
+	typ string
+}
+
+func (t *ThreadStateUpdateResultThreadParticipantsItem) GetString() string {
+	if t == nil {
+		return ""
+	}
+	return t.String
+}
+
+func (t *ThreadStateUpdateResultThreadParticipantsItem) GetThreadStateUpdateResultThreadParticipantsItemAddress() *ThreadStateUpdateResultThreadParticipantsItemAddress {
+	if t == nil {
+		return nil
+	}
+	return t.ThreadStateUpdateResultThreadParticipantsItemAddress
+}
+
+func (t *ThreadStateUpdateResultThreadParticipantsItem) UnmarshalJSON(data []byte) error {
+	var valueString string
+	if err := json.Unmarshal(data, &valueString); err == nil {
+		t.typ = "String"
+		t.String = valueString
+		return nil
+	}
+	if internal.MatchesObjectKeys(data, []string{"address", "name"}, []string{"address"}) {
+		valueThreadStateUpdateResultThreadParticipantsItemAddress := new(ThreadStateUpdateResultThreadParticipantsItemAddress)
+		if err := json.Unmarshal(data, &valueThreadStateUpdateResultThreadParticipantsItemAddress); err == nil {
+			t.typ = "ThreadStateUpdateResultThreadParticipantsItemAddress"
+			t.ThreadStateUpdateResultThreadParticipantsItemAddress = valueThreadStateUpdateResultThreadParticipantsItemAddress
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"address"}) {
+		valueThreadStateUpdateResultThreadParticipantsItemAddress := new(ThreadStateUpdateResultThreadParticipantsItemAddress)
+		if err := json.Unmarshal(data, &valueThreadStateUpdateResultThreadParticipantsItemAddress); err == nil {
+			t.typ = "ThreadStateUpdateResultThreadParticipantsItemAddress"
+			t.ThreadStateUpdateResultThreadParticipantsItemAddress = valueThreadStateUpdateResultThreadParticipantsItemAddress
+			return nil
+		}
+	}
+	valueThreadStateUpdateResultThreadParticipantsItemAddress := new(ThreadStateUpdateResultThreadParticipantsItemAddress)
+	if err := json.Unmarshal(data, &valueThreadStateUpdateResultThreadParticipantsItemAddress); err == nil {
+		t.typ = "ThreadStateUpdateResultThreadParticipantsItemAddress"
+		t.ThreadStateUpdateResultThreadParticipantsItemAddress = valueThreadStateUpdateResultThreadParticipantsItemAddress
+		return nil
+	}
+	return fmt.Errorf("%s cannot be deserialized as a %T", data, t)
+}
+
+func (t ThreadStateUpdateResultThreadParticipantsItem) MarshalJSON() ([]byte, error) {
+	if t.typ == "String" || t.String != "" {
+		return json.Marshal(t.String)
+	}
+	if t.typ == "ThreadStateUpdateResultThreadParticipantsItemAddress" || t.ThreadStateUpdateResultThreadParticipantsItemAddress != nil {
+		return json.Marshal(t.ThreadStateUpdateResultThreadParticipantsItemAddress)
+	}
+	return nil, fmt.Errorf("type %T does not include a non-empty union type", t)
+}
+
+type ThreadStateUpdateResultThreadParticipantsItemVisitor interface {
+	VisitString(string) error
+	VisitThreadStateUpdateResultThreadParticipantsItemAddress(*ThreadStateUpdateResultThreadParticipantsItemAddress) error
+}
+
+func (t *ThreadStateUpdateResultThreadParticipantsItem) Accept(visitor ThreadStateUpdateResultThreadParticipantsItemVisitor) error {
+	if t.typ == "String" || t.String != "" {
+		return visitor.VisitString(t.String)
+	}
+	if t.typ == "ThreadStateUpdateResultThreadParticipantsItemAddress" || t.ThreadStateUpdateResultThreadParticipantsItemAddress != nil {
+		return visitor.VisitThreadStateUpdateResultThreadParticipantsItemAddress(t.ThreadStateUpdateResultThreadParticipantsItemAddress)
+	}
+	return fmt.Errorf("type %T does not include a non-empty union type", t)
+}
+
+var (
+	threadStateUpdateResultThreadParticipantsItemAddressFieldAddress = big.NewInt(1 << 0)
+	threadStateUpdateResultThreadParticipantsItemAddressFieldName    = big.NewInt(1 << 1)
+)
+
+type ThreadStateUpdateResultThreadParticipantsItemAddress struct {
+	Address string  `json:"address" url:"address"`
+	Name    *string `json:"name,omitempty" url:"name,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (t *ThreadStateUpdateResultThreadParticipantsItemAddress) GetAddress() string {
+	if t == nil {
+		return ""
+	}
+	return t.Address
+}
+
+func (t *ThreadStateUpdateResultThreadParticipantsItemAddress) GetName() *string {
+	if t == nil {
+		return nil
+	}
+	return t.Name
+}
+
+func (t *ThreadStateUpdateResultThreadParticipantsItemAddress) GetExtraProperties() map[string]interface{} {
+	if t == nil {
+		return nil
+	}
+	return t.extraProperties
+}
+
+func (t *ThreadStateUpdateResultThreadParticipantsItemAddress) require(field *big.Int) {
+	next := new(big.Int)
+	if t.explicitFields != nil {
+		next.Set(t.explicitFields)
+	}
+	next.Or(next, field)
+	t.explicitFields = next
+}
+
+// SetAddress sets the Address field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadStateUpdateResultThreadParticipantsItemAddress) SetAddress(address string) {
+	t.Address = address
+	t.require(threadStateUpdateResultThreadParticipantsItemAddressFieldAddress)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadStateUpdateResultThreadParticipantsItemAddress) SetName(name *string) {
+	t.Name = name
+	t.require(threadStateUpdateResultThreadParticipantsItemAddressFieldName)
+}
+
+func (t *ThreadStateUpdateResultThreadParticipantsItemAddress) UnmarshalJSON(data []byte) error {
+	type unmarshaler ThreadStateUpdateResultThreadParticipantsItemAddress
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*t = ThreadStateUpdateResultThreadParticipantsItemAddress(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *t)
+	if err != nil {
+		return err
+	}
+	t.extraProperties = extraProperties
+	t.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (t *ThreadStateUpdateResultThreadParticipantsItemAddress) MarshalJSON() ([]byte, error) {
+	type embed ThreadStateUpdateResultThreadParticipantsItemAddress
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*t),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (t *ThreadStateUpdateResultThreadParticipantsItemAddress) String() string {
+	if t == nil {
+		return "<nil>"
+	}
+	if len(t.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(t.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(t); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", t)
+}
+
+var (
 	getThreadsResponseFieldThread   = big.NewInt(1 << 0)
 	getThreadsResponseFieldMessages = big.NewInt(1 << 1)
 )
@@ -436,10 +1547,12 @@ func (g *GetThreadsResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (g *GetThreadsResponse) require(field *big.Int) {
-	if g.explicitFields == nil {
-		g.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
 	}
-	g.explicitFields.Or(g.explicitFields, field)
+	next.Or(next, field)
+	g.explicitFields = next
 }
 
 // SetThread sets the Thread field and marks it as non-optional;
@@ -498,6 +1611,28 @@ func (g *GetThreadsResponse) String() string {
 	return fmt.Sprintf("%#v", g)
 }
 
+type ListThreadsRequestDirection string
+
+const (
+	ListThreadsRequestDirectionInbound  ListThreadsRequestDirection = "inbound"
+	ListThreadsRequestDirectionOutbound ListThreadsRequestDirection = "outbound"
+)
+
+func NewListThreadsRequestDirectionFromString(s string) (ListThreadsRequestDirection, error) {
+	switch s {
+	case "inbound":
+		return ListThreadsRequestDirectionInbound, nil
+	case "outbound":
+		return ListThreadsRequestDirectionOutbound, nil
+	}
+	var t ListThreadsRequestDirection
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (l ListThreadsRequestDirection) Ptr() *ListThreadsRequestDirection {
+	return &l
+}
+
 var (
 	listThreadsResponseFieldThreads       = big.NewInt(1 << 0)
 	listThreadsResponseFieldNextPageToken = big.NewInt(1 << 1)
@@ -536,10 +1671,12 @@ func (l *ListThreadsResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (l *ListThreadsResponse) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetThreads sets the Threads field and marks it as non-optional;
@@ -596,4 +1733,70 @@ func (l *ListThreadsResponse) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", l)
+}
+
+var (
+	threadStateUpdateFieldIsRead    = big.NewInt(1 << 0)
+	threadStateUpdateFieldIsStarred = big.NewInt(1 << 1)
+	threadStateUpdateFieldArchived  = big.NewInt(1 << 2)
+)
+
+type ThreadStateUpdate struct {
+	IsRead    *bool `json:"isRead,omitempty" url:"-"`
+	IsStarred *bool `json:"isStarred,omitempty" url:"-"`
+	Archived  *bool `json:"archived,omitempty" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (t *ThreadStateUpdate) require(field *big.Int) {
+	next := new(big.Int)
+	if t.explicitFields != nil {
+		next.Set(t.explicitFields)
+	}
+	next.Or(next, field)
+	t.explicitFields = next
+}
+
+// SetIsRead sets the IsRead field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadStateUpdate) SetIsRead(isRead *bool) {
+	t.IsRead = isRead
+	t.require(threadStateUpdateFieldIsRead)
+}
+
+// SetIsStarred sets the IsStarred field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadStateUpdate) SetIsStarred(isStarred *bool) {
+	t.IsStarred = isStarred
+	t.require(threadStateUpdateFieldIsStarred)
+}
+
+// SetArchived sets the Archived field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *ThreadStateUpdate) SetArchived(archived *bool) {
+	t.Archived = archived
+	t.require(threadStateUpdateFieldArchived)
+}
+
+func (t *ThreadStateUpdate) UnmarshalJSON(data []byte) error {
+	type unmarshaler ThreadStateUpdate
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*t = ThreadStateUpdate(body)
+	return nil
+}
+
+func (t *ThreadStateUpdate) MarshalJSON() ([]byte, error) {
+	type embed ThreadStateUpdate
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*t),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
+	return json.Marshal(explicitMarshaler)
 }

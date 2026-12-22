@@ -8,10 +8,16 @@ export interface InboxUpdate {
     displayName?: string | null;
     clientId?: string | null;
     metadata?: Record<string, InboxUpdate.Metadata.Value | null> | null;
+    signatureEnabled?: boolean;
+    signatureText?: string | null;
+    signatureHtml?: string | null;
 }
 
 export namespace InboxUpdate {
     export namespace Metadata {
-        export type Value = string | number | boolean;
+        export type Value = 
+            | string
+            | number
+            | boolean;
     }
 }

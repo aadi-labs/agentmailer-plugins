@@ -21,6 +21,9 @@ pub struct MessageCompose {
     pub headers: Option<HashMap<String, String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub attachments: Option<Vec<MessageComposeAttachmentsItem>>,
+    #[serde(rename = "includeSignature")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub include_signature: Option<bool>,
 }
 
 impl MessageCompose {
@@ -41,6 +44,7 @@ pub struct MessageComposeBuilder {
     html: Option<String>,
     headers: Option<HashMap<String, String>>,
     attachments: Option<Vec<MessageComposeAttachmentsItem>>,
+    include_signature: Option<bool>,
 }
 
 impl MessageComposeBuilder {
@@ -89,6 +93,11 @@ impl MessageComposeBuilder {
         self
     }
 
+    pub fn include_signature(mut self, value: bool) -> Self {
+        self.include_signature = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`MessageCompose`].
     /// This method will fail if any of the following fields are not set:
     /// - [`to`](MessageComposeBuilder::to)
@@ -103,6 +112,7 @@ impl MessageComposeBuilder {
             html: self.html,
             headers: self.headers,
             attachments: self.attachments,
+            include_signature: self.include_signature,
         })
     }
 }

@@ -10,6 +10,8 @@ module AgentMailer
         @client = client
       end
 
+      # List or search messages
+      #
       # @param request_options [Hash]
       # @param params [Hash]
       # @option request_options [String] :base_url
@@ -25,6 +27,10 @@ module AgentMailer
       # @option params [String, nil] :query
       # @option params [String, nil] :before
       # @option params [String, nil] :after
+      # @option params [AgentMailer::Messages::Types::ListMessagesRequestDirection, nil] :direction
+      # @option params [Boolean, nil] :unread_only
+      # @option params [Boolean, nil] :starred_only
+      # @option params [Boolean, nil] :include_archived
       #
       # @example
       #   client.messages.list(inbox_id: "inboxId")
@@ -40,6 +46,10 @@ module AgentMailer
         query_params["query"] = params[:query] if params.key?(:query)
         query_params["before"] = params[:before] if params.key?(:before)
         query_params["after"] = params[:after] if params.key?(:after)
+        query_params["direction"] = params[:direction] if params.key?(:direction)
+        query_params["unread_only"] = params[:unread_only] if params.key?(:unread_only)
+        query_params["starred_only"] = params[:starred_only] if params.key?(:starred_only)
+        query_params["include_archived"] = params[:include_archived] if params.key?(:include_archived)
 
         request = AgentMailer::Internal::JSON::Request.new(
           base_url: request_options[:base_url],
@@ -55,13 +65,23 @@ module AgentMailer
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          AgentMailer::Messages::Types::ListMessagesResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : AgentMailer::Messages::Types::ListMessagesResponse.load(response.body))
         else
           error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          error_types = {
+            400 => AgentMailer::Types::Error,
+            401 => AgentMailer::Types::Error,
+            403 => AgentMailer::Types::Error,
+            429 => AgentMailer::Types::Error,
+            500 => AgentMailer::Types::Error
+          }
+          error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
         end
       end
 
+      # Send a message
+      #
       # @param request_options [Hash]
       # @param params [AgentMailer::Types::MessageCompose]
       # @option request_options [String] :base_url
@@ -70,10 +90,12 @@ module AgentMailer
       # @option request_options [Hash{String => Object}] :additional_body_parameters
       # @option request_options [Integer] :timeout_in_seconds
       # @option params [String] :inbox_id
+      # @option params [String] :idempotency_key
       #
       # @example
       #   client.messages.send_(
       #     inbox_id: "inboxId",
+      #     idempotency_key: "Idempotency-Key",
       #     to: ["to"]
       #   )
       #
@@ -83,7 +105,9 @@ module AgentMailer
         path_param_names = %i[inbox_id]
         body_params = params.except(*path_param_names)
 
-        headers = { "Idempotency-Key" => AgentMailer::Internal::IdempotencyKey.generate }
+        headers = {}
+        headers["Idempotency-Key"] = params[:idempotency_key] unless params[:idempotency_key].nil?
+
         request = AgentMailer::Internal::JSON::Request.new(
           base_url: request_options[:base_url],
           method: "POST",
@@ -99,13 +123,23 @@ module AgentMailer
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          AgentMailer::Messages::Types::SendMessagesResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : AgentMailer::Messages::Types::SendMessagesResponse.load(response.body))
         else
           error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          error_types = {
+            400 => AgentMailer::Types::Error,
+            401 => AgentMailer::Types::Error,
+            403 => AgentMailer::Types::Error,
+            429 => AgentMailer::Types::Error,
+            500 => AgentMailer::Types::Error
+          }
+          error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
         end
       end
 
+      # Get a message
+      #
       # @param request_options [Hash]
       # @param params [Hash]
       # @option request_options [String] :base_url
@@ -138,13 +172,23 @@ module AgentMailer
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          AgentMailer::Messages::Types::GetMessagesResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : AgentMailer::Messages::Types::GetMessagesResponse.load(response.body))
         else
           error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          error_types = {
+            400 => AgentMailer::Types::Error,
+            401 => AgentMailer::Types::Error,
+            403 => AgentMailer::Types::Error,
+            429 => AgentMailer::Types::Error,
+            500 => AgentMailer::Types::Error
+          }
+          error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
         end
       end
 
+      # Delete a message
+      #
       # @param request_options [Hash]
       # @param params [Hash]
       # @option request_options [String] :base_url
@@ -179,11 +223,21 @@ module AgentMailer
         return if code.between?(200, 299)
 
         error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        error_types = {
+          400 => AgentMailer::Types::Error,
+          401 => AgentMailer::Types::Error,
+          403 => AgentMailer::Types::Error,
+          429 => AgentMailer::Types::Error,
+          500 => AgentMailer::Types::Error
+        }
+        error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+        raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
       end
 
+      # Update message read, star, or archive state
+      #
       # @param request_options [Hash]
-      # @param params [AgentMailer::Types::ReplyCompose]
+      # @param params [AgentMailer::Messages::Types::MessageStateUpdate]
       # @option request_options [String] :base_url
       # @option request_options [Hash{String => Object}] :additional_headers
       # @option request_options [Hash{String => Object}] :additional_query_parameters
@@ -193,9 +247,67 @@ module AgentMailer
       # @option params [String] :message_id
       #
       # @example
-      #   client.messages.reply(
+      #   client.messages.update_state(
       #     inbox_id: "inboxId",
       #     message_id: "messageId"
+      #   )
+      #
+      # @return [AgentMailer::Messages::Types::UpdateStateMessagesResponse]
+      def update_state(request_options: {}, **params)
+        params = AgentMailer::Internal::Types::Utils.normalize_keys(params)
+        request_data = AgentMailer::Messages::Types::MessageStateUpdate.new(params).to_h
+        non_body_param_names = %w[inboxId messageId]
+        body = request_data.except(*non_body_param_names)
+
+        headers = { "Idempotency-Key" => AgentMailer::Internal::IdempotencyKey.generate }
+        request = AgentMailer::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "PATCH",
+          path: "v1/inboxes/#{URI.encode_uri_component(params[:inbox_id].to_s)}/messages/#{URI.encode_uri_component(params[:message_id].to_s)}",
+          headers: headers,
+          body: body,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise AgentMailer::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          (response.body.to_s.empty? ? nil : AgentMailer::Messages::Types::UpdateStateMessagesResponse.load(response.body))
+        else
+          error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
+          error_types = {
+            400 => AgentMailer::Types::Error,
+            401 => AgentMailer::Types::Error,
+            403 => AgentMailer::Types::Error,
+            429 => AgentMailer::Types::Error,
+            500 => AgentMailer::Types::Error
+          }
+          error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
+        end
+      end
+
+      # Reply to a message
+      #
+      # @param request_options [Hash]
+      # @param params [AgentMailer::Types::ReplyCompose]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      # @option params [String] :inbox_id
+      # @option params [String] :message_id
+      # @option params [String] :idempotency_key
+      #
+      # @example
+      #   client.messages.reply(
+      #     inbox_id: "inboxId",
+      #     message_id: "messageId",
+      #     idempotency_key: "Idempotency-Key"
       #   )
       #
       # @return [AgentMailer::Messages::Types::ReplyMessagesResponse]
@@ -204,7 +316,9 @@ module AgentMailer
         path_param_names = %i[inbox_id message_id]
         body_params = params.except(*path_param_names)
 
-        headers = { "Idempotency-Key" => AgentMailer::Internal::IdempotencyKey.generate }
+        headers = {}
+        headers["Idempotency-Key"] = params[:idempotency_key] unless params[:idempotency_key].nil?
+
         request = AgentMailer::Internal::JSON::Request.new(
           base_url: request_options[:base_url],
           method: "POST",
@@ -220,13 +334,23 @@ module AgentMailer
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          AgentMailer::Messages::Types::ReplyMessagesResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : AgentMailer::Messages::Types::ReplyMessagesResponse.load(response.body))
         else
           error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          error_types = {
+            400 => AgentMailer::Types::Error,
+            401 => AgentMailer::Types::Error,
+            403 => AgentMailer::Types::Error,
+            429 => AgentMailer::Types::Error,
+            500 => AgentMailer::Types::Error
+          }
+          error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
         end
       end
 
+      # Reply all to a message
+      #
       # @param request_options [Hash]
       # @param params [AgentMailer::Types::ReplyCompose]
       # @option request_options [String] :base_url
@@ -236,11 +360,13 @@ module AgentMailer
       # @option request_options [Integer] :timeout_in_seconds
       # @option params [String] :inbox_id
       # @option params [String] :message_id
+      # @option params [String] :idempotency_key
       #
       # @example
       #   client.messages.reply_all(
       #     inbox_id: "inboxId",
-      #     message_id: "messageId"
+      #     message_id: "messageId",
+      #     idempotency_key: "Idempotency-Key"
       #   )
       #
       # @return [AgentMailer::Messages::Types::ReplyAllMessagesResponse]
@@ -249,7 +375,9 @@ module AgentMailer
         path_param_names = %i[inbox_id message_id]
         body_params = params.except(*path_param_names)
 
-        headers = { "Idempotency-Key" => AgentMailer::Internal::IdempotencyKey.generate }
+        headers = {}
+        headers["Idempotency-Key"] = params[:idempotency_key] unless params[:idempotency_key].nil?
+
         request = AgentMailer::Internal::JSON::Request.new(
           base_url: request_options[:base_url],
           method: "POST",
@@ -265,13 +393,23 @@ module AgentMailer
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          AgentMailer::Messages::Types::ReplyAllMessagesResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : AgentMailer::Messages::Types::ReplyAllMessagesResponse.load(response.body))
         else
           error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          error_types = {
+            400 => AgentMailer::Types::Error,
+            401 => AgentMailer::Types::Error,
+            403 => AgentMailer::Types::Error,
+            429 => AgentMailer::Types::Error,
+            500 => AgentMailer::Types::Error
+          }
+          error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
         end
       end
 
+      # Forward a message
+      #
       # @param request_options [Hash]
       # @param params [AgentMailer::Types::MessageCompose]
       # @option request_options [String] :base_url
@@ -281,11 +419,13 @@ module AgentMailer
       # @option request_options [Integer] :timeout_in_seconds
       # @option params [String] :inbox_id
       # @option params [String] :message_id
+      # @option params [String] :idempotency_key
       #
       # @example
       #   client.messages.forward(
       #     inbox_id: "inboxId",
       #     message_id: "messageId",
+      #     idempotency_key: "Idempotency-Key",
       #     to: ["to"]
       #   )
       #
@@ -295,7 +435,9 @@ module AgentMailer
         path_param_names = %i[inbox_id message_id]
         body_params = params.except(*path_param_names)
 
-        headers = { "Idempotency-Key" => AgentMailer::Internal::IdempotencyKey.generate }
+        headers = {}
+        headers["Idempotency-Key"] = params[:idempotency_key] unless params[:idempotency_key].nil?
+
         request = AgentMailer::Internal::JSON::Request.new(
           base_url: request_options[:base_url],
           method: "POST",
@@ -311,10 +453,18 @@ module AgentMailer
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          AgentMailer::Messages::Types::ForwardMessagesResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : AgentMailer::Messages::Types::ForwardMessagesResponse.load(response.body))
         else
           error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          error_types = {
+            400 => AgentMailer::Types::Error,
+            401 => AgentMailer::Types::Error,
+            403 => AgentMailer::Types::Error,
+            429 => AgentMailer::Types::Error,
+            500 => AgentMailer::Types::Error
+          }
+          error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
         end
       end
     end

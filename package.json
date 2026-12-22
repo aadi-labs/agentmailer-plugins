@@ -105,6 +105,6 @@
     }
   },
   "devDependencies": {
-    "fern-api": "5.108.0"
+    "fern-api": "5.255.0"
   }
 }

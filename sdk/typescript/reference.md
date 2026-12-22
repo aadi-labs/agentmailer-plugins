@@ -1,10 +1,22 @@
 # Reference
-
 ## agent
-
 <details><summary><code>client.agent.<a href="/src/api/resources/agent/client/Client.ts">bootstrap</a>({ ...params }) -> AgentMailer.BootstrapResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create an approved agent's inbox
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -15,9 +27,11 @@
 <dd>
 
 ```typescript
-await client.agent.bootstrap();
-```
+await client.agent.bootstrap({
+    "Idempotency-Key": "Idempotency-Key"
+});
 
+```
 </dd>
 </dl>
 </dd>
@@ -31,20 +45,21 @@ await client.agent.bootstrap();
 <dl>
 <dd>
 
-**request:** `AgentMailer.BootstrapRequest`
-
+**request:** `AgentMailer.BootstrapRequest` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `AgentClient.RequestOptions`
+**requestOptions:** `AgentClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -53,6 +68,20 @@ await client.agent.bootstrap();
 <details><summary><code>client.agent.<a href="/src/api/resources/agent/client/Client.ts">signUp</a>({ ...params }) -> AgentMailer.SignUpAgentResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Start human approval for an agent
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -64,11 +93,11 @@ await client.agent.bootstrap();
 
 ```typescript
 await client.agent.signUp({
-  human_email: "human_email",
-  username: "username",
+    human_email: "human_email",
+    username: "username"
 });
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -82,30 +111,44 @@ await client.agent.signUp({
 <dl>
 <dd>
 
-**request:** `AgentMailer.SignUpAgentRequest`
-
+**request:** `AgentMailer.SignUpAgentRequest` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `AgentClient.RequestOptions`
+**requestOptions:** `AgentClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## inboxes
-
 <details><summary><code>client.inboxes.<a href="/src/api/resources/inboxes/client/Client.ts">list</a>({ ...params }) -> AgentMailer.ListInboxesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List inboxes
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -117,8 +160,8 @@ await client.agent.signUp({
 
 ```typescript
 await client.inboxes.list();
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -132,20 +175,21 @@ await client.inboxes.list();
 <dl>
 <dd>
 
-**request:** `AgentMailer.ListInboxesRequest`
-
+**request:** `AgentMailer.ListInboxesRequest` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `InboxesClient.RequestOptions`
+**requestOptions:** `InboxesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -154,6 +198,20 @@ await client.inboxes.list();
 <details><summary><code>client.inboxes.<a href="/src/api/resources/inboxes/client/Client.ts">create</a>({ ...params }) -> AgentMailer.CreateInboxesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create an inbox
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -165,8 +223,8 @@ await client.inboxes.list();
 
 ```typescript
 await client.inboxes.create();
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -180,20 +238,21 @@ await client.inboxes.create();
 <dl>
 <dd>
 
-**request:** `AgentMailer.InboxCreate`
-
+**request:** `AgentMailer.InboxCreate` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `InboxesClient.RequestOptions`
+**requestOptions:** `InboxesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -202,6 +261,20 @@ await client.inboxes.create();
 <details><summary><code>client.inboxes.<a href="/src/api/resources/inboxes/client/Client.ts">get</a>(inboxId) -> AgentMailer.GetInboxesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get an inbox
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -213,8 +286,8 @@ await client.inboxes.create();
 
 ```typescript
 await client.inboxes.get("inboxId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -228,20 +301,21 @@ await client.inboxes.get("inboxId");
 <dl>
 <dd>
 
-**inboxId:** `string`
-
+**inboxId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `InboxesClient.RequestOptions`
+**requestOptions:** `InboxesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -250,6 +324,20 @@ await client.inboxes.get("inboxId");
 <details><summary><code>client.inboxes.<a href="/src/api/resources/inboxes/client/Client.ts">delete</a>(inboxId) -> void</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete an inbox
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -261,8 +349,8 @@ await client.inboxes.get("inboxId");
 
 ```typescript
 await client.inboxes.delete("inboxId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -276,20 +364,21 @@ await client.inboxes.delete("inboxId");
 <dl>
 <dd>
 
-**inboxId:** `string`
-
+**inboxId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `InboxesClient.RequestOptions`
+**requestOptions:** `InboxesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -298,6 +387,20 @@ await client.inboxes.delete("inboxId");
 <details><summary><code>client.inboxes.<a href="/src/api/resources/inboxes/client/Client.ts">update</a>(inboxId, { ...params }) -> AgentMailer.UpdateInboxesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update an inbox
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -309,8 +412,8 @@ await client.inboxes.delete("inboxId");
 
 ```typescript
 await client.inboxes.update("inboxId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -324,28 +427,29 @@ await client.inboxes.update("inboxId");
 <dl>
 <dd>
 
-**inboxId:** `string`
-
+**inboxId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `AgentMailer.InboxUpdate`
-
+**request:** `AgentMailer.InboxUpdate` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `InboxesClient.RequestOptions`
+**requestOptions:** `InboxesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -354,6 +458,20 @@ await client.inboxes.update("inboxId");
 <details><summary><code>client.inboxes.<a href="/src/api/resources/inboxes/client/Client.ts">issueCredentials</a>(inboxId) -> AgentMailer.IssueCredentialsInboxesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Issue new IMAP and SMTP credentials
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -365,8 +483,8 @@ await client.inboxes.update("inboxId");
 
 ```typescript
 await client.inboxes.issueCredentials("inboxId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -380,30 +498,44 @@ await client.inboxes.issueCredentials("inboxId");
 <dl>
 <dd>
 
-**inboxId:** `string`
-
+**inboxId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `InboxesClient.RequestOptions`
+**requestOptions:** `InboxesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## messages
-
 <details><summary><code>client.messages.<a href="/src/api/resources/messages/client/Client.ts">list</a>(inboxId, { ...params }) -> AgentMailer.ListMessagesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List or search messages
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -415,8 +547,8 @@ await client.inboxes.issueCredentials("inboxId");
 
 ```typescript
 await client.messages.list("inboxId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -430,28 +562,29 @@ await client.messages.list("inboxId");
 <dl>
 <dd>
 
-**inboxId:** `string`
-
+**inboxId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `AgentMailer.ListMessagesRequest`
-
+**request:** `AgentMailer.ListMessagesRequest` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `MessagesClient.RequestOptions`
+**requestOptions:** `MessagesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -460,6 +593,20 @@ await client.messages.list("inboxId");
 <details><summary><code>client.messages.<a href="/src/api/resources/messages/client/Client.ts">send</a>(inboxId, { ...params }) -> AgentMailer.SendMessagesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Send a message
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -471,10 +618,13 @@ await client.messages.list("inboxId");
 
 ```typescript
 await client.messages.send("inboxId", {
-  to: ["to"],
+    "Idempotency-Key": "Idempotency-Key",
+    body: {
+        to: ["to"]
+    }
 });
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -488,28 +638,29 @@ await client.messages.send("inboxId", {
 <dl>
 <dd>
 
-**inboxId:** `string`
-
+**inboxId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `AgentMailer.MessageCompose`
-
+**request:** `AgentMailer.SendMessagesRequest` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `MessagesClient.RequestOptions`
+**requestOptions:** `MessagesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -518,6 +669,20 @@ await client.messages.send("inboxId", {
 <details><summary><code>client.messages.<a href="/src/api/resources/messages/client/Client.ts">get</a>(inboxId, messageId) -> AgentMailer.GetMessagesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a message
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -529,8 +694,8 @@ await client.messages.send("inboxId", {
 
 ```typescript
 await client.messages.get("inboxId", "messageId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -544,28 +709,29 @@ await client.messages.get("inboxId", "messageId");
 <dl>
 <dd>
 
-**inboxId:** `string`
-
+**inboxId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**messageId:** `string`
-
+**messageId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `MessagesClient.RequestOptions`
+**requestOptions:** `MessagesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -574,6 +740,20 @@ await client.messages.get("inboxId", "messageId");
 <details><summary><code>client.messages.<a href="/src/api/resources/messages/client/Client.ts">delete</a>(inboxId, messageId) -> void</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a message
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -585,8 +765,8 @@ await client.messages.get("inboxId", "messageId");
 
 ```typescript
 await client.messages.delete("inboxId", "messageId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -600,28 +780,108 @@ await client.messages.delete("inboxId", "messageId");
 <dl>
 <dd>
 
-**inboxId:** `string`
-
+**inboxId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**messageId:** `string`
-
+**messageId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `MessagesClient.RequestOptions`
+**requestOptions:** `MessagesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
 
 </dd>
 </dl>
+</details>
+
+<details><summary><code>client.messages.<a href="/src/api/resources/messages/client/Client.ts">updateState</a>(inboxId, messageId, { ...params }) -> AgentMailer.UpdateStateMessagesResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update message read, star, or archive state
 </dd>
 </dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.messages.updateState("inboxId", "messageId");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inboxId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**messageId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `AgentMailer.MessageStateUpdate` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `MessagesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
 
 </dd>
 </dl>
@@ -631,6 +891,20 @@ await client.messages.delete("inboxId", "messageId");
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Reply to a message
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -640,9 +914,12 @@ await client.messages.delete("inboxId", "messageId");
 <dd>
 
 ```typescript
-await client.messages.reply("inboxId", "messageId", {});
-```
+await client.messages.reply("inboxId", "messageId", {
+    "Idempotency-Key": "Idempotency-Key",
+    body: {}
+});
 
+```
 </dd>
 </dl>
 </dd>
@@ -656,36 +933,37 @@ await client.messages.reply("inboxId", "messageId", {});
 <dl>
 <dd>
 
-**inboxId:** `string`
-
+**inboxId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**messageId:** `string`
-
+**messageId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `AgentMailer.ReplyCompose`
-
+**request:** `AgentMailer.ReplyMessagesRequest` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `MessagesClient.RequestOptions`
+**requestOptions:** `MessagesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -695,6 +973,20 @@ await client.messages.reply("inboxId", "messageId", {});
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Reply all to a message
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -704,9 +996,12 @@ await client.messages.reply("inboxId", "messageId", {});
 <dd>
 
 ```typescript
-await client.messages.replyAll("inboxId", "messageId", {});
-```
+await client.messages.replyAll("inboxId", "messageId", {
+    "Idempotency-Key": "Idempotency-Key",
+    body: {}
+});
 
+```
 </dd>
 </dl>
 </dd>
@@ -720,36 +1015,37 @@ await client.messages.replyAll("inboxId", "messageId", {});
 <dl>
 <dd>
 
-**inboxId:** `string`
-
+**inboxId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**messageId:** `string`
-
+**messageId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `AgentMailer.ReplyCompose`
-
+**request:** `AgentMailer.ReplyAllMessagesRequest` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `MessagesClient.RequestOptions`
+**requestOptions:** `MessagesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -758,6 +1054,20 @@ await client.messages.replyAll("inboxId", "messageId", {});
 <details><summary><code>client.messages.<a href="/src/api/resources/messages/client/Client.ts">forward</a>(inboxId, messageId, { ...params }) -> AgentMailer.ForwardMessagesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Forward a message
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -769,10 +1079,13 @@ await client.messages.replyAll("inboxId", "messageId", {});
 
 ```typescript
 await client.messages.forward("inboxId", "messageId", {
-  to: ["to"],
+    "Idempotency-Key": "Idempotency-Key",
+    body: {
+        to: ["to"]
+    }
 });
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -786,46 +1099,60 @@ await client.messages.forward("inboxId", "messageId", {
 <dl>
 <dd>
 
-**inboxId:** `string`
-
+**inboxId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**messageId:** `string`
-
+**messageId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `AgentMailer.MessageCompose`
-
+**request:** `AgentMailer.ForwardMessagesRequest` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `MessagesClient.RequestOptions`
+**requestOptions:** `MessagesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## threads
-
 <details><summary><code>client.threads.<a href="/src/api/resources/threads/client/Client.ts">list</a>(inboxId, { ...params }) -> AgentMailer.ListThreadsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List or search threads
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -837,8 +1164,8 @@ await client.messages.forward("inboxId", "messageId", {
 
 ```typescript
 await client.threads.list("inboxId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -852,28 +1179,29 @@ await client.threads.list("inboxId");
 <dl>
 <dd>
 
-**inboxId:** `string`
-
+**inboxId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `AgentMailer.ListThreadsRequest`
-
+**request:** `AgentMailer.ListThreadsRequest` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `ThreadsClient.RequestOptions`
+**requestOptions:** `ThreadsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -882,6 +1210,20 @@ await client.threads.list("inboxId");
 <details><summary><code>client.threads.<a href="/src/api/resources/threads/client/Client.ts">get</a>(inboxId, threadId) -> AgentMailer.GetThreadsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a thread and conversation
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -893,8 +1235,8 @@ await client.threads.list("inboxId");
 
 ```typescript
 await client.threads.get("inboxId", "threadId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -908,38 +1250,131 @@ await client.threads.get("inboxId", "threadId");
 <dl>
 <dd>
 
-**inboxId:** `string`
-
+**inboxId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**threadId:** `string`
-
+**threadId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `ThreadsClient.RequestOptions`
+**requestOptions:** `ThreadsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
 
 </dd>
 </dl>
+</details>
+
+<details><summary><code>client.threads.<a href="/src/api/resources/threads/client/Client.ts">updateState</a>(inboxId, threadId, { ...params }) -> AgentMailer.ThreadStateUpdateResult</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update thread read, star, or archive state
 </dd>
 </dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.threads.updateState("inboxId", "threadId");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inboxId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**threadId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `AgentMailer.ThreadStateUpdate` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ThreadsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
 
 </dd>
 </dl>
 </details>
 
 ## drafts
-
 <details><summary><code>client.drafts.<a href="/src/api/resources/drafts/client/Client.ts">list</a>(inboxId) -> AgentMailer.ListDraftsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List drafts
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -951,8 +1386,8 @@ await client.threads.get("inboxId", "threadId");
 
 ```typescript
 await client.drafts.list("inboxId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -966,20 +1401,21 @@ await client.drafts.list("inboxId");
 <dl>
 <dd>
 
-**inboxId:** `string`
-
+**inboxId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `DraftsClient.RequestOptions`
+**requestOptions:** `DraftsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -988,6 +1424,20 @@ await client.drafts.list("inboxId");
 <details><summary><code>client.drafts.<a href="/src/api/resources/drafts/client/Client.ts">create</a>(inboxId, { ...params }) -> AgentMailer.CreateDraftsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a draft
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -999,8 +1449,8 @@ await client.drafts.list("inboxId");
 
 ```typescript
 await client.drafts.create("inboxId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -1014,28 +1464,29 @@ await client.drafts.create("inboxId");
 <dl>
 <dd>
 
-**inboxId:** `string`
-
+**inboxId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `AgentMailer.DraftCreate`
-
+**request:** `AgentMailer.DraftCreate` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `DraftsClient.RequestOptions`
+**requestOptions:** `DraftsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1044,6 +1495,20 @@ await client.drafts.create("inboxId");
 <details><summary><code>client.drafts.<a href="/src/api/resources/drafts/client/Client.ts">get</a>(inboxId, draftId) -> AgentMailer.GetDraftsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a draft
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1055,8 +1520,8 @@ await client.drafts.create("inboxId");
 
 ```typescript
 await client.drafts.get("inboxId", "draftId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -1070,28 +1535,29 @@ await client.drafts.get("inboxId", "draftId");
 <dl>
 <dd>
 
-**inboxId:** `string`
-
+**inboxId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**draftId:** `string`
-
+**draftId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `DraftsClient.RequestOptions`
+**requestOptions:** `DraftsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1100,6 +1566,20 @@ await client.drafts.get("inboxId", "draftId");
 <details><summary><code>client.drafts.<a href="/src/api/resources/drafts/client/Client.ts">delete</a>(inboxId, draftId) -> void</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a draft
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1111,8 +1591,8 @@ await client.drafts.get("inboxId", "draftId");
 
 ```typescript
 await client.drafts.delete("inboxId", "draftId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -1126,28 +1606,29 @@ await client.drafts.delete("inboxId", "draftId");
 <dl>
 <dd>
 
-**inboxId:** `string`
-
+**inboxId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**draftId:** `string`
-
+**draftId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `DraftsClient.RequestOptions`
+**requestOptions:** `DraftsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1156,6 +1637,20 @@ await client.drafts.delete("inboxId", "draftId");
 <details><summary><code>client.drafts.<a href="/src/api/resources/drafts/client/Client.ts">update</a>(inboxId, draftId, { ...params }) -> AgentMailer.UpdateDraftsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update a draft
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1167,8 +1662,8 @@ await client.drafts.delete("inboxId", "draftId");
 
 ```typescript
 await client.drafts.update("inboxId", "draftId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -1182,44 +1677,59 @@ await client.drafts.update("inboxId", "draftId");
 <dl>
 <dd>
 
-**inboxId:** `string`
-
+**inboxId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**draftId:** `string`
-
+**draftId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `AgentMailer.DraftUpdate`
-
+**request:** `AgentMailer.DraftUpdate` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `DraftsClient.RequestOptions`
+**requestOptions:** `DraftsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.drafts.<a href="/src/api/resources/drafts/client/Client.ts">send</a>(inboxId, draftId) -> AgentMailer.SendDraftsResponse</code></summary>
+<details><summary><code>client.drafts.<a href="/src/api/resources/drafts/client/Client.ts">send</a>(inboxId, draftId, { ...params }) -> AgentMailer.SendDraftsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Send a draft
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1230,9 +1740,11 @@ await client.drafts.update("inboxId", "draftId");
 <dd>
 
 ```typescript
-await client.drafts.send("inboxId", "draftId");
-```
+await client.drafts.send("inboxId", "draftId", {
+    "Idempotency-Key": "Idempotency-Key"
+});
 
+```
 </dd>
 </dl>
 </dd>
@@ -1246,38 +1758,60 @@ await client.drafts.send("inboxId", "draftId");
 <dl>
 <dd>
 
-**inboxId:** `string`
-
+**inboxId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**draftId:** `string`
-
+**draftId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `DraftsClient.RequestOptions`
+**request:** `AgentMailer.DraftSend` 
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**requestOptions:** `DraftsClient.RequestOptions` 
+    
 </dd>
 </dl>
 </dd>
 </dl>
+
 
 </dd>
 </dl>
 </details>
 
 ## attachments
-
 <details><summary><code>client.attachments.<a href="/src/api/resources/attachments/client/Client.ts">upload</a>(inboxId, { ...params }) -> Record&lt;string, unknown&gt;</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a direct attachment upload
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1289,13 +1823,13 @@ await client.drafts.send("inboxId", "draftId");
 
 ```typescript
 await client.attachments.upload("inboxId", {
-  filename: "filename",
-  contentType: "contentType",
-  size: 1,
-  checksumSha256: "checksumSha256",
+    filename: "filename",
+    contentType: "contentType",
+    size: 1,
+    checksumSha256: "checksumSha256"
 });
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -1309,28 +1843,29 @@ await client.attachments.upload("inboxId", {
 <dl>
 <dd>
 
-**inboxId:** `string`
-
+**inboxId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `AgentMailer.AttachmentUploadCreate`
-
+**request:** `AgentMailer.AttachmentUploadCreate` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `AttachmentsClient.RequestOptions`
+**requestOptions:** `AttachmentsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1339,6 +1874,20 @@ await client.attachments.upload("inboxId", {
 <details><summary><code>client.attachments.<a href="/src/api/resources/attachments/client/Client.ts">complete</a>(inboxId, attachmentId) -> AgentMailer.CompleteAttachmentsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Complete a direct attachment upload
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1350,8 +1899,8 @@ await client.attachments.upload("inboxId", {
 
 ```typescript
 await client.attachments.complete("inboxId", "attachmentId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -1365,28 +1914,29 @@ await client.attachments.complete("inboxId", "attachmentId");
 <dl>
 <dd>
 
-**inboxId:** `string`
-
+**inboxId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**attachmentId:** `string`
-
+**attachmentId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `AttachmentsClient.RequestOptions`
+**requestOptions:** `AttachmentsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1395,6 +1945,20 @@ await client.attachments.complete("inboxId", "attachmentId");
 <details><summary><code>client.attachments.<a href="/src/api/resources/attachments/client/Client.ts">download</a>(inboxId, attachmentId) -> AgentMailer.DownloadAttachmentsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived attachment download
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1406,8 +1970,8 @@ await client.attachments.complete("inboxId", "attachmentId");
 
 ```typescript
 await client.attachments.download("inboxId", "attachmentId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -1421,38 +1985,52 @@ await client.attachments.download("inboxId", "attachmentId");
 <dl>
 <dd>
 
-**inboxId:** `string`
-
+**inboxId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**attachmentId:** `string`
-
+**attachmentId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `AttachmentsClient.RequestOptions`
+**requestOptions:** `AttachmentsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## pods
-
 <details><summary><code>client.pods.<a href="/src/api/resources/pods/client/Client.ts">list</a>() -> AgentMailer.ListPodsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List Pods
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1464,8 +2042,8 @@ await client.attachments.download("inboxId", "attachmentId");
 
 ```typescript
 await client.pods.list();
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -1479,12 +2057,13 @@ await client.pods.list();
 <dl>
 <dd>
 
-**requestOptions:** `PodsClient.RequestOptions`
+**requestOptions:** `PodsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1493,6 +2072,20 @@ await client.pods.list();
 <details><summary><code>client.pods.<a href="/src/api/resources/pods/client/Client.ts">create</a>({ ...params }) -> AgentMailer.CreatePodsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a Pod
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1504,10 +2097,10 @@ await client.pods.list();
 
 ```typescript
 await client.pods.create({
-  name: "name",
+    name: "name"
 });
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -1521,20 +2114,21 @@ await client.pods.create({
 <dl>
 <dd>
 
-**request:** `AgentMailer.PodCreate`
-
+**request:** `AgentMailer.PodCreate` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `PodsClient.RequestOptions`
+**requestOptions:** `PodsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1543,6 +2137,20 @@ await client.pods.create({
 <details><summary><code>client.pods.<a href="/src/api/resources/pods/client/Client.ts">get</a>(podId) -> AgentMailer.GetPodsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a Pod
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1554,8 +2162,8 @@ await client.pods.create({
 
 ```typescript
 await client.pods.get("podId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -1569,20 +2177,21 @@ await client.pods.get("podId");
 <dl>
 <dd>
 
-**podId:** `string`
-
+**podId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `PodsClient.RequestOptions`
+**requestOptions:** `PodsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1591,6 +2200,20 @@ await client.pods.get("podId");
 <details><summary><code>client.pods.<a href="/src/api/resources/pods/client/Client.ts">delete</a>(podId) -> void</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a Pod
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1602,8 +2225,8 @@ await client.pods.get("podId");
 
 ```typescript
 await client.pods.delete("podId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -1617,20 +2240,21 @@ await client.pods.delete("podId");
 <dl>
 <dd>
 
-**podId:** `string`
-
+**podId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `PodsClient.RequestOptions`
+**requestOptions:** `PodsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1639,6 +2263,20 @@ await client.pods.delete("podId");
 <details><summary><code>client.pods.<a href="/src/api/resources/pods/client/Client.ts">update</a>(podId, { ...params }) -> AgentMailer.UpdatePodsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update a Pod
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1650,10 +2288,10 @@ await client.pods.delete("podId");
 
 ```typescript
 await client.pods.update("podId", {
-  name: "name",
+    name: "name"
 });
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -1667,38 +2305,52 @@ await client.pods.update("podId", {
 <dl>
 <dd>
 
-**podId:** `string`
-
+**podId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `AgentMailer.PodUpdate`
-
+**request:** `AgentMailer.PodUpdate` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `PodsClient.RequestOptions`
+**requestOptions:** `PodsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## domains
-
 <details><summary><code>client.domains.<a href="/src/api/resources/domains/client/Client.ts">list</a>() -> AgentMailer.ListDomainsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List custom domains
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1710,8 +2362,8 @@ await client.pods.update("podId", {
 
 ```typescript
 await client.domains.list();
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -1725,12 +2377,13 @@ await client.domains.list();
 <dl>
 <dd>
 
-**requestOptions:** `DomainsClient.RequestOptions`
+**requestOptions:** `DomainsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1739,6 +2392,20 @@ await client.domains.list();
 <details><summary><code>client.domains.<a href="/src/api/resources/domains/client/Client.ts">create</a>({ ...params }) -> AgentMailer.CreateDomainsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a custom domain
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1750,10 +2417,10 @@ await client.domains.list();
 
 ```typescript
 await client.domains.create({
-  domain: "domain",
+    domain: "domain"
 });
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -1767,20 +2434,21 @@ await client.domains.create({
 <dl>
 <dd>
 
-**request:** `AgentMailer.DomainCreate`
-
+**request:** `AgentMailer.DomainCreate` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `DomainsClient.RequestOptions`
+**requestOptions:** `DomainsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1789,6 +2457,20 @@ await client.domains.create({
 <details><summary><code>client.domains.<a href="/src/api/resources/domains/client/Client.ts">get</a>(domainId) -> AgentMailer.GetDomainsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a custom domain
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1800,8 +2482,8 @@ await client.domains.create({
 
 ```typescript
 await client.domains.get("domainId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -1815,20 +2497,21 @@ await client.domains.get("domainId");
 <dl>
 <dd>
 
-**domainId:** `string`
-
+**domainId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `DomainsClient.RequestOptions`
+**requestOptions:** `DomainsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1837,6 +2520,20 @@ await client.domains.get("domainId");
 <details><summary><code>client.domains.<a href="/src/api/resources/domains/client/Client.ts">delete</a>(domainId) -> void</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a custom domain
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1848,8 +2545,8 @@ await client.domains.get("domainId");
 
 ```typescript
 await client.domains.delete("domainId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -1863,20 +2560,21 @@ await client.domains.delete("domainId");
 <dl>
 <dd>
 
-**domainId:** `string`
-
+**domainId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `DomainsClient.RequestOptions`
+**requestOptions:** `DomainsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1885,6 +2583,20 @@ await client.domains.delete("domainId");
 <details><summary><code>client.domains.<a href="/src/api/resources/domains/client/Client.ts">verify</a>(domainId) -> AgentMailer.VerifyDomainsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Verify a custom domain's DNS records
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1896,8 +2608,8 @@ await client.domains.delete("domainId");
 
 ```typescript
 await client.domains.verify("domainId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -1911,30 +2623,44 @@ await client.domains.verify("domainId");
 <dl>
 <dd>
 
-**domainId:** `string`
-
+**domainId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `DomainsClient.RequestOptions`
+**requestOptions:** `DomainsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## webhooks
-
 <details><summary><code>client.webhooks.<a href="/src/api/resources/webhooks/client/Client.ts">list</a>() -> AgentMailer.ListWebhooksResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List webhook endpoints
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1946,8 +2672,8 @@ await client.domains.verify("domainId");
 
 ```typescript
 await client.webhooks.list();
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -1961,12 +2687,13 @@ await client.webhooks.list();
 <dl>
 <dd>
 
-**requestOptions:** `WebhooksClient.RequestOptions`
+**requestOptions:** `WebhooksClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1975,6 +2702,20 @@ await client.webhooks.list();
 <details><summary><code>client.webhooks.<a href="/src/api/resources/webhooks/client/Client.ts">create</a>({ ...params }) -> AgentMailer.CreateWebhooksResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a webhook endpoint
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1986,10 +2727,10 @@ await client.webhooks.list();
 
 ```typescript
 await client.webhooks.create({
-  url: "url",
+    url: "url"
 });
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -2003,20 +2744,21 @@ await client.webhooks.create({
 <dl>
 <dd>
 
-**request:** `AgentMailer.WebhookCreate`
-
+**request:** `AgentMailer.WebhookCreate` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `WebhooksClient.RequestOptions`
+**requestOptions:** `WebhooksClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2025,6 +2767,20 @@ await client.webhooks.create({
 <details><summary><code>client.webhooks.<a href="/src/api/resources/webhooks/client/Client.ts">get</a>(webhookId) -> AgentMailer.GetWebhooksResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a webhook endpoint
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2036,8 +2792,8 @@ await client.webhooks.create({
 
 ```typescript
 await client.webhooks.get("webhookId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -2051,20 +2807,21 @@ await client.webhooks.get("webhookId");
 <dl>
 <dd>
 
-**webhookId:** `string`
-
+**webhookId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `WebhooksClient.RequestOptions`
+**requestOptions:** `WebhooksClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2073,6 +2830,20 @@ await client.webhooks.get("webhookId");
 <details><summary><code>client.webhooks.<a href="/src/api/resources/webhooks/client/Client.ts">delete</a>(webhookId) -> void</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a webhook endpoint
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2084,8 +2855,8 @@ await client.webhooks.get("webhookId");
 
 ```typescript
 await client.webhooks.delete("webhookId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -2099,20 +2870,21 @@ await client.webhooks.delete("webhookId");
 <dl>
 <dd>
 
-**webhookId:** `string`
-
+**webhookId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `WebhooksClient.RequestOptions`
+**requestOptions:** `WebhooksClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2121,6 +2893,20 @@ await client.webhooks.delete("webhookId");
 <details><summary><code>client.webhooks.<a href="/src/api/resources/webhooks/client/Client.ts">update</a>(webhookId, { ...params }) -> AgentMailer.UpdateWebhooksResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update a webhook endpoint
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2132,8 +2918,8 @@ await client.webhooks.delete("webhookId");
 
 ```typescript
 await client.webhooks.update("webhookId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -2147,28 +2933,29 @@ await client.webhooks.update("webhookId");
 <dl>
 <dd>
 
-**webhookId:** `string`
-
+**webhookId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `AgentMailer.WebhookUpdate`
-
+**request:** `AgentMailer.WebhookUpdate` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `WebhooksClient.RequestOptions`
+**requestOptions:** `WebhooksClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2177,6 +2964,20 @@ await client.webhooks.update("webhookId");
 <details><summary><code>client.webhooks.<a href="/src/api/resources/webhooks/client/Client.ts">rotateSecret</a>(webhookId) -> AgentMailer.RotateSecretWebhooksResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Rotate a webhook signing secret
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2188,8 +2989,8 @@ await client.webhooks.update("webhookId");
 
 ```typescript
 await client.webhooks.rotateSecret("webhookId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -2203,30 +3004,115 @@ await client.webhooks.rotateSecret("webhookId");
 <dl>
 <dd>
 
-**webhookId:** `string`
-
+**webhookId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `WebhooksClient.RequestOptions`
+**requestOptions:** `WebhooksClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
 
 </dd>
 </dl>
+</details>
+
+<details><summary><code>client.webhooks.<a href="/src/api/resources/webhooks/client/Client.ts">test</a>(webhookId, { ...params }) -> AgentMailer.WebhookTestResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Send a test event to a webhook endpoint
 </dd>
 </dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.webhooks.test("webhookId");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**webhookId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `AgentMailer.WebhookTestRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `WebhooksClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
 
 </dd>
 </dl>
 </details>
 
 ## labels
-
 <details><summary><code>client.labels.<a href="/src/api/resources/labels/client/Client.ts">list</a>({ ...params }) -> AgentMailer.ListLabelsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List labels
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2238,8 +3124,8 @@ await client.webhooks.rotateSecret("webhookId");
 
 ```typescript
 await client.labels.list();
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -2253,20 +3139,21 @@ await client.labels.list();
 <dl>
 <dd>
 
-**request:** `AgentMailer.ListLabelsRequest`
-
+**request:** `AgentMailer.ListLabelsRequest` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `LabelsClient.RequestOptions`
+**requestOptions:** `LabelsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2275,6 +3162,20 @@ await client.labels.list();
 <details><summary><code>client.labels.<a href="/src/api/resources/labels/client/Client.ts">create</a>({ ...params }) -> AgentMailer.CreateLabelsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a label
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2286,11 +3187,11 @@ await client.labels.list();
 
 ```typescript
 await client.labels.create({
-  podId: "podId",
-  name: "name",
+    podId: "podId",
+    name: "name"
 });
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -2304,20 +3205,21 @@ await client.labels.create({
 <dl>
 <dd>
 
-**request:** `AgentMailer.LabelCreate`
-
+**request:** `AgentMailer.LabelCreate` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `LabelsClient.RequestOptions`
+**requestOptions:** `LabelsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2326,6 +3228,20 @@ await client.labels.create({
 <details><summary><code>client.labels.<a href="/src/api/resources/labels/client/Client.ts">delete</a>(labelId) -> void</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a label
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2337,8 +3253,8 @@ await client.labels.create({
 
 ```typescript
 await client.labels.delete("labelId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -2352,20 +3268,21 @@ await client.labels.delete("labelId");
 <dl>
 <dd>
 
-**labelId:** `string`
-
+**labelId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `LabelsClient.RequestOptions`
+**requestOptions:** `LabelsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2374,6 +3291,20 @@ await client.labels.delete("labelId");
 <details><summary><code>client.labels.<a href="/src/api/resources/labels/client/Client.ts">updateMessage</a>(messageId, { ...params }) -> AgentMailer.UpdateMessageLabelsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Add or remove message labels
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2385,8 +3316,8 @@ await client.labels.delete("labelId");
 
 ```typescript
 await client.labels.updateMessage("messageId", {});
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -2400,28 +3331,29 @@ await client.labels.updateMessage("messageId", {});
 <dl>
 <dd>
 
-**messageId:** `string`
-
+**messageId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `AgentMailer.LabelMutation`
-
+**request:** `AgentMailer.LabelMutation` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `LabelsClient.RequestOptions`
+**requestOptions:** `LabelsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2430,6 +3362,20 @@ await client.labels.updateMessage("messageId", {});
 <details><summary><code>client.labels.<a href="/src/api/resources/labels/client/Client.ts">updateThread</a>(threadId, { ...params }) -> AgentMailer.UpdateThreadLabelsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Add or remove thread labels
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2441,8 +3387,8 @@ await client.labels.updateMessage("messageId", {});
 
 ```typescript
 await client.labels.updateThread("threadId", {});
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -2456,38 +3402,52 @@ await client.labels.updateThread("threadId", {});
 <dl>
 <dd>
 
-**threadId:** `string`
-
+**threadId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `AgentMailer.LabelMutation`
-
+**request:** `AgentMailer.LabelMutation` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `LabelsClient.RequestOptions`
+**requestOptions:** `LabelsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## lists
-
 <details><summary><code>client.lists.<a href="/src/api/resources/lists/client/Client.ts">list</a>({ ...params }) -> AgentMailer.ListListsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List allow and block lists
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2499,8 +3459,8 @@ await client.labels.updateThread("threadId", {});
 
 ```typescript
 await client.lists.list();
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -2514,20 +3474,21 @@ await client.lists.list();
 <dl>
 <dd>
 
-**request:** `AgentMailer.ListListsRequest`
-
+**request:** `AgentMailer.ListListsRequest` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `ListsClient.RequestOptions`
+**requestOptions:** `ListsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2536,6 +3497,20 @@ await client.lists.list();
 <details><summary><code>client.lists.<a href="/src/api/resources/lists/client/Client.ts">create</a>({ ...params }) -> AgentMailer.CreateListsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create an allow or block list
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2547,12 +3522,12 @@ await client.lists.list();
 
 ```typescript
 await client.lists.create({
-  podId: "podId",
-  name: "name",
-  kind: "allow",
+    podId: "podId",
+    name: "name",
+    kind: "allow"
 });
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -2566,20 +3541,21 @@ await client.lists.create({
 <dl>
 <dd>
 
-**request:** `AgentMailer.ListCreate`
-
+**request:** `AgentMailer.ListCreate` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `ListsClient.RequestOptions`
+**requestOptions:** `ListsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2588,6 +3564,20 @@ await client.lists.create({
 <details><summary><code>client.lists.<a href="/src/api/resources/lists/client/Client.ts">delete</a>(listId) -> void</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete an allow or block list
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2599,8 +3589,8 @@ await client.lists.create({
 
 ```typescript
 await client.lists.delete("listId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -2614,20 +3604,21 @@ await client.lists.delete("listId");
 <dl>
 <dd>
 
-**listId:** `string`
-
+**listId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `ListsClient.RequestOptions`
+**requestOptions:** `ListsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2636,6 +3627,20 @@ await client.lists.delete("listId");
 <details><summary><code>client.lists.<a href="/src/api/resources/lists/client/Client.ts">addEntry</a>(listId, { ...params }) -> AgentMailer.AddEntryListsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Add an address pattern to a list
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2647,10 +3652,10 @@ await client.lists.delete("listId");
 
 ```typescript
 await client.lists.addEntry("listId", {
-  addressPattern: "addressPattern",
+    addressPattern: "addressPattern"
 });
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -2664,28 +3669,29 @@ await client.lists.addEntry("listId", {
 <dl>
 <dd>
 
-**listId:** `string`
-
+**listId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `AgentMailer.ListEntry`
-
+**request:** `AgentMailer.ListEntry` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `ListsClient.RequestOptions`
+**requestOptions:** `ListsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2694,6 +3700,20 @@ await client.lists.addEntry("listId", {
 <details><summary><code>client.lists.<a href="/src/api/resources/lists/client/Client.ts">removeEntry</a>(listId, { ...params }) -> AgentMailer.RemoveEntryListsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Remove an address pattern from a list
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2705,8 +3725,8 @@ await client.lists.addEntry("listId", {
 
 ```typescript
 await client.lists.removeEntry("listId");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -2720,38 +3740,52 @@ await client.lists.removeEntry("listId");
 <dl>
 <dd>
 
-**listId:** `string`
-
+**listId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `AgentMailer.RemoveEntryListsRequest`
-
+**request:** `AgentMailer.RemoveEntryListsRequest` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `ListsClient.RequestOptions`
+**requestOptions:** `ListsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## events
-
 <details><summary><code>client.events.<a href="/src/api/resources/events/client/Client.ts">createTicket</a>({ ...params }) -> AgentMailer.CreateTicketEventsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived realtime ticket
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2763,10 +3797,10 @@ await client.lists.removeEntry("listId");
 
 ```typescript
 await client.events.createTicket({
-  podId: "podId",
+    podId: "podId"
 });
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -2780,30 +3814,44 @@ await client.events.createTicket({
 <dl>
 <dd>
 
-**request:** `AgentMailer.CreateTicketEventsRequest`
-
+**request:** `AgentMailer.CreateTicketEventsRequest` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `EventsClient.RequestOptions`
+**requestOptions:** `EventsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## billing
-
 <details><summary><code>client.billing.<a href="/src/api/resources/billing/client/Client.ts">get</a>() -> AgentMailer.GetBillingResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get plan and subscription entitlement
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2815,8 +3863,8 @@ await client.events.createTicket({
 
 ```typescript
 await client.billing.get();
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -2830,12 +3878,13 @@ await client.billing.get();
 <dl>
 <dd>
 
-**requestOptions:** `BillingClient.RequestOptions`
+**requestOptions:** `BillingClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2844,6 +3893,20 @@ await client.billing.get();
 <details><summary><code>client.billing.<a href="/src/api/resources/billing/client/Client.ts">createCheckout</a>({ ...params }) -> AgentMailer.CreateCheckoutBillingResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a subscription checkout session
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2855,8 +3918,8 @@ await client.billing.get();
 
 ```typescript
 await client.billing.createCheckout();
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -2870,20 +3933,21 @@ await client.billing.createCheckout();
 <dl>
 <dd>
 
-**request:** `AgentMailer.BillingSelection`
-
+**request:** `AgentMailer.BillingSelection` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `BillingClient.RequestOptions`
+**requestOptions:** `BillingClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2892,6 +3956,20 @@ await client.billing.createCheckout();
 <details><summary><code>client.billing.<a href="/src/api/resources/billing/client/Client.ts">createPortal</a>() -> AgentMailer.CreatePortalBillingResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a billing management session
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2903,8 +3981,8 @@ await client.billing.createCheckout();
 
 ```typescript
 await client.billing.createPortal();
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -2918,22 +3996,36 @@ await client.billing.createPortal();
 <dl>
 <dd>
 
-**requestOptions:** `BillingClient.RequestOptions`
+**requestOptions:** `BillingClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## a2a
-
 <details><summary><code>client.a2A.<a href="/src/api/resources/a2A/client/Client.ts">sendTask</a>(handle, { ...params }) -> Record&lt;string, unknown&gt;</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+SendMessage and CancelTask require a2a:send. GetTask and ListTasks require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2945,11 +4037,13 @@ await client.billing.createPortal();
 
 ```typescript
 await client.a2A.sendTask("handle", {
-  jsonrpc: "2.0",
-  method: "method",
+    "A2A-Version": "1.0",
+    jsonrpc: "2.0",
+    id: null,
+    method: "method"
 });
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -2963,36 +4057,51 @@ await client.a2A.sendTask("handle", {
 <dl>
 <dd>
 
-**handle:** `string`
-
+**handle:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `AgentMailer.A2AJsonRpcRequest`
-
+**request:** `AgentMailer.A2AJsonRpcRequest` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `A2AClient.RequestOptions`
+**requestOptions:** `A2AClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.a2A.<a href="/src/api/resources/a2A/client/Client.ts">getAgentCard</a>(handle) -> AgentMailer.A2AAgentCard</code></summary>
+<details><summary><code>client.a2A.<a href="/src/api/resources/a2A/client/Client.ts">getAgentCard</a>(handle, { ...params }) -> AgentMailer.A2AAgentCard</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Public identities serve unauthenticated with public caching. Private identities require an admitted Bearer credential and return 404 otherwise.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3004,8 +4113,8 @@ await client.a2A.sendTask("handle", {
 
 ```typescript
 await client.a2A.getAgentCard("handle");
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -3019,20 +4128,163 @@ await client.a2A.getAgentCard("handle");
 <dl>
 <dd>
 
-**handle:** `string`
-
+**handle:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `A2AClient.RequestOptions`
+**request:** `AgentMailer.GetAgentCardA2ARequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `A2AClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
 
 </dd>
 </dl>
+</details>
+
+<details><summary><code>client.a2A.<a href="/src/api/resources/a2A/client/Client.ts">listTasks</a>({ ...params }) -> AgentMailer.ListTasksA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List unified inbound and outbound A2A tasks
 </dd>
 </dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.a2A.listTasks();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `AgentMailer.ListTasksA2ARequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `A2AClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2A.<a href="/src/api/resources/a2A/client/Client.ts">getTask</a>(taskId, { ...params }) -> AgentMailer.GetTaskA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get an A2A task by ID
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.a2A.getTask("taskId");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**taskId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `AgentMailer.GetTaskA2ARequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `A2AClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
 
 </dd>
 </dl>
@@ -3041,6 +4293,20 @@ await client.a2A.getAgentCard("handle");
 <details><summary><code>client.a2A.<a href="/src/api/resources/a2A/client/Client.ts">updateTask</a>(taskId, { ...params }) -> AgentMailer.UpdateTaskA2AResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update an assigned A2A task
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3052,10 +4318,10 @@ await client.a2A.getAgentCard("handle");
 
 ```typescript
 await client.a2A.updateTask("taskId", {
-  state: "TASK_STATE_SUBMITTED",
+    state: "TASK_STATE_SUBMITTED"
 });
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -3069,28 +4335,637 @@ await client.a2A.updateTask("taskId", {
 <dl>
 <dd>
 
-**taskId:** `string`
-
+**taskId:** `string` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `AgentMailer.A2ATaskUpdate`
-
+**request:** `AgentMailer.A2ATaskUpdate` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `A2AClient.RequestOptions`
+**requestOptions:** `A2AClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
 
 </dd>
 </dl>
+</details>
+
+<details><summary><code>client.a2A.<a href="/src/api/resources/a2A/client/Client.ts">syncExternalTask</a>(taskId, { ...params }) -> AgentMailer.SyncExternalTaskA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Refresh an external A2A task from its remote server
 </dd>
 </dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.a2A.syncExternalTask("taskId");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**taskId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `AgentMailer.A2ATaskSync` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `A2AClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2A.<a href="/src/api/resources/a2A/client/Client.ts">cancelTask</a>(taskId, { ...params }) -> AgentMailer.CancelTaskA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Cancel an internal or external A2A task
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.a2A.cancelTask("taskId");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**taskId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `AgentMailer.A2ATaskCancel` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `A2AClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2A.<a href="/src/api/resources/a2A/client/Client.ts">searchMessages</a>({ ...params }) -> AgentMailer.SearchMessagesA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Search A2A message history
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.a2A.searchMessages();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `AgentMailer.SearchMessagesA2ARequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `A2AClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2A.<a href="/src/api/resources/a2A/client/Client.ts">listContexts</a>({ ...params }) -> AgentMailer.ListContextsA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List named A2A contexts
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.a2A.listContexts();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `AgentMailer.ListContextsA2ARequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `A2AClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2A.<a href="/src/api/resources/a2A/client/Client.ts">getContext</a>(contextId, { ...params }) -> AgentMailer.GetContextA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a named A2A context and its tasks
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.a2A.getContext("contextId");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**contextId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `AgentMailer.GetContextA2ARequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `A2AClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2A.<a href="/src/api/resources/a2A/client/Client.ts">renameContext</a>(contextId, { ...params }) -> AgentMailer.RenameContextA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Rename an A2A context
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.a2A.renameContext("contextId", {
+    name: "name"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**contextId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `AgentMailer.A2AContextRename` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `A2AClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2A.<a href="/src/api/resources/a2A/client/Client.ts">searchDirectory</a>({ ...params }) -> AgentMailer.SearchDirectoryA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Search the A2A agent directory
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.a2A.searchDirectory();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `AgentMailer.SearchDirectoryA2ARequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `A2AClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2A.<a href="/src/api/resources/a2A/client/Client.ts">callExternal</a>({ ...params }) -> AgentMailer.CallExternalA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Discovers and calls an external HTTPS A2A 1.0 JSONRPC Agent Card with outbound policy and safety screening. Optional remoteAuthorization is forwarded once and never persisted or logged.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.a2A.callExternal({
+    targetCardUrl: "targetCardUrl",
+    message: {
+        messageId: "messageId",
+        role: "ROLE_USER",
+        parts: [{}]
+    }
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `AgentMailer.A2AExternalCall` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `A2AClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2A.<a href="/src/api/resources/a2A/client/Client.ts">previewInvitation</a>(token) -> AgentMailer.A2AInvitationPreview</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Preview a cross-org A2A connection invitation
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.a2A.previewInvitation("token");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**token:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `A2AClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
 
 </dd>
 </dl>
@@ -3099,6 +4974,20 @@ await client.a2A.updateTask("taskId", {
 <details><summary><code>client.a2A.<a href="/src/api/resources/a2A/client/Client.ts">updateIdentity</a>({ ...params }) -> Record&lt;string, unknown&gt;</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Profile metadata only (name, description, skills). Policy settings require workspace admin dashboard routes and return 403 a2a_admin_required on agent credentials.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3110,8 +4999,8 @@ await client.a2A.updateTask("taskId", {
 
 ```typescript
 await client.a2A.updateIdentity();
-```
 
+```
 </dd>
 </dl>
 </dd>
@@ -3125,21 +5014,620 @@ await client.a2A.updateIdentity();
 <dl>
 <dd>
 
-**request:** `AgentMailer.A2AIdentitySettings`
-
+**request:** `AgentMailer.A2AAgentProfileSettings` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**requestOptions:** `A2AClient.RequestOptions`
+**requestOptions:** `A2AClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
+
+## contacts
+<details><summary><code>client.contacts.<a href="/src/api/resources/contacts/client/Client.ts">list</a>({ ...params }) -> AgentMailer.ListContactsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List visible confirmed contacts
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.contacts.list();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `AgentMailer.ListContactsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ContactsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.contacts.<a href="/src/api/resources/contacts/client/Client.ts">create</a>({ ...params }) -> AgentMailer.CreateContactsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a confirmed contact
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.contacts.create();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `AgentMailer.ContactCreate` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ContactsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.contacts.<a href="/src/api/resources/contacts/client/Client.ts">lookup</a>({ ...params }) -> AgentMailer.LookupContactsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Reverse-lookup visible contacts
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.contacts.lookup();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `AgentMailer.LookupContactsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ContactsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.contacts.<a href="/src/api/resources/contacts/client/Client.ts">get</a>(contactId, { ...params }) -> AgentMailer.GetContactsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a visible confirmed contact
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.contacts.get("contactId");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**contactId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `AgentMailer.GetContactsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ContactsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.contacts.<a href="/src/api/resources/contacts/client/Client.ts">update</a>(contactId, { ...params }) -> AgentMailer.UpdateContactsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update a contact profile or channel deltas
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.contacts.update("contactId");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**contactId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `AgentMailer.ContactAgentUpdate` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ContactsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## peers
+<details><summary><code>client.peers.<a href="/src/api/resources/peers/client/Client.ts">resolve</a>({ ...params }) -> AgentMailer.PeerResolution</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Requires a2a:read or messages:read. Resolving by contactId additionally requires contacts:read.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.peers.resolve();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `AgentMailer.ResolvePeersRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `PeersClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## ConversationLinks
+<details><summary><code>client.conversationLinks.<a href="/src/api/resources/conversationLinks/client/Client.ts">list</a>({ ...params }) -> AgentMailer.ListConversationLinksResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Requires messages:read or a2a:read.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversationLinks.list();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `AgentMailer.ListConversationLinksRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConversationLinksClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.conversationLinks.<a href="/src/api/resources/conversationLinks/client/Client.ts">create</a>({ ...params }) -> AgentMailer.CreateConversationLinksResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Requires both messages:write and a2a:read.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversationLinks.create({
+    emailThreadId: "emailThreadId",
+    a2aContextId: "a2aContextId"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `AgentMailer.ConversationLinkCreate` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConversationLinksClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.conversationLinks.<a href="/src/api/resources/conversationLinks/client/Client.ts">delete</a>(linkId, { ...params }) -> void</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a conversation link
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversationLinks.delete("linkId");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**linkId:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `AgentMailer.DeleteConversationLinksRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConversationLinksClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+

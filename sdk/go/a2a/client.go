@@ -38,13 +38,16 @@ func NewClient(options *core.RequestOptions) *Client {
 	}
 }
 
+// SendMessage and CancelTask require a2a:send. GetTask and ListTasks require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
+//
 // Example:
 //
 //	request := &_go.A2AJsonRpcRequest{
+//	    A2AVersion: _go.SendTaskA2ARequestA2AVersionOne0,
 //	    Jsonrpc: _go.A2AJsonRpcRequestJsonrpcTwo0,
 //	    Method: "method",
 //	}
-//	client.A2A.SendTask(
+//	_, err := client.A2A.SendTask(
 //	    context.TODO(),
 //	    "handle",
 //	    request,
@@ -67,20 +70,26 @@ func (c *Client) SendTask(
 	return response.Body, nil
 }
 
+// Public identities serve unauthenticated with public caching. Private identities require an admitted Bearer credential and return 404 otherwise.
+//
 // Example:
 //
-//	client.A2A.GetAgentCard(
+//	request := &_go.GetAgentCardA2ARequest{}
+//	_, err := client.A2A.GetAgentCard(
 //	    context.TODO(),
 //	    "handle",
+//	    request,
 //	)
 func (c *Client) GetAgentCard(
 	ctx context.Context,
 	handle string,
+	request *_go.GetAgentCardA2ARequest,
 	opts ...option.RequestOption,
 ) (*_go.A2AAgentCard, error) {
 	response, err := c.WithRawResponse.GetAgentCard(
 		ctx,
 		handle,
+		request,
 		opts...,
 	)
 	if err != nil {
@@ -89,12 +98,67 @@ func (c *Client) GetAgentCard(
 	return response.Body, nil
 }
 
+// List unified inbound and outbound A2A tasks
+//
+// Example:
+//
+//	request := &_go.ListTasksA2ARequest{}
+//	_, err := client.A2A.ListTasks(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) ListTasks(
+	ctx context.Context,
+	request *_go.ListTasksA2ARequest,
+	opts ...option.RequestOption,
+) (*_go.ListTasksA2AResponse, error) {
+	response, err := c.WithRawResponse.ListTasks(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Get an A2A task by ID
+//
+// Example:
+//
+//	request := &_go.GetTaskA2ARequest{}
+//	_, err := client.A2A.GetTask(
+//	    context.TODO(),
+//	    "taskId",
+//	    request,
+//	)
+func (c *Client) GetTask(
+	ctx context.Context,
+	taskID string,
+	request *_go.GetTaskA2ARequest,
+	opts ...option.RequestOption,
+) (*_go.GetTaskA2AResponse, error) {
+	response, err := c.WithRawResponse.GetTask(
+		ctx,
+		taskID,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Update an assigned A2A task
+//
 // Example:
 //
 //	request := &_go.A2ATaskUpdate{
 //	    State: _go.A2ATaskUpdateStateTaskStateSubmitted,
 //	}
-//	client.A2A.UpdateTask(
+//	_, err := client.A2A.UpdateTask(
 //	    context.TODO(),
 //	    "taskId",
 //	    request,
@@ -117,16 +181,265 @@ func (c *Client) UpdateTask(
 	return response.Body, nil
 }
 
+// Refresh an external A2A task from its remote server
+//
 // Example:
 //
-//	request := &_go.A2AIdentitySettings{}
-//	client.A2A.UpdateIdentity(
+//	request := &_go.A2ATaskSync{}
+//	_, err := client.A2A.SyncExternalTask(
+//	    context.TODO(),
+//	    "taskId",
+//	    request,
+//	)
+func (c *Client) SyncExternalTask(
+	ctx context.Context,
+	taskID string,
+	request *_go.A2ATaskSync,
+	opts ...option.RequestOption,
+) (*_go.SyncExternalTaskA2AResponse, error) {
+	response, err := c.WithRawResponse.SyncExternalTask(
+		ctx,
+		taskID,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Cancel an internal or external A2A task
+//
+// Example:
+//
+//	request := &_go.A2ATaskCancel{}
+//	_, err := client.A2A.CancelTask(
+//	    context.TODO(),
+//	    "taskId",
+//	    request,
+//	)
+func (c *Client) CancelTask(
+	ctx context.Context,
+	taskID string,
+	request *_go.A2ATaskCancel,
+	opts ...option.RequestOption,
+) (*_go.CancelTaskA2AResponse, error) {
+	response, err := c.WithRawResponse.CancelTask(
+		ctx,
+		taskID,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Search A2A message history
+//
+// Example:
+//
+//	request := &_go.SearchMessagesA2ARequest{}
+//	_, err := client.A2A.SearchMessages(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) SearchMessages(
+	ctx context.Context,
+	request *_go.SearchMessagesA2ARequest,
+	opts ...option.RequestOption,
+) (*_go.SearchMessagesA2AResponse, error) {
+	response, err := c.WithRawResponse.SearchMessages(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// List named A2A contexts
+//
+// Example:
+//
+//	request := &_go.ListContextsA2ARequest{}
+//	_, err := client.A2A.ListContexts(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) ListContexts(
+	ctx context.Context,
+	request *_go.ListContextsA2ARequest,
+	opts ...option.RequestOption,
+) (*_go.ListContextsA2AResponse, error) {
+	response, err := c.WithRawResponse.ListContexts(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Get a named A2A context and its tasks
+//
+// Example:
+//
+//	request := &_go.GetContextA2ARequest{}
+//	_, err := client.A2A.GetContext(
+//	    context.TODO(),
+//	    "contextId",
+//	    request,
+//	)
+func (c *Client) GetContext(
+	ctx context.Context,
+	contextID string,
+	request *_go.GetContextA2ARequest,
+	opts ...option.RequestOption,
+) (*_go.GetContextA2AResponse, error) {
+	response, err := c.WithRawResponse.GetContext(
+		ctx,
+		contextID,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Rename an A2A context
+//
+// Example:
+//
+//	request := &_go.A2AContextRename{
+//	    Name: "name",
+//	}
+//	_, err := client.A2A.RenameContext(
+//	    context.TODO(),
+//	    "contextId",
+//	    request,
+//	)
+func (c *Client) RenameContext(
+	ctx context.Context,
+	contextID string,
+	request *_go.A2AContextRename,
+	opts ...option.RequestOption,
+) (*_go.RenameContextA2AResponse, error) {
+	response, err := c.WithRawResponse.RenameContext(
+		ctx,
+		contextID,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Search the A2A agent directory
+//
+// Example:
+//
+//	request := &_go.SearchDirectoryA2ARequest{}
+//	_, err := client.A2A.SearchDirectory(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) SearchDirectory(
+	ctx context.Context,
+	request *_go.SearchDirectoryA2ARequest,
+	opts ...option.RequestOption,
+) (*_go.SearchDirectoryA2AResponse, error) {
+	response, err := c.WithRawResponse.SearchDirectory(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Discovers and calls an external HTTPS A2A 1.0 JSONRPC Agent Card with outbound policy and safety screening. Optional remoteAuthorization is forwarded once and never persisted or logged.
+//
+// Example:
+//
+//	request := &_go.A2AExternalCall{
+//	    TargetCardURL: "targetCardUrl",
+//	    Message: &_go.A2AExternalCallMessage{
+//	        MessageID: "messageId",
+//	        Role: _go.A2AExternalCallMessageRoleRoleUser,
+//	        Parts: []*_go.A2AExternalCallMessagePartsItem{
+//	            &_go.A2AExternalCallMessagePartsItem{},
+//	        },
+//	    },
+//	}
+//	_, err := client.A2A.CallExternal(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) CallExternal(
+	ctx context.Context,
+	request *_go.A2AExternalCall,
+	opts ...option.RequestOption,
+) (*_go.CallExternalA2AResponse, error) {
+	response, err := c.WithRawResponse.CallExternal(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Preview a cross-org A2A connection invitation
+//
+// Example:
+//
+//	_, err := client.A2A.PreviewInvitation(
+//	    context.TODO(),
+//	    "token",
+//	)
+func (c *Client) PreviewInvitation(
+	ctx context.Context,
+	token string,
+	opts ...option.RequestOption,
+) (*_go.A2AInvitationPreview, error) {
+	response, err := c.WithRawResponse.PreviewInvitation(
+		ctx,
+		token,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Profile metadata only (name, description, skills). Policy settings require workspace admin dashboard routes and return 403 a2a_admin_required on agent credentials.
+//
+// Example:
+//
+//	request := &_go.A2AAgentProfileSettings{}
+//	_, err := client.A2A.UpdateIdentity(
 //	    context.TODO(),
 //	    request,
 //	)
 func (c *Client) UpdateIdentity(
 	ctx context.Context,
-	request *_go.A2AIdentitySettings,
+	request *_go.A2AAgentProfileSettings,
 	opts ...option.RequestOption,
 ) (map[string]any, error) {
 	response, err := c.WithRawResponse.UpdateIdentity(

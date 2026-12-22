@@ -22,6 +22,10 @@ public struct Message: Codable, Hashable, Sendable {
     public let inReplyTo: Nullable<String>
     public let references: [String]
     public let attachments: [MessageAttachmentsItem]
+    public let isRead: Bool?
+    public let readAt: Nullable<Date>?
+    public let isStarred: Bool?
+    public let archivedAt: Nullable<Date>?
     public let createdAt: Date
     public let sentAt: Nullable<Date>
     public let receivedAt: Nullable<Date>
@@ -48,6 +52,10 @@ public struct Message: Codable, Hashable, Sendable {
         inReplyTo: Nullable<String>,
         references: [String],
         attachments: [MessageAttachmentsItem],
+        isRead: Bool? = nil,
+        readAt: Nullable<Date>? = nil,
+        isStarred: Bool? = nil,
+        archivedAt: Nullable<Date>? = nil,
         createdAt: Date,
         sentAt: Nullable<Date>,
         receivedAt: Nullable<Date>,
@@ -72,6 +80,10 @@ public struct Message: Codable, Hashable, Sendable {
         self.inReplyTo = inReplyTo
         self.references = references
         self.attachments = attachments
+        self.isRead = isRead
+        self.readAt = readAt
+        self.isStarred = isStarred
+        self.archivedAt = archivedAt
         self.createdAt = createdAt
         self.sentAt = sentAt
         self.receivedAt = receivedAt
@@ -99,6 +111,10 @@ public struct Message: Codable, Hashable, Sendable {
         self.inReplyTo = try container.decode(Nullable<String>.self, forKey: .inReplyTo)
         self.references = try container.decode([String].self, forKey: .references)
         self.attachments = try container.decode([MessageAttachmentsItem].self, forKey: .attachments)
+        self.isRead = try container.decodeIfPresent(Bool.self, forKey: .isRead)
+        self.readAt = try container.decodeNullableIfPresent(Date.self, forKey: .readAt)
+        self.isStarred = try container.decodeIfPresent(Bool.self, forKey: .isStarred)
+        self.archivedAt = try container.decodeNullableIfPresent(Date.self, forKey: .archivedAt)
         self.createdAt = try container.decode(Date.self, forKey: .createdAt)
         self.sentAt = try container.decode(Nullable<Date>.self, forKey: .sentAt)
         self.receivedAt = try container.decode(Nullable<Date>.self, forKey: .receivedAt)
@@ -127,6 +143,10 @@ public struct Message: Codable, Hashable, Sendable {
         try container.encode(self.inReplyTo, forKey: .inReplyTo)
         try container.encode(self.references, forKey: .references)
         try container.encode(self.attachments, forKey: .attachments)
+        try container.encodeIfPresent(self.isRead, forKey: .isRead)
+        try container.encodeNullableIfPresent(self.readAt, forKey: .readAt)
+        try container.encodeIfPresent(self.isStarred, forKey: .isStarred)
+        try container.encodeNullableIfPresent(self.archivedAt, forKey: .archivedAt)
         try container.encode(self.createdAt, forKey: .createdAt)
         try container.encode(self.sentAt, forKey: .sentAt)
         try container.encode(self.receivedAt, forKey: .receivedAt)
@@ -153,6 +173,10 @@ public struct Message: Codable, Hashable, Sendable {
         case inReplyTo
         case references
         case attachments
+        case isRead
+        case readAt
+        case isStarred
+        case archivedAt
         case createdAt
         case sentAt
         case receivedAt

@@ -16,22 +16,28 @@ export namespace WebhookUpdate {
 
     export namespace EventTypes {
         export const Item = {
-            InboxProvisioning: "inbox.provisioning",
-            InboxCreated: "inbox.created",
-            InboxProvisioningFailed: "inbox.provisioning_failed",
-            MessageReceived: "message.received",
-            MessageSendRequested: "message.send.requested",
-            MessageSent: "message.sent",
-            MessageDelivered: "message.delivered",
-            MessageBounced: "message.bounced",
-            MessageComplained: "message.complained",
-            MessageRejected: "message.rejected",
-            DomainVerified: "domain.verified",
-            A2ATaskCreated: "a2a.task.created",
-            A2ATaskMessage: "a2a.task.message",
-            A2ATaskCanceled: "a2a.task.canceled",
-            A2ASentTaskUpdated: "a2a.sent_task.updated",
-        } as const;
-        export type Item = (typeof Item)[keyof typeof Item];
+                InboxProvisioning: "inbox.provisioning",
+                InboxCreated: "inbox.created",
+                InboxProvisioningFailed: "inbox.provisioning_failed",
+                MessageReceived: "message.received",
+                MessageSendRequested: "message.send.requested",
+                MessageSent: "message.sent",
+                MessageDelivered: "message.delivered",
+                MessageBounced: "message.bounced",
+                MessageComplained: "message.complained",
+                MessageRejected: "message.rejected",
+                DomainVerified: "domain.verified",
+                A2ATaskCreated: "a2a.task.created",
+                A2ATaskMessage: "a2a.task.message",
+                A2ATaskCanceled: "a2a.task.canceled",
+                A2ASentTaskUpdated: "a2a.sent_task.updated",
+                A2AInvitationAccepted: "a2a.invitation.accepted",
+                A2AExternalTaskCreated: "a2a.external_task.created",
+                A2AExternalReplyFlagged: "a2a.external_reply.flagged",
+                MessagePolicyQuarantined: "message.policy_quarantined",
+                ContactSuggested: "contact.suggested",
+                ConversationLinked: "conversation.linked"
+            } as const;
+        export type Item = typeof Item[keyof typeof Item];
     }
 }

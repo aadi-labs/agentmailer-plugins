@@ -17,6 +17,14 @@ module AgentMailer
         field :before, -> { String }, optional: true, nullable: false
 
         field :after, -> { String }, optional: true, nullable: false
+
+        field :direction, -> { AgentMailer::Threads::Types::ListThreadsRequestDirection }, optional: true, nullable: false
+
+        field :unread_only, -> { Internal::Types::Boolean }, optional: true, nullable: false
+
+        field :starred_only, -> { Internal::Types::Boolean }, optional: true, nullable: false
+
+        field :include_archived, -> { Internal::Types::Boolean }, optional: true, nullable: false
       end
     end
   end

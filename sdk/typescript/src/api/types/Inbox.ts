@@ -8,19 +8,37 @@ export interface Inbox {
     clientId: string | null;
     metadata: Record<string, Inbox.Metadata.Value>;
     status: Inbox.Status;
+    signatureEnabled?: boolean | undefined;
+    signatureText?: (string | null) | undefined;
+    signatureHtml?: (string | null) | undefined;
+    emailInboundFilterMode?: Inbox.EmailInboundFilterMode | undefined;
+    emailOutboundFilterMode?: Inbox.EmailOutboundFilterMode | undefined;
     createdAt: string;
     updatedAt: string;
 }
 
 export namespace Inbox {
     export namespace Metadata {
-        export type Value = string | number | boolean;
+        export type Value = 
+            | string
+            | number
+            | boolean;
     }
 
     export const Status = {
-        Provisioning: "provisioning",
-        Active: "active",
-        Failed: "failed",
-    } as const;
-    export type Status = (typeof Status)[keyof typeof Status];
+            Provisioning: "provisioning",
+            Active: "active",
+            Failed: "failed"
+        } as const;
+    export type Status = typeof Status[keyof typeof Status];
+    export const EmailInboundFilterMode = {
+            Whitelist: "whitelist",
+            Blacklist: "blacklist"
+        } as const;
+    export type EmailInboundFilterMode = typeof EmailInboundFilterMode[keyof typeof EmailInboundFilterMode];
+    export const EmailOutboundFilterMode = {
+            Whitelist: "whitelist",
+            Blacklist: "blacklist"
+        } as const;
+    export type EmailOutboundFilterMode = typeof EmailOutboundFilterMode[keyof typeof EmailOutboundFilterMode];
 }

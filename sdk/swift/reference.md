@@ -1,10 +1,22 @@
 # Reference
-
 ## agent
-
-<details><summary><code>client.agent.<a href="/Sources/Resources/Agent/AgentClient.swift">bootstrap</a>(request: Requests.BootstrapRequest, requestOptions: RequestOptions?) -> BootstrapResponse</code></summary>
+<details><summary><code>client.agent.<a href="/Sources/Resources/Agent/AgentClient.swift">bootstrap</a>(idempotencyKey: String, request: Requests.BootstrapRequest, requestOptions: RequestOptions?) -> BootstrapResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create an approved agent's inbox
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -21,12 +33,14 @@ import AgentMailer
 private func main() async throws {
     let client = AgentMailer(apiKey: "<token>")
 
-    _ = try await client.agent.bootstrap(request: .init())
+    _ = try await client.agent.bootstrap(
+        idempotencyKey: "Idempotency-Key",
+        request: .init()
+    )
 }
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -40,8 +54,16 @@ try await main()
 <dl>
 <dd>
 
-**request:** `Requests.BootstrapRequest`
+**idempotencyKey:** `String` — Stable caller-generated key used to make retries safe without duplicating the operation.
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**request:** `Requests.BootstrapRequest` 
+    
 </dd>
 </dl>
 
@@ -49,11 +71,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -62,6 +85,20 @@ try await main()
 <details><summary><code>client.agent.<a href="/Sources/Resources/Agent/AgentClient.swift">signUp</a>(request: Requests.SignUpAgentRequest, requestOptions: RequestOptions?) -> SignUpAgentResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Start human approval for an agent
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -86,7 +123,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -100,8 +136,8 @@ try await main()
 <dl>
 <dd>
 
-**request:** `Requests.SignUpAgentRequest`
-
+**request:** `Requests.SignUpAgentRequest` 
+    
 </dd>
 </dl>
 
@@ -109,21 +145,35 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## inboxes
-
 <details><summary><code>client.inboxes.<a href="/Sources/Resources/Inboxes/InboxesClient.swift">list</a>(limit: Int?, pageToken: String?, requestOptions: RequestOptions?) -> ListInboxesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List inboxes
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -145,7 +195,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -159,16 +208,16 @@ try await main()
 <dl>
 <dd>
 
-**limit:** `Int?`
-
+**limit:** `Int?` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**pageToken:** `String?`
-
+**pageToken:** `String?` 
+    
 </dd>
 </dl>
 
@@ -176,19 +225,34 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.inboxes.<a href="/Sources/Resources/Inboxes/InboxesClient.swift">create</a>(request: Requests.InboxCreate, requestOptions: RequestOptions?) -> CreateInboxesResponse</code></summary>
+<details><summary><code>client.inboxes.<a href="/Sources/Resources/Inboxes/InboxesClient.swift">create</a>(idempotencyKey: String?, request: Requests.InboxCreate, requestOptions: RequestOptions?) -> CreateInboxesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create an inbox
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -210,7 +274,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -224,8 +287,16 @@ try await main()
 <dl>
 <dd>
 
-**request:** `Requests.InboxCreate`
+**idempotencyKey:** `String?` — Stable caller-generated key used to make retries safe without duplicating the operation.
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**request:** `Requests.InboxCreate` 
+    
 </dd>
 </dl>
 
@@ -233,11 +304,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -246,6 +318,20 @@ try await main()
 <details><summary><code>client.inboxes.<a href="/Sources/Resources/Inboxes/InboxesClient.swift">get</a>(inboxId: String, requestOptions: RequestOptions?) -> GetInboxesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get an inbox
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -267,7 +353,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -281,8 +366,8 @@ try await main()
 <dl>
 <dd>
 
-**inboxId:** `String`
-
+**inboxId:** `String` 
+    
 </dd>
 </dl>
 
@@ -290,11 +375,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -303,6 +389,20 @@ try await main()
 <details><summary><code>client.inboxes.<a href="/Sources/Resources/Inboxes/InboxesClient.swift">delete</a>(inboxId: String, requestOptions: RequestOptions?) -> Void</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete an inbox
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -324,7 +424,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -338,8 +437,8 @@ try await main()
 <dl>
 <dd>
 
-**inboxId:** `String`
-
+**inboxId:** `String` 
+    
 </dd>
 </dl>
 
@@ -347,11 +446,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -360,6 +460,20 @@ try await main()
 <details><summary><code>client.inboxes.<a href="/Sources/Resources/Inboxes/InboxesClient.swift">update</a>(inboxId: String, request: Requests.InboxUpdate, requestOptions: RequestOptions?) -> UpdateInboxesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update an inbox
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -384,7 +498,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -398,16 +511,16 @@ try await main()
 <dl>
 <dd>
 
-**inboxId:** `String`
-
+**inboxId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `Requests.InboxUpdate`
-
+**request:** `Requests.InboxUpdate` 
+    
 </dd>
 </dl>
 
@@ -415,11 +528,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -428,6 +542,20 @@ try await main()
 <details><summary><code>client.inboxes.<a href="/Sources/Resources/Inboxes/InboxesClient.swift">issueCredentials</a>(inboxId: String, requestOptions: RequestOptions?) -> IssueCredentialsInboxesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Issue new IMAP and SMTP credentials
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -449,7 +577,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -463,8 +590,8 @@ try await main()
 <dl>
 <dd>
 
-**inboxId:** `String`
-
+**inboxId:** `String` 
+    
 </dd>
 </dl>
 
@@ -472,21 +599,35 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## messages
-
-<details><summary><code>client.messages.<a href="/Sources/Resources/Messages/MessagesClient.swift">list</a>(inboxId: String, limit: Int?, pageToken: String?, threadId: String?, label: String?, query: String?, before: Date?, after: Date?, requestOptions: RequestOptions?) -> ListMessagesResponse</code></summary>
+<details><summary><code>client.messages.<a href="/Sources/Resources/Messages/MessagesClient.swift">list</a>(inboxId: String, limit: Int?, pageToken: String?, threadId: String?, label: String?, query: String?, before: Date?, after: Date?, direction: ListMessagesRequestDirection?, unreadOnly: Bool?, starredOnly: Bool?, includeArchived: Bool?, requestOptions: RequestOptions?) -> ListMessagesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List or search messages
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -508,7 +649,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -522,64 +662,96 @@ try await main()
 <dl>
 <dd>
 
-**inboxId:** `String`
-
+**inboxId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**limit:** `Int?`
-
+**limit:** `Int?` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**pageToken:** `String?`
-
+**pageToken:** `String?` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**threadId:** `String?`
-
+**threadId:** `String?` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**label:** `String?`
-
+**label:** `String?` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**query:** `String?`
-
+**query:** `String?` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**before:** `Date?`
-
+**before:** `Date?` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**after:** `Date?`
+**after:** `Date?` 
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**direction:** `ListMessagesRequestDirection?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**unreadOnly:** `Bool?` — Alias: unreadOnly
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**starredOnly:** `Bool?` — Alias: starredOnly
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**includeArchived:** `Bool?` — Alias: includeArchived
+    
 </dd>
 </dl>
 
@@ -587,19 +759,34 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.messages.<a href="/Sources/Resources/Messages/MessagesClient.swift">send</a>(inboxId: String, request: MessageCompose, requestOptions: RequestOptions?) -> SendMessagesResponse</code></summary>
+<details><summary><code>client.messages.<a href="/Sources/Resources/Messages/MessagesClient.swift">send</a>(inboxId: String, idempotencyKey: String, request: MessageCompose, requestOptions: RequestOptions?) -> SendMessagesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Send a message
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -618,6 +805,7 @@ private func main() async throws {
 
     _ = try await client.messages.send(
         inboxId: "inboxId",
+        idempotencyKey: "Idempotency-Key",
         request: MessageCompose(
             to: [
                 MessageComposeToItem.string(
@@ -630,7 +818,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -644,16 +831,24 @@ try await main()
 <dl>
 <dd>
 
-**inboxId:** `String`
-
+**inboxId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `MessageCompose`
+**idempotencyKey:** `String` — Stable caller-generated key used to make retries safe without duplicating the operation.
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**request:** `MessageCompose` 
+    
 </dd>
 </dl>
 
@@ -661,11 +856,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -674,6 +870,20 @@ try await main()
 <details><summary><code>client.messages.<a href="/Sources/Resources/Messages/MessagesClient.swift">get</a>(inboxId: String, messageId: String, requestOptions: RequestOptions?) -> GetMessagesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a message
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -698,7 +908,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -712,16 +921,16 @@ try await main()
 <dl>
 <dd>
 
-**inboxId:** `String`
-
+**inboxId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**messageId:** `String`
-
+**messageId:** `String` 
+    
 </dd>
 </dl>
 
@@ -729,11 +938,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -742,6 +952,20 @@ try await main()
 <details><summary><code>client.messages.<a href="/Sources/Resources/Messages/MessagesClient.swift">delete</a>(inboxId: String, messageId: String, requestOptions: RequestOptions?) -> Void</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a message
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -766,7 +990,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -780,16 +1003,16 @@ try await main()
 <dl>
 <dd>
 
-**inboxId:** `String`
-
+**inboxId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**messageId:** `String`
-
+**messageId:** `String` 
+    
 </dd>
 </dl>
 
@@ -797,19 +1020,125 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.messages.<a href="/Sources/Resources/Messages/MessagesClient.swift">reply</a>(inboxId: String, messageId: String, request: ReplyCompose, requestOptions: RequestOptions?) -> ReplyMessagesResponse</code></summary>
+<details><summary><code>client.messages.<a href="/Sources/Resources/Messages/MessagesClient.swift">updateState</a>(inboxId: String, messageId: String, request: Requests.MessageStateUpdate, requestOptions: RequestOptions?) -> UpdateStateMessagesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update message read, star, or archive state
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.messages.updateState(
+        inboxId: "inboxId",
+        messageId: "messageId",
+        request: .init()
+    )
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inboxId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**messageId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Requests.MessageStateUpdate` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.messages.<a href="/Sources/Resources/Messages/MessagesClient.swift">reply</a>(inboxId: String, messageId: String, idempotencyKey: String, request: ReplyCompose, requestOptions: RequestOptions?) -> ReplyMessagesResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Reply to a message
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -829,6 +1158,7 @@ private func main() async throws {
     _ = try await client.messages.reply(
         inboxId: "inboxId",
         messageId: "messageId",
+        idempotencyKey: "Idempotency-Key",
         request: ReplyCompose(
 
         )
@@ -837,7 +1167,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -851,24 +1180,32 @@ try await main()
 <dl>
 <dd>
 
-**inboxId:** `String`
-
+**inboxId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**messageId:** `String`
-
+**messageId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `ReplyCompose`
+**idempotencyKey:** `String` — Stable caller-generated key used to make retries safe without duplicating the operation.
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**request:** `ReplyCompose` 
+    
 </dd>
 </dl>
 
@@ -876,19 +1213,34 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.messages.<a href="/Sources/Resources/Messages/MessagesClient.swift">replyAll</a>(inboxId: String, messageId: String, request: ReplyCompose, requestOptions: RequestOptions?) -> ReplyAllMessagesResponse</code></summary>
+<details><summary><code>client.messages.<a href="/Sources/Resources/Messages/MessagesClient.swift">replyAll</a>(inboxId: String, messageId: String, idempotencyKey: String, request: ReplyCompose, requestOptions: RequestOptions?) -> ReplyAllMessagesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Reply all to a message
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -908,6 +1260,7 @@ private func main() async throws {
     _ = try await client.messages.replyAll(
         inboxId: "inboxId",
         messageId: "messageId",
+        idempotencyKey: "Idempotency-Key",
         request: ReplyCompose(
 
         )
@@ -916,7 +1269,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -930,24 +1282,32 @@ try await main()
 <dl>
 <dd>
 
-**inboxId:** `String`
-
+**inboxId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**messageId:** `String`
-
+**messageId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `ReplyCompose`
+**idempotencyKey:** `String` — Stable caller-generated key used to make retries safe without duplicating the operation.
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**request:** `ReplyCompose` 
+    
 </dd>
 </dl>
 
@@ -955,19 +1315,34 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.messages.<a href="/Sources/Resources/Messages/MessagesClient.swift">forward</a>(inboxId: String, messageId: String, request: MessageCompose, requestOptions: RequestOptions?) -> ForwardMessagesResponse</code></summary>
+<details><summary><code>client.messages.<a href="/Sources/Resources/Messages/MessagesClient.swift">forward</a>(inboxId: String, messageId: String, idempotencyKey: String, request: MessageCompose, requestOptions: RequestOptions?) -> ForwardMessagesResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Forward a message
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -987,6 +1362,7 @@ private func main() async throws {
     _ = try await client.messages.forward(
         inboxId: "inboxId",
         messageId: "messageId",
+        idempotencyKey: "Idempotency-Key",
         request: MessageCompose(
             to: [
                 MessageComposeToItem.string(
@@ -999,7 +1375,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1013,24 +1388,32 @@ try await main()
 <dl>
 <dd>
 
-**inboxId:** `String`
-
+**inboxId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**messageId:** `String`
-
+**messageId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `MessageCompose`
+**idempotencyKey:** `String` — Stable caller-generated key used to make retries safe without duplicating the operation.
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**request:** `MessageCompose` 
+    
 </dd>
 </dl>
 
@@ -1038,21 +1421,35 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## threads
-
-<details><summary><code>client.threads.<a href="/Sources/Resources/Threads/ThreadsClient.swift">list</a>(inboxId: String, limit: Int?, pageToken: String?, label: String?, query: String?, before: Date?, after: Date?, requestOptions: RequestOptions?) -> ListThreadsResponse</code></summary>
+<details><summary><code>client.threads.<a href="/Sources/Resources/Threads/ThreadsClient.swift">list</a>(inboxId: String, limit: Int?, pageToken: String?, label: String?, query: String?, before: Date?, after: Date?, direction: ListThreadsRequestDirection?, unreadOnly: Bool?, starredOnly: Bool?, includeArchived: Bool?, requestOptions: RequestOptions?) -> ListThreadsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List or search threads
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1074,7 +1471,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1088,56 +1484,88 @@ try await main()
 <dl>
 <dd>
 
-**inboxId:** `String`
-
+**inboxId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**limit:** `Int?`
-
+**limit:** `Int?` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**pageToken:** `String?`
-
+**pageToken:** `String?` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**label:** `String?`
-
+**label:** `String?` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**query:** `String?`
-
+**query:** `String?` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**before:** `Date?`
-
+**before:** `Date?` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**after:** `Date?`
+**after:** `Date?` 
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**direction:** `ListThreadsRequestDirection?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**unreadOnly:** `Bool?` — Alias: unreadOnly
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**starredOnly:** `Bool?` — Alias: starredOnly
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**includeArchived:** `Bool?` — Alias: includeArchived
+    
 </dd>
 </dl>
 
@@ -1145,11 +1573,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1158,6 +1587,20 @@ try await main()
 <details><summary><code>client.threads.<a href="/Sources/Resources/Threads/ThreadsClient.swift">get</a>(inboxId: String, threadId: String, requestOptions: RequestOptions?) -> GetThreadsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a thread and conversation
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1182,7 +1625,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1196,16 +1638,16 @@ try await main()
 <dl>
 <dd>
 
-**inboxId:** `String`
-
+**inboxId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**threadId:** `String`
-
+**threadId:** `String` 
+    
 </dd>
 </dl>
 
@@ -1213,21 +1655,126 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
 
 </dd>
 </dl>
+</details>
+
+<details><summary><code>client.threads.<a href="/Sources/Resources/Threads/ThreadsClient.swift">updateState</a>(inboxId: String, threadId: String, request: Requests.ThreadStateUpdate, requestOptions: RequestOptions?) -> ThreadStateUpdateResult</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update thread read, star, or archive state
 </dd>
 </dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.threads.updateState(
+        inboxId: "inboxId",
+        threadId: "threadId",
+        request: .init()
+    )
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inboxId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**threadId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Requests.ThreadStateUpdate` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
 
 </dd>
 </dl>
 </details>
 
 ## drafts
-
 <details><summary><code>client.drafts.<a href="/Sources/Resources/Drafts/DraftsClient.swift">list</a>(inboxId: String, requestOptions: RequestOptions?) -> ListDraftsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List drafts
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1249,7 +1796,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1263,8 +1809,8 @@ try await main()
 <dl>
 <dd>
 
-**inboxId:** `String`
-
+**inboxId:** `String` 
+    
 </dd>
 </dl>
 
@@ -1272,11 +1818,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1285,6 +1832,20 @@ try await main()
 <details><summary><code>client.drafts.<a href="/Sources/Resources/Drafts/DraftsClient.swift">create</a>(inboxId: String, request: Requests.DraftCreate, requestOptions: RequestOptions?) -> CreateDraftsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a draft
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1309,7 +1870,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1323,16 +1883,16 @@ try await main()
 <dl>
 <dd>
 
-**inboxId:** `String`
-
+**inboxId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `Requests.DraftCreate`
-
+**request:** `Requests.DraftCreate` 
+    
 </dd>
 </dl>
 
@@ -1340,11 +1900,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1353,6 +1914,20 @@ try await main()
 <details><summary><code>client.drafts.<a href="/Sources/Resources/Drafts/DraftsClient.swift">get</a>(inboxId: String, draftId: String, requestOptions: RequestOptions?) -> GetDraftsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a draft
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1377,7 +1952,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1391,16 +1965,16 @@ try await main()
 <dl>
 <dd>
 
-**inboxId:** `String`
-
+**inboxId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**draftId:** `String`
-
+**draftId:** `String` 
+    
 </dd>
 </dl>
 
@@ -1408,11 +1982,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1421,6 +1996,20 @@ try await main()
 <details><summary><code>client.drafts.<a href="/Sources/Resources/Drafts/DraftsClient.swift">delete</a>(inboxId: String, draftId: String, requestOptions: RequestOptions?) -> Void</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a draft
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1445,7 +2034,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1459,16 +2047,16 @@ try await main()
 <dl>
 <dd>
 
-**inboxId:** `String`
-
+**inboxId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**draftId:** `String`
-
+**draftId:** `String` 
+    
 </dd>
 </dl>
 
@@ -1476,11 +2064,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1489,6 +2078,20 @@ try await main()
 <details><summary><code>client.drafts.<a href="/Sources/Resources/Drafts/DraftsClient.swift">update</a>(inboxId: String, draftId: String, request: Requests.DraftUpdate, requestOptions: RequestOptions?) -> UpdateDraftsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update a draft
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1514,7 +2117,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1528,24 +2130,24 @@ try await main()
 <dl>
 <dd>
 
-**inboxId:** `String`
-
+**inboxId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**draftId:** `String`
-
+**draftId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `Requests.DraftUpdate`
-
+**request:** `Requests.DraftUpdate` 
+    
 </dd>
 </dl>
 
@@ -1553,19 +2155,34 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.drafts.<a href="/Sources/Resources/Drafts/DraftsClient.swift">send</a>(inboxId: String, draftId: String, requestOptions: RequestOptions?) -> SendDraftsResponse</code></summary>
+<details><summary><code>client.drafts.<a href="/Sources/Resources/Drafts/DraftsClient.swift">send</a>(inboxId: String, draftId: String, idempotencyKey: String, request: Requests.DraftSend, requestOptions: RequestOptions?) -> SendDraftsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Send a draft
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1584,13 +2201,14 @@ private func main() async throws {
 
     _ = try await client.drafts.send(
         inboxId: "inboxId",
-        draftId: "draftId"
+        draftId: "draftId",
+        idempotencyKey: "Idempotency-Key",
+        request: .init()
     )
 }
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1604,16 +2222,32 @@ try await main()
 <dl>
 <dd>
 
-**inboxId:** `String`
-
+**inboxId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**draftId:** `String`
+**draftId:** `String` 
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**idempotencyKey:** `String` — Stable caller-generated key used to make retries safe without duplicating the operation.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Requests.DraftSend` 
+    
 </dd>
 </dl>
 
@@ -1621,21 +2255,35 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## attachments
-
 <details><summary><code>client.attachments.<a href="/Sources/Resources/Attachments/AttachmentsClient.swift">upload</a>(inboxId: String, request: Requests.AttachmentUploadCreate, requestOptions: RequestOptions?) -> [String: JSONValue]</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a direct attachment upload
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1665,7 +2313,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1679,16 +2326,16 @@ try await main()
 <dl>
 <dd>
 
-**inboxId:** `String`
-
+**inboxId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `Requests.AttachmentUploadCreate`
-
+**request:** `Requests.AttachmentUploadCreate` 
+    
 </dd>
 </dl>
 
@@ -1696,11 +2343,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1709,6 +2357,20 @@ try await main()
 <details><summary><code>client.attachments.<a href="/Sources/Resources/Attachments/AttachmentsClient.swift">complete</a>(inboxId: String, attachmentId: String, requestOptions: RequestOptions?) -> CompleteAttachmentsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Complete a direct attachment upload
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1733,7 +2395,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1747,16 +2408,16 @@ try await main()
 <dl>
 <dd>
 
-**inboxId:** `String`
-
+**inboxId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**attachmentId:** `String`
-
+**attachmentId:** `String` 
+    
 </dd>
 </dl>
 
@@ -1764,11 +2425,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1777,6 +2439,20 @@ try await main()
 <details><summary><code>client.attachments.<a href="/Sources/Resources/Attachments/AttachmentsClient.swift">download</a>(inboxId: String, attachmentId: String, requestOptions: RequestOptions?) -> DownloadAttachmentsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived attachment download
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1801,7 +2477,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1815,16 +2490,16 @@ try await main()
 <dl>
 <dd>
 
-**inboxId:** `String`
-
+**inboxId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**attachmentId:** `String`
-
+**attachmentId:** `String` 
+    
 </dd>
 </dl>
 
@@ -1832,21 +2507,35 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## pods
-
 <details><summary><code>client.pods.<a href="/Sources/Resources/Pods/PodsClient.swift">list</a>(requestOptions: RequestOptions?) -> ListPodsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List Pods
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1868,7 +2557,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1883,11 +2571,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1896,6 +2585,20 @@ try await main()
 <details><summary><code>client.pods.<a href="/Sources/Resources/Pods/PodsClient.swift">create</a>(request: Requests.PodCreate, requestOptions: RequestOptions?) -> CreatePodsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a Pod
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1917,7 +2620,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1931,8 +2633,8 @@ try await main()
 <dl>
 <dd>
 
-**request:** `Requests.PodCreate`
-
+**request:** `Requests.PodCreate` 
+    
 </dd>
 </dl>
 
@@ -1940,11 +2642,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -1953,6 +2656,20 @@ try await main()
 <details><summary><code>client.pods.<a href="/Sources/Resources/Pods/PodsClient.swift">get</a>(podId: String, requestOptions: RequestOptions?) -> GetPodsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a Pod
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -1974,7 +2691,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -1988,8 +2704,8 @@ try await main()
 <dl>
 <dd>
 
-**podId:** `String`
-
+**podId:** `String` 
+    
 </dd>
 </dl>
 
@@ -1997,11 +2713,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2010,6 +2727,20 @@ try await main()
 <details><summary><code>client.pods.<a href="/Sources/Resources/Pods/PodsClient.swift">delete</a>(podId: String, requestOptions: RequestOptions?) -> Void</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a Pod
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2031,7 +2762,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2045,8 +2775,8 @@ try await main()
 <dl>
 <dd>
 
-**podId:** `String`
-
+**podId:** `String` 
+    
 </dd>
 </dl>
 
@@ -2054,11 +2784,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2067,6 +2798,20 @@ try await main()
 <details><summary><code>client.pods.<a href="/Sources/Resources/Pods/PodsClient.swift">update</a>(podId: String, request: Requests.PodUpdate, requestOptions: RequestOptions?) -> UpdatePodsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update a Pod
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2091,7 +2836,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2105,16 +2849,16 @@ try await main()
 <dl>
 <dd>
 
-**podId:** `String`
-
+**podId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `Requests.PodUpdate`
-
+**request:** `Requests.PodUpdate` 
+    
 </dd>
 </dl>
 
@@ -2122,21 +2866,35 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## domains
-
 <details><summary><code>client.domains.<a href="/Sources/Resources/Domains/DomainsClient.swift">list</a>(requestOptions: RequestOptions?) -> ListDomainsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List custom domains
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2158,7 +2916,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2173,11 +2930,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2186,6 +2944,20 @@ try await main()
 <details><summary><code>client.domains.<a href="/Sources/Resources/Domains/DomainsClient.swift">create</a>(request: Requests.DomainCreate, requestOptions: RequestOptions?) -> CreateDomainsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a custom domain
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2207,7 +2979,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2221,8 +2992,8 @@ try await main()
 <dl>
 <dd>
 
-**request:** `Requests.DomainCreate`
-
+**request:** `Requests.DomainCreate` 
+    
 </dd>
 </dl>
 
@@ -2230,11 +3001,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2243,6 +3015,20 @@ try await main()
 <details><summary><code>client.domains.<a href="/Sources/Resources/Domains/DomainsClient.swift">get</a>(domainId: String, requestOptions: RequestOptions?) -> GetDomainsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a custom domain
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2264,7 +3050,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2278,8 +3063,8 @@ try await main()
 <dl>
 <dd>
 
-**domainId:** `String`
-
+**domainId:** `String` 
+    
 </dd>
 </dl>
 
@@ -2287,11 +3072,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2300,6 +3086,20 @@ try await main()
 <details><summary><code>client.domains.<a href="/Sources/Resources/Domains/DomainsClient.swift">delete</a>(domainId: String, requestOptions: RequestOptions?) -> Void</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a custom domain
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2321,7 +3121,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2335,8 +3134,8 @@ try await main()
 <dl>
 <dd>
 
-**domainId:** `String`
-
+**domainId:** `String` 
+    
 </dd>
 </dl>
 
@@ -2344,11 +3143,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2357,6 +3157,20 @@ try await main()
 <details><summary><code>client.domains.<a href="/Sources/Resources/Domains/DomainsClient.swift">verify</a>(domainId: String, requestOptions: RequestOptions?) -> VerifyDomainsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Verify a custom domain's DNS records
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2378,7 +3192,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2392,8 +3205,8 @@ try await main()
 <dl>
 <dd>
 
-**domainId:** `String`
-
+**domainId:** `String` 
+    
 </dd>
 </dl>
 
@@ -2401,21 +3214,35 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## webhooks
-
 <details><summary><code>client.webhooks.<a href="/Sources/Resources/Webhooks/WebhooksClient.swift">list</a>(requestOptions: RequestOptions?) -> ListWebhooksResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List webhook endpoints
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2437,7 +3264,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2452,11 +3278,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2465,6 +3292,20 @@ try await main()
 <details><summary><code>client.webhooks.<a href="/Sources/Resources/Webhooks/WebhooksClient.swift">create</a>(request: Requests.WebhookCreate, requestOptions: RequestOptions?) -> CreateWebhooksResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a webhook endpoint
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2486,7 +3327,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2500,8 +3340,8 @@ try await main()
 <dl>
 <dd>
 
-**request:** `Requests.WebhookCreate`
-
+**request:** `Requests.WebhookCreate` 
+    
 </dd>
 </dl>
 
@@ -2509,11 +3349,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2522,6 +3363,20 @@ try await main()
 <details><summary><code>client.webhooks.<a href="/Sources/Resources/Webhooks/WebhooksClient.swift">get</a>(webhookId: String, requestOptions: RequestOptions?) -> GetWebhooksResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a webhook endpoint
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2543,7 +3398,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2557,8 +3411,8 @@ try await main()
 <dl>
 <dd>
 
-**webhookId:** `String`
-
+**webhookId:** `String` 
+    
 </dd>
 </dl>
 
@@ -2566,11 +3420,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2579,6 +3434,20 @@ try await main()
 <details><summary><code>client.webhooks.<a href="/Sources/Resources/Webhooks/WebhooksClient.swift">delete</a>(webhookId: String, requestOptions: RequestOptions?) -> Void</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a webhook endpoint
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2600,7 +3469,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2614,8 +3482,8 @@ try await main()
 <dl>
 <dd>
 
-**webhookId:** `String`
-
+**webhookId:** `String` 
+    
 </dd>
 </dl>
 
@@ -2623,11 +3491,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2636,6 +3505,20 @@ try await main()
 <details><summary><code>client.webhooks.<a href="/Sources/Resources/Webhooks/WebhooksClient.swift">update</a>(webhookId: String, request: Requests.WebhookUpdate, requestOptions: RequestOptions?) -> UpdateWebhooksResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update a webhook endpoint
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2660,7 +3543,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2674,16 +3556,16 @@ try await main()
 <dl>
 <dd>
 
-**webhookId:** `String`
-
+**webhookId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `Requests.WebhookUpdate`
-
+**request:** `Requests.WebhookUpdate` 
+    
 </dd>
 </dl>
 
@@ -2691,11 +3573,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2704,6 +3587,20 @@ try await main()
 <details><summary><code>client.webhooks.<a href="/Sources/Resources/Webhooks/WebhooksClient.swift">rotateSecret</a>(webhookId: String, requestOptions: RequestOptions?) -> RotateSecretWebhooksResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Rotate a webhook signing secret
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2725,7 +3622,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2739,8 +3635,8 @@ try await main()
 <dl>
 <dd>
 
-**webhookId:** `String`
-
+**webhookId:** `String` 
+    
 </dd>
 </dl>
 
@@ -2748,21 +3644,117 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
 
 </dd>
 </dl>
+</details>
+
+<details><summary><code>client.webhooks.<a href="/Sources/Resources/Webhooks/WebhooksClient.swift">test</a>(webhookId: String, request: Requests.WebhookTestRequest, requestOptions: RequestOptions?) -> WebhookTestResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Send a test event to a webhook endpoint
 </dd>
 </dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.webhooks.test(
+        webhookId: "webhookId",
+        request: .init()
+    )
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**webhookId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Requests.WebhookTestRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
 
 </dd>
 </dl>
 </details>
 
 ## labels
-
 <details><summary><code>client.labels.<a href="/Sources/Resources/Labels/LabelsClient.swift">list</a>(podId: String?, requestOptions: RequestOptions?) -> ListLabelsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List labels
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2784,7 +3776,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2798,8 +3789,8 @@ try await main()
 <dl>
 <dd>
 
-**podId:** `String?`
-
+**podId:** `String?` 
+    
 </dd>
 </dl>
 
@@ -2807,11 +3798,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2820,6 +3812,20 @@ try await main()
 <details><summary><code>client.labels.<a href="/Sources/Resources/Labels/LabelsClient.swift">create</a>(request: Requests.LabelCreate, requestOptions: RequestOptions?) -> CreateLabelsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a label
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2844,7 +3850,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2858,8 +3863,8 @@ try await main()
 <dl>
 <dd>
 
-**request:** `Requests.LabelCreate`
-
+**request:** `Requests.LabelCreate` 
+    
 </dd>
 </dl>
 
@@ -2867,11 +3872,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2880,6 +3886,20 @@ try await main()
 <details><summary><code>client.labels.<a href="/Sources/Resources/Labels/LabelsClient.swift">delete</a>(labelId: String, requestOptions: RequestOptions?) -> Void</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a label
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2901,7 +3921,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2915,8 +3934,8 @@ try await main()
 <dl>
 <dd>
 
-**labelId:** `String`
-
+**labelId:** `String` 
+    
 </dd>
 </dl>
 
@@ -2924,11 +3943,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -2937,6 +3957,20 @@ try await main()
 <details><summary><code>client.labels.<a href="/Sources/Resources/Labels/LabelsClient.swift">updateMessage</a>(messageId: String, request: LabelMutation, requestOptions: RequestOptions?) -> UpdateMessageLabelsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Add or remove message labels
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -2963,7 +3997,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -2977,16 +4010,16 @@ try await main()
 <dl>
 <dd>
 
-**messageId:** `String`
-
+**messageId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `LabelMutation`
-
+**request:** `LabelMutation` 
+    
 </dd>
 </dl>
 
@@ -2994,11 +4027,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -3007,6 +4041,20 @@ try await main()
 <details><summary><code>client.labels.<a href="/Sources/Resources/Labels/LabelsClient.swift">updateThread</a>(threadId: String, request: LabelMutation, requestOptions: RequestOptions?) -> UpdateThreadLabelsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Add or remove thread labels
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3033,7 +4081,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3047,16 +4094,16 @@ try await main()
 <dl>
 <dd>
 
-**threadId:** `String`
-
+**threadId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `LabelMutation`
-
+**request:** `LabelMutation` 
+    
 </dd>
 </dl>
 
@@ -3064,21 +4111,35 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## lists
-
 <details><summary><code>client.lists.<a href="/Sources/Resources/Lists/ListsClient.swift">list</a>(podId: String?, requestOptions: RequestOptions?) -> ListListsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List allow and block lists
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3100,7 +4161,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3114,8 +4174,8 @@ try await main()
 <dl>
 <dd>
 
-**podId:** `String?`
-
+**podId:** `String?` 
+    
 </dd>
 </dl>
 
@@ -3123,11 +4183,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -3136,6 +4197,20 @@ try await main()
 <details><summary><code>client.lists.<a href="/Sources/Resources/Lists/ListsClient.swift">create</a>(request: Requests.ListCreate, requestOptions: RequestOptions?) -> CreateListsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create an allow or block list
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3161,7 +4236,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3175,8 +4249,8 @@ try await main()
 <dl>
 <dd>
 
-**request:** `Requests.ListCreate`
-
+**request:** `Requests.ListCreate` 
+    
 </dd>
 </dl>
 
@@ -3184,11 +4258,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -3197,6 +4272,20 @@ try await main()
 <details><summary><code>client.lists.<a href="/Sources/Resources/Lists/ListsClient.swift">delete</a>(listId: String, requestOptions: RequestOptions?) -> Void</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete an allow or block list
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3218,7 +4307,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3232,8 +4320,8 @@ try await main()
 <dl>
 <dd>
 
-**listId:** `String`
-
+**listId:** `String` 
+    
 </dd>
 </dl>
 
@@ -3241,11 +4329,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -3254,6 +4343,20 @@ try await main()
 <details><summary><code>client.lists.<a href="/Sources/Resources/Lists/ListsClient.swift">addEntry</a>(listId: String, request: Requests.ListEntry, requestOptions: RequestOptions?) -> AddEntryListsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Add an address pattern to a list
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3278,7 +4381,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3292,16 +4394,16 @@ try await main()
 <dl>
 <dd>
 
-**listId:** `String`
-
+**listId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `Requests.ListEntry`
-
+**request:** `Requests.ListEntry` 
+    
 </dd>
 </dl>
 
@@ -3309,11 +4411,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -3322,6 +4425,20 @@ try await main()
 <details><summary><code>client.lists.<a href="/Sources/Resources/Lists/ListsClient.swift">removeEntry</a>(listId: String, addressPattern: String?, requestOptions: RequestOptions?) -> RemoveEntryListsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Remove an address pattern from a list
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3343,7 +4460,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3357,16 +4473,16 @@ try await main()
 <dl>
 <dd>
 
-**listId:** `String`
-
+**listId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**addressPattern:** `String?`
-
+**addressPattern:** `String?` 
+    
 </dd>
 </dl>
 
@@ -3374,21 +4490,35 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## events
-
 <details><summary><code>client.events.<a href="/Sources/Resources/Events/EventsClient.swift">createTicket</a>(request: Requests.CreateTicketEventsRequest, requestOptions: RequestOptions?) -> CreateTicketEventsResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived realtime ticket
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3410,7 +4540,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3424,8 +4553,8 @@ try await main()
 <dl>
 <dd>
 
-**request:** `Requests.CreateTicketEventsRequest`
-
+**request:** `Requests.CreateTicketEventsRequest` 
+    
 </dd>
 </dl>
 
@@ -3433,21 +4562,35 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## billing
-
 <details><summary><code>client.billing.<a href="/Sources/Resources/Billing/BillingClient.swift">get</a>(requestOptions: RequestOptions?) -> GetBillingResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get plan and subscription entitlement
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3469,7 +4612,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3484,11 +4626,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -3497,6 +4640,20 @@ try await main()
 <details><summary><code>client.billing.<a href="/Sources/Resources/Billing/BillingClient.swift">createCheckout</a>(request: Requests.BillingSelection, requestOptions: RequestOptions?) -> CreateCheckoutBillingResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a subscription checkout session
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3518,7 +4675,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3532,8 +4688,8 @@ try await main()
 <dl>
 <dd>
 
-**request:** `Requests.BillingSelection`
-
+**request:** `Requests.BillingSelection` 
+    
 </dd>
 </dl>
 
@@ -3541,11 +4697,12 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
@@ -3554,6 +4711,20 @@ try await main()
 <details><summary><code>client.billing.<a href="/Sources/Resources/Billing/BillingClient.swift">createPortal</a>(requestOptions: RequestOptions?) -> CreatePortalBillingResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a billing management session
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3575,7 +4746,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3590,21 +4760,35 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
 ## a2a
-
-<details><summary><code>client.a2A.<a href="/Sources/Resources/A2A/A2AClient.swift">sendTask</a>(handle: String, request: Requests.A2AJsonRpcRequest, requestOptions: RequestOptions?) -> [String: JSONValue]</code></summary>
+<details><summary><code>client.a2A.<a href="/Sources/Resources/A2A/A2AClient.swift">sendTask</a>(handle: String, agentMailerIdentity: String?, request: Requests.A2AJsonRpcRequest, requestOptions: RequestOptions?) -> [String: JSONValue]</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+SendMessage and CancelTask require a2a:send. GetTask and ListTasks require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3633,7 +4817,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3647,16 +4830,24 @@ try await main()
 <dl>
 <dd>
 
-**handle:** `String`
-
+**handle:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `Requests.A2AJsonRpcRequest`
+**agentMailerIdentity:** `String?` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**request:** `Requests.A2AJsonRpcRequest` 
+    
 </dd>
 </dl>
 
@@ -3664,19 +4855,34 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.a2A.<a href="/Sources/Resources/A2A/A2AClient.swift">getAgentCard</a>(handle: String, requestOptions: RequestOptions?) -> A2AAgentCard</code></summary>
+<details><summary><code>client.a2A.<a href="/Sources/Resources/A2A/A2AClient.swift">getAgentCard</a>(handle: String, agentMailerIdentity: String?, requestOptions: RequestOptions?) -> A2AAgentCard</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Public identities serve unauthenticated with public caching. Private identities require an admitted Bearer credential and return 404 otherwise.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3698,7 +4904,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3712,8 +4917,16 @@ try await main()
 <dl>
 <dd>
 
-**handle:** `String`
+**handle:** `String` 
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**agentMailerIdentity:** `String?` — An owned caller handle; required when the credential owns multiple identities.
+    
 </dd>
 </dl>
 
@@ -3721,19 +4934,248 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.a2A.<a href="/Sources/Resources/A2A/A2AClient.swift">updateTask</a>(taskId: String, request: Requests.A2ATaskUpdate, requestOptions: RequestOptions?) -> UpdateTaskA2AResponse</code></summary>
+<details><summary><code>client.a2A.<a href="/Sources/Resources/A2A/A2AClient.swift">listTasks</a>(agentMailerIdentity: String?, direction: ListTasksA2ARequestDirection?, state: ListTasksA2ARequestState?, contextId: String?, peerHandle: String?, historyLength: Int?, limit: Int?, pageToken: String?, requestOptions: RequestOptions?) -> ListTasksA2AResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List unified inbound and outbound A2A tasks
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.a2A.listTasks()
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `String?` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**direction:** `ListTasksA2ARequestDirection?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**state:** `ListTasksA2ARequestState?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contextId:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**peerHandle:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**historyLength:** `Int?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `Int?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageToken:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2A.<a href="/Sources/Resources/A2A/A2AClient.swift">getTask</a>(taskId: String, agentMailerIdentity: String?, historyLength: Int?, requestOptions: RequestOptions?) -> GetTaskA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get an A2A task by ID
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.a2A.getTask(taskId: "taskId")
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**taskId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `String?` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**historyLength:** `Int?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2A.<a href="/Sources/Resources/A2A/A2AClient.swift">updateTask</a>(taskId: String, agentMailerIdentity: String?, request: Requests.A2ATaskUpdate, requestOptions: RequestOptions?) -> UpdateTaskA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update an assigned A2A task
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3758,7 +5200,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3772,16 +5213,24 @@ try await main()
 <dl>
 <dd>
 
-**taskId:** `String`
-
+**taskId:** `String` 
+    
 </dd>
 </dl>
 
 <dl>
 <dd>
 
-**request:** `Requests.A2ATaskUpdate`
+**agentMailerIdentity:** `String?` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**request:** `Requests.A2ATaskUpdate` 
+    
 </dd>
 </dl>
 
@@ -3789,19 +5238,861 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
 
-<details><summary><code>client.a2A.<a href="/Sources/Resources/A2A/A2AClient.swift">updateIdentity</a>(request: Requests.A2AIdentitySettings, requestOptions: RequestOptions?) -> [String: JSONValue]</code></summary>
+<details><summary><code>client.a2A.<a href="/Sources/Resources/A2A/A2AClient.swift">syncExternalTask</a>(taskId: String, agentMailerIdentity: String?, historyLength: Int?, request: Requests.A2ATaskSync, requestOptions: RequestOptions?) -> SyncExternalTaskA2AResponse</code></summary>
 <dl>
 <dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Refresh an external A2A task from its remote server
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.a2A.syncExternalTask(
+        taskId: "taskId",
+        request: .init()
+    )
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**taskId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `String?` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**historyLength:** `Int?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Requests.A2ATaskSync` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2A.<a href="/Sources/Resources/A2A/A2AClient.swift">cancelTask</a>(taskId: String, agentMailerIdentity: String?, request: Requests.A2ATaskCancel, requestOptions: RequestOptions?) -> CancelTaskA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Cancel an internal or external A2A task
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.a2A.cancelTask(
+        taskId: "taskId",
+        request: .init()
+    )
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**taskId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `String?` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Requests.A2ATaskCancel` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2A.<a href="/Sources/Resources/A2A/A2AClient.swift">searchMessages</a>(agentMailerIdentity: String?, q: String?, contextId: String?, taskId: String?, limit: Int?, pageToken: String?, requestOptions: RequestOptions?) -> SearchMessagesA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Search A2A message history
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.a2A.searchMessages()
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `String?` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**q:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contextId:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**taskId:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `Int?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageToken:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2A.<a href="/Sources/Resources/A2A/A2AClient.swift">listContexts</a>(agentMailerIdentity: String?, direction: ListContextsA2ARequestDirection?, limit: Int?, pageToken: String?, requestOptions: RequestOptions?) -> ListContextsA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List named A2A contexts
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.a2A.listContexts()
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `String?` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**direction:** `ListContextsA2ARequestDirection?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `Int?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageToken:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2A.<a href="/Sources/Resources/A2A/A2AClient.swift">getContext</a>(contextId: String, agentMailerIdentity: String?, requestOptions: RequestOptions?) -> GetContextA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a named A2A context and its tasks
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.a2A.getContext(contextId: "contextId")
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**contextId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `String?` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2A.<a href="/Sources/Resources/A2A/A2AClient.swift">renameContext</a>(contextId: String, agentMailerIdentity: String?, request: Requests.A2AContextRename, requestOptions: RequestOptions?) -> RenameContextA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Rename an A2A context
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.a2A.renameContext(
+        contextId: "contextId",
+        request: .init(name: "name")
+    )
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**contextId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `String?` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Requests.A2AContextRename` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2A.<a href="/Sources/Resources/A2A/A2AClient.swift">searchDirectory</a>(scope: SearchDirectoryA2ARequestScope?, q: String?, verifiedDomain: String?, limit: Int?, pageToken: String?, requestOptions: RequestOptions?) -> SearchDirectoryA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Search the A2A agent directory
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.a2A.searchDirectory()
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**scope:** `SearchDirectoryA2ARequestScope?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**q:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**verifiedDomain:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `Int?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageToken:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2A.<a href="/Sources/Resources/A2A/A2AClient.swift">callExternal</a>(agentMailerIdentity: String?, request: Requests.A2AExternalCall, requestOptions: RequestOptions?) -> CallExternalA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Discovers and calls an external HTTPS A2A 1.0 JSONRPC Agent Card with outbound policy and safety screening. Optional remoteAuthorization is forwarded once and never persisted or logged.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.a2A.callExternal(request: .init(
+        targetCardUrl: "targetCardUrl",
+        message: A2AExternalCallMessage(
+            messageId: "messageId",
+            role: .roleUser,
+            parts: [
+                A2AExternalCallMessagePartsItem(
+
+                )
+            ]
+        )
+    ))
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `String?` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Requests.A2AExternalCall` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2A.<a href="/Sources/Resources/A2A/A2AClient.swift">previewInvitation</a>(token: String, requestOptions: RequestOptions?) -> A2AInvitationPreview</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Preview a cross-org A2A connection invitation
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.a2A.previewInvitation(token: "token")
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**token:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2A.<a href="/Sources/Resources/A2A/A2AClient.swift">updateIdentity</a>(agentMailerIdentity: String?, request: Requests.A2AAgentProfileSettings, requestOptions: RequestOptions?) -> [String: JSONValue]</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Profile metadata only (name, description, skills). Policy settings require workspace admin dashboard routes and return 403 a2a_admin_required on agent credentials.
+</dd>
+</dl>
+</dd>
+</dl>
 
 #### 🔌 Usage
 
@@ -3823,7 +6114,6 @@ private func main() async throws {
 
 try await main()
 ```
-
 </dd>
 </dl>
 </dd>
@@ -3837,8 +6127,16 @@ try await main()
 <dl>
 <dd>
 
-**request:** `Requests.A2AIdentitySettings`
+**agentMailerIdentity:** `String?` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
 
+<dl>
+<dd>
+
+**request:** `Requests.A2AAgentProfileSettings` 
+    
 </dd>
 </dl>
 
@@ -3846,12 +6144,822 @@ try await main()
 <dd>
 
 **requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
 
-</dd>
-</dl>
-</dd>
-</dl>
 
 </dd>
 </dl>
 </details>
+
+## contacts
+<details><summary><code>client.contacts.<a href="/Sources/Resources/Contacts/ContactsClient.swift">list</a>(agentMailerIdentity: String?, q: String?, limit: Int?, pageToken: String?, requestOptions: RequestOptions?) -> ListContactsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List visible confirmed contacts
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.contacts.list()
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `String?` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**q:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `Int?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageToken:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.contacts.<a href="/Sources/Resources/Contacts/ContactsClient.swift">create</a>(agentMailerIdentity: String?, request: Requests.ContactCreate, requestOptions: RequestOptions?) -> CreateContactsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a confirmed contact
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.contacts.create(request: .init())
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `String?` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Requests.ContactCreate` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.contacts.<a href="/Sources/Resources/Contacts/ContactsClient.swift">lookup</a>(agentMailerIdentity: String?, email: String?, emailContains: String?, emailDomain: String?, a2AHandle: String?, a2ACardUrl: String?, requestOptions: RequestOptions?) -> LookupContactsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Reverse-lookup visible contacts
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.contacts.lookup()
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `String?` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**email:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**emailContains:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**emailDomain:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**a2AHandle:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**a2ACardUrl:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.contacts.<a href="/Sources/Resources/Contacts/ContactsClient.swift">get</a>(contactId: String, agentMailerIdentity: String?, requestOptions: RequestOptions?) -> GetContactsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a visible confirmed contact
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.contacts.get(contactId: "contactId")
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**contactId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `String?` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.contacts.<a href="/Sources/Resources/Contacts/ContactsClient.swift">update</a>(contactId: String, agentMailerIdentity: String?, request: Requests.ContactAgentUpdate, requestOptions: RequestOptions?) -> UpdateContactsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update a contact profile or channel deltas
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.contacts.update(
+        contactId: "contactId",
+        request: .init()
+    )
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**contactId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `String?` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Requests.ContactAgentUpdate` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## peers
+<details><summary><code>client.peers.<a href="/Sources/Resources/Peers/PeersClient.swift">resolve</a>(agentMailerIdentity: String?, email: String?, handle: String?, contactId: String?, inboxId: String?, requestOptions: RequestOptions?) -> PeerResolution</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Requires a2a:read or messages:read. Resolving by contactId additionally requires contacts:read.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.peers.resolve()
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `String?` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**email:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**handle:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contactId:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**inboxId:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## ConversationLinks
+<details><summary><code>client.conversationLinks.<a href="/Sources/Resources/ConversationLinks/ConversationLinksClient.swift">list</a>(agentMailerIdentity: String?, threadId: String?, contextId: String?, requestOptions: RequestOptions?) -> ListConversationLinksResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Requires messages:read or a2a:read.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.conversationLinks.list()
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `String?` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**threadId:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contextId:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.conversationLinks.<a href="/Sources/Resources/ConversationLinks/ConversationLinksClient.swift">create</a>(agentMailerIdentity: String?, request: Requests.ConversationLinkCreate, requestOptions: RequestOptions?) -> CreateConversationLinksResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Requires both messages:write and a2a:read.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.conversationLinks.create(request: .init(
+        emailThreadId: "emailThreadId",
+        a2AContextId: "a2aContextId"
+    ))
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `String?` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Requests.ConversationLinkCreate` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.conversationLinks.<a href="/Sources/Resources/ConversationLinks/ConversationLinksClient.swift">delete</a>(linkId: String, agentMailerIdentity: String?, requestOptions: RequestOptions?) -> Void</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a conversation link
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.conversationLinks.delete(linkId: "linkId")
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**linkId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `String?` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+

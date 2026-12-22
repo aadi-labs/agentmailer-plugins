@@ -38,6 +38,7 @@ class Draft(UniversalBaseModel):
     ] = None
     id: str
     inbox_id: typing_extensions.Annotated[str, FieldMetadata(alias="inboxId"), pydantic.Field(alias="inboxId")]
+    version: typing.Optional[int] = None
     created_at: typing_extensions.Annotated[
         dt.datetime, FieldMetadata(alias="createdAt"), pydantic.Field(alias="createdAt")
     ]

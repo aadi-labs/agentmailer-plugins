@@ -12,7 +12,7 @@ pub struct A2ATaskArtifactsItem {
     #[serde(default)]
     pub parts: Vec<A2ATaskArtifactsItemPartsItem>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub metadata: Option<HashMap<String, serde_json::Value>>,
+    pub metadata: Option<HashMap<String, Option<A2ATaskSchema0>>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub extensions: Option<Vec<String>>,
 }
@@ -30,7 +30,7 @@ pub struct A2ATaskArtifactsItemBuilder {
     name: Option<String>,
     description: Option<String>,
     parts: Option<Vec<A2ATaskArtifactsItemPartsItem>>,
-    metadata: Option<HashMap<String, serde_json::Value>>,
+    metadata: Option<HashMap<String, Option<A2ATaskSchema0>>>,
     extensions: Option<Vec<String>>,
 }
 
@@ -55,7 +55,7 @@ impl A2ATaskArtifactsItemBuilder {
         self
     }
 
-    pub fn metadata(mut self, value: HashMap<String, serde_json::Value>) -> Self {
+    pub fn metadata(mut self, value: HashMap<String, Option<A2ATaskSchema0>>) -> Self {
         self.metadata = Some(value);
         self
     }

@@ -30,10 +30,12 @@ type WebhookCreate struct {
 }
 
 func (w *WebhookCreate) require(field *big.Int) {
-	if w.explicitFields == nil {
-		w.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if w.explicitFields != nil {
+		next.Set(w.explicitFields)
 	}
-	w.explicitFields.Or(w.explicitFields, field)
+	next.Or(next, field)
+	w.explicitFields = next
 }
 
 // SetURL sets the URL field and marks it as non-optional;
@@ -83,6 +85,54 @@ func (w *WebhookCreate) UnmarshalJSON(data []byte) error {
 
 func (w *WebhookCreate) MarshalJSON() ([]byte, error) {
 	type embed WebhookCreate
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*w),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, w.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
+	webhookTestRequestFieldEventType = big.NewInt(1 << 0)
+)
+
+type WebhookTestRequest struct {
+	EventType *WebhookTestRequestEventType `json:"eventType,omitempty" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (w *WebhookTestRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if w.explicitFields != nil {
+		next.Set(w.explicitFields)
+	}
+	next.Or(next, field)
+	w.explicitFields = next
+}
+
+// SetEventType sets the EventType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WebhookTestRequest) SetEventType(eventType *WebhookTestRequestEventType) {
+	w.EventType = eventType
+	w.require(webhookTestRequestFieldEventType)
+}
+
+func (w *WebhookTestRequest) UnmarshalJSON(data []byte) error {
+	type unmarshaler WebhookTestRequest
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*w = WebhookTestRequest(body)
+	return nil
+}
+
+func (w *WebhookTestRequest) MarshalJSON() ([]byte, error) {
+	type embed WebhookTestRequest
 	var marshaler = struct {
 		embed
 	}{
@@ -193,10 +243,12 @@ func (w *Webhook) GetExtraProperties() map[string]interface{} {
 }
 
 func (w *Webhook) require(field *big.Int) {
-	if w.explicitFields == nil {
-		w.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if w.explicitFields != nil {
+		next.Set(w.explicitFields)
 	}
-	w.explicitFields.Or(w.explicitFields, field)
+	next.Or(next, field)
+	w.explicitFields = next
 }
 
 // SetURL sets the URL field and marks it as non-optional;
@@ -319,21 +371,27 @@ func (w *Webhook) String() string {
 type WebhookEventTypesItem string
 
 const (
-	WebhookEventTypesItemInboxProvisioning       WebhookEventTypesItem = "inbox.provisioning"
-	WebhookEventTypesItemInboxCreated            WebhookEventTypesItem = "inbox.created"
-	WebhookEventTypesItemInboxProvisioningFailed WebhookEventTypesItem = "inbox.provisioning_failed"
-	WebhookEventTypesItemMessageReceived         WebhookEventTypesItem = "message.received"
-	WebhookEventTypesItemMessageSendRequested    WebhookEventTypesItem = "message.send.requested"
-	WebhookEventTypesItemMessageSent             WebhookEventTypesItem = "message.sent"
-	WebhookEventTypesItemMessageDelivered        WebhookEventTypesItem = "message.delivered"
-	WebhookEventTypesItemMessageBounced          WebhookEventTypesItem = "message.bounced"
-	WebhookEventTypesItemMessageComplained       WebhookEventTypesItem = "message.complained"
-	WebhookEventTypesItemMessageRejected         WebhookEventTypesItem = "message.rejected"
-	WebhookEventTypesItemDomainVerified          WebhookEventTypesItem = "domain.verified"
-	WebhookEventTypesItemA2ATaskCreated          WebhookEventTypesItem = "a2a.task.created"
-	WebhookEventTypesItemA2ATaskMessage          WebhookEventTypesItem = "a2a.task.message"
-	WebhookEventTypesItemA2ATaskCanceled         WebhookEventTypesItem = "a2a.task.canceled"
-	WebhookEventTypesItemA2ASentTaskUpdated      WebhookEventTypesItem = "a2a.sent_task.updated"
+	WebhookEventTypesItemInboxProvisioning        WebhookEventTypesItem = "inbox.provisioning"
+	WebhookEventTypesItemInboxCreated             WebhookEventTypesItem = "inbox.created"
+	WebhookEventTypesItemInboxProvisioningFailed  WebhookEventTypesItem = "inbox.provisioning_failed"
+	WebhookEventTypesItemMessageReceived          WebhookEventTypesItem = "message.received"
+	WebhookEventTypesItemMessageSendRequested     WebhookEventTypesItem = "message.send.requested"
+	WebhookEventTypesItemMessageSent              WebhookEventTypesItem = "message.sent"
+	WebhookEventTypesItemMessageDelivered         WebhookEventTypesItem = "message.delivered"
+	WebhookEventTypesItemMessageBounced           WebhookEventTypesItem = "message.bounced"
+	WebhookEventTypesItemMessageComplained        WebhookEventTypesItem = "message.complained"
+	WebhookEventTypesItemMessageRejected          WebhookEventTypesItem = "message.rejected"
+	WebhookEventTypesItemDomainVerified           WebhookEventTypesItem = "domain.verified"
+	WebhookEventTypesItemA2ATaskCreated           WebhookEventTypesItem = "a2a.task.created"
+	WebhookEventTypesItemA2ATaskMessage           WebhookEventTypesItem = "a2a.task.message"
+	WebhookEventTypesItemA2ATaskCanceled          WebhookEventTypesItem = "a2a.task.canceled"
+	WebhookEventTypesItemA2ASentTaskUpdated       WebhookEventTypesItem = "a2a.sent_task.updated"
+	WebhookEventTypesItemA2AInvitationAccepted    WebhookEventTypesItem = "a2a.invitation.accepted"
+	WebhookEventTypesItemA2AExternalTaskCreated   WebhookEventTypesItem = "a2a.external_task.created"
+	WebhookEventTypesItemA2AExternalReplyFlagged  WebhookEventTypesItem = "a2a.external_reply.flagged"
+	WebhookEventTypesItemMessagePolicyQuarantined WebhookEventTypesItem = "message.policy_quarantined"
+	WebhookEventTypesItemContactSuggested         WebhookEventTypesItem = "contact.suggested"
+	WebhookEventTypesItemConversationLinked       WebhookEventTypesItem = "conversation.linked"
 )
 
 func NewWebhookEventTypesItemFromString(s string) (WebhookEventTypesItem, error) {
@@ -368,6 +426,18 @@ func NewWebhookEventTypesItemFromString(s string) (WebhookEventTypesItem, error)
 		return WebhookEventTypesItemA2ATaskCanceled, nil
 	case "a2a.sent_task.updated":
 		return WebhookEventTypesItemA2ASentTaskUpdated, nil
+	case "a2a.invitation.accepted":
+		return WebhookEventTypesItemA2AInvitationAccepted, nil
+	case "a2a.external_task.created":
+		return WebhookEventTypesItemA2AExternalTaskCreated, nil
+	case "a2a.external_reply.flagged":
+		return WebhookEventTypesItemA2AExternalReplyFlagged, nil
+	case "message.policy_quarantined":
+		return WebhookEventTypesItemMessagePolicyQuarantined, nil
+	case "contact.suggested":
+		return WebhookEventTypesItemContactSuggested, nil
+	case "conversation.linked":
+		return WebhookEventTypesItemConversationLinked, nil
 	}
 	var t WebhookEventTypesItem
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -396,6 +466,211 @@ func NewWebhookStatusFromString(s string) (WebhookStatus, error) {
 }
 
 func (w WebhookStatus) Ptr() *WebhookStatus {
+	return &w
+}
+
+var (
+	webhookTestResponseFieldDeliveryID = big.NewInt(1 << 0)
+	webhookTestResponseFieldEventType  = big.NewInt(1 << 1)
+	webhookTestResponseFieldSentAt     = big.NewInt(1 << 2)
+)
+
+type WebhookTestResponse struct {
+	DeliveryID string                       `json:"deliveryId" url:"deliveryId"`
+	EventType  WebhookTestResponseEventType `json:"eventType" url:"eventType"`
+	SentAt     time.Time                    `json:"sentAt" url:"sentAt"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (w *WebhookTestResponse) GetDeliveryID() string {
+	if w == nil {
+		return ""
+	}
+	return w.DeliveryID
+}
+
+func (w *WebhookTestResponse) GetEventType() WebhookTestResponseEventType {
+	if w == nil {
+		return ""
+	}
+	return w.EventType
+}
+
+func (w *WebhookTestResponse) GetSentAt() time.Time {
+	if w == nil {
+		return time.Time{}
+	}
+	return w.SentAt
+}
+
+func (w *WebhookTestResponse) GetExtraProperties() map[string]interface{} {
+	if w == nil {
+		return nil
+	}
+	return w.extraProperties
+}
+
+func (w *WebhookTestResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if w.explicitFields != nil {
+		next.Set(w.explicitFields)
+	}
+	next.Or(next, field)
+	w.explicitFields = next
+}
+
+// SetDeliveryID sets the DeliveryID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WebhookTestResponse) SetDeliveryID(deliveryID string) {
+	w.DeliveryID = deliveryID
+	w.require(webhookTestResponseFieldDeliveryID)
+}
+
+// SetEventType sets the EventType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WebhookTestResponse) SetEventType(eventType WebhookTestResponseEventType) {
+	w.EventType = eventType
+	w.require(webhookTestResponseFieldEventType)
+}
+
+// SetSentAt sets the SentAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WebhookTestResponse) SetSentAt(sentAt time.Time) {
+	w.SentAt = sentAt
+	w.require(webhookTestResponseFieldSentAt)
+}
+
+func (w *WebhookTestResponse) UnmarshalJSON(data []byte) error {
+	type embed WebhookTestResponse
+	var unmarshaler = struct {
+		embed
+		SentAt *internal.DateTime `json:"sentAt"`
+	}{
+		embed: embed(*w),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*w = WebhookTestResponse(unmarshaler.embed)
+	w.SentAt = unmarshaler.SentAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *w)
+	if err != nil {
+		return err
+	}
+	w.extraProperties = extraProperties
+	w.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (w *WebhookTestResponse) MarshalJSON() ([]byte, error) {
+	type embed WebhookTestResponse
+	var marshaler = struct {
+		embed
+		SentAt *internal.DateTime `json:"sentAt"`
+	}{
+		embed:  embed(*w),
+		SentAt: internal.NewDateTime(w.SentAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, w.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (w *WebhookTestResponse) String() string {
+	if w == nil {
+		return "<nil>"
+	}
+	if len(w.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(w.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(w); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", w)
+}
+
+type WebhookTestResponseEventType string
+
+const (
+	WebhookTestResponseEventTypeInboxProvisioning        WebhookTestResponseEventType = "inbox.provisioning"
+	WebhookTestResponseEventTypeInboxCreated             WebhookTestResponseEventType = "inbox.created"
+	WebhookTestResponseEventTypeInboxProvisioningFailed  WebhookTestResponseEventType = "inbox.provisioning_failed"
+	WebhookTestResponseEventTypeMessageReceived          WebhookTestResponseEventType = "message.received"
+	WebhookTestResponseEventTypeMessageSendRequested     WebhookTestResponseEventType = "message.send.requested"
+	WebhookTestResponseEventTypeMessageSent              WebhookTestResponseEventType = "message.sent"
+	WebhookTestResponseEventTypeMessageDelivered         WebhookTestResponseEventType = "message.delivered"
+	WebhookTestResponseEventTypeMessageBounced           WebhookTestResponseEventType = "message.bounced"
+	WebhookTestResponseEventTypeMessageComplained        WebhookTestResponseEventType = "message.complained"
+	WebhookTestResponseEventTypeMessageRejected          WebhookTestResponseEventType = "message.rejected"
+	WebhookTestResponseEventTypeDomainVerified           WebhookTestResponseEventType = "domain.verified"
+	WebhookTestResponseEventTypeA2ATaskCreated           WebhookTestResponseEventType = "a2a.task.created"
+	WebhookTestResponseEventTypeA2ATaskMessage           WebhookTestResponseEventType = "a2a.task.message"
+	WebhookTestResponseEventTypeA2ATaskCanceled          WebhookTestResponseEventType = "a2a.task.canceled"
+	WebhookTestResponseEventTypeA2ASentTaskUpdated       WebhookTestResponseEventType = "a2a.sent_task.updated"
+	WebhookTestResponseEventTypeA2AInvitationAccepted    WebhookTestResponseEventType = "a2a.invitation.accepted"
+	WebhookTestResponseEventTypeA2AExternalTaskCreated   WebhookTestResponseEventType = "a2a.external_task.created"
+	WebhookTestResponseEventTypeA2AExternalReplyFlagged  WebhookTestResponseEventType = "a2a.external_reply.flagged"
+	WebhookTestResponseEventTypeMessagePolicyQuarantined WebhookTestResponseEventType = "message.policy_quarantined"
+	WebhookTestResponseEventTypeContactSuggested         WebhookTestResponseEventType = "contact.suggested"
+	WebhookTestResponseEventTypeConversationLinked       WebhookTestResponseEventType = "conversation.linked"
+)
+
+func NewWebhookTestResponseEventTypeFromString(s string) (WebhookTestResponseEventType, error) {
+	switch s {
+	case "inbox.provisioning":
+		return WebhookTestResponseEventTypeInboxProvisioning, nil
+	case "inbox.created":
+		return WebhookTestResponseEventTypeInboxCreated, nil
+	case "inbox.provisioning_failed":
+		return WebhookTestResponseEventTypeInboxProvisioningFailed, nil
+	case "message.received":
+		return WebhookTestResponseEventTypeMessageReceived, nil
+	case "message.send.requested":
+		return WebhookTestResponseEventTypeMessageSendRequested, nil
+	case "message.sent":
+		return WebhookTestResponseEventTypeMessageSent, nil
+	case "message.delivered":
+		return WebhookTestResponseEventTypeMessageDelivered, nil
+	case "message.bounced":
+		return WebhookTestResponseEventTypeMessageBounced, nil
+	case "message.complained":
+		return WebhookTestResponseEventTypeMessageComplained, nil
+	case "message.rejected":
+		return WebhookTestResponseEventTypeMessageRejected, nil
+	case "domain.verified":
+		return WebhookTestResponseEventTypeDomainVerified, nil
+	case "a2a.task.created":
+		return WebhookTestResponseEventTypeA2ATaskCreated, nil
+	case "a2a.task.message":
+		return WebhookTestResponseEventTypeA2ATaskMessage, nil
+	case "a2a.task.canceled":
+		return WebhookTestResponseEventTypeA2ATaskCanceled, nil
+	case "a2a.sent_task.updated":
+		return WebhookTestResponseEventTypeA2ASentTaskUpdated, nil
+	case "a2a.invitation.accepted":
+		return WebhookTestResponseEventTypeA2AInvitationAccepted, nil
+	case "a2a.external_task.created":
+		return WebhookTestResponseEventTypeA2AExternalTaskCreated, nil
+	case "a2a.external_reply.flagged":
+		return WebhookTestResponseEventTypeA2AExternalReplyFlagged, nil
+	case "message.policy_quarantined":
+		return WebhookTestResponseEventTypeMessagePolicyQuarantined, nil
+	case "contact.suggested":
+		return WebhookTestResponseEventTypeContactSuggested, nil
+	case "conversation.linked":
+		return WebhookTestResponseEventTypeConversationLinked, nil
+	}
+	var t WebhookTestResponseEventType
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (w WebhookTestResponseEventType) Ptr() *WebhookTestResponseEventType {
 	return &w
 }
 
@@ -437,10 +712,12 @@ func (c *CreateWebhooksResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (c *CreateWebhooksResponse) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetWebhook sets the Webhook field and marks it as non-optional;
@@ -528,10 +805,12 @@ func (g *GetWebhooksResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (g *GetWebhooksResponse) require(field *big.Int) {
-	if g.explicitFields == nil {
-		g.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
 	}
-	g.explicitFields.Or(g.explicitFields, field)
+	next.Or(next, field)
+	g.explicitFields = next
 }
 
 // SetWebhook sets the Webhook field and marks it as non-optional;
@@ -612,10 +891,12 @@ func (l *ListWebhooksResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (l *ListWebhooksResponse) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetWebhooks sets the Webhooks field and marks it as non-optional;
@@ -696,10 +977,12 @@ func (r *RotateSecretWebhooksResponse) GetExtraProperties() map[string]interface
 }
 
 func (r *RotateSecretWebhooksResponse) require(field *big.Int) {
-	if r.explicitFields == nil {
-		r.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if r.explicitFields != nil {
+		next.Set(r.explicitFields)
 	}
-	r.explicitFields.Or(r.explicitFields, field)
+	next.Or(next, field)
+	r.explicitFields = next
 }
 
 // SetSecret sets the Secret field and marks it as non-optional;
@@ -780,10 +1063,12 @@ func (u *UpdateWebhooksResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (u *UpdateWebhooksResponse) require(field *big.Int) {
-	if u.explicitFields == nil {
-		u.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if u.explicitFields != nil {
+		next.Set(u.explicitFields)
 	}
-	u.explicitFields.Or(u.explicitFields, field)
+	next.Or(next, field)
+	u.explicitFields = next
 }
 
 // SetWebhook sets the Webhook field and marks it as non-optional;
@@ -838,21 +1123,27 @@ func (u *UpdateWebhooksResponse) String() string {
 type WebhookCreateEventTypesItem string
 
 const (
-	WebhookCreateEventTypesItemInboxProvisioning       WebhookCreateEventTypesItem = "inbox.provisioning"
-	WebhookCreateEventTypesItemInboxCreated            WebhookCreateEventTypesItem = "inbox.created"
-	WebhookCreateEventTypesItemInboxProvisioningFailed WebhookCreateEventTypesItem = "inbox.provisioning_failed"
-	WebhookCreateEventTypesItemMessageReceived         WebhookCreateEventTypesItem = "message.received"
-	WebhookCreateEventTypesItemMessageSendRequested    WebhookCreateEventTypesItem = "message.send.requested"
-	WebhookCreateEventTypesItemMessageSent             WebhookCreateEventTypesItem = "message.sent"
-	WebhookCreateEventTypesItemMessageDelivered        WebhookCreateEventTypesItem = "message.delivered"
-	WebhookCreateEventTypesItemMessageBounced          WebhookCreateEventTypesItem = "message.bounced"
-	WebhookCreateEventTypesItemMessageComplained       WebhookCreateEventTypesItem = "message.complained"
-	WebhookCreateEventTypesItemMessageRejected         WebhookCreateEventTypesItem = "message.rejected"
-	WebhookCreateEventTypesItemDomainVerified          WebhookCreateEventTypesItem = "domain.verified"
-	WebhookCreateEventTypesItemA2ATaskCreated          WebhookCreateEventTypesItem = "a2a.task.created"
-	WebhookCreateEventTypesItemA2ATaskMessage          WebhookCreateEventTypesItem = "a2a.task.message"
-	WebhookCreateEventTypesItemA2ATaskCanceled         WebhookCreateEventTypesItem = "a2a.task.canceled"
-	WebhookCreateEventTypesItemA2ASentTaskUpdated      WebhookCreateEventTypesItem = "a2a.sent_task.updated"
+	WebhookCreateEventTypesItemInboxProvisioning        WebhookCreateEventTypesItem = "inbox.provisioning"
+	WebhookCreateEventTypesItemInboxCreated             WebhookCreateEventTypesItem = "inbox.created"
+	WebhookCreateEventTypesItemInboxProvisioningFailed  WebhookCreateEventTypesItem = "inbox.provisioning_failed"
+	WebhookCreateEventTypesItemMessageReceived          WebhookCreateEventTypesItem = "message.received"
+	WebhookCreateEventTypesItemMessageSendRequested     WebhookCreateEventTypesItem = "message.send.requested"
+	WebhookCreateEventTypesItemMessageSent              WebhookCreateEventTypesItem = "message.sent"
+	WebhookCreateEventTypesItemMessageDelivered         WebhookCreateEventTypesItem = "message.delivered"
+	WebhookCreateEventTypesItemMessageBounced           WebhookCreateEventTypesItem = "message.bounced"
+	WebhookCreateEventTypesItemMessageComplained        WebhookCreateEventTypesItem = "message.complained"
+	WebhookCreateEventTypesItemMessageRejected          WebhookCreateEventTypesItem = "message.rejected"
+	WebhookCreateEventTypesItemDomainVerified           WebhookCreateEventTypesItem = "domain.verified"
+	WebhookCreateEventTypesItemA2ATaskCreated           WebhookCreateEventTypesItem = "a2a.task.created"
+	WebhookCreateEventTypesItemA2ATaskMessage           WebhookCreateEventTypesItem = "a2a.task.message"
+	WebhookCreateEventTypesItemA2ATaskCanceled          WebhookCreateEventTypesItem = "a2a.task.canceled"
+	WebhookCreateEventTypesItemA2ASentTaskUpdated       WebhookCreateEventTypesItem = "a2a.sent_task.updated"
+	WebhookCreateEventTypesItemA2AInvitationAccepted    WebhookCreateEventTypesItem = "a2a.invitation.accepted"
+	WebhookCreateEventTypesItemA2AExternalTaskCreated   WebhookCreateEventTypesItem = "a2a.external_task.created"
+	WebhookCreateEventTypesItemA2AExternalReplyFlagged  WebhookCreateEventTypesItem = "a2a.external_reply.flagged"
+	WebhookCreateEventTypesItemMessagePolicyQuarantined WebhookCreateEventTypesItem = "message.policy_quarantined"
+	WebhookCreateEventTypesItemContactSuggested         WebhookCreateEventTypesItem = "contact.suggested"
+	WebhookCreateEventTypesItemConversationLinked       WebhookCreateEventTypesItem = "conversation.linked"
 )
 
 func NewWebhookCreateEventTypesItemFromString(s string) (WebhookCreateEventTypesItem, error) {
@@ -887,6 +1178,18 @@ func NewWebhookCreateEventTypesItemFromString(s string) (WebhookCreateEventTypes
 		return WebhookCreateEventTypesItemA2ATaskCanceled, nil
 	case "a2a.sent_task.updated":
 		return WebhookCreateEventTypesItemA2ASentTaskUpdated, nil
+	case "a2a.invitation.accepted":
+		return WebhookCreateEventTypesItemA2AInvitationAccepted, nil
+	case "a2a.external_task.created":
+		return WebhookCreateEventTypesItemA2AExternalTaskCreated, nil
+	case "a2a.external_reply.flagged":
+		return WebhookCreateEventTypesItemA2AExternalReplyFlagged, nil
+	case "message.policy_quarantined":
+		return WebhookCreateEventTypesItemMessagePolicyQuarantined, nil
+	case "contact.suggested":
+		return WebhookCreateEventTypesItemContactSuggested, nil
+	case "conversation.linked":
+		return WebhookCreateEventTypesItemConversationLinked, nil
 	}
 	var t WebhookCreateEventTypesItem
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -896,24 +1199,109 @@ func (w WebhookCreateEventTypesItem) Ptr() *WebhookCreateEventTypesItem {
 	return &w
 }
 
+type WebhookTestRequestEventType string
+
+const (
+	WebhookTestRequestEventTypeInboxProvisioning        WebhookTestRequestEventType = "inbox.provisioning"
+	WebhookTestRequestEventTypeInboxCreated             WebhookTestRequestEventType = "inbox.created"
+	WebhookTestRequestEventTypeInboxProvisioningFailed  WebhookTestRequestEventType = "inbox.provisioning_failed"
+	WebhookTestRequestEventTypeMessageReceived          WebhookTestRequestEventType = "message.received"
+	WebhookTestRequestEventTypeMessageSendRequested     WebhookTestRequestEventType = "message.send.requested"
+	WebhookTestRequestEventTypeMessageSent              WebhookTestRequestEventType = "message.sent"
+	WebhookTestRequestEventTypeMessageDelivered         WebhookTestRequestEventType = "message.delivered"
+	WebhookTestRequestEventTypeMessageBounced           WebhookTestRequestEventType = "message.bounced"
+	WebhookTestRequestEventTypeMessageComplained        WebhookTestRequestEventType = "message.complained"
+	WebhookTestRequestEventTypeMessageRejected          WebhookTestRequestEventType = "message.rejected"
+	WebhookTestRequestEventTypeDomainVerified           WebhookTestRequestEventType = "domain.verified"
+	WebhookTestRequestEventTypeA2ATaskCreated           WebhookTestRequestEventType = "a2a.task.created"
+	WebhookTestRequestEventTypeA2ATaskMessage           WebhookTestRequestEventType = "a2a.task.message"
+	WebhookTestRequestEventTypeA2ATaskCanceled          WebhookTestRequestEventType = "a2a.task.canceled"
+	WebhookTestRequestEventTypeA2ASentTaskUpdated       WebhookTestRequestEventType = "a2a.sent_task.updated"
+	WebhookTestRequestEventTypeA2AInvitationAccepted    WebhookTestRequestEventType = "a2a.invitation.accepted"
+	WebhookTestRequestEventTypeA2AExternalTaskCreated   WebhookTestRequestEventType = "a2a.external_task.created"
+	WebhookTestRequestEventTypeA2AExternalReplyFlagged  WebhookTestRequestEventType = "a2a.external_reply.flagged"
+	WebhookTestRequestEventTypeMessagePolicyQuarantined WebhookTestRequestEventType = "message.policy_quarantined"
+	WebhookTestRequestEventTypeContactSuggested         WebhookTestRequestEventType = "contact.suggested"
+	WebhookTestRequestEventTypeConversationLinked       WebhookTestRequestEventType = "conversation.linked"
+)
+
+func NewWebhookTestRequestEventTypeFromString(s string) (WebhookTestRequestEventType, error) {
+	switch s {
+	case "inbox.provisioning":
+		return WebhookTestRequestEventTypeInboxProvisioning, nil
+	case "inbox.created":
+		return WebhookTestRequestEventTypeInboxCreated, nil
+	case "inbox.provisioning_failed":
+		return WebhookTestRequestEventTypeInboxProvisioningFailed, nil
+	case "message.received":
+		return WebhookTestRequestEventTypeMessageReceived, nil
+	case "message.send.requested":
+		return WebhookTestRequestEventTypeMessageSendRequested, nil
+	case "message.sent":
+		return WebhookTestRequestEventTypeMessageSent, nil
+	case "message.delivered":
+		return WebhookTestRequestEventTypeMessageDelivered, nil
+	case "message.bounced":
+		return WebhookTestRequestEventTypeMessageBounced, nil
+	case "message.complained":
+		return WebhookTestRequestEventTypeMessageComplained, nil
+	case "message.rejected":
+		return WebhookTestRequestEventTypeMessageRejected, nil
+	case "domain.verified":
+		return WebhookTestRequestEventTypeDomainVerified, nil
+	case "a2a.task.created":
+		return WebhookTestRequestEventTypeA2ATaskCreated, nil
+	case "a2a.task.message":
+		return WebhookTestRequestEventTypeA2ATaskMessage, nil
+	case "a2a.task.canceled":
+		return WebhookTestRequestEventTypeA2ATaskCanceled, nil
+	case "a2a.sent_task.updated":
+		return WebhookTestRequestEventTypeA2ASentTaskUpdated, nil
+	case "a2a.invitation.accepted":
+		return WebhookTestRequestEventTypeA2AInvitationAccepted, nil
+	case "a2a.external_task.created":
+		return WebhookTestRequestEventTypeA2AExternalTaskCreated, nil
+	case "a2a.external_reply.flagged":
+		return WebhookTestRequestEventTypeA2AExternalReplyFlagged, nil
+	case "message.policy_quarantined":
+		return WebhookTestRequestEventTypeMessagePolicyQuarantined, nil
+	case "contact.suggested":
+		return WebhookTestRequestEventTypeContactSuggested, nil
+	case "conversation.linked":
+		return WebhookTestRequestEventTypeConversationLinked, nil
+	}
+	var t WebhookTestRequestEventType
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (w WebhookTestRequestEventType) Ptr() *WebhookTestRequestEventType {
+	return &w
+}
+
 type WebhookUpdateEventTypesItem string
 
 const (
-	WebhookUpdateEventTypesItemInboxProvisioning       WebhookUpdateEventTypesItem = "inbox.provisioning"
-	WebhookUpdateEventTypesItemInboxCreated            WebhookUpdateEventTypesItem = "inbox.created"
-	WebhookUpdateEventTypesItemInboxProvisioningFailed WebhookUpdateEventTypesItem = "inbox.provisioning_failed"
-	WebhookUpdateEventTypesItemMessageReceived         WebhookUpdateEventTypesItem = "message.received"
-	WebhookUpdateEventTypesItemMessageSendRequested    WebhookUpdateEventTypesItem = "message.send.requested"
-	WebhookUpdateEventTypesItemMessageSent             WebhookUpdateEventTypesItem = "message.sent"
-	WebhookUpdateEventTypesItemMessageDelivered        WebhookUpdateEventTypesItem = "message.delivered"
-	WebhookUpdateEventTypesItemMessageBounced          WebhookUpdateEventTypesItem = "message.bounced"
-	WebhookUpdateEventTypesItemMessageComplained       WebhookUpdateEventTypesItem = "message.complained"
-	WebhookUpdateEventTypesItemMessageRejected         WebhookUpdateEventTypesItem = "message.rejected"
-	WebhookUpdateEventTypesItemDomainVerified          WebhookUpdateEventTypesItem = "domain.verified"
-	WebhookUpdateEventTypesItemA2ATaskCreated          WebhookUpdateEventTypesItem = "a2a.task.created"
-	WebhookUpdateEventTypesItemA2ATaskMessage          WebhookUpdateEventTypesItem = "a2a.task.message"
-	WebhookUpdateEventTypesItemA2ATaskCanceled         WebhookUpdateEventTypesItem = "a2a.task.canceled"
-	WebhookUpdateEventTypesItemA2ASentTaskUpdated      WebhookUpdateEventTypesItem = "a2a.sent_task.updated"
+	WebhookUpdateEventTypesItemInboxProvisioning        WebhookUpdateEventTypesItem = "inbox.provisioning"
+	WebhookUpdateEventTypesItemInboxCreated             WebhookUpdateEventTypesItem = "inbox.created"
+	WebhookUpdateEventTypesItemInboxProvisioningFailed  WebhookUpdateEventTypesItem = "inbox.provisioning_failed"
+	WebhookUpdateEventTypesItemMessageReceived          WebhookUpdateEventTypesItem = "message.received"
+	WebhookUpdateEventTypesItemMessageSendRequested     WebhookUpdateEventTypesItem = "message.send.requested"
+	WebhookUpdateEventTypesItemMessageSent              WebhookUpdateEventTypesItem = "message.sent"
+	WebhookUpdateEventTypesItemMessageDelivered         WebhookUpdateEventTypesItem = "message.delivered"
+	WebhookUpdateEventTypesItemMessageBounced           WebhookUpdateEventTypesItem = "message.bounced"
+	WebhookUpdateEventTypesItemMessageComplained        WebhookUpdateEventTypesItem = "message.complained"
+	WebhookUpdateEventTypesItemMessageRejected          WebhookUpdateEventTypesItem = "message.rejected"
+	WebhookUpdateEventTypesItemDomainVerified           WebhookUpdateEventTypesItem = "domain.verified"
+	WebhookUpdateEventTypesItemA2ATaskCreated           WebhookUpdateEventTypesItem = "a2a.task.created"
+	WebhookUpdateEventTypesItemA2ATaskMessage           WebhookUpdateEventTypesItem = "a2a.task.message"
+	WebhookUpdateEventTypesItemA2ATaskCanceled          WebhookUpdateEventTypesItem = "a2a.task.canceled"
+	WebhookUpdateEventTypesItemA2ASentTaskUpdated       WebhookUpdateEventTypesItem = "a2a.sent_task.updated"
+	WebhookUpdateEventTypesItemA2AInvitationAccepted    WebhookUpdateEventTypesItem = "a2a.invitation.accepted"
+	WebhookUpdateEventTypesItemA2AExternalTaskCreated   WebhookUpdateEventTypesItem = "a2a.external_task.created"
+	WebhookUpdateEventTypesItemA2AExternalReplyFlagged  WebhookUpdateEventTypesItem = "a2a.external_reply.flagged"
+	WebhookUpdateEventTypesItemMessagePolicyQuarantined WebhookUpdateEventTypesItem = "message.policy_quarantined"
+	WebhookUpdateEventTypesItemContactSuggested         WebhookUpdateEventTypesItem = "contact.suggested"
+	WebhookUpdateEventTypesItemConversationLinked       WebhookUpdateEventTypesItem = "conversation.linked"
 )
 
 func NewWebhookUpdateEventTypesItemFromString(s string) (WebhookUpdateEventTypesItem, error) {
@@ -948,6 +1336,18 @@ func NewWebhookUpdateEventTypesItemFromString(s string) (WebhookUpdateEventTypes
 		return WebhookUpdateEventTypesItemA2ATaskCanceled, nil
 	case "a2a.sent_task.updated":
 		return WebhookUpdateEventTypesItemA2ASentTaskUpdated, nil
+	case "a2a.invitation.accepted":
+		return WebhookUpdateEventTypesItemA2AInvitationAccepted, nil
+	case "a2a.external_task.created":
+		return WebhookUpdateEventTypesItemA2AExternalTaskCreated, nil
+	case "a2a.external_reply.flagged":
+		return WebhookUpdateEventTypesItemA2AExternalReplyFlagged, nil
+	case "message.policy_quarantined":
+		return WebhookUpdateEventTypesItemMessagePolicyQuarantined, nil
+	case "contact.suggested":
+		return WebhookUpdateEventTypesItemContactSuggested, nil
+	case "conversation.linked":
+		return WebhookUpdateEventTypesItemConversationLinked, nil
 	}
 	var t WebhookUpdateEventTypesItem
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -975,10 +1375,12 @@ type WebhookUpdate struct {
 }
 
 func (w *WebhookUpdate) require(field *big.Int) {
-	if w.explicitFields == nil {
-		w.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if w.explicitFields != nil {
+		next.Set(w.explicitFields)
 	}
-	w.explicitFields.Or(w.explicitFields, field)
+	next.Or(next, field)
+	w.explicitFields = next
 }
 
 // SetURL sets the URL field and marks it as non-optional;

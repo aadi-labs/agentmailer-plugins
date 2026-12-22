@@ -28,7 +28,7 @@ module AgentMailer
 
         field :forward_message_id, -> { String }, optional: true, nullable: false, api_name: "forwardMessageId"
 
-        field :send_at, -> { String }, optional: true, nullable: false, api_name: "sendAt"
+        field :send_at, -> { String }, optional: true, nullable: true, api_name: "sendAt"
       end
     end
   end

@@ -38,10 +38,12 @@ func NewClient(options *core.RequestOptions) *Client {
 	}
 }
 
+// List or search threads
+//
 // Example:
 //
 //	request := &_go.ListThreadsRequest{}
-//	client.Threads.List(
+//	_, err := client.Threads.List(
 //	    context.TODO(),
 //	    "inboxId",
 //	    request,
@@ -64,9 +66,11 @@ func (c *Client) List(
 	return response.Body, nil
 }
 
+// Get a thread and conversation
+//
 // Example:
 //
-//	client.Threads.Get(
+//	_, err := client.Threads.Get(
 //	    context.TODO(),
 //	    "inboxId",
 //	    "threadId",
@@ -81,6 +85,37 @@ func (c *Client) Get(
 		ctx,
 		inboxID,
 		threadID,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Update thread read, star, or archive state
+//
+// Example:
+//
+//	request := &_go.ThreadStateUpdate{}
+//	_, err := client.Threads.UpdateState(
+//	    context.TODO(),
+//	    "inboxId",
+//	    "threadId",
+//	    request,
+//	)
+func (c *Client) UpdateState(
+	ctx context.Context,
+	inboxID string,
+	threadID string,
+	request *_go.ThreadStateUpdate,
+	opts ...option.RequestOption,
+) (*_go.ThreadStateUpdateResult, error) {
+	response, err := c.WithRawResponse.UpdateState(
+		ctx,
+		inboxID,
+		threadID,
+		request,
 		opts...,
 	)
 	if err != nil {

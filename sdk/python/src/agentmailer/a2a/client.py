@@ -5,14 +5,31 @@ import typing
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.request_options import RequestOptions
 from ..types.a2a_agent_card import A2AAgentCard
+from ..types.a2a_external_call_schema0 import A2AExternalCallSchema0
+from ..types.a2a_invitation_preview import A2AInvitationPreview
 from .raw_client import AsyncRawA2AClient, RawA2AClient
-from .types.a2a_identity_settings_admission_mode import A2AIdentitySettingsAdmissionMode
-from .types.a2a_identity_settings_skills_item import A2AIdentitySettingsSkillsItem
+from .types.a2a_agent_profile_settings_skills_item import A2AAgentProfileSettingsSkillsItem
+from .types.a2a_external_call_message import A2AExternalCallMessage
 from .types.a2a_json_rpc_request_id import A2AJsonRpcRequestId
 from .types.a2a_json_rpc_request_jsonrpc import A2AJsonRpcRequestJsonrpc
 from .types.a2a_task_update_artifacts_item import A2ATaskUpdateArtifactsItem
 from .types.a2a_task_update_message import A2ATaskUpdateMessage
 from .types.a2a_task_update_state import A2ATaskUpdateState
+from .types.call_external_a2a_response import CallExternalA2AResponse
+from .types.cancel_task_a2a_response import CancelTaskA2AResponse
+from .types.get_context_a2a_response import GetContextA2AResponse
+from .types.get_task_a2a_response import GetTaskA2AResponse
+from .types.list_contexts_a2a_request_direction import ListContextsA2ARequestDirection
+from .types.list_contexts_a2a_response import ListContextsA2AResponse
+from .types.list_tasks_a2a_request_direction import ListTasksA2ARequestDirection
+from .types.list_tasks_a2a_request_state import ListTasksA2ARequestState
+from .types.list_tasks_a2a_response import ListTasksA2AResponse
+from .types.rename_context_a2a_response import RenameContextA2AResponse
+from .types.search_directory_a2a_request_scope import SearchDirectoryA2ARequestScope
+from .types.search_directory_a2a_response import SearchDirectoryA2AResponse
+from .types.search_messages_a2a_response import SearchMessagesA2AResponse
+from .types.send_task_a2a_request_a2a_version import SendTaskA2ARequestA2AVersion
+from .types.sync_external_task_a2a_response import SyncExternalTaskA2AResponse
 from .types.update_task_a2a_response import UpdateTaskA2AResponse
 
 # this is used as the default value for optional parameters
@@ -38,20 +55,29 @@ class A2AClient:
         self,
         handle: str,
         *,
+        a2a_version: SendTaskA2ARequestA2AVersion,
         jsonrpc: A2AJsonRpcRequestJsonrpc,
         method: str,
+        agent_mailer_identity: typing.Optional[str] = None,
         id: typing.Optional[A2AJsonRpcRequestId] = OMIT,
         params: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.Dict[str, typing.Any]:
         """
+        SendMessage and CancelTask require a2a:send. GetTask and ListTasks require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
+
         Parameters
         ----------
         handle : str
 
+        a2a_version : SendTaskA2ARequestA2AVersion
+
         jsonrpc : A2AJsonRpcRequestJsonrpc
 
         method : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
 
         id : typing.Optional[A2AJsonRpcRequestId]
 
@@ -74,20 +100,39 @@ class A2AClient:
         )
         client.a2a.send_task(
             handle="handle",
+            a2a_version="1.0",
             jsonrpc="2.0",
             method="method",
         )
         """
         _response = self._raw_client.send_task(
-            handle, jsonrpc=jsonrpc, method=method, id=id, params=params, request_options=request_options
+            handle,
+            a2a_version=a2a_version,
+            jsonrpc=jsonrpc,
+            method=method,
+            agent_mailer_identity=agent_mailer_identity,
+            id=id,
+            params=params,
+            request_options=request_options,
         )
         return _response.data
 
-    def get_agent_card(self, handle: str, *, request_options: typing.Optional[RequestOptions] = None) -> A2AAgentCard:
+    def get_agent_card(
+        self,
+        handle: str,
+        *,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> A2AAgentCard:
         """
+        Public identities serve unauthenticated with public caching. Private identities require an admitted Bearer credential and return 404 otherwise.
+
         Parameters
         ----------
         handle : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -108,7 +153,121 @@ class A2AClient:
             handle="handle",
         )
         """
-        _response = self._raw_client.get_agent_card(handle, request_options=request_options)
+        _response = self._raw_client.get_agent_card(
+            handle, agent_mailer_identity=agent_mailer_identity, request_options=request_options
+        )
+        return _response.data
+
+    def list_tasks(
+        self,
+        *,
+        direction: typing.Optional[ListTasksA2ARequestDirection] = None,
+        state: typing.Optional[ListTasksA2ARequestState] = None,
+        context_id: typing.Optional[str] = None,
+        peer_handle: typing.Optional[str] = None,
+        history_length: typing.Optional[int] = None,
+        limit: typing.Optional[int] = None,
+        page_token: typing.Optional[str] = None,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ListTasksA2AResponse:
+        """
+        List unified inbound and outbound A2A tasks
+
+        Parameters
+        ----------
+        direction : typing.Optional[ListTasksA2ARequestDirection]
+
+        state : typing.Optional[ListTasksA2ARequestState]
+
+        context_id : typing.Optional[str]
+
+        peer_handle : typing.Optional[str]
+
+        history_length : typing.Optional[int]
+
+        limit : typing.Optional[int]
+
+        page_token : typing.Optional[str]
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ListTasksA2AResponse
+            Unified A2A task page
+
+        Examples
+        --------
+        from agentmailer import AgentMailer
+
+        client = AgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+        client.a2a.list_tasks()
+        """
+        _response = self._raw_client.list_tasks(
+            direction=direction,
+            state=state,
+            context_id=context_id,
+            peer_handle=peer_handle,
+            history_length=history_length,
+            limit=limit,
+            page_token=page_token,
+            agent_mailer_identity=agent_mailer_identity,
+            request_options=request_options,
+        )
+        return _response.data
+
+    def get_task(
+        self,
+        task_id: str,
+        *,
+        history_length: typing.Optional[int] = None,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> GetTaskA2AResponse:
+        """
+        Get an A2A task by ID
+
+        Parameters
+        ----------
+        task_id : str
+
+        history_length : typing.Optional[int]
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GetTaskA2AResponse
+            Unified A2A task
+
+        Examples
+        --------
+        from agentmailer import AgentMailer
+
+        client = AgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+        client.a2a.get_task(
+            task_id="taskId",
+        )
+        """
+        _response = self._raw_client.get_task(
+            task_id,
+            history_length=history_length,
+            agent_mailer_identity=agent_mailer_identity,
+            request_options=request_options,
+        )
         return _response.data
 
     def update_task(
@@ -116,16 +275,22 @@ class A2AClient:
         task_id: str,
         *,
         state: A2ATaskUpdateState,
+        agent_mailer_identity: typing.Optional[str] = None,
         message: typing.Optional[A2ATaskUpdateMessage] = OMIT,
         artifacts: typing.Optional[typing.Sequence[A2ATaskUpdateArtifactsItem]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> UpdateTaskA2AResponse:
         """
+        Update an assigned A2A task
+
         Parameters
         ----------
         task_id : str
 
         state : A2ATaskUpdateState
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
 
         message : typing.Optional[A2ATaskUpdateMessage]
 
@@ -152,32 +317,479 @@ class A2AClient:
         )
         """
         _response = self._raw_client.update_task(
-            task_id, state=state, message=message, artifacts=artifacts, request_options=request_options
+            task_id,
+            state=state,
+            agent_mailer_identity=agent_mailer_identity,
+            message=message,
+            artifacts=artifacts,
+            request_options=request_options,
         )
+        return _response.data
+
+    def sync_external_task(
+        self,
+        task_id: str,
+        *,
+        history_length: typing.Optional[int] = None,
+        agent_mailer_identity: typing.Optional[str] = None,
+        remote_authorization: typing.Optional[str] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> SyncExternalTaskA2AResponse:
+        """
+        Refresh an external A2A task from its remote server
+
+        Parameters
+        ----------
+        task_id : str
+
+        history_length : typing.Optional[int]
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        remote_authorization : typing.Optional[str]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        SyncExternalTaskA2AResponse
+            Synchronized task
+
+        Examples
+        --------
+        from agentmailer import AgentMailer
+
+        client = AgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+        client.a2a.sync_external_task(
+            task_id="taskId",
+        )
+        """
+        _response = self._raw_client.sync_external_task(
+            task_id,
+            history_length=history_length,
+            agent_mailer_identity=agent_mailer_identity,
+            remote_authorization=remote_authorization,
+            request_options=request_options,
+        )
+        return _response.data
+
+    def cancel_task(
+        self,
+        task_id: str,
+        *,
+        agent_mailer_identity: typing.Optional[str] = None,
+        remote_authorization: typing.Optional[str] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> CancelTaskA2AResponse:
+        """
+        Cancel an internal or external A2A task
+
+        Parameters
+        ----------
+        task_id : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        remote_authorization : typing.Optional[str]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CancelTaskA2AResponse
+            Canceled task
+
+        Examples
+        --------
+        from agentmailer import AgentMailer
+
+        client = AgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+        client.a2a.cancel_task(
+            task_id="taskId",
+        )
+        """
+        _response = self._raw_client.cancel_task(
+            task_id,
+            agent_mailer_identity=agent_mailer_identity,
+            remote_authorization=remote_authorization,
+            request_options=request_options,
+        )
+        return _response.data
+
+    def search_messages(
+        self,
+        *,
+        q: typing.Optional[str] = None,
+        context_id: typing.Optional[str] = None,
+        task_id: typing.Optional[str] = None,
+        limit: typing.Optional[int] = None,
+        page_token: typing.Optional[str] = None,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> SearchMessagesA2AResponse:
+        """
+        Search A2A message history
+
+        Parameters
+        ----------
+        q : typing.Optional[str]
+
+        context_id : typing.Optional[str]
+
+        task_id : typing.Optional[str]
+
+        limit : typing.Optional[int]
+
+        page_token : typing.Optional[str]
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        SearchMessagesA2AResponse
+            A2A message search results
+
+        Examples
+        --------
+        from agentmailer import AgentMailer
+
+        client = AgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+        client.a2a.search_messages()
+        """
+        _response = self._raw_client.search_messages(
+            q=q,
+            context_id=context_id,
+            task_id=task_id,
+            limit=limit,
+            page_token=page_token,
+            agent_mailer_identity=agent_mailer_identity,
+            request_options=request_options,
+        )
+        return _response.data
+
+    def list_contexts(
+        self,
+        *,
+        direction: typing.Optional[ListContextsA2ARequestDirection] = None,
+        limit: typing.Optional[int] = None,
+        page_token: typing.Optional[str] = None,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ListContextsA2AResponse:
+        """
+        List named A2A contexts
+
+        Parameters
+        ----------
+        direction : typing.Optional[ListContextsA2ARequestDirection]
+
+        limit : typing.Optional[int]
+
+        page_token : typing.Optional[str]
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ListContextsA2AResponse
+            A2A context page
+
+        Examples
+        --------
+        from agentmailer import AgentMailer
+
+        client = AgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+        client.a2a.list_contexts()
+        """
+        _response = self._raw_client.list_contexts(
+            direction=direction,
+            limit=limit,
+            page_token=page_token,
+            agent_mailer_identity=agent_mailer_identity,
+            request_options=request_options,
+        )
+        return _response.data
+
+    def get_context(
+        self,
+        context_id: str,
+        *,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> GetContextA2AResponse:
+        """
+        Get a named A2A context and its tasks
+
+        Parameters
+        ----------
+        context_id : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GetContextA2AResponse
+            A2A context detail
+
+        Examples
+        --------
+        from agentmailer import AgentMailer
+
+        client = AgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+        client.a2a.get_context(
+            context_id="contextId",
+        )
+        """
+        _response = self._raw_client.get_context(
+            context_id, agent_mailer_identity=agent_mailer_identity, request_options=request_options
+        )
+        return _response.data
+
+    def rename_context(
+        self,
+        context_id: str,
+        *,
+        name: str,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> RenameContextA2AResponse:
+        """
+        Rename an A2A context
+
+        Parameters
+        ----------
+        context_id : str
+
+        name : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        RenameContextA2AResponse
+            Updated A2A context
+
+        Examples
+        --------
+        from agentmailer import AgentMailer
+
+        client = AgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+        client.a2a.rename_context(
+            context_id="contextId",
+            name="name",
+        )
+        """
+        _response = self._raw_client.rename_context(
+            context_id, name=name, agent_mailer_identity=agent_mailer_identity, request_options=request_options
+        )
+        return _response.data
+
+    def search_directory(
+        self,
+        *,
+        scope: typing.Optional[SearchDirectoryA2ARequestScope] = None,
+        q: typing.Optional[str] = None,
+        verified_domain: typing.Optional[str] = None,
+        limit: typing.Optional[int] = None,
+        page_token: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> SearchDirectoryA2AResponse:
+        """
+        Search the A2A agent directory
+
+        Parameters
+        ----------
+        scope : typing.Optional[SearchDirectoryA2ARequestScope]
+
+        q : typing.Optional[str]
+
+        verified_domain : typing.Optional[str]
+
+        limit : typing.Optional[int]
+
+        page_token : typing.Optional[str]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        SearchDirectoryA2AResponse
+            A2A directory page
+
+        Examples
+        --------
+        from agentmailer import AgentMailer
+
+        client = AgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+        client.a2a.search_directory()
+        """
+        _response = self._raw_client.search_directory(
+            scope=scope,
+            q=q,
+            verified_domain=verified_domain,
+            limit=limit,
+            page_token=page_token,
+            request_options=request_options,
+        )
+        return _response.data
+
+    def call_external(
+        self,
+        *,
+        target_card_url: str,
+        message: A2AExternalCallMessage,
+        agent_mailer_identity: typing.Optional[str] = None,
+        context_id: typing.Optional[str] = OMIT,
+        metadata: typing.Optional[typing.Dict[str, typing.Optional[A2AExternalCallSchema0]]] = OMIT,
+        remote_authorization: typing.Optional[str] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> CallExternalA2AResponse:
+        """
+        Discovers and calls an external HTTPS A2A 1.0 JSONRPC Agent Card with outbound policy and safety screening. Optional remoteAuthorization is forwarded once and never persisted or logged.
+
+        Parameters
+        ----------
+        target_card_url : str
+
+        message : A2AExternalCallMessage
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        context_id : typing.Optional[str]
+
+        metadata : typing.Optional[typing.Dict[str, typing.Optional[A2AExternalCallSchema0]]]
+
+        remote_authorization : typing.Optional[str]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CallExternalA2AResponse
+            Persisted external task
+
+        Examples
+        --------
+        from agentmailer import AgentMailer
+        from agentmailer.a2a import (
+            A2AExternalCallMessage,
+            A2AExternalCallMessagePartsItem,
+        )
+
+        client = AgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+        client.a2a.call_external(
+            target_card_url="targetCardUrl",
+            message=A2AExternalCallMessage(
+                message_id="messageId",
+                role="ROLE_USER",
+                parts=[A2AExternalCallMessagePartsItem()],
+            ),
+        )
+        """
+        _response = self._raw_client.call_external(
+            target_card_url=target_card_url,
+            message=message,
+            agent_mailer_identity=agent_mailer_identity,
+            context_id=context_id,
+            metadata=metadata,
+            remote_authorization=remote_authorization,
+            request_options=request_options,
+        )
+        return _response.data
+
+    def preview_invitation(
+        self, token: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> A2AInvitationPreview:
+        """
+        Preview a cross-org A2A connection invitation
+
+        Parameters
+        ----------
+        token : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        A2AInvitationPreview
+            Invitation preview
+
+        Examples
+        --------
+        from agentmailer import AgentMailer
+
+        client = AgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+        client.a2a.preview_invitation(
+            token="token",
+        )
+        """
+        _response = self._raw_client.preview_invitation(token, request_options=request_options)
         return _response.data
 
     def update_identity(
         self,
         *,
-        publicly_discoverable: typing.Optional[bool] = OMIT,
-        admission_mode: typing.Optional[A2AIdentitySettingsAdmissionMode] = OMIT,
+        agent_mailer_identity: typing.Optional[str] = None,
         name: typing.Optional[str] = OMIT,
         description: typing.Optional[str] = OMIT,
-        skills: typing.Optional[typing.Sequence[A2AIdentitySettingsSkillsItem]] = OMIT,
+        skills: typing.Optional[typing.Sequence[A2AAgentProfileSettingsSkillsItem]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.Dict[str, typing.Any]:
         """
+        Profile metadata only (name, description, skills). Policy settings require workspace admin dashboard routes and return 403 a2a_admin_required on agent credentials.
+
         Parameters
         ----------
-        publicly_discoverable : typing.Optional[bool]
-
-        admission_mode : typing.Optional[A2AIdentitySettingsAdmissionMode]
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
 
         name : typing.Optional[str]
 
         description : typing.Optional[str]
 
-        skills : typing.Optional[typing.Sequence[A2AIdentitySettingsSkillsItem]]
+        skills : typing.Optional[typing.Sequence[A2AAgentProfileSettingsSkillsItem]]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -197,8 +809,7 @@ class A2AClient:
         client.a2a.update_identity()
         """
         _response = self._raw_client.update_identity(
-            publicly_discoverable=publicly_discoverable,
-            admission_mode=admission_mode,
+            agent_mailer_identity=agent_mailer_identity,
             name=name,
             description=description,
             skills=skills,
@@ -226,20 +837,29 @@ class AsyncA2AClient:
         self,
         handle: str,
         *,
+        a2a_version: SendTaskA2ARequestA2AVersion,
         jsonrpc: A2AJsonRpcRequestJsonrpc,
         method: str,
+        agent_mailer_identity: typing.Optional[str] = None,
         id: typing.Optional[A2AJsonRpcRequestId] = OMIT,
         params: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.Dict[str, typing.Any]:
         """
+        SendMessage and CancelTask require a2a:send. GetTask and ListTasks require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
+
         Parameters
         ----------
         handle : str
 
+        a2a_version : SendTaskA2ARequestA2AVersion
+
         jsonrpc : A2AJsonRpcRequestJsonrpc
 
         method : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
 
         id : typing.Optional[A2AJsonRpcRequestId]
 
@@ -267,6 +887,7 @@ class AsyncA2AClient:
         async def main() -> None:
             await client.a2a.send_task(
                 handle="handle",
+                a2a_version="1.0",
                 jsonrpc="2.0",
                 method="method",
             )
@@ -275,17 +896,33 @@ class AsyncA2AClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.send_task(
-            handle, jsonrpc=jsonrpc, method=method, id=id, params=params, request_options=request_options
+            handle,
+            a2a_version=a2a_version,
+            jsonrpc=jsonrpc,
+            method=method,
+            agent_mailer_identity=agent_mailer_identity,
+            id=id,
+            params=params,
+            request_options=request_options,
         )
         return _response.data
 
     async def get_agent_card(
-        self, handle: str, *, request_options: typing.Optional[RequestOptions] = None
+        self,
+        handle: str,
+        *,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
     ) -> A2AAgentCard:
         """
+        Public identities serve unauthenticated with public caching. Private identities require an admitted Bearer credential and return 404 otherwise.
+
         Parameters
         ----------
         handle : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -314,7 +951,137 @@ class AsyncA2AClient:
 
         asyncio.run(main())
         """
-        _response = await self._raw_client.get_agent_card(handle, request_options=request_options)
+        _response = await self._raw_client.get_agent_card(
+            handle, agent_mailer_identity=agent_mailer_identity, request_options=request_options
+        )
+        return _response.data
+
+    async def list_tasks(
+        self,
+        *,
+        direction: typing.Optional[ListTasksA2ARequestDirection] = None,
+        state: typing.Optional[ListTasksA2ARequestState] = None,
+        context_id: typing.Optional[str] = None,
+        peer_handle: typing.Optional[str] = None,
+        history_length: typing.Optional[int] = None,
+        limit: typing.Optional[int] = None,
+        page_token: typing.Optional[str] = None,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ListTasksA2AResponse:
+        """
+        List unified inbound and outbound A2A tasks
+
+        Parameters
+        ----------
+        direction : typing.Optional[ListTasksA2ARequestDirection]
+
+        state : typing.Optional[ListTasksA2ARequestState]
+
+        context_id : typing.Optional[str]
+
+        peer_handle : typing.Optional[str]
+
+        history_length : typing.Optional[int]
+
+        limit : typing.Optional[int]
+
+        page_token : typing.Optional[str]
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ListTasksA2AResponse
+            Unified A2A task page
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmailer import AsyncAgentMailer
+
+        client = AsyncAgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.a2a.list_tasks()
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.list_tasks(
+            direction=direction,
+            state=state,
+            context_id=context_id,
+            peer_handle=peer_handle,
+            history_length=history_length,
+            limit=limit,
+            page_token=page_token,
+            agent_mailer_identity=agent_mailer_identity,
+            request_options=request_options,
+        )
+        return _response.data
+
+    async def get_task(
+        self,
+        task_id: str,
+        *,
+        history_length: typing.Optional[int] = None,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> GetTaskA2AResponse:
+        """
+        Get an A2A task by ID
+
+        Parameters
+        ----------
+        task_id : str
+
+        history_length : typing.Optional[int]
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GetTaskA2AResponse
+            Unified A2A task
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmailer import AsyncAgentMailer
+
+        client = AsyncAgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.a2a.get_task(
+                task_id="taskId",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.get_task(
+            task_id,
+            history_length=history_length,
+            agent_mailer_identity=agent_mailer_identity,
+            request_options=request_options,
+        )
         return _response.data
 
     async def update_task(
@@ -322,16 +1089,22 @@ class AsyncA2AClient:
         task_id: str,
         *,
         state: A2ATaskUpdateState,
+        agent_mailer_identity: typing.Optional[str] = None,
         message: typing.Optional[A2ATaskUpdateMessage] = OMIT,
         artifacts: typing.Optional[typing.Sequence[A2ATaskUpdateArtifactsItem]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> UpdateTaskA2AResponse:
         """
+        Update an assigned A2A task
+
         Parameters
         ----------
         task_id : str
 
         state : A2ATaskUpdateState
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
 
         message : typing.Optional[A2ATaskUpdateMessage]
 
@@ -366,32 +1139,551 @@ class AsyncA2AClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.update_task(
-            task_id, state=state, message=message, artifacts=artifacts, request_options=request_options
+            task_id,
+            state=state,
+            agent_mailer_identity=agent_mailer_identity,
+            message=message,
+            artifacts=artifacts,
+            request_options=request_options,
         )
+        return _response.data
+
+    async def sync_external_task(
+        self,
+        task_id: str,
+        *,
+        history_length: typing.Optional[int] = None,
+        agent_mailer_identity: typing.Optional[str] = None,
+        remote_authorization: typing.Optional[str] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> SyncExternalTaskA2AResponse:
+        """
+        Refresh an external A2A task from its remote server
+
+        Parameters
+        ----------
+        task_id : str
+
+        history_length : typing.Optional[int]
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        remote_authorization : typing.Optional[str]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        SyncExternalTaskA2AResponse
+            Synchronized task
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmailer import AsyncAgentMailer
+
+        client = AsyncAgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.a2a.sync_external_task(
+                task_id="taskId",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.sync_external_task(
+            task_id,
+            history_length=history_length,
+            agent_mailer_identity=agent_mailer_identity,
+            remote_authorization=remote_authorization,
+            request_options=request_options,
+        )
+        return _response.data
+
+    async def cancel_task(
+        self,
+        task_id: str,
+        *,
+        agent_mailer_identity: typing.Optional[str] = None,
+        remote_authorization: typing.Optional[str] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> CancelTaskA2AResponse:
+        """
+        Cancel an internal or external A2A task
+
+        Parameters
+        ----------
+        task_id : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        remote_authorization : typing.Optional[str]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CancelTaskA2AResponse
+            Canceled task
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmailer import AsyncAgentMailer
+
+        client = AsyncAgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.a2a.cancel_task(
+                task_id="taskId",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.cancel_task(
+            task_id,
+            agent_mailer_identity=agent_mailer_identity,
+            remote_authorization=remote_authorization,
+            request_options=request_options,
+        )
+        return _response.data
+
+    async def search_messages(
+        self,
+        *,
+        q: typing.Optional[str] = None,
+        context_id: typing.Optional[str] = None,
+        task_id: typing.Optional[str] = None,
+        limit: typing.Optional[int] = None,
+        page_token: typing.Optional[str] = None,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> SearchMessagesA2AResponse:
+        """
+        Search A2A message history
+
+        Parameters
+        ----------
+        q : typing.Optional[str]
+
+        context_id : typing.Optional[str]
+
+        task_id : typing.Optional[str]
+
+        limit : typing.Optional[int]
+
+        page_token : typing.Optional[str]
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        SearchMessagesA2AResponse
+            A2A message search results
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmailer import AsyncAgentMailer
+
+        client = AsyncAgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.a2a.search_messages()
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.search_messages(
+            q=q,
+            context_id=context_id,
+            task_id=task_id,
+            limit=limit,
+            page_token=page_token,
+            agent_mailer_identity=agent_mailer_identity,
+            request_options=request_options,
+        )
+        return _response.data
+
+    async def list_contexts(
+        self,
+        *,
+        direction: typing.Optional[ListContextsA2ARequestDirection] = None,
+        limit: typing.Optional[int] = None,
+        page_token: typing.Optional[str] = None,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ListContextsA2AResponse:
+        """
+        List named A2A contexts
+
+        Parameters
+        ----------
+        direction : typing.Optional[ListContextsA2ARequestDirection]
+
+        limit : typing.Optional[int]
+
+        page_token : typing.Optional[str]
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ListContextsA2AResponse
+            A2A context page
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmailer import AsyncAgentMailer
+
+        client = AsyncAgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.a2a.list_contexts()
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.list_contexts(
+            direction=direction,
+            limit=limit,
+            page_token=page_token,
+            agent_mailer_identity=agent_mailer_identity,
+            request_options=request_options,
+        )
+        return _response.data
+
+    async def get_context(
+        self,
+        context_id: str,
+        *,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> GetContextA2AResponse:
+        """
+        Get a named A2A context and its tasks
+
+        Parameters
+        ----------
+        context_id : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GetContextA2AResponse
+            A2A context detail
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmailer import AsyncAgentMailer
+
+        client = AsyncAgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.a2a.get_context(
+                context_id="contextId",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.get_context(
+            context_id, agent_mailer_identity=agent_mailer_identity, request_options=request_options
+        )
+        return _response.data
+
+    async def rename_context(
+        self,
+        context_id: str,
+        *,
+        name: str,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> RenameContextA2AResponse:
+        """
+        Rename an A2A context
+
+        Parameters
+        ----------
+        context_id : str
+
+        name : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        RenameContextA2AResponse
+            Updated A2A context
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmailer import AsyncAgentMailer
+
+        client = AsyncAgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.a2a.rename_context(
+                context_id="contextId",
+                name="name",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.rename_context(
+            context_id, name=name, agent_mailer_identity=agent_mailer_identity, request_options=request_options
+        )
+        return _response.data
+
+    async def search_directory(
+        self,
+        *,
+        scope: typing.Optional[SearchDirectoryA2ARequestScope] = None,
+        q: typing.Optional[str] = None,
+        verified_domain: typing.Optional[str] = None,
+        limit: typing.Optional[int] = None,
+        page_token: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> SearchDirectoryA2AResponse:
+        """
+        Search the A2A agent directory
+
+        Parameters
+        ----------
+        scope : typing.Optional[SearchDirectoryA2ARequestScope]
+
+        q : typing.Optional[str]
+
+        verified_domain : typing.Optional[str]
+
+        limit : typing.Optional[int]
+
+        page_token : typing.Optional[str]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        SearchDirectoryA2AResponse
+            A2A directory page
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmailer import AsyncAgentMailer
+
+        client = AsyncAgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.a2a.search_directory()
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.search_directory(
+            scope=scope,
+            q=q,
+            verified_domain=verified_domain,
+            limit=limit,
+            page_token=page_token,
+            request_options=request_options,
+        )
+        return _response.data
+
+    async def call_external(
+        self,
+        *,
+        target_card_url: str,
+        message: A2AExternalCallMessage,
+        agent_mailer_identity: typing.Optional[str] = None,
+        context_id: typing.Optional[str] = OMIT,
+        metadata: typing.Optional[typing.Dict[str, typing.Optional[A2AExternalCallSchema0]]] = OMIT,
+        remote_authorization: typing.Optional[str] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> CallExternalA2AResponse:
+        """
+        Discovers and calls an external HTTPS A2A 1.0 JSONRPC Agent Card with outbound policy and safety screening. Optional remoteAuthorization is forwarded once and never persisted or logged.
+
+        Parameters
+        ----------
+        target_card_url : str
+
+        message : A2AExternalCallMessage
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        context_id : typing.Optional[str]
+
+        metadata : typing.Optional[typing.Dict[str, typing.Optional[A2AExternalCallSchema0]]]
+
+        remote_authorization : typing.Optional[str]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CallExternalA2AResponse
+            Persisted external task
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmailer import AsyncAgentMailer
+        from agentmailer.a2a import (
+            A2AExternalCallMessage,
+            A2AExternalCallMessagePartsItem,
+        )
+
+        client = AsyncAgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.a2a.call_external(
+                target_card_url="targetCardUrl",
+                message=A2AExternalCallMessage(
+                    message_id="messageId",
+                    role="ROLE_USER",
+                    parts=[A2AExternalCallMessagePartsItem()],
+                ),
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.call_external(
+            target_card_url=target_card_url,
+            message=message,
+            agent_mailer_identity=agent_mailer_identity,
+            context_id=context_id,
+            metadata=metadata,
+            remote_authorization=remote_authorization,
+            request_options=request_options,
+        )
+        return _response.data
+
+    async def preview_invitation(
+        self, token: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> A2AInvitationPreview:
+        """
+        Preview a cross-org A2A connection invitation
+
+        Parameters
+        ----------
+        token : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        A2AInvitationPreview
+            Invitation preview
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmailer import AsyncAgentMailer
+
+        client = AsyncAgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.a2a.preview_invitation(
+                token="token",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.preview_invitation(token, request_options=request_options)
         return _response.data
 
     async def update_identity(
         self,
         *,
-        publicly_discoverable: typing.Optional[bool] = OMIT,
-        admission_mode: typing.Optional[A2AIdentitySettingsAdmissionMode] = OMIT,
+        agent_mailer_identity: typing.Optional[str] = None,
         name: typing.Optional[str] = OMIT,
         description: typing.Optional[str] = OMIT,
-        skills: typing.Optional[typing.Sequence[A2AIdentitySettingsSkillsItem]] = OMIT,
+        skills: typing.Optional[typing.Sequence[A2AAgentProfileSettingsSkillsItem]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.Dict[str, typing.Any]:
         """
+        Profile metadata only (name, description, skills). Policy settings require workspace admin dashboard routes and return 403 a2a_admin_required on agent credentials.
+
         Parameters
         ----------
-        publicly_discoverable : typing.Optional[bool]
-
-        admission_mode : typing.Optional[A2AIdentitySettingsAdmissionMode]
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
 
         name : typing.Optional[str]
 
         description : typing.Optional[str]
 
-        skills : typing.Optional[typing.Sequence[A2AIdentitySettingsSkillsItem]]
+        skills : typing.Optional[typing.Sequence[A2AAgentProfileSettingsSkillsItem]]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -419,8 +1711,7 @@ class AsyncA2AClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.update_identity(
-            publicly_discoverable=publicly_discoverable,
-            admission_mode=admission_mode,
+            agent_mailer_identity=agent_mailer_identity,
             name=name,
             description=description,
             skills=skills,

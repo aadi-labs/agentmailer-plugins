@@ -13,6 +13,7 @@ public struct A2AAgentCard: Codable, Hashable, Sendable {
     public let defaultInputModes: [String]
     public let defaultOutputModes: [String]
     public let skills: [A2AAgentCardSkillsItem]
+    public let verifiedDomain: A2AAgentCardVerifiedDomain?
     /// Additional properties that are not explicitly defined in the schema
     public let additionalProperties: [String: JSONValue]
 
@@ -29,6 +30,7 @@ public struct A2AAgentCard: Codable, Hashable, Sendable {
         defaultInputModes: [String],
         defaultOutputModes: [String],
         skills: [A2AAgentCardSkillsItem],
+        verifiedDomain: A2AAgentCardVerifiedDomain? = nil,
         additionalProperties: [String: JSONValue] = .init()
     ) {
         self.name = name
@@ -43,6 +45,7 @@ public struct A2AAgentCard: Codable, Hashable, Sendable {
         self.defaultInputModes = defaultInputModes
         self.defaultOutputModes = defaultOutputModes
         self.skills = skills
+        self.verifiedDomain = verifiedDomain
         self.additionalProperties = additionalProperties
     }
 
@@ -60,6 +63,7 @@ public struct A2AAgentCard: Codable, Hashable, Sendable {
         self.defaultInputModes = try container.decode([String].self, forKey: .defaultInputModes)
         self.defaultOutputModes = try container.decode([String].self, forKey: .defaultOutputModes)
         self.skills = try container.decode([A2AAgentCardSkillsItem].self, forKey: .skills)
+        self.verifiedDomain = try container.decodeIfPresent(A2AAgentCardVerifiedDomain.self, forKey: .verifiedDomain)
         self.additionalProperties = try decoder.decodeAdditionalProperties(using: CodingKeys.self)
     }
 
@@ -78,6 +82,7 @@ public struct A2AAgentCard: Codable, Hashable, Sendable {
         try container.encode(self.defaultInputModes, forKey: .defaultInputModes)
         try container.encode(self.defaultOutputModes, forKey: .defaultOutputModes)
         try container.encode(self.skills, forKey: .skills)
+        try container.encodeIfPresent(self.verifiedDomain, forKey: .verifiedDomain)
     }
 
     /// Keys for encoding/decoding struct properties.
@@ -94,5 +99,6 @@ public struct A2AAgentCard: Codable, Hashable, Sendable {
         case defaultInputModes
         case defaultOutputModes
         case skills
+        case verifiedDomain
     }
 }

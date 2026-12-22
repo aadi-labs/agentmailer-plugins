@@ -38,10 +38,12 @@ func NewClient(options *core.RequestOptions) *Client {
 	}
 }
 
+// List allow and block lists
+//
 // Example:
 //
 //	request := &_go.ListListsRequest{}
-//	client.Lists.List(
+//	_, err := client.Lists.List(
 //	    context.TODO(),
 //	    request,
 //	)
@@ -61,6 +63,8 @@ func (c *Client) List(
 	return response.Body, nil
 }
 
+// Create an allow or block list
+//
 // Example:
 //
 //	request := &_go.ListCreate{
@@ -68,7 +72,7 @@ func (c *Client) List(
 //	    Name: "name",
 //	    Kind: _go.ListCreateKindAllow,
 //	}
-//	client.Lists.Create(
+//	_, err := client.Lists.Create(
 //	    context.TODO(),
 //	    request,
 //	)
@@ -88,9 +92,11 @@ func (c *Client) Create(
 	return response.Body, nil
 }
 
+// Delete an allow or block list
+//
 // Example:
 //
-//	client.Lists.Delete(
+//	err := client.Lists.Delete(
 //	    context.TODO(),
 //	    "listId",
 //	)
@@ -110,12 +116,14 @@ func (c *Client) Delete(
 	return nil
 }
 
+// Add an address pattern to a list
+//
 // Example:
 //
 //	request := &_go.ListEntry{
 //	    AddressPattern: "addressPattern",
 //	}
-//	client.Lists.AddEntry(
+//	_, err := client.Lists.AddEntry(
 //	    context.TODO(),
 //	    "listId",
 //	    request,
@@ -138,10 +146,12 @@ func (c *Client) AddEntry(
 	return response.Body, nil
 }
 
+// Remove an address pattern from a list
+//
 // Example:
 //
 //	request := &_go.RemoveEntryListsRequest{}
-//	client.Lists.RemoveEntry(
+//	_, err := client.Lists.RemoveEntry(
 //	    context.TODO(),
 //	    "listId",
 //	    request,

@@ -52,6 +52,10 @@ func (r *RawClient) SendTask(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
+	headers.Add("A2A-Version", string(request.A2AVersion))
+	if request.AgentMailerIdentity != nil {
+		headers.Add("AgentMailer-Identity", *request.AgentMailerIdentity)
+	}
 	headers.Add("Content-Type", "application/json")
 	core.SetIdempotencyKeyHeader(headers)
 
@@ -69,6 +73,7 @@ func (r *RawClient) SendTask(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(_go.ErrorCodes),
 		},
 	)
 	if err != nil {
@@ -84,6 +89,7 @@ func (r *RawClient) SendTask(
 func (r *RawClient) GetAgentCard(
 	ctx context.Context,
 	handle string,
+	request *_go.GetAgentCardA2ARequest,
 	opts ...option.RequestOption,
 ) (*core.Response[*_go.A2AAgentCard], error) {
 	options := core.NewRequestOptions(opts...)
@@ -100,6 +106,10 @@ func (r *RawClient) GetAgentCard(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
+	if request.AgentMailerIdentity != nil {
+		headers.Add("AgentMailer-Identity", *request.AgentMailerIdentity)
+	}
+
 	var response *_go.A2AAgentCard
 	raw, err := r.caller.Call(
 		ctx,
@@ -113,12 +123,123 @@ func (r *RawClient) GetAgentCard(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(_go.ErrorCodes),
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
 	return &core.Response[*_go.A2AAgentCard]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) ListTasks(
+	ctx context.Context,
+	request *_go.ListTasksA2ARequest,
+	opts ...option.RequestOption,
+) (*core.Response[*_go.ListTasksA2AResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.agentmailer.ai",
+	)
+	endpointURL := baseURL + "/v1/a2a/tasks"
+	queryParams, err := internal.QueryValues(request)
+	if err != nil {
+		return nil, err
+	}
+	if len(queryParams) > 0 {
+		endpointURL += "?" + queryParams.Encode()
+	}
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	if request.AgentMailerIdentity != nil {
+		headers.Add("AgentMailer-Identity", *request.AgentMailerIdentity)
+	}
+
+	var response *_go.ListTasksA2AResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodGet,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(_go.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*_go.ListTasksA2AResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) GetTask(
+	ctx context.Context,
+	taskID string,
+	request *_go.GetTaskA2ARequest,
+	opts ...option.RequestOption,
+) (*core.Response[*_go.GetTaskA2AResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.agentmailer.ai",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v1/a2a/tasks/%v",
+		taskID,
+	)
+	queryParams, err := internal.QueryValues(request)
+	if err != nil {
+		return nil, err
+	}
+	if len(queryParams) > 0 {
+		endpointURL += "?" + queryParams.Encode()
+	}
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	if request.AgentMailerIdentity != nil {
+		headers.Add("AgentMailer-Identity", *request.AgentMailerIdentity)
+	}
+
+	var response *_go.GetTaskA2AResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodGet,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(_go.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*_go.GetTaskA2AResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -145,6 +266,9 @@ func (r *RawClient) UpdateTask(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
+	if request.AgentMailerIdentity != nil {
+		headers.Add("AgentMailer-Identity", *request.AgentMailerIdentity)
+	}
 	headers.Add("Content-Type", "application/json")
 	core.SetIdempotencyKeyHeader(headers)
 
@@ -162,6 +286,7 @@ func (r *RawClient) UpdateTask(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(_go.ErrorCodes),
 		},
 	)
 	if err != nil {
@@ -174,9 +299,474 @@ func (r *RawClient) UpdateTask(
 	}, nil
 }
 
+func (r *RawClient) SyncExternalTask(
+	ctx context.Context,
+	taskID string,
+	request *_go.A2ATaskSync,
+	opts ...option.RequestOption,
+) (*core.Response[*_go.SyncExternalTaskA2AResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.agentmailer.ai",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v1/a2a/tasks/%v/sync",
+		taskID,
+	)
+	queryParams, err := internal.QueryValues(request)
+	if err != nil {
+		return nil, err
+	}
+	if len(queryParams) > 0 {
+		endpointURL += "?" + queryParams.Encode()
+	}
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	if request.AgentMailerIdentity != nil {
+		headers.Add("AgentMailer-Identity", *request.AgentMailerIdentity)
+	}
+	headers.Add("Content-Type", "application/json")
+	core.SetIdempotencyKeyHeader(headers)
+
+	var response *_go.SyncExternalTaskA2AResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodPost,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Request:         request,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(_go.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*_go.SyncExternalTaskA2AResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) CancelTask(
+	ctx context.Context,
+	taskID string,
+	request *_go.A2ATaskCancel,
+	opts ...option.RequestOption,
+) (*core.Response[*_go.CancelTaskA2AResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.agentmailer.ai",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v1/a2a/tasks/%v/cancel",
+		taskID,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	if request.AgentMailerIdentity != nil {
+		headers.Add("AgentMailer-Identity", *request.AgentMailerIdentity)
+	}
+	headers.Add("Content-Type", "application/json")
+	core.SetIdempotencyKeyHeader(headers)
+
+	var response *_go.CancelTaskA2AResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodPost,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Request:         request,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(_go.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*_go.CancelTaskA2AResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) SearchMessages(
+	ctx context.Context,
+	request *_go.SearchMessagesA2ARequest,
+	opts ...option.RequestOption,
+) (*core.Response[*_go.SearchMessagesA2AResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.agentmailer.ai",
+	)
+	endpointURL := baseURL + "/v1/a2a/messages"
+	queryParams, err := internal.QueryValues(request)
+	if err != nil {
+		return nil, err
+	}
+	if len(queryParams) > 0 {
+		endpointURL += "?" + queryParams.Encode()
+	}
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	if request.AgentMailerIdentity != nil {
+		headers.Add("AgentMailer-Identity", *request.AgentMailerIdentity)
+	}
+
+	var response *_go.SearchMessagesA2AResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodGet,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(_go.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*_go.SearchMessagesA2AResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) ListContexts(
+	ctx context.Context,
+	request *_go.ListContextsA2ARequest,
+	opts ...option.RequestOption,
+) (*core.Response[*_go.ListContextsA2AResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.agentmailer.ai",
+	)
+	endpointURL := baseURL + "/v1/a2a/contexts"
+	queryParams, err := internal.QueryValues(request)
+	if err != nil {
+		return nil, err
+	}
+	if len(queryParams) > 0 {
+		endpointURL += "?" + queryParams.Encode()
+	}
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	if request.AgentMailerIdentity != nil {
+		headers.Add("AgentMailer-Identity", *request.AgentMailerIdentity)
+	}
+
+	var response *_go.ListContextsA2AResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodGet,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(_go.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*_go.ListContextsA2AResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) GetContext(
+	ctx context.Context,
+	contextID string,
+	request *_go.GetContextA2ARequest,
+	opts ...option.RequestOption,
+) (*core.Response[*_go.GetContextA2AResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.agentmailer.ai",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v1/a2a/contexts/%v",
+		contextID,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	if request.AgentMailerIdentity != nil {
+		headers.Add("AgentMailer-Identity", *request.AgentMailerIdentity)
+	}
+
+	var response *_go.GetContextA2AResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodGet,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(_go.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*_go.GetContextA2AResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) RenameContext(
+	ctx context.Context,
+	contextID string,
+	request *_go.A2AContextRename,
+	opts ...option.RequestOption,
+) (*core.Response[*_go.RenameContextA2AResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.agentmailer.ai",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v1/a2a/contexts/%v",
+		contextID,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	if request.AgentMailerIdentity != nil {
+		headers.Add("AgentMailer-Identity", *request.AgentMailerIdentity)
+	}
+	headers.Add("Content-Type", "application/json")
+	core.SetIdempotencyKeyHeader(headers)
+
+	var response *_go.RenameContextA2AResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodPatch,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Request:         request,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(_go.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*_go.RenameContextA2AResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) SearchDirectory(
+	ctx context.Context,
+	request *_go.SearchDirectoryA2ARequest,
+	opts ...option.RequestOption,
+) (*core.Response[*_go.SearchDirectoryA2AResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.agentmailer.ai",
+	)
+	endpointURL := baseURL + "/v1/a2a/directory"
+	queryParams, err := internal.QueryValues(request)
+	if err != nil {
+		return nil, err
+	}
+	if len(queryParams) > 0 {
+		endpointURL += "?" + queryParams.Encode()
+	}
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	var response *_go.SearchDirectoryA2AResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodGet,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(_go.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*_go.SearchDirectoryA2AResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) CallExternal(
+	ctx context.Context,
+	request *_go.A2AExternalCall,
+	opts ...option.RequestOption,
+) (*core.Response[*_go.CallExternalA2AResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.agentmailer.ai",
+	)
+	endpointURL := baseURL + "/v1/a2a/call"
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	if request.AgentMailerIdentity != nil {
+		headers.Add("AgentMailer-Identity", *request.AgentMailerIdentity)
+	}
+	headers.Add("Content-Type", "application/json")
+	core.SetIdempotencyKeyHeader(headers)
+
+	var response *_go.CallExternalA2AResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodPost,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Request:         request,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(_go.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*_go.CallExternalA2AResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) PreviewInvitation(
+	ctx context.Context,
+	token string,
+	opts ...option.RequestOption,
+) (*core.Response[*_go.A2AInvitationPreview], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.agentmailer.ai",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v1/a2a/invitations/%v",
+		token,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	var response *_go.A2AInvitationPreview
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodGet,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(_go.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*_go.A2AInvitationPreview]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
 func (r *RawClient) UpdateIdentity(
 	ctx context.Context,
-	request *_go.A2AIdentitySettings,
+	request *_go.A2AAgentProfileSettings,
 	opts ...option.RequestOption,
 ) (*core.Response[map[string]any], error) {
 	options := core.NewRequestOptions(opts...)
@@ -190,6 +780,9 @@ func (r *RawClient) UpdateIdentity(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
+	if request.AgentMailerIdentity != nil {
+		headers.Add("AgentMailer-Identity", *request.AgentMailerIdentity)
+	}
 	headers.Add("Content-Type", "application/json")
 	core.SetIdempotencyKeyHeader(headers)
 
@@ -207,6 +800,7 @@ func (r *RawClient) UpdateIdentity(
 			Client:          options.HTTPClient,
 			Request:         request,
 			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(_go.ErrorCodes),
 		},
 	)
 	if err != nil {
