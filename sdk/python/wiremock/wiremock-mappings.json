@@ -13387,6 +13387,1528 @@
       }
     },
     {
+      "id": "d0c8ff71-10e4-46f1-8921-8b9bb8f78a0c",
+      "name": "List AI Smart Labels - default",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"smartLabels\": [\n    {\n      \"id\": \"id\",\n      \"podId\": \"podId\",\n      \"inboxId\": \"inboxId\",\n      \"name\": \"name\",\n      \"labelName\": \"labelName\",\n      \"color\": \"color\",\n      \"prompt\": \"prompt\",\n      \"minConfidence\": 1.1,\n      \"enabled\": true,\n      \"createdAt\": \"2024-01-15T09:30:00Z\",\n      \"updatedAt\": \"2024-01-15T09:30:00Z\"\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "d0c8ff71-10e4-46f1-8921-8b9bb8f78a0c",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "4858984a-6e9e-497d-8195-f5fc2952bc1d",
+      "name": "List AI Smart Labels - default - smart_labels.list_.0",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.list_.0"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"smartLabels\": [\n    {\n      \"id\": \"id\",\n      \"podId\": \"podId\",\n      \"inboxId\": \"inboxId\",\n      \"name\": \"name\",\n      \"labelName\": \"labelName\",\n      \"color\": \"color\",\n      \"prompt\": \"prompt\",\n      \"minConfidence\": 1.1,\n      \"enabled\": true,\n      \"createdAt\": \"2024-01-15T09:30:00Z\",\n      \"updatedAt\": \"2024-01-15T09:30:00Z\"\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "4858984a-6e9e-497d-8195-f5fc2952bc1d",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "869bb616-2d6a-43fe-b673-01e13390a2a4",
+      "name": "List AI Smart Labels - default - smart_labels.list_.1",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.list_.1"
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "869bb616-2d6a-43fe-b673-01e13390a2a4",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "97d7cfdd-7552-4d40-9719-75cf7db2c650",
+      "name": "List AI Smart Labels - default - smart_labels.list_.2",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.list_.2"
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "97d7cfdd-7552-4d40-9719-75cf7db2c650",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "a361eb55-0f9c-4e68-84b3-dd594713d967",
+      "name": "List AI Smart Labels - default - smart_labels.list_.3",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.list_.3"
+          }
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "a361eb55-0f9c-4e68-84b3-dd594713d967",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "6c90b2ac-7cfc-46d3-8903-1ae504006757",
+      "name": "List AI Smart Labels - default - smart_labels.list_.4",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.list_.4"
+          }
+        }
+      },
+      "response": {
+        "status": 429,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "6c90b2ac-7cfc-46d3-8903-1ae504006757",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "e41dfe93-982e-47ab-a00a-645618834dda",
+      "name": "List AI Smart Labels - default - smart_labels.list_.5",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.list_.5"
+          }
+        }
+      },
+      "response": {
+        "status": 500,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "e41dfe93-982e-47ab-a00a-645618834dda",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "ce0c0227-e29f-4a0b-a83d-dd53e20d47c9",
+      "name": "Create an AI Smart Label - default",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": "{\n  \"smartLabel\": {\n    \"id\": \"id\",\n    \"podId\": \"podId\",\n    \"inboxId\": \"inboxId\",\n    \"name\": \"name\",\n    \"labelName\": \"labelName\",\n    \"color\": \"color\",\n    \"prompt\": \"prompt\",\n    \"minConfidence\": 1.1,\n    \"enabled\": true,\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "ce0c0227-e29f-4a0b-a83d-dd53e20d47c9",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "7028dfd8-b9ea-4a34-bfbb-b11f6b6dd92e",
+      "name": "Create an AI Smart Label - default - smart_labels.create.0",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.create.0"
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": "{\n  \"smartLabel\": {\n    \"id\": \"id\",\n    \"podId\": \"podId\",\n    \"inboxId\": \"inboxId\",\n    \"name\": \"name\",\n    \"labelName\": \"labelName\",\n    \"color\": \"color\",\n    \"prompt\": \"prompt\",\n    \"minConfidence\": 1.1,\n    \"enabled\": true,\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "7028dfd8-b9ea-4a34-bfbb-b11f6b6dd92e",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "b3002683-5625-417a-ad39-8b164ea29d71",
+      "name": "Create an AI Smart Label - default - smart_labels.create.1",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.create.1"
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "b3002683-5625-417a-ad39-8b164ea29d71",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "65fc6786-b7a8-4859-b484-90aa3ff79ead",
+      "name": "Create an AI Smart Label - default - smart_labels.create.2",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.create.2"
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "65fc6786-b7a8-4859-b484-90aa3ff79ead",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "b46c906a-8a97-47af-ad0a-f40830621174",
+      "name": "Create an AI Smart Label - default - smart_labels.create.3",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.create.3"
+          }
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "b46c906a-8a97-47af-ad0a-f40830621174",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "e3b04591-77a4-4784-86f3-606475676333",
+      "name": "Create an AI Smart Label - default - smart_labels.create.4",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.create.4"
+          }
+        }
+      },
+      "response": {
+        "status": 429,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "e3b04591-77a4-4784-86f3-606475676333",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "bafec404-7018-46c7-ba17-0d3702e44a74",
+      "name": "Create an AI Smart Label - default - smart_labels.create.5",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.create.5"
+          }
+        }
+      },
+      "response": {
+        "status": 500,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "bafec404-7018-46c7-ba17-0d3702e44a74",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "e909667e-9f0f-4ff5-9491-af48bf26b748",
+      "name": "Preview an AI Smart Label prompt against recent messages - default",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/preview",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"model\": \"model\",\n  \"minConfidence\": 1.1,\n  \"evaluatedCount\": 1,\n  \"matchedCount\": 1,\n  \"samples\": [\n    {\n      \"messageId\": \"messageId\",\n      \"threadId\": \"threadId\",\n      \"inboxId\": \"inboxId\",\n      \"inboxAddress\": \"inboxAddress\",\n      \"subject\": \"subject\",\n      \"from\": \"from\",\n      \"snippet\": \"snippet\",\n      \"receivedAt\": \"2024-01-15T09:30:00Z\",\n      \"probability\": 1.1,\n      \"confidencePercent\": 1,\n      \"matched\": true\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "e909667e-9f0f-4ff5-9491-af48bf26b748",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "0d707c90-36e5-4926-b375-7d45f2577296",
+      "name": "Preview an AI Smart Label prompt against recent messages - default - smart_labels.preview.0",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/preview",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.preview.0"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"model\": \"model\",\n  \"minConfidence\": 1.1,\n  \"evaluatedCount\": 1,\n  \"matchedCount\": 1,\n  \"samples\": [\n    {\n      \"messageId\": \"messageId\",\n      \"threadId\": \"threadId\",\n      \"inboxId\": \"inboxId\",\n      \"inboxAddress\": \"inboxAddress\",\n      \"subject\": \"subject\",\n      \"from\": \"from\",\n      \"snippet\": \"snippet\",\n      \"receivedAt\": \"2024-01-15T09:30:00Z\",\n      \"probability\": 1.1,\n      \"confidencePercent\": 1,\n      \"matched\": true\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "0d707c90-36e5-4926-b375-7d45f2577296",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "e0103d20-4763-4ad4-95d8-7e122bf57ebb",
+      "name": "Preview an AI Smart Label prompt against recent messages - default - smart_labels.preview.1",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/preview",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.preview.1"
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "e0103d20-4763-4ad4-95d8-7e122bf57ebb",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "25e80308-ff7e-4db4-b08e-837d89fa8f46",
+      "name": "Preview an AI Smart Label prompt against recent messages - default - smart_labels.preview.2",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/preview",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.preview.2"
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "25e80308-ff7e-4db4-b08e-837d89fa8f46",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "dbed41f3-4177-4850-ad1f-751a82565c83",
+      "name": "Preview an AI Smart Label prompt against recent messages - default - smart_labels.preview.3",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/preview",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.preview.3"
+          }
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "dbed41f3-4177-4850-ad1f-751a82565c83",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "f61fffb0-02ca-4fd8-96f6-87428241fad6",
+      "name": "Preview an AI Smart Label prompt against recent messages - default - smart_labels.preview.4",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/preview",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.preview.4"
+          }
+        }
+      },
+      "response": {
+        "status": 429,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "f61fffb0-02ca-4fd8-96f6-87428241fad6",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "47584e26-de7d-449b-97e5-bbf196219e1b",
+      "name": "Preview an AI Smart Label prompt against recent messages - default - smart_labels.preview.5",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/preview",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.preview.5"
+          }
+        }
+      },
+      "response": {
+        "status": 500,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "47584e26-de7d-449b-97e5-bbf196219e1b",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "8c65afa0-65c9-4734-9f83-02dd3c9f7825",
+      "name": "Get an AI Smart Label - default",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/{smartLabelId}",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "smartLabelId": {
+            "equalTo": "smartLabelId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"smartLabel\": {\n    \"id\": \"id\",\n    \"podId\": \"podId\",\n    \"inboxId\": \"inboxId\",\n    \"name\": \"name\",\n    \"labelName\": \"labelName\",\n    \"color\": \"color\",\n    \"prompt\": \"prompt\",\n    \"minConfidence\": 1.1,\n    \"enabled\": true,\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "8c65afa0-65c9-4734-9f83-02dd3c9f7825",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "da9230d4-df8e-40e7-8190-38f8b818553a",
+      "name": "Get an AI Smart Label - default - smart_labels.get.0",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/{smartLabelId}",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.get.0"
+          }
+        },
+        "pathParameters": {
+          "smartLabelId": {
+            "equalTo": "smartLabelId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"smartLabel\": {\n    \"id\": \"id\",\n    \"podId\": \"podId\",\n    \"inboxId\": \"inboxId\",\n    \"name\": \"name\",\n    \"labelName\": \"labelName\",\n    \"color\": \"color\",\n    \"prompt\": \"prompt\",\n    \"minConfidence\": 1.1,\n    \"enabled\": true,\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "da9230d4-df8e-40e7-8190-38f8b818553a",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "1e62f48b-dda2-4f98-8ebb-ee32049c44ca",
+      "name": "Get an AI Smart Label - default - smart_labels.get.1",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/{smartLabelId}",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.get.1"
+          }
+        },
+        "pathParameters": {
+          "smartLabelId": {
+            "equalTo": "smartLabelId"
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "1e62f48b-dda2-4f98-8ebb-ee32049c44ca",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "b15b6580-bcb9-41f5-ad3e-e7c81bdf7357",
+      "name": "Get an AI Smart Label - default - smart_labels.get.2",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/{smartLabelId}",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.get.2"
+          }
+        },
+        "pathParameters": {
+          "smartLabelId": {
+            "equalTo": "smartLabelId"
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "b15b6580-bcb9-41f5-ad3e-e7c81bdf7357",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "c0c3d53e-c95e-4c1e-aad5-2628d2b8b60f",
+      "name": "Get an AI Smart Label - default - smart_labels.get.3",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/{smartLabelId}",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.get.3"
+          }
+        },
+        "pathParameters": {
+          "smartLabelId": {
+            "equalTo": "smartLabelId"
+          }
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "c0c3d53e-c95e-4c1e-aad5-2628d2b8b60f",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "6328a74f-4fb6-4567-ba93-1a9bd2882305",
+      "name": "Get an AI Smart Label - default - smart_labels.get.4",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/{smartLabelId}",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.get.4"
+          }
+        },
+        "pathParameters": {
+          "smartLabelId": {
+            "equalTo": "smartLabelId"
+          }
+        }
+      },
+      "response": {
+        "status": 429,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "6328a74f-4fb6-4567-ba93-1a9bd2882305",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "cd98ec18-aae9-4a58-ad92-62c6261712ac",
+      "name": "Get an AI Smart Label - default - smart_labels.get.5",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/{smartLabelId}",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.get.5"
+          }
+        },
+        "pathParameters": {
+          "smartLabelId": {
+            "equalTo": "smartLabelId"
+          }
+        }
+      },
+      "response": {
+        "status": 500,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "cd98ec18-aae9-4a58-ad92-62c6261712ac",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "eb4f13f5-e04d-421f-a68d-9b4d0ec79a57",
+      "name": "Delete an AI Smart Label - default",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/{smartLabelId}",
+        "method": "DELETE",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "smartLabelId": {
+            "equalTo": "smartLabelId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "\"\"",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "eb4f13f5-e04d-421f-a68d-9b4d0ec79a57",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "33e829db-ed6f-4412-8ac4-730feb3f7e8c",
+      "name": "Delete an AI Smart Label - default - smart_labels.delete.0",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/{smartLabelId}",
+        "method": "DELETE",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.delete.0"
+          }
+        },
+        "pathParameters": {
+          "smartLabelId": {
+            "equalTo": "smartLabelId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "\"\"",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "33e829db-ed6f-4412-8ac4-730feb3f7e8c",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "50c3bf1c-55e1-4e79-8893-654fae4672ec",
+      "name": "Delete an AI Smart Label - default - smart_labels.delete.1",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/{smartLabelId}",
+        "method": "DELETE",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.delete.1"
+          }
+        },
+        "pathParameters": {
+          "smartLabelId": {
+            "equalTo": "smartLabelId"
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "50c3bf1c-55e1-4e79-8893-654fae4672ec",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "2fbc4272-c530-4d95-b5e7-6c63971e58fc",
+      "name": "Delete an AI Smart Label - default - smart_labels.delete.2",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/{smartLabelId}",
+        "method": "DELETE",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.delete.2"
+          }
+        },
+        "pathParameters": {
+          "smartLabelId": {
+            "equalTo": "smartLabelId"
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "2fbc4272-c530-4d95-b5e7-6c63971e58fc",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "23731d0d-242b-44b9-99a0-b7cc26aa2acf",
+      "name": "Delete an AI Smart Label - default - smart_labels.delete.3",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/{smartLabelId}",
+        "method": "DELETE",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.delete.3"
+          }
+        },
+        "pathParameters": {
+          "smartLabelId": {
+            "equalTo": "smartLabelId"
+          }
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "23731d0d-242b-44b9-99a0-b7cc26aa2acf",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "d80ce914-3b52-48cc-aca6-2d355695d6d6",
+      "name": "Delete an AI Smart Label - default - smart_labels.delete.4",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/{smartLabelId}",
+        "method": "DELETE",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.delete.4"
+          }
+        },
+        "pathParameters": {
+          "smartLabelId": {
+            "equalTo": "smartLabelId"
+          }
+        }
+      },
+      "response": {
+        "status": 429,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "d80ce914-3b52-48cc-aca6-2d355695d6d6",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "4327b7ae-a8e6-45ee-89a5-1feb10307008",
+      "name": "Delete an AI Smart Label - default - smart_labels.delete.5",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/{smartLabelId}",
+        "method": "DELETE",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.delete.5"
+          }
+        },
+        "pathParameters": {
+          "smartLabelId": {
+            "equalTo": "smartLabelId"
+          }
+        }
+      },
+      "response": {
+        "status": 500,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "4327b7ae-a8e6-45ee-89a5-1feb10307008",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "df994aff-b687-40fc-b48a-1c227ab6000e",
+      "name": "Update an AI Smart Label - default",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/{smartLabelId}",
+        "method": "PATCH",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "smartLabelId": {
+            "equalTo": "smartLabelId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"smartLabel\": {\n    \"id\": \"id\",\n    \"podId\": \"podId\",\n    \"inboxId\": \"inboxId\",\n    \"name\": \"name\",\n    \"labelName\": \"labelName\",\n    \"color\": \"color\",\n    \"prompt\": \"prompt\",\n    \"minConfidence\": 1.1,\n    \"enabled\": true,\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "df994aff-b687-40fc-b48a-1c227ab6000e",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "8ad8ae7a-1ab8-42bb-b567-e81dea3aa2ab",
+      "name": "Update an AI Smart Label - default - smart_labels.update.0",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/{smartLabelId}",
+        "method": "PATCH",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.update.0"
+          }
+        },
+        "pathParameters": {
+          "smartLabelId": {
+            "equalTo": "smartLabelId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"smartLabel\": {\n    \"id\": \"id\",\n    \"podId\": \"podId\",\n    \"inboxId\": \"inboxId\",\n    \"name\": \"name\",\n    \"labelName\": \"labelName\",\n    \"color\": \"color\",\n    \"prompt\": \"prompt\",\n    \"minConfidence\": 1.1,\n    \"enabled\": true,\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "8ad8ae7a-1ab8-42bb-b567-e81dea3aa2ab",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "8d05dbdc-6311-4ba3-b387-b5615ca800c8",
+      "name": "Update an AI Smart Label - default - smart_labels.update.1",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/{smartLabelId}",
+        "method": "PATCH",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.update.1"
+          }
+        },
+        "pathParameters": {
+          "smartLabelId": {
+            "equalTo": "smartLabelId"
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "8d05dbdc-6311-4ba3-b387-b5615ca800c8",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "d707a8d2-c1e0-4c14-9cca-058182e49fe6",
+      "name": "Update an AI Smart Label - default - smart_labels.update.2",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/{smartLabelId}",
+        "method": "PATCH",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.update.2"
+          }
+        },
+        "pathParameters": {
+          "smartLabelId": {
+            "equalTo": "smartLabelId"
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "d707a8d2-c1e0-4c14-9cca-058182e49fe6",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "b9a1a455-5c03-419b-8dac-d4323cc0a046",
+      "name": "Update an AI Smart Label - default - smart_labels.update.3",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/{smartLabelId}",
+        "method": "PATCH",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.update.3"
+          }
+        },
+        "pathParameters": {
+          "smartLabelId": {
+            "equalTo": "smartLabelId"
+          }
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "b9a1a455-5c03-419b-8dac-d4323cc0a046",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "96f18f58-ce7c-4fcf-822d-4c523ba989a0",
+      "name": "Update an AI Smart Label - default - smart_labels.update.4",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/{smartLabelId}",
+        "method": "PATCH",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.update.4"
+          }
+        },
+        "pathParameters": {
+          "smartLabelId": {
+            "equalTo": "smartLabelId"
+          }
+        }
+      },
+      "response": {
+        "status": 429,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "96f18f58-ce7c-4fcf-822d-4c523ba989a0",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "c7aa1b1f-c01d-4f02-9074-29226c4c8e18",
+      "name": "Update an AI Smart Label - default - smart_labels.update.5",
+      "request": {
+        "urlPathTemplate": "/v1/smart-labels/{smartLabelId}",
+        "method": "PATCH",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "smart_labels.update.5"
+          }
+        },
+        "pathParameters": {
+          "smartLabelId": {
+            "equalTo": "smartLabelId"
+          }
+        }
+      },
+      "response": {
+        "status": 500,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "c7aa1b1f-c01d-4f02-9074-29226c4c8e18",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
       "id": "bcafd9b7-90a9-4ce4-bb8b-057ac7f26eab",
       "name": "List allow and block lists - default",
       "request": {
@@ -21715,6 +23237,6 @@
     }
   ],
   "meta": {
-    "total": 581
+    "total": 623
   }
 }

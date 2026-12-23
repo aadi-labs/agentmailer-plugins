@@ -58,6 +58,10 @@ navigation:
             path: pages/generated/agentmailer-send-email/SKILL.mdx
           - page: "Email mutation reference"
             path: pages/generated/agentmailer-send-email/references/write-tools.mdx
+          - page: "AgentMailer AI Smart Labels"
+            path: pages/generated/agentmailer-smart-labels/SKILL.mdx
+          - page: "Smart Labels tool and API reference"
+            path: pages/generated/agentmailer-smart-labels/references/smart-labels-tools.mdx
           - page: "AgentMailer email router"
             path: pages/generated/agentmailer-email/SKILL.mdx
           - page: "Email tool reference"

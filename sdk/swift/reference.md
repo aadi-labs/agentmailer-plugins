@@ -4122,6 +4122,464 @@ try await main()
 </dl>
 </details>
 
+## SmartLabels
+<details><summary><code>client.smartLabels.<a href="/Sources/Resources/SmartLabels/SmartLabelsClient.swift">list</a>(podId: String?, inboxId: String?, enabled: Bool?, requestOptions: RequestOptions?) -> ListSmartLabelsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List AI Smart Labels
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.smartLabels.list()
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**podId:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**inboxId:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**enabled:** `Bool?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.smartLabels.<a href="/Sources/Resources/SmartLabels/SmartLabelsClient.swift">create</a>(request: Requests.CreateSmartLabelRequest, requestOptions: RequestOptions?) -> CreateSmartLabelsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create an AI Smart Label
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.smartLabels.create(request: .init(
+        name: "name",
+        labelName: "labelName",
+        prompt: "prompt"
+    ))
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Requests.CreateSmartLabelRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.smartLabels.<a href="/Sources/Resources/SmartLabels/SmartLabelsClient.swift">preview</a>(request: Requests.PreviewSmartLabelRequest, requestOptions: RequestOptions?) -> PreviewSmartLabelResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Requires both labels:read and messages:read. Evaluates a draft Smart Label prompt against recent inbound messages without modifying labels.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.smartLabels.preview(request: .init(prompt: "prompt"))
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Requests.PreviewSmartLabelRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.smartLabels.<a href="/Sources/Resources/SmartLabels/SmartLabelsClient.swift">get</a>(smartLabelId: String, requestOptions: RequestOptions?) -> GetSmartLabelsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get an AI Smart Label
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.smartLabels.get(smartLabelId: "smartLabelId")
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**smartLabelId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.smartLabels.<a href="/Sources/Resources/SmartLabels/SmartLabelsClient.swift">delete</a>(smartLabelId: String, requestOptions: RequestOptions?) -> Void</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete an AI Smart Label
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.smartLabels.delete(smartLabelId: "smartLabelId")
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**smartLabelId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.smartLabels.<a href="/Sources/Resources/SmartLabels/SmartLabelsClient.swift">update</a>(smartLabelId: String, request: Requests.UpdateSmartLabelRequest, requestOptions: RequestOptions?) -> UpdateSmartLabelsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update an AI Smart Label
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.smartLabels.update(
+        smartLabelId: "smartLabelId",
+        request: .init()
+    )
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**smartLabelId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Requests.UpdateSmartLabelRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## lists
 <details><summary><code>client.lists.<a href="/Sources/Resources/Lists/ListsClient.swift">list</a>(podId: String?, requestOptions: RequestOptions?) -> ListListsResponse</code></summary>
 <dl>

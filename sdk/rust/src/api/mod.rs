@@ -14,7 +14,7 @@ pub mod types;
 pub use resources::{
     A2AClient, AgentClient, AgentMailer, AttachmentsClient, BillingClient, ContactsClient,
     ConversationLinksClient, DomainsClient, DraftsClient, EventsClient, InboxesClient,
-    LabelsClient, ListsClient, MessagesClient, PeersClient, PodsClient, ThreadsClient,
-    WebhooksClient,
+    LabelsClient, ListsClient, MessagesClient, PeersClient, PodsClient, SmartLabelsClient,
+    ThreadsClient, WebhooksClient,
 };
 pub use types::*;

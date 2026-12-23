@@ -6381,6 +6381,734 @@
         "x-fern-sdk-method-name": "delete"
       }
     },
+    "/v1/smart-labels": {
+      "get": {
+        "summary": "List AI Smart Labels",
+        "security": [
+          {
+            "oauth2Auth": [
+              "labels:read"
+            ]
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permission": "labels:read",
+        "parameters": [
+          {
+            "name": "podId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^pod_"
+            }
+          },
+          {
+            "name": "inboxId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^inb_"
+            }
+          },
+          {
+            "name": "enabled",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Smart labels",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "smartLabels": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SmartLabel"
+                      }
+                    }
+                  },
+                  "required": [
+                    "smartLabels"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or plan limit reached",
+            "headers": {
+              "RateLimit-Policy": {
+                "description": "The enforced shared API policy in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "Current remaining quota and reset time in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying this request.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "smartLabels_list",
+        "description": "List AI Smart Labels",
+        "tags": [
+          "smartLabels"
+        ],
+        "x-fern-sdk-group-name": "smartLabels",
+        "x-fern-sdk-method-name": "list"
+      },
+      "post": {
+        "summary": "Create an AI Smart Label",
+        "security": [
+          {
+            "oauth2Auth": [
+              "labels:write"
+            ]
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permission": "labels:write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSmartLabelRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Smart label created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "smartLabel": {
+                      "$ref": "#/components/schemas/SmartLabel"
+                    }
+                  },
+                  "required": [
+                    "smartLabel"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or plan limit reached",
+            "headers": {
+              "RateLimit-Policy": {
+                "description": "The enforced shared API policy in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "Current remaining quota and reset time in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying this request.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "smartLabels_create",
+        "description": "Create an AI Smart Label",
+        "tags": [
+          "smartLabels"
+        ],
+        "x-fern-sdk-group-name": "smartLabels",
+        "x-fern-sdk-method-name": "create"
+      }
+    },
+    "/v1/smart-labels/preview": {
+      "post": {
+        "summary": "Preview an AI Smart Label prompt against recent messages",
+        "security": [
+          {
+            "oauth2Auth": [
+              "labels:read",
+              "messages:read"
+            ]
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permission": "method-specific",
+        "description": "Requires both labels:read and messages:read. Evaluates a draft Smart Label prompt against recent inbound messages without modifying labels.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewSmartLabelRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Smart label preview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviewSmartLabelResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or plan limit reached",
+            "headers": {
+              "RateLimit-Policy": {
+                "description": "The enforced shared API policy in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "Current remaining quota and reset time in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying this request.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "smartLabels_preview",
+        "tags": [
+          "smartLabels"
+        ],
+        "x-fern-sdk-group-name": "smartLabels",
+        "x-fern-sdk-method-name": "preview"
+      }
+    },
+    "/v1/smart-labels/{smartLabelId}": {
+      "parameters": [
+        {
+          "name": "smartLabelId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^sml_"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Get an AI Smart Label",
+        "security": [
+          {
+            "oauth2Auth": [
+              "labels:read"
+            ]
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permission": "labels:read",
+        "responses": {
+          "200": {
+            "description": "Smart label",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "smartLabel": {
+                      "$ref": "#/components/schemas/SmartLabel"
+                    }
+                  },
+                  "required": [
+                    "smartLabel"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or plan limit reached",
+            "headers": {
+              "RateLimit-Policy": {
+                "description": "The enforced shared API policy in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "Current remaining quota and reset time in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying this request.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "smartLabels_get",
+        "description": "Get an AI Smart Label",
+        "tags": [
+          "smartLabels"
+        ],
+        "x-fern-sdk-group-name": "smartLabels",
+        "x-fern-sdk-method-name": "get"
+      },
+      "patch": {
+        "summary": "Update an AI Smart Label",
+        "security": [
+          {
+            "oauth2Auth": [
+              "labels:write"
+            ]
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permission": "labels:write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSmartLabelRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated smart label",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "smartLabel": {
+                      "$ref": "#/components/schemas/SmartLabel"
+                    }
+                  },
+                  "required": [
+                    "smartLabel"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or plan limit reached",
+            "headers": {
+              "RateLimit-Policy": {
+                "description": "The enforced shared API policy in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "Current remaining quota and reset time in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying this request.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "smartLabels_update",
+        "description": "Update an AI Smart Label",
+        "tags": [
+          "smartLabels"
+        ],
+        "x-fern-sdk-group-name": "smartLabels",
+        "x-fern-sdk-method-name": "update"
+      },
+      "delete": {
+        "summary": "Delete an AI Smart Label",
+        "security": [
+          {
+            "oauth2Auth": [
+              "labels:write"
+            ]
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permission": "labels:write",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or plan limit reached",
+            "headers": {
+              "RateLimit-Policy": {
+                "description": "The enforced shared API policy in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "Current remaining quota and reset time in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying this request.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "smartLabels_delete",
+        "description": "Delete an AI Smart Label",
+        "tags": [
+          "smartLabels"
+        ],
+        "x-fern-sdk-group-name": "smartLabels",
+        "x-fern-sdk-method-name": "delete"
+      }
+    },
     "/v1/messages/{messageId}/labels": {
       "parameters": [
         {
@@ -15454,6 +16182,345 @@
           "name",
           "id",
           "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "SmartLabel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z]{3}_[A-Za-z0-9]{6,}$"
+          },
+          "podId": {
+            "type": "string",
+            "pattern": "^[a-z]{3}_[A-Za-z0-9]{6,}$"
+          },
+          "inboxId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z]{3}_[A-Za-z0-9]{6,}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "labelName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N}_. -]*$"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
+          },
+          "minConfidence": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 0.99
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          }
+        },
+        "required": [
+          "id",
+          "podId",
+          "inboxId",
+          "name",
+          "labelName",
+          "color",
+          "prompt",
+          "minConfidence",
+          "enabled",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "CreateSmartLabelRequest": {
+        "type": "object",
+        "properties": {
+          "podId": {
+            "type": "string",
+            "pattern": "^[a-z]{3}_[A-Za-z0-9]{6,}$"
+          },
+          "inboxId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z]{3}_[A-Za-z0-9]{6,}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "labelName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N}_. -]*$"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
+          },
+          "minConfidence": {
+            "default": 0.7,
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 0.99
+          },
+          "enabled": {
+            "default": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "labelName",
+          "prompt"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateSmartLabelRequest": {
+        "type": "object",
+        "properties": {
+          "inboxId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z]{3}_[A-Za-z0-9]{6,}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "labelName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N}_. -]*$"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
+          },
+          "minConfidence": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 0.99
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PreviewSmartLabelRequest": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
+          },
+          "minConfidence": {
+            "default": 0.7,
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 0.99
+          },
+          "podId": {
+            "type": "string",
+            "pattern": "^[a-z]{3}_[A-Za-z0-9]{6,}$"
+          },
+          "inboxId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z]{3}_[A-Za-z0-9]{6,}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limit": {
+            "default": 10,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "additionalProperties": false
+      },
+      "SmartLabelPreviewSample": {
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "pattern": "^[a-z]{3}_[A-Za-z0-9]{6,}$"
+          },
+          "threadId": {
+            "type": "string",
+            "pattern": "^[a-z]{3}_[A-Za-z0-9]{6,}$"
+          },
+          "inboxId": {
+            "type": "string",
+            "pattern": "^[a-z]{3}_[A-Za-z0-9]{6,}$"
+          },
+          "inboxAddress": {
+            "type": "string",
+            "minLength": 1
+          },
+          "subject": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "snippet": {
+            "type": "string"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "probability": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "confidencePercent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "matched": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "messageId",
+          "threadId",
+          "inboxId",
+          "inboxAddress",
+          "subject",
+          "from",
+          "snippet",
+          "receivedAt",
+          "probability",
+          "confidencePercent",
+          "matched"
+        ],
+        "additionalProperties": false
+      },
+      "PreviewSmartLabelResponse": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minConfidence": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 0.99
+          },
+          "evaluatedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "matchedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "samples": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SmartLabelPreviewSample"
+            }
+          }
+        },
+        "required": [
+          "model",
+          "minConfidence",
+          "evaluatedCount",
+          "matchedCount",
+          "samples"
         ],
         "additionalProperties": false
       },

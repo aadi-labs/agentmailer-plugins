@@ -4229,6 +4229,601 @@ async fn main() {
 </dl>
 </details>
 
+## SmartLabels
+<details><summary><code>client.smart_labels.<a href="/src/api/resources/smart_labels/client.rs">list</a>(pod_id: Option&lt;Option&lt;String&gt;&gt;, inbox_id: Option&lt;Option&lt;String&gt;&gt;, enabled: Option&lt;Option&lt;bool&gt;&gt;) -> Result&lt;ListSmartLabelsResponse, ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List AI Smart Labels
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use agentmailer::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig {
+        token: Some("<token>".to_string()),
+        ..Default::default()
+    };
+    let client = AgentMailer::new(config).expect("Failed to build client");
+    client
+        .smart_labels
+        .list(
+            &SmartLabelsListQueryRequest {
+                ..Default::default()
+            },
+            None,
+        )
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `Option<String>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**inbox_id:** `Option<String>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**enabled:** `Option<bool>` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.smart_labels.<a href="/src/api/resources/smart_labels/client.rs">create</a>(request: CreateSmartLabelRequest) -> Result&lt;CreateSmartLabelsResponse, ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create an AI Smart Label
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use agentmailer::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig {
+        token: Some("<token>".to_string()),
+        ..Default::default()
+    };
+    let client = AgentMailer::new(config).expect("Failed to build client");
+    client
+        .smart_labels
+        .create(
+            &CreateSmartLabelRequest {
+                name: "name".to_string(),
+                label_name: "labelName".to_string(),
+                prompt: "prompt".to_string(),
+                pod_id: None,
+                inbox_id: None,
+                color: None,
+                min_confidence: None,
+                enabled: None,
+            },
+            None,
+        )
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `Option<String>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**inbox_id:** `Option<Option<String>>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**label_name:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**color:** `Option<Option<String>>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**prompt:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**min_confidence:** `Option<f64>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**enabled:** `Option<bool>` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.smart_labels.<a href="/src/api/resources/smart_labels/client.rs">preview</a>(request: PreviewSmartLabelRequest) -> Result&lt;PreviewSmartLabelResponse, ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Requires both labels:read and messages:read. Evaluates a draft Smart Label prompt against recent inbound messages without modifying labels.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use agentmailer::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig {
+        token: Some("<token>".to_string()),
+        ..Default::default()
+    };
+    let client = AgentMailer::new(config).expect("Failed to build client");
+    client
+        .smart_labels
+        .preview(
+            &PreviewSmartLabelRequest {
+                prompt: "prompt".to_string(),
+                min_confidence: None,
+                pod_id: None,
+                inbox_id: None,
+                limit: None,
+            },
+            None,
+        )
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**prompt:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**min_confidence:** `Option<f64>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pod_id:** `Option<String>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**inbox_id:** `Option<Option<String>>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `Option<i64>` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.smart_labels.<a href="/src/api/resources/smart_labels/client.rs">get</a>(smart_label_id: String) -> Result&lt;GetSmartLabelsResponse, ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get an AI Smart Label
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use agentmailer::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig {
+        token: Some("<token>".to_string()),
+        ..Default::default()
+    };
+    let client = AgentMailer::new(config).expect("Failed to build client");
+    client
+        .smart_labels
+        .get(&"smartLabelId".to_string(), None)
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**smart_label_id:** `String` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.smart_labels.<a href="/src/api/resources/smart_labels/client.rs">delete</a>(smart_label_id: String) -> Result&lt;(), ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete an AI Smart Label
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use agentmailer::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig {
+        token: Some("<token>".to_string()),
+        ..Default::default()
+    };
+    let client = AgentMailer::new(config).expect("Failed to build client");
+    client
+        .smart_labels
+        .delete(&"smartLabelId".to_string(), None)
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**smart_label_id:** `String` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.smart_labels.<a href="/src/api/resources/smart_labels/client.rs">update</a>(smart_label_id: String, request: UpdateSmartLabelRequest) -> Result&lt;UpdateSmartLabelsResponse, ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update an AI Smart Label
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use agentmailer::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig {
+        token: Some("<token>".to_string()),
+        ..Default::default()
+    };
+    let client = AgentMailer::new(config).expect("Failed to build client");
+    client
+        .smart_labels
+        .update(
+            &"smartLabelId".to_string(),
+            &UpdateSmartLabelRequest {
+                ..Default::default()
+            },
+            None,
+        )
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**smart_label_id:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**inbox_id:** `Option<Option<String>>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name:** `Option<String>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**label_name:** `Option<String>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**color:** `Option<Option<String>>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**prompt:** `Option<String>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**min_confidence:** `Option<f64>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**enabled:** `Option<bool>` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## lists
 <details><summary><code>client.lists.<a href="/src/api/resources/lists/client.rs">list</a>(pod_id: Option&lt;Option&lt;String&gt;&gt;) -> Result&lt;ListListsResponse, ApiError&gt;</code></summary>
 <dl>

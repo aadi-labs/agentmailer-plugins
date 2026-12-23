@@ -15,6 +15,7 @@ import { ListsClient } from "./api/resources/lists/client/Client.js";
 import { MessagesClient } from "./api/resources/messages/client/Client.js";
 import { PeersClient } from "./api/resources/peers/client/Client.js";
 import { PodsClient } from "./api/resources/pods/client/Client.js";
+import { SmartLabelsClient } from "./api/resources/smartLabels/client/Client.js";
 import { ThreadsClient } from "./api/resources/threads/client/Client.js";
 import { WebhooksClient } from "./api/resources/webhooks/client/Client.js";
 import type { BaseClientOptions, BaseRequestOptions } from "./BaseClient.js";
@@ -41,6 +42,7 @@ export class AgentMailerClient {
     protected _domains: DomainsClient | undefined;
     protected _webhooks: WebhooksClient | undefined;
     protected _labels: LabelsClient | undefined;
+    protected _smartLabels: SmartLabelsClient | undefined;
     protected _lists: ListsClient | undefined;
     protected _events: EventsClient | undefined;
     protected _billing: BillingClient | undefined;
@@ -92,6 +94,10 @@ export class AgentMailerClient {
 
     public get labels(): LabelsClient {
         return (this._labels ??= new LabelsClient(this._options));
+    }
+
+    public get smartLabels(): SmartLabelsClient {
+        return (this._smartLabels ??= new SmartLabelsClient(this._options));
     }
 
     public get lists(): ListsClient {

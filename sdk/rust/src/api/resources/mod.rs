@@ -12,6 +12,7 @@
 //! - **domains**
 //! - **webhooks**
 //! - **labels**
+//! - **SmartLabels**
 //! - **lists**
 //! - **events**
 //! - **billing**
@@ -37,6 +38,7 @@ pub mod lists;
 pub mod messages;
 pub mod peers;
 pub mod pods;
+pub mod smart_labels;
 pub mod threads;
 pub mod webhooks;
 pub struct AgentMailer {
@@ -51,6 +53,7 @@ pub struct AgentMailer {
     pub domains: DomainsClient,
     pub webhooks: WebhooksClient,
     pub labels: LabelsClient,
+    pub smart_labels: SmartLabelsClient,
     pub lists: ListsClient,
     pub events: EventsClient,
     pub billing: BillingClient,
@@ -74,6 +77,7 @@ impl AgentMailer {
             domains: DomainsClient::new(config.clone())?,
             webhooks: WebhooksClient::new(config.clone())?,
             labels: LabelsClient::new(config.clone())?,
+            smart_labels: SmartLabelsClient::new(config.clone())?,
             lists: ListsClient::new(config.clone())?,
             events: EventsClient::new(config.clone())?,
             billing: BillingClient::new(config.clone())?,
@@ -100,5 +104,6 @@ pub use lists::ListsClient;
 pub use messages::MessagesClient;
 pub use peers::PeersClient;
 pub use pods::PodsClient;
+pub use smart_labels::SmartLabelsClient;
 pub use threads::ThreadsClient;
 pub use webhooks::WebhooksClient;

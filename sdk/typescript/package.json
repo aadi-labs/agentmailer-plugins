@@ -128,6 +128,17 @@
             },
             "default": "./dist/cjs/api/resources/labels/exports.js"
         },
+        "./smartLabels": {
+            "import": {
+                "types": "./dist/esm/api/resources/smartLabels/exports.d.mts",
+                "default": "./dist/esm/api/resources/smartLabels/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/smartLabels/exports.d.ts",
+                "default": "./dist/cjs/api/resources/smartLabels/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/smartLabels/exports.js"
+        },
         "./lists": {
             "import": {
                 "types": "./dist/esm/api/resources/lists/exports.d.mts",

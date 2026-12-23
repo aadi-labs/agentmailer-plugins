@@ -56,6 +56,14 @@
     "destination": "fern/pages/generated/agentmailer-send-email/references/write-tools.mdx"
   },
   {
+    "source": "agentmailer-smart-labels/SKILL.md",
+    "destination": "fern/pages/generated/agentmailer-smart-labels/SKILL.mdx"
+  },
+  {
+    "source": "agentmailer-smart-labels/references/smart-labels-tools.md",
+    "destination": "fern/pages/generated/agentmailer-smart-labels/references/smart-labels-tools.mdx"
+  },
+  {
     "source": "agentmailer-email/SKILL.md",
     "destination": "fern/pages/generated/agentmailer-email/SKILL.mdx"
   },

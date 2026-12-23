@@ -23,6 +23,7 @@ import (
 	option "github.com/aadi-labs/agentmailer-plugins/sdk/go/option"
 	peers "github.com/aadi-labs/agentmailer-plugins/sdk/go/peers"
 	pods "github.com/aadi-labs/agentmailer-plugins/sdk/go/pods"
+	smartlabels "github.com/aadi-labs/agentmailer-plugins/sdk/go/smartlabels"
 	threads "github.com/aadi-labs/agentmailer-plugins/sdk/go/threads"
 	webhooks "github.com/aadi-labs/agentmailer-plugins/sdk/go/webhooks"
 )
@@ -38,6 +39,7 @@ type AgentMailer struct {
 	Domains           *domains.Client
 	Webhooks          *webhooks.Client
 	Labels            *labels.Client
+	SmartLabels       *smartlabels.Client
 	Lists             *lists.Client
 	Events            *events.Client
 	Billing           *billing.Client
@@ -67,6 +69,7 @@ func New(opts ...option.RequestOption) *AgentMailer {
 		Domains:           domains.NewClient(options),
 		Webhooks:          webhooks.NewClient(options),
 		Labels:            labels.NewClient(options),
+		SmartLabels:       smartlabels.NewClient(options),
 		Lists:             lists.NewClient(options),
 		Events:            events.NewClient(options),
 		Billing:           billing.NewClient(options),

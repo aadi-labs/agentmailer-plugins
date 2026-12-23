@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 
 const document = JSON.parse(
   await readFile(new URL("../fern/openapi/openapi.json", import.meta.url), "utf8"),
@@ -17,7 +17,7 @@ for (const [path, pathItem] of Object.entries(document.paths ?? {})) {
   }
 }
 
-const minimumOperations = 83;
+const minimumOperations = 89;
 if (operations.length < minimumOperations) {
   throw new Error(
     `Client surface regressed to ${operations.length} operations; expected at least ${minimumOperations}`,
@@ -49,6 +49,12 @@ const required = [
   "POST /v1/webhooks/{webhookId}/rotate-secret",
   "POST /v1/webhooks/{webhookId}/test",
   "PATCH /v1/messages/{messageId}/labels",
+  "GET /v1/smart-labels",
+  "POST /v1/smart-labels",
+  "POST /v1/smart-labels/preview",
+  "GET /v1/smart-labels/{smartLabelId}",
+  "PATCH /v1/smart-labels/{smartLabelId}",
+  "DELETE /v1/smart-labels/{smartLabelId}",
   "POST /v1/lists/{listId}/entries",
   "GET /a2a/{handle}/.well-known/agent-card.json",
   "POST /v1/a2a/tasks/{taskId}",
@@ -82,6 +88,45 @@ if (missing.length > 0) {
 for (const operation of operations) {
   if (!operation.group || !operation.name) {
     throw new Error(`SDK naming metadata is missing for ${operation.key}`);
+  }
+}
+
+const generatedSmartLabelClients = [
+  "../sdk/typescript/src/api/resources/smartLabels/client/Client.ts",
+  "../sdk/python/src/agentmailer/smart_labels/client.py",
+  "../sdk/rust/src/api/resources/smart_labels/mod.rs",
+  "../sdk/ruby/lib/AgentMailer/smart_labels/client.rb",
+  "../sdk/go/smartlabels/client.go",
+  "../sdk/swift/Sources/Resources/SmartLabels/SmartLabelsClient.swift",
+];
+for (const relativePath of generatedSmartLabelClients) {
+  try {
+    await access(new URL(relativePath, import.meta.url));
+  } catch {
+    throw new Error(
+      `Generated Smart Labels client surface missing: ${relativePath.replace(/^\.\.\//, "")}`,
+    );
+  }
+}
+
+const cliSpec = JSON.parse(
+  await readFile(
+    new URL("../cli/cli/agentmailer/openapi0.json", import.meta.url),
+    "utf8",
+  ),
+);
+for (const [path, method] of [
+  ["/v1/smart-labels", "get"],
+  ["/v1/smart-labels", "post"],
+  ["/v1/smart-labels/preview", "post"],
+  ["/v1/smart-labels/{smartLabelId}", "get"],
+  ["/v1/smart-labels/{smartLabelId}", "patch"],
+  ["/v1/smart-labels/{smartLabelId}", "delete"],
+]) {
+  if (!cliSpec.paths?.[path]?.[method]) {
+    throw new Error(
+      `Generated CLI OpenAPI is missing ${method.toUpperCase()} ${path}`,
+    );
   }
 }
 

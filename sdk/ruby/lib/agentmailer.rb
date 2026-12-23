@@ -75,6 +75,11 @@ require_relative "AgentMailer/webhooks/types/webhook_test_request"
 require_relative "AgentMailer/labels/client"
 require_relative "AgentMailer/labels/types/list_labels_request"
 require_relative "AgentMailer/labels/types/label_create"
+require_relative "AgentMailer/smart_labels/client"
+require_relative "AgentMailer/smart_labels/types/list_smart_labels_request"
+require_relative "AgentMailer/smart_labels/types/create_smart_label_request"
+require_relative "AgentMailer/smart_labels/types/preview_smart_label_request"
+require_relative "AgentMailer/smart_labels/types/update_smart_label_request"
 require_relative "AgentMailer/lists/client"
 require_relative "AgentMailer/lists/types/list_lists_request"
 require_relative "AgentMailer/lists/types/list_create"
@@ -174,6 +179,7 @@ module AgentMailer
     autoload :WebhookStatus, ::File.join(__dir__, "AgentMailer/types/webhook_status")
     autoload :Webhook, ::File.join(__dir__, "AgentMailer/types/webhook")
     autoload :Label, ::File.join(__dir__, "AgentMailer/types/label")
+    autoload :SmartLabel, ::File.join(__dir__, "AgentMailer/types/smart_label")
     autoload :ListKind, ::File.join(__dir__, "AgentMailer/types/list_kind")
     autoload :ListEntriesItem, ::File.join(__dir__, "AgentMailer/types/list_entries_item")
     autoload :List, ::File.join(__dir__, "AgentMailer/types/list")
@@ -270,6 +276,8 @@ module AgentMailer
     autoload :WebhookTestResponseEventType, ::File.join(__dir__, "AgentMailer/types/webhook_test_response_event_type")
     autoload :WebhookTestResponse, ::File.join(__dir__, "AgentMailer/types/webhook_test_response")
     autoload :LabelMutation, ::File.join(__dir__, "AgentMailer/types/label_mutation")
+    autoload :SmartLabelPreviewSample, ::File.join(__dir__, "AgentMailer/types/smart_label_preview_sample")
+    autoload :PreviewSmartLabelResponse, ::File.join(__dir__, "AgentMailer/types/preview_smart_label_response")
     autoload :A2AInvitationPreviewStatus, ::File.join(__dir__, "AgentMailer/types/a2a_invitation_preview_status")
     autoload :A2AInvitationPreviewPeersItemVerifiedDomain, ::File.join(__dir__, "AgentMailer/types/a2a_invitation_preview_peers_item_verified_domain")
     autoload :A2AInvitationPreviewPeersItem, ::File.join(__dir__, "AgentMailer/types/a2a_invitation_preview_peers_item")
@@ -397,6 +405,15 @@ module AgentMailer
       autoload :CreateLabelsResponse, ::File.join(__dir__, "AgentMailer/labels/types/create_labels_response")
       autoload :UpdateMessageLabelsResponse, ::File.join(__dir__, "AgentMailer/labels/types/update_message_labels_response")
       autoload :UpdateThreadLabelsResponse, ::File.join(__dir__, "AgentMailer/labels/types/update_thread_labels_response")
+    end
+  end
+
+  module SmartLabels
+    module Types
+      autoload :ListSmartLabelsResponse, ::File.join(__dir__, "AgentMailer/smart_labels/types/list_smart_labels_response")
+      autoload :CreateSmartLabelsResponse, ::File.join(__dir__, "AgentMailer/smart_labels/types/create_smart_labels_response")
+      autoload :GetSmartLabelsResponse, ::File.join(__dir__, "AgentMailer/smart_labels/types/get_smart_labels_response")
+      autoload :UpdateSmartLabelsResponse, ::File.join(__dir__, "AgentMailer/smart_labels/types/update_smart_labels_response")
     end
   end
 

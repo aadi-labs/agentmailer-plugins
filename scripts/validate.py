@@ -375,7 +375,11 @@ def validate() -> None:
         ("/v1/inboxes/{inboxId}/drafts", "post"),
         ("/v1/domains", "post"),
         ("/v1/webhooks", "post"),
+        ("/v1/smart-labels", "post"),
+        ("/v1/smart-labels/preview", "post"),
+        ("/v1/smart-labels/{smartLabelId}", "patch"),
     ):
+        assert route in paths and method in paths[route], f"missing {method.upper()} {route} in OpenAPI"
         operation = paths[route][method]
         assert "requestBody" in operation, f"{method.upper()} {route} lost its request schema"
     assert (
@@ -383,8 +387,17 @@ def validate() -> None:
         ["application/json"]["schema"]["properties"]["inboxes"]["items"]["$ref"]
         == "#/components/schemas/Inbox"
     ), "inbox list lost its response model"
+    assert (
+        paths["/v1/smart-labels"]["get"]["responses"]["200"]["content"]
+        ["application/json"]["schema"]["properties"]["smartLabels"]["items"]["$ref"]
+        == "#/components/schemas/SmartLabel"
+    ), "smart labels list lost its response model"
     assert components["Inbox"]["properties"]["id"]["type"] == "string"
     assert components["MessageCompose"]["required"] == ["to"]
+    assert components["SmartLabel"]["properties"]["id"]["type"] == "string"
+    assert components["CreateSmartLabelRequest"]["properties"]["name"]["type"] == "string"
+    assert components["PreviewSmartLabelRequest"]["properties"]["prompt"]["type"] == "string"
+    assert "samples" in components["PreviewSmartLabelResponse"]["properties"]
 
     for language in ("typescript", "python", "rust", "ruby", "go", "swift"):
         sdk_readme = (ROOT / "sdk" / language / "README.md").read_text(

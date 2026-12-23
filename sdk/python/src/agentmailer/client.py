@@ -26,6 +26,7 @@ if typing.TYPE_CHECKING:
     from .messages.client import AsyncMessagesClient, MessagesClient
     from .peers.client import AsyncPeersClient, PeersClient
     from .pods.client import AsyncPodsClient, PodsClient
+    from .smart_labels.client import AsyncSmartLabelsClient, SmartLabelsClient
     from .threads.client import AsyncThreadsClient, ThreadsClient
     from .webhooks.client import AsyncWebhooksClient, WebhooksClient
 
@@ -125,6 +126,7 @@ class AgentMailer:
         self._domains: typing.Optional[DomainsClient] = None
         self._webhooks: typing.Optional[WebhooksClient] = None
         self._labels: typing.Optional[LabelsClient] = None
+        self._smart_labels: typing.Optional[SmartLabelsClient] = None
         self._lists: typing.Optional[ListsClient] = None
         self._events: typing.Optional[EventsClient] = None
         self._billing: typing.Optional[BillingClient] = None
@@ -212,6 +214,14 @@ class AgentMailer:
 
             self._labels = LabelsClient(client_wrapper=self._client_wrapper)
         return self._labels
+
+    @property
+    def smart_labels(self):
+        if self._smart_labels is None:
+            from .smart_labels.client import SmartLabelsClient  # noqa: E402
+
+            self._smart_labels = SmartLabelsClient(client_wrapper=self._client_wrapper)
+        return self._smart_labels
 
     @property
     def lists(self):
@@ -386,6 +396,7 @@ class AsyncAgentMailer:
         self._domains: typing.Optional[AsyncDomainsClient] = None
         self._webhooks: typing.Optional[AsyncWebhooksClient] = None
         self._labels: typing.Optional[AsyncLabelsClient] = None
+        self._smart_labels: typing.Optional[AsyncSmartLabelsClient] = None
         self._lists: typing.Optional[AsyncListsClient] = None
         self._events: typing.Optional[AsyncEventsClient] = None
         self._billing: typing.Optional[AsyncBillingClient] = None
@@ -473,6 +484,14 @@ class AsyncAgentMailer:
 
             self._labels = AsyncLabelsClient(client_wrapper=self._client_wrapper)
         return self._labels
+
+    @property
+    def smart_labels(self):
+        if self._smart_labels is None:
+            from .smart_labels.client import AsyncSmartLabelsClient  # noqa: E402
+
+            self._smart_labels = AsyncSmartLabelsClient(client_wrapper=self._client_wrapper)
+        return self._smart_labels
 
     @property
     def lists(self):

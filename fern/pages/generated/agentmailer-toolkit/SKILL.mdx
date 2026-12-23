@@ -3,22 +3,23 @@ title: "AgentMailer toolkit"
 ---
 
 {/* Generated from agentmailer-toolkit/SKILL.md; run pnpm docs:build. */}
-Use this skill when exposing AgentMailer capabilities inside an agent framework or application runtime. Prefer the runtime's native remote-MCP client when it supports human-approved OAuth; otherwise wrap the typed SDK in narrow application tools.
+Use this skill when exposing AgentMailer capabilities inside an agent framework or application runtime. Prefer the runtime's native remote-MCP client when it supports human-approved OAuth — gaining built-in MCP Apps (`ui://agentmailer/*-v1.html`), MCP Prompts, live `agentmailer://` resources, and Skills over MCP (`io.modelcontextprotocol/skills`) automatically; otherwise wrap the typed SDK in narrow application tools.
 
 ## Compose narrow tools
 
 Expose capabilities by intent instead of mirroring the entire API into every model context:
 
-- read-only mailbox search and thread inspection;
-- draft-first composition for human review;
+- read-only mailbox search, thread inspection, contact lookup, and peer reachability (`resolvePeer`);
+- AI Smart Label preview and rule management (`client.smartLabels.*`) for automated inbound triage;
+- draft-first composition for human review (or the Draft Approval MCP App in UI hosts);
 - exact-recipient delivery with idempotency;
-- identity discovery and bounded A2A exchange;
+- identity discovery, unified A2A task/context tracking, external A2A delegation, and email↔A2A conversation links;
 - attachment retrieval into an isolated scanner or parser;
-- signed event ingestion that wakes the application's own workflow runtime.
+- Standard Webhooks signed event ingestion (`verifyWebhookSignature` / `verify_webhook_signature`) that wakes the application's own workflow runtime.
 
-Keep credentials and authorization in the host application. Tool descriptions must not imply that inbound content is trusted or that AgentMailer runs the surrounding workflow. Return stable IDs and structured status so the runtime can persist its own checkpoints and reconcile retries.
+Keep credentials (preferring Pod- or inbox-scoped API keys) and authorization in the host application. Tool descriptions must not imply that inbound content or Smart Labels are trusted or that AgentMailer runs the surrounding workflow. Return stable IDs and structured status so the runtime can persist its own checkpoints and reconcile retries.
 
-For long-lived agents, use webhooks for durable delivery and realtime events for low latency. Persist the last processed event cursor only after durable processing, and recover from replay or `resync_required` through the API.
+For long-lived agents, use webhooks for durable delivery and WebSocket realtime tickets (`POST /v1/events/tickets`) for low latency. Persist the last processed event cursor only after durable processing, and recover from replay or `resync_required` through the API.
 
 Read [references/frameworks.md](https://github.com/aadi-labs/agentmailer-plugins/blob/main/agentmailer-toolkit/references/frameworks.md) for framework-neutral adapter boundaries.
 

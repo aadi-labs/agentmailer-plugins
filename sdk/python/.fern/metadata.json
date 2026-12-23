@@ -8,7 +8,7 @@
     "environment_class_name": "AgentMailerEnvironment",
     "enable_wire_tests": true
   },
-  "originGitCommit": "87959c9a3a07bc98b6746e8c6fb6b7a0cc404386",
+  "originGitCommit": "ca0413d59f64e1051247282a0ab617bc6f27923f",
   "originGitCommitIsDirty": true,
   "invokedBy": "manual",
   "requestedVersion": "0.1.0"

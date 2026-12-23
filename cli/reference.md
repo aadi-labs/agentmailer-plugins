@@ -19,6 +19,7 @@ Full command reference for `agentmailer`.
 - [`agentmailer messages`](#agentmailer-messages)
 - [`agentmailer peers`](#agentmailer-peers)
 - [`agentmailer pods`](#agentmailer-pods)
+- [`agentmailer smart-labels`](#agentmailer-smart-labels)
 - [`agentmailer threads`](#agentmailer-threads)
 - [`agentmailer webhooks`](#agentmailer-webhooks)
 
@@ -1058,6 +1059,93 @@ Update a Pod
 | `--pod-id` | `string` | Yes |  |
 | `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
 | `--name` | `string` | Yes |  |
+
+---
+
+### `agentmailer smart-labels`
+
+#### `agentmailer smart-labels create`
+
+Create an AI Smart Label
+
+`POST /v1/smart-labels`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--color` | `string` | No |  |
+| `--enabled` | `boolean` | No |  |
+| `--inbox-id` | `string` | No |  |
+| `--label-name` | `string` | Yes |  |
+| `--min-confidence` | `number` | No |  |
+| `--name` | `string` | Yes |  |
+| `--pod-id` | `string` | No |  |
+| `--prompt` | `string` | Yes |  |
+
+#### `agentmailer smart-labels delete`
+
+Delete an AI Smart Label
+
+`DELETE /v1/smart-labels/{smartLabelId}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--smart-label-id` | `string` | Yes |  |
+
+#### `agentmailer smart-labels get`
+
+Get an AI Smart Label
+
+`GET /v1/smart-labels/{smartLabelId}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--smart-label-id` | `string` | Yes |  |
+
+#### `agentmailer smart-labels list`
+
+List AI Smart Labels
+
+`GET /v1/smart-labels`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `string` | No |  |
+| `--inbox-id` | `string` | No |  |
+| `--enabled` | `boolean` | No |  |
+
+#### `agentmailer smart-labels preview`
+
+Requires both labels:read and messages:read. Evaluates a draft Smart Label prompt against recent inbound messages without modifying labels.
+
+`POST /v1/smart-labels/preview`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--inbox-id` | `string` | No |  |
+| `--limit` | `integer` | No |  |
+| `--min-confidence` | `number` | No |  |
+| `--pod-id` | `string` | No |  |
+| `--prompt` | `string` | Yes |  |
+
+#### `agentmailer smart-labels update`
+
+Update an AI Smart Label
+
+`PATCH /v1/smart-labels/{smartLabelId}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--smart-label-id` | `string` | Yes |  |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--color` | `string` | No |  |
+| `--enabled` | `boolean` | No |  |
+| `--inbox-id` | `string` | No |  |
+| `--label-name` | `string` | No |  |
+| `--min-confidence` | `number` | No |  |
+| `--name` | `string` | No |  |
+| `--prompt` | `string` | No |  |
 
 ---
 

@@ -144,6 +144,7 @@ if typing.TYPE_CHECKING:
     from .peer_resolution_email import PeerResolutionEmail
     from .peer_resolution_preferred_channel import PeerResolutionPreferredChannel
     from .pod import Pod
+    from .preview_smart_label_response import PreviewSmartLabelResponse
     from .reply_compose import ReplyCompose
     from .reply_compose_attachments_item import ReplyComposeAttachmentsItem
     from .reply_compose_attachments_item_attachment_id import ReplyComposeAttachmentsItemAttachmentId
@@ -160,6 +161,8 @@ if typing.TYPE_CHECKING:
     from .reply_compose_reply_to_item_address import ReplyComposeReplyToItemAddress
     from .reply_compose_to_item import ReplyComposeToItem
     from .reply_compose_to_item_address import ReplyComposeToItemAddress
+    from .smart_label import SmartLabel
+    from .smart_label_preview_sample import SmartLabelPreviewSample
     from .thread import Thread
     from .thread_linked_a2a_contexts_item import ThreadLinkedA2AContextsItem
     from .thread_participants_item import ThreadParticipantsItem
@@ -311,6 +314,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "PeerResolutionEmail": ".peer_resolution_email",
     "PeerResolutionPreferredChannel": ".peer_resolution_preferred_channel",
     "Pod": ".pod",
+    "PreviewSmartLabelResponse": ".preview_smart_label_response",
     "ReplyCompose": ".reply_compose",
     "ReplyComposeAttachmentsItem": ".reply_compose_attachments_item",
     "ReplyComposeAttachmentsItemAttachmentId": ".reply_compose_attachments_item_attachment_id",
@@ -325,6 +329,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ReplyComposeReplyToItemAddress": ".reply_compose_reply_to_item_address",
     "ReplyComposeToItem": ".reply_compose_to_item",
     "ReplyComposeToItemAddress": ".reply_compose_to_item_address",
+    "SmartLabel": ".smart_label",
+    "SmartLabelPreviewSample": ".smart_label_preview_sample",
     "Thread": ".thread",
     "ThreadLinkedA2AContextsItem": ".thread_linked_a2a_contexts_item",
     "ThreadParticipantsItem": ".thread_participants_item",
@@ -496,6 +502,7 @@ __all__ = [
     "PeerResolutionEmail",
     "PeerResolutionPreferredChannel",
     "Pod",
+    "PreviewSmartLabelResponse",
     "ReplyCompose",
     "ReplyComposeAttachmentsItem",
     "ReplyComposeAttachmentsItemAttachmentId",
@@ -510,6 +517,8 @@ __all__ = [
     "ReplyComposeReplyToItemAddress",
     "ReplyComposeToItem",
     "ReplyComposeToItemAddress",
+    "SmartLabel",
+    "SmartLabelPreviewSample",
     "Thread",
     "ThreadLinkedA2AContextsItem",
     "ThreadParticipantsItem",

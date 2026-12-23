@@ -7,21 +7,25 @@ Use the `agentmailer` command for shell automation, inspection, and reproducible
 
 ## Start safely
 
-Set `AGENTMAILER_API_KEY` in the process environment or a local secret manager. Do not pass credentials as command arguments or commit `.env` files.
+Set `AGENTMAILER_API_KEY` in the process environment or a local secret manager (prefer a Pod- or inbox-scoped key when possible). Do not pass credentials as command arguments or commit `.env` files.
 
 Begin with a read-only check:
 
 ```bash
 agentmailer inboxes list --limit 10 --format table
+agentmailer smart-labels list --format table
 ```
 
 Discover the exact current surface instead of guessing flags:
 
 ```bash
 agentmailer --help
+agentmailer smart-labels --help
 agentmailer inboxes --help
 agentmailer --help --format json
 ```
+
+Preview an AI Smart Label rule on recent inbound mail before saving (`agentmailer smart-labels preview ...` → `agentmailer smart-labels create ...`), and inspect A2A tasks, contacts, peers, conversation links, and webhook test deliveries from the same CLI.
 
 For a mutating command, use `--dry-run` when available, inspect the exact target and payload, and keep a stable idempotency key for retryable creates or sends. Scripted output defaults to structured data when piped; set `--format json` when the consumer requires a fixed contract.
 

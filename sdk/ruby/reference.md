@@ -4039,6 +4039,543 @@ client.labels.update_thread(thread_id: "threadId")
 </dl>
 </details>
 
+## SmartLabels
+<details><summary><code>client.smart_labels.<a href="/lib/AgentMailer/smart_labels/client.rb">list</a>() -> AgentMailer::SmartLabels::Types::ListSmartLabelsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List AI Smart Labels
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.smart_labels.list
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**inbox_id:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**enabled:** `Internal::Types::Boolean` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `AgentMailer::SmartLabels::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.smart_labels.<a href="/lib/AgentMailer/smart_labels/client.rb">create</a>(request) -> AgentMailer::SmartLabels::Types::CreateSmartLabelsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create an AI Smart Label
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.smart_labels.create(
+  name: "name",
+  label_name: "labelName",
+  prompt: "prompt"
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**inbox_id:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**label_name:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**color:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**prompt:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**min_confidence:** `Float` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**enabled:** `Internal::Types::Boolean` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `AgentMailer::SmartLabels::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.smart_labels.<a href="/lib/AgentMailer/smart_labels/client.rb">preview</a>(request) -> AgentMailer::Types::PreviewSmartLabelResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Requires both labels:read and messages:read. Evaluates a draft Smart Label prompt against recent inbound messages without modifying labels.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.smart_labels.preview(prompt: "prompt")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**prompt:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**min_confidence:** `Float` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pod_id:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**inbox_id:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `Integer` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `AgentMailer::SmartLabels::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.smart_labels.<a href="/lib/AgentMailer/smart_labels/client.rb">get</a>(smart_label_id:) -> AgentMailer::SmartLabels::Types::GetSmartLabelsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get an AI Smart Label
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.smart_labels.get(smart_label_id: "smartLabelId")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**smart_label_id:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `AgentMailer::SmartLabels::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.smart_labels.<a href="/lib/AgentMailer/smart_labels/client.rb">delete</a>(smart_label_id:) -> </code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete an AI Smart Label
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.smart_labels.delete(smart_label_id: "smartLabelId")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**smart_label_id:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `AgentMailer::SmartLabels::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.smart_labels.<a href="/lib/AgentMailer/smart_labels/client.rb">update</a>(smart_label_id:, request) -> AgentMailer::SmartLabels::Types::UpdateSmartLabelsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update an AI Smart Label
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.smart_labels.update(smart_label_id: "smartLabelId")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**smart_label_id:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**inbox_id:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**label_name:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**color:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**prompt:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**min_confidence:** `Float` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**enabled:** `Internal::Types::Boolean` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `AgentMailer::SmartLabels::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## lists
 <details><summary><code>client.lists.<a href="/lib/AgentMailer/lists/client.rb">list</a>() -> AgentMailer::Lists::Types::ListListsResponse</code></summary>
 <dl>

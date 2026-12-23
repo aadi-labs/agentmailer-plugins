@@ -3805,6 +3805,520 @@ _, err := client.Labels.UpdateThread(
 </dl>
 </details>
 
+## SmartLabels
+<details><summary><code>client.SmartLabels.List() -> *_go.ListSmartLabelsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List AI Smart Labels
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.ListSmartLabelsRequest{}
+_, err := client.SmartLabels.List(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**podID:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**inboxID:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**enabled:** `*bool` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.SmartLabels.Create(request) -> *_go.CreateSmartLabelsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create an AI Smart Label
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.CreateSmartLabelRequest{
+    Name: "name",
+    LabelName: "labelName",
+    Prompt: "prompt",
+}
+_, err := client.SmartLabels.Create(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**podID:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**inboxID:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**labelName:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**color:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**prompt:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**minConfidence:** `*float64` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**enabled:** `*bool` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.SmartLabels.Preview(request) -> *_go.PreviewSmartLabelResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Requires both labels:read and messages:read. Evaluates a draft Smart Label prompt against recent inbound messages without modifying labels.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.PreviewSmartLabelRequest{
+    Prompt: "prompt",
+}
+_, err := client.SmartLabels.Preview(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**prompt:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**minConfidence:** `*float64` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**podID:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**inboxID:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `*int` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.SmartLabels.Get(SmartLabelID) -> *_go.GetSmartLabelsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get an AI Smart Label
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+_, err := client.SmartLabels.Get(
+    context.TODO(),
+    "smartLabelId",
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**smartLabelID:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.SmartLabels.Delete(SmartLabelID) -> error</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete an AI Smart Label
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+err := client.SmartLabels.Delete(
+    context.TODO(),
+    "smartLabelId",
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**smartLabelID:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.SmartLabels.Update(SmartLabelID, request) -> *_go.UpdateSmartLabelsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update an AI Smart Label
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.UpdateSmartLabelRequest{}
+_, err := client.SmartLabels.Update(
+    context.TODO(),
+    "smartLabelId",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**smartLabelID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**inboxID:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**labelName:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**color:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**prompt:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**minConfidence:** `*float64` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**enabled:** `*bool` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## lists
 <details><summary><code>client.Lists.List() -> *_go.ListListsResponse</code></summary>
 <dl>

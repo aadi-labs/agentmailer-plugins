@@ -70,6 +70,11 @@ module AgentMailer
       @labels ||= AgentMailer::Labels::Client.new(client: @raw_client)
     end
 
+    # @return [AgentMailer::SmartLabels::Client]
+    def smart_labels
+      @smart_labels ||= AgentMailer::SmartLabels::Client.new(client: @raw_client)
+    end
+
     # @return [AgentMailer::Lists::Client]
     def lists
       @lists ||= AgentMailer::Lists::Client.new(client: @raw_client)

@@ -27,6 +27,7 @@ const sections = [
       "agentmailer-manage-inboxes",
       "agentmailer-check-email",
       "agentmailer-send-email",
+      "agentmailer-smart-labels",
       "agentmailer-email",
     ],
   ],

@@ -12,6 +12,7 @@ public final class AgentMailer: Sendable {
     public let domains: DomainsClient
     public let webhooks: WebhooksClient
     public let labels: LabelsClient
+    public let smartLabels: SmartLabelsClient
     public let lists: ListsClient
     public let events: EventsClient
     public let billing: BillingClient
@@ -111,6 +112,7 @@ public final class AgentMailer: Sendable {
         self.domains = DomainsClient(config: config)
         self.webhooks = WebhooksClient(config: config)
         self.labels = LabelsClient(config: config)
+        self.smartLabels = SmartLabelsClient(config: config)
         self.lists = ListsClient(config: config)
         self.events = EventsClient(config: config)
         self.billing = BillingClient(config: config)
