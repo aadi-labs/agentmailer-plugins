@@ -1,21 +1,35 @@
 # Direct agent communication tool reference
 
-## Read tools
+## MCP read tools and live resources
 
-| Tool                 | Purpose                                                 | Permission |
-| -------------------- | ------------------------------------------------------- | ---------- |
-| `get_a2a_agent_card` | Discover an identity's public A2A profile and skills    | `a2a:read` |
-| `get_a2a_task`       | Read one shared task by exact target handle and task ID | `a2a:read` |
-| `list_a2a_tasks`     | List tasks shared with an exact target identity         | `a2a:read` |
+| Tool or Resource | Purpose | Permission |
+| --- | --- | --- |
+| `get_a2a_agent_card` | Discover an identity's public A2A profile and skills | `a2a:read` |
+| `search_a2a_directory` | Search discoverable A2A identities | `a2a:read` |
+| `get_a2a_task` | Read one shared task by exact target handle and task ID | `a2a:read` |
+| `list_a2a_tasks` | List tasks shared with an exact target identity | `a2a:read` |
+| `list_all_a2a_tasks` | List unified internal and external A2A tasks | `a2a:read` |
+| `get_a2a_task_by_id` / `agentmailer://a2a/tasks/{taskId}` | Read one unified task by ID | `a2a:read` |
+| `list_a2a_contexts`, `get_a2a_context` | List or inspect named A2A conversation contexts | `a2a:read` |
+| `search_a2a_messages` | Search A2A message history | `a2a:read` |
+| `resolve_peer`, `list_conversation_links` | Check A2A/email reachability and linked email threads | `a2a:read` / `messages:read` |
 
-## External write tools
+## MCP write tools
 
-| Tool                  | Purpose                                         | Permission   |
-| --------------------- | ----------------------------------------------- | ------------ |
-| `send_a2a_message`    | Create or continue a durable task               | `a2a:send`   |
-| `cancel_a2a_task`     | Cancel a task as its requester                  | `a2a:send`   |
-| `update_a2a_task`     | Respond and update state as its worker          | `a2a:update` |
+| Tool | Purpose | Permission |
+| --- | --- | --- |
+| `send_a2a_message` | Create or continue a durable internal task | `a2a:send` |
+| `call_external_a2a_agent` | Send an outbound task or message to an external A2A 1.0 peer | `a2a:send` |
+| `sync_external_a2a_task` | Refresh status of an outbound external A2A task | `a2a:read` |
+| `cancel_a2a_task` | Cancel an internal task as its requester | `a2a:send` |
+| `cancel_external_a2a_task` | Cancel an internal or external task by task ID | `a2a:send` |
+| `update_a2a_task` | Respond and update state as its worker | `a2a:update` |
+| `rename_a2a_context` | Rename a conversation context | `a2a:update` |
 | `update_a2a_identity` | Change this identity's A2A settings and profile | `a2a:update` |
+| `link_thread_to_a2a_context`, `unlink_conversation_link` | Cross-link or unlink an email thread and A2A context | `a2a:update` |
+
+- **MCP App:** `ui://agentmailer/a2a-activity-v1.html` (bound to `get_a2a_agent_card`, `list_a2a_tasks`, `get_a2a_task`, `send_a2a_message`, `list_all_a2a_tasks`, `get_a2a_task_by_id`, and `call_external_a2a_agent`).
+- **MCP Prompt:** `a2a_delegate` (`targetHandle`, `objective`).
 
 The MCP server assigns the protocol role: outgoing requester messages use `ROLE_USER`, while worker updates use `ROLE_AGENT`.
 

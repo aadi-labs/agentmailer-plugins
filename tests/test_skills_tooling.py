@@ -72,7 +72,8 @@ class SkillsToolingTests(unittest.TestCase):
 
         forbidden = re.compile(
             r"WorkOS|Svix|Amazon SES|AWS SES|PlanetScale|Stalwart|"
-            r"Cloudflare Durable|Vercel-hosted|x-workos-permission|Create a Stripe",
+            r"Cloudflare Durable|Vercel-hosted|x-workos-permission|Create a Stripe|"
+            r"gpt-6-luna",
             re.IGNORECASE,
         )
         leaks = []
@@ -82,6 +83,87 @@ class SkillsToolingTests(unittest.TestCase):
                 leaks.append(f"{path.relative_to(SOURCE_ROOT)}: {match.group(0)}")
 
         self.assertEqual(leaks, [])
+
+    def test_hosted_skills_include_all_twelve_canonical_skills(self) -> None:
+        catalog = json.loads((SOURCE_ROOT / "skills.json").read_text(encoding="utf-8"))
+        self.assertIn("agentmailer-smart-labels", catalog["skills"])
+        self.assertIn("agentmailer-smart-labels", catalog["hostedSkills"])
+        self.assertEqual(len(catalog["skills"]), 12)
+        self.assertEqual(len(catalog["hostedSkills"]), 12)
+        self.assertEqual(set(catalog["hostedSkills"]), set(catalog["skills"]))
+
+    def test_agentmailer_mcp_documents_mcp_apps_prompts_skills_and_cross_host_setup(
+        self,
+    ) -> None:
+        mcp_skill = (SOURCE_ROOT / "agentmailer-mcp/SKILL.md").read_text(encoding="utf-8")
+        for expected in (
+            "ui://agentmailer/",
+            "open_agentmailer_inbox",
+            "io.modelcontextprotocol/skills",
+            "directoryRead",
+            "https://api.agentmailer.ai/docs/mcp",
+            "triage_inbox",
+            "draft_reply",
+            "setup_smart_label",
+            "a2a_delegate",
+            "check_connection_health",
+            "agentmailer://",
+            "Antigravity",
+            "Claude",
+            "ChatGPT",
+            "Codex",
+            "Cursor",
+            "Grok",
+            "Pi",
+            "Muse",
+            "OpenClaw",
+            "OpenCode",
+            "Hermes",
+        ):
+            self.assertIn(expected, mcp_skill)
+
+    def test_smart_labels_skill_covers_workflow_gates_and_examples(self) -> None:
+        skill_dir = SOURCE_ROOT / "agentmailer-smart-labels"
+        skill_md = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
+        for expected in (
+            "name: agentmailer-smart-labels",
+            "smart_labels_upgrade_required",
+            "smart_label_limit_reached",
+            "smart_label_exists",
+            "preview_smart_label",
+            "create_smart_label",
+            "minConfidence",
+            "labels:read",
+            "messages:read",
+            "ui://agentmailer/smart-labels-v1.html",
+            "Invoices",
+            "Urgent",
+            "Bugs",
+            "Meetings",
+            "News",
+            "Receipts",
+            "## Examples",
+            "github.com/aadi-labs/agentmailer-plugins/tree/main/examples",
+        ):
+            self.assertIn(expected, skill_md)
+
+        openai_yaml = (skill_dir / "agents/openai.yaml").read_text(encoding="utf-8")
+        self.assertIn("$agentmailer-smart-labels", openai_yaml)
+        self.assertIn('type: "mcp"', openai_yaml)
+        self.assertIn("allow_implicit_invocation: true", openai_yaml)
+
+        tools_ref = (skill_dir / "references/smart-labels-tools.md").read_text(
+            encoding="utf-8"
+        )
+        for tool in (
+            "list_smart_labels",
+            "get_smart_label",
+            "create_smart_label",
+            "update_smart_label",
+            "delete_smart_label",
+            "preview_smart_label",
+        ):
+            self.assertIn(tool, tools_ref)
 
 
 if __name__ == "__main__":

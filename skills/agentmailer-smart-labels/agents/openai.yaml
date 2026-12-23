@@ -1,0 +1,13 @@
+interface:
+  display_name: "AgentMailer Smart Labels"
+  short_description: "Preview, tune, and manage AI Smart Labels"
+  default_prompt: "Use $agentmailer-smart-labels to preview, tune confidence thresholds, and manage AI Smart Label rules on inbound email."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "agentmailer"
+      description: "Manage and preview AgentMailer AI Smart Labels"
+      transport: "streamable_http"
+      url: "https://api.agentmailer.ai/mcp"
+policy:
+  allow_implicit_invocation: true

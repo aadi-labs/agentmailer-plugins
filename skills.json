@@ -9,6 +9,7 @@
     "agentmailer-send-email",
     "agentmailer-check-email",
     "agentmailer-inbox",
+    "agentmailer-smart-labels",
     "agentmailer-a2a",
     "agentmailer-events",
     "agentmailer-security"
@@ -25,11 +26,18 @@
     }
   },
   "hostedSkills": [
+    "agentmailer",
+    "agentmailer-cli",
     "agentmailer-mcp",
-    "agentmailer-inbox",
-    "agentmailer-check-email",
+    "agentmailer-toolkit",
+    "agent-email-patterns",
     "agentmailer-send-email",
-    "agentmailer-a2a"
+    "agentmailer-check-email",
+    "agentmailer-inbox",
+    "agentmailer-smart-labels",
+    "agentmailer-a2a",
+    "agentmailer-events",
+    "agentmailer-security"
   ],
   "pluginExport": {
     "includeAliases": true

@@ -21,6 +21,7 @@ MCP_SKILLS = {
     "agentmailer-inbox",
     "agentmailer-check-email",
     "agentmailer-send-email",
+    "agentmailer-smart-labels",
     "agentmailer-email",
     "agentmailer-a2a",
     "agentmailer-manage-inboxes",
