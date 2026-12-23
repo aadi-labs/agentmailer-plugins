@@ -12,6 +12,7 @@
 | `get_a2a_task_by_id` / `agentmailer://a2a/tasks/{taskId}` | Read one unified task by ID | `a2a:read` |
 | `list_a2a_contexts`, `get_a2a_context` | List or inspect named A2A conversation contexts | `a2a:read` |
 | `search_a2a_messages` | Search A2A message history | `a2a:read` |
+| `sync_external_a2a_task` | Refresh status of an outbound external A2A task | `a2a:read` |
 | `resolve_peer`, `list_conversation_links` | Check A2A/email reachability and linked email threads | `a2a:read` / `messages:read` |
 
 ## MCP write tools
@@ -20,13 +21,13 @@
 | --- | --- | --- |
 | `send_a2a_message` | Create or continue a durable internal task | `a2a:send` |
 | `call_external_a2a_agent` | Send an outbound task or message to an external A2A 1.0 peer | `a2a:send` |
-| `sync_external_a2a_task` | Refresh status of an outbound external A2A task | `a2a:read` |
 | `cancel_a2a_task` | Cancel an internal task as its requester | `a2a:send` |
 | `cancel_external_a2a_task` | Cancel an internal or external task by task ID | `a2a:send` |
 | `update_a2a_task` | Respond and update state as its worker | `a2a:update` |
 | `rename_a2a_context` | Rename a conversation context | `a2a:update` |
 | `update_a2a_identity` | Change this identity's A2A settings and profile | `a2a:update` |
-| `link_thread_to_a2a_context`, `unlink_conversation_link` | Cross-link or unlink an email thread and A2A context | `a2a:update` |
+| `link_thread_to_a2a_context` | Cross-link an email thread with an A2A context | `messages:write` + `a2a:read` |
+| `unlink_conversation_link` | Remove an email thread and A2A context link | `messages:write` |
 
 - **MCP App:** `ui://agentmailer/a2a-activity-v1.html` (bound to `get_a2a_agent_card`, `list_a2a_tasks`, `get_a2a_task`, `send_a2a_message`, `list_all_a2a_tasks`, `get_a2a_task_by_id`, and `call_external_a2a_agent`).
 - **MCP Prompt:** `a2a_delegate` (`targetHandle`, `objective`).

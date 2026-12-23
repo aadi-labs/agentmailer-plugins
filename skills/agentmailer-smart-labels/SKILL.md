@@ -9,7 +9,7 @@ Use this skill to configure AI Smart Labels that automatically classify and tag 
 
 ## Plan limits and scope
 
-- **Paid plans only:** creating, updating to enabled, or previewing rules on a Free plan returns `403 smart_labels_upgrade_required`. Downgraded workspaces can still list, inspect (`get_smart_label`), disable (`enabled: false`), and delete legacy rules.
+- **Paid plans only:** creating, editing/enabling, or previewing rules on a Free plan returns `403 smart_labels_upgrade_required`. Downgraded workspaces can still list, inspect (`get_smart_label`), disable-only (`{ enabled: false }`), and delete legacy rules.
 - **Per-pod cap:** at most **20** enabled rules per Pod (`409 smart_label_limit_reached`).
 - **Unique label names:** duplicate label names within the same scope return `409 smart_label_exists`.
 - **Pod-wide vs. inbox-scoped:** omit `inboxId` (or pass `null`) for a Pod-wide rule; pass `inboxId` to scope a rule to one inbox. Inbox-scoped API keys can only manage rules for their bound inbox.

@@ -71,7 +71,7 @@ class SkillsToolingTests(unittest.TestCase):
             public_files.extend((SOURCE_ROOT / name).rglob("*.md"))
 
         forbidden = re.compile(
-            r"WorkOS|Svix|Amazon SES|AWS SES|PlanetScale|Stalwart|"
+            r"WorkOS|Svix|Amazon SES|AWS SES|PlanetScale|Stalwart|PostHog|"
             r"Cloudflare Durable|Vercel-hosted|x-workos-permission|Create a Stripe|"
             r"gpt-6-luna",
             re.IGNORECASE,

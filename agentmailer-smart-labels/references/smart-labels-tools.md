@@ -32,7 +32,7 @@
 
 | Status | Error Code | Meaning and recovery |
 | --- | --- | --- |
-| `403` | `smart_labels_upgrade_required` | Paid plan required to create, preview, or enable rules; Free/downgraded workspaces may still list, inspect, disable (`enabled: false`), or delete legacy rules |
+| `403` | `smart_labels_upgrade_required` | Paid plan required to create, edit/enable, or preview rules; Free/downgraded workspaces may still list, inspect, disable-only (`{ enabled: false }`), or delete legacy rules |
 | `403` | `insufficient_permission` | Missing `labels:read`, `labels:write`, or (`messages:read` for preview) |
 | `403` | `api_key_scope_forbidden` | Inbox-scoped API key attempted to access a Pod-wide or different-inbox rule |
 | `409` | `smart_label_limit_reached` | Pod already has 20 enabled rules; disable or delete an existing rule first |
