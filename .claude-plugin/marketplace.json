@@ -9,7 +9,7 @@
     {
       "name": "agentmailer",
       "displayName": "AgentMailer",
-      "description": "Email inboxes and persistent identities for AI agents, with human-approved email and agent-to-agent communication through MCP.",
+      "description": "Email inboxes, AI Smart Labels, interactive MCP Apps, and persistent identities for AI agents with human-approved email and agent-to-agent communication through MCP.",
       "source": "./",
       "author": {
         "name": "Aadi Labs",
@@ -31,6 +31,9 @@
         "agent communication",
         "A2A",
         "mcp",
+        "mcp apps",
+        "smart labels",
+        "ai labeling",
         "agent identity",
         "webhooks",
         "realtime events",
@@ -48,6 +51,9 @@
         "agent-to-agent",
         "a2a",
         "mcp",
+        "mcp-apps",
+        "smart-labels",
+        "ai-labeling",
         "webhooks",
         "realtime-events",
         "email-security"

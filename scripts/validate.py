@@ -30,6 +30,19 @@ HOSTED_SKILLS = tuple(SKILL_CATALOG["hostedSkills"])
 EXPECTED_URL = "https://api.agentmailer.ai/mcp"
 PLUGIN_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
 MCP_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json"
+ANTIGRAVITY_PLUGIN_SCHEMA = "https://antigravity.google/schemas/v1/plugin.json"
+AGENT_PLUGINS_ALLOWED_KEYS = {
+    "$schema",
+    "name",
+    "version",
+    "description",
+    "author",
+    "homepage",
+    "repository",
+    "license",
+    "keywords",
+    "extensions",
+}
 IGNORED_TREE_PARTS = {
     ".git",
     ".build",
@@ -67,11 +80,15 @@ def validate() -> None:
         ROOT / ".mcp.json",
         ROOT / "plugin.json",
         ROOT / "mcp.json",
+        ROOT / "mcp_config.json",
         ROOT / "plugin.yaml",
         ROOT / "__init__.py",
         ROOT / "openclaw.plugin.json",
         ROOT / "openclaw/index.js",
         ROOT / "package.json",
+        ROOT / "compat/antigravity/plugin.json",
+        ROOT / "compat/antigravity/mcp_config.json",
+        ROOT / "compat/antigravity/assets/agentmailer-icon-512.png",
         ROOT / "compat/hermes/config.yaml",
         ROOT / "compat/openclaw/openclaw.json",
         ROOT / "compat/opencode/opencode.json",
@@ -164,8 +181,11 @@ def validate() -> None:
     assert isinstance(portable_manifest, dict)
     assert isinstance(cursor_manifest, dict)
     assert claude_manifest["name"] == codex_manifest["name"] == cursor_manifest["name"] == portable_manifest["name"] == "agentmailer"
-    assert claude_manifest["version"] == codex_manifest["version"] == cursor_manifest["version"] == portable_manifest["version"]
+    assert claude_manifest["version"] == codex_manifest["version"] == cursor_manifest["version"] == portable_manifest["version"] == "0.5.0"
     assert portable_manifest["$schema"] == PLUGIN_SCHEMA
+    assert set(portable_manifest.keys()).issubset(AGENT_PLUGINS_ALLOWED_KEYS), (
+        f"root plugin.json has non-standard keys: {sorted(set(portable_manifest.keys()) - AGENT_PLUGINS_ALLOWED_KEYS)}"
+    )
     canonical_keywords = set(portable_manifest["keywords"])
     for manifest in (claude_manifest, codex_manifest, cursor_manifest):
         assert set(manifest["keywords"]) == canonical_keywords
@@ -177,11 +197,51 @@ def validate() -> None:
         "webhooks",
         "realtime events",
         "email security",
+        "smart labels",
+        "mcp apps",
+        "ai labeling",
     }.issubset(canonical_keywords)
     for field in ("skills", "mcpServers", "logo"):
         value = cursor_manifest[field]
         assert isinstance(value, str) and value.startswith("./")
         assert (ROOT / value[2:]).exists(), f"invalid Cursor path: {value}"
+
+    expected_antigravity_mcp = {
+        "serverUrl": EXPECTED_URL,
+        "headers": {
+            "X-AgentMailer-MCP-Consumer": "plugin",
+        },
+    }
+    for mcp_config_path in (
+        ROOT / "mcp_config.json",
+        ROOT / "compat/antigravity/mcp_config.json",
+    ):
+        mcp_config = load_json(mcp_config_path)
+        assert isinstance(mcp_config, dict)
+        assert mcp_config["mcpServers"]["agentmailer"] == expected_antigravity_mcp
+
+    antigravity_manifest = load_json(ROOT / "compat/antigravity/plugin.json")
+    assert isinstance(antigravity_manifest, dict)
+    assert antigravity_manifest["$schema"] == ANTIGRAVITY_PLUGIN_SCHEMA
+    assert antigravity_manifest["name"] == portable_manifest["name"] == "agentmailer"
+    assert antigravity_manifest["displayName"] == "AgentMailer"
+    assert antigravity_manifest["version"] == portable_manifest["version"]
+    assert antigravity_manifest["author"] == portable_manifest["author"]
+    assert antigravity_manifest["homepage"] == portable_manifest["homepage"]
+    assert antigravity_manifest["repository"] == portable_manifest["repository"]
+    assert antigravity_manifest["license"] == portable_manifest["license"]
+    assert set(antigravity_manifest["keywords"]) == canonical_keywords
+    antigravity_logo = antigravity_manifest["logo"]
+    assert isinstance(antigravity_logo, str) and not antigravity_logo.startswith("/")
+    assert (ROOT / "compat/antigravity" / antigravity_logo).is_file(), (
+        f"missing Antigravity logo: {antigravity_logo}"
+    )
+    suggested_prompts = antigravity_manifest["suggestedPrompts"]
+    assert (
+        isinstance(suggested_prompts, list)
+        and len(suggested_prompts) == 3
+        and all(isinstance(prompt, str) and prompt.strip() for prompt in suggested_prompts)
+    ), "Antigravity plugin.json must define 3 non-empty suggestedPrompts"
 
     claude_mcp = load_json(ROOT / ".mcp.json")
     portable_mcp = load_json(ROOT / "mcp.json")
@@ -277,6 +337,7 @@ def validate() -> None:
     assert pi_package["peerDependencies"]["openclaw"].startswith(">=")
     assert pi_package["peerDependenciesMeta"]["openclaw"]["optional"] is True
     for packaged_path in (
+        "mcp_config.json",
         "plugin.yaml",
         "__init__.py",
         "openclaw.plugin.json",
@@ -380,6 +441,8 @@ def validate() -> None:
     skill_catalog = load_json(ROOT / "skills.json")
     assert skill_catalog["skills"] == list(CANONICAL_SKILLS)
     assert skill_catalog["hostedSkills"] == list(HOSTED_SKILLS)
+    assert len(HOSTED_SKILLS) == 12, f"expected 12 hosted skills, got {len(HOSTED_SKILLS)}"
+    assert "agentmailer-smart-labels" in HOSTED_SKILLS, "missing agentmailer-smart-labels in hostedSkills"
     skills_sh = load_json(ROOT / "skills.sh.json")
     assert skills_sh == {"name": "agentmailer", "skills": list(CANONICAL_SKILLS)}
 

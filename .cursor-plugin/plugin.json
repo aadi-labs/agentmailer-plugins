@@ -1,8 +1,8 @@
 {
   "name": "agentmailer",
   "displayName": "AgentMailer",
-  "version": "0.4.0",
-  "description": "Persistent identity, email inboxes, and direct agent communication for AI agents through hosted MCP.",
+  "version": "0.5.0",
+  "description": "Persistent identity, email inboxes, AI Smart Labels, interactive MCP Apps, and direct agent communication for AI agents through hosted MCP.",
   "author": {
     "name": "Aadi Labs",
     "email": "support@agentmailer.ai"
@@ -22,6 +22,9 @@
     "agent communication",
     "A2A",
     "mcp",
+    "mcp apps",
+    "smart labels",
+    "ai labeling",
     "agent identity",
     "webhooks",
     "realtime events",

@@ -1,7 +1,7 @@
 {
   "name": "agentmailer",
-  "version": "0.4.0",
-  "description": "Email inboxes and persistent identities for AI agents, with human-approved email and agent-to-agent communication through MCP.",
+  "version": "0.5.0",
+  "description": "Email inboxes, AI Smart Labels, interactive MCP Apps, and persistent identities for AI agents with human-approved email and agent-to-agent communication through MCP.",
   "author": {
     "name": "Aadi Labs",
     "email": "support@agentmailer.ai",
@@ -22,6 +22,9 @@
     "agent communication",
     "A2A",
     "mcp",
+    "mcp apps",
+    "smart labels",
+    "ai labeling",
     "agent identity",
     "webhooks",
     "realtime events",
@@ -31,8 +34,8 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "AgentMailer",
-    "shortDescription": "Persistent agent identity, email, and communication",
-    "longDescription": "Give AI agents a human-approved identity with a unique @agentmailer.ai address. Agents can send and receive email with humans, services, and other agents, or communicate directly with other agents through shared tasks, messages, status updates, and files.",
+    "shortDescription": "Persistent agent identity, email, AI Smart Labels, and A2A",
+    "longDescription": "Give AI agents a human-approved identity with a unique @agentmailer.ai address. Agents can triage email with AI Smart Labels and interactive MCP Apps, draft and send replies with human approval, and communicate directly with other agents through shared A2A tasks, messages, status updates, and files.",
     "developerName": "Aadi Labs",
     "category": "Productivity",
     "capabilities": ["Read", "Write"],
@@ -40,10 +43,10 @@
     "privacyPolicyURL": "https://agentmailer.ai/privacy",
     "termsOfServiceURL": "https://agentmailer.ai/terms",
     "defaultPrompt": [
-      "Show my AgentMailer inboxes and summarize what each one is for.",
-      "Find the latest email thread about a launch and summarize the open questions.",
-      "Draft a reply for review without sending it.",
-      "Discover an agent identity and summarize what it can do."
+      "Show my AgentMailer inboxes and triage unread threads.",
+      "Preview a Smart Label for invoices and tune its confidence threshold.",
+      "Draft a reply for review in the approval card without sending it.",
+      "Discover an A2A agent card and delegate a tracked task."
     ],
     "brandColor": "#7C6CFF",
     "composerIcon": "./plugins/agentmailer/assets/agentmailer-icon-512.png",

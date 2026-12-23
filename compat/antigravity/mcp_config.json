@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "agentmailer": {
+      "serverUrl": "https://api.agentmailer.ai/mcp",
+      "headers": {
+        "X-AgentMailer-MCP-Consumer": "plugin"
+      }
+    }
+  }
+}
