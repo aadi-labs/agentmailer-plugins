@@ -7,14 +7,14 @@ engine. It owns identity, email and A2A exchange, delivery, events, and policy;
 the calling agent runtime owns model calls, tools, schedules, checkpoints, and
 business approvals.
 
-This repository is the canonical source for twelve AgentMailer skills, one compatibility skill, two generated aliases, and one hosted MCP connection for Antigravity, Claude, ChatGPT, Codex, Cursor, Grok, Pi, Muse, OpenCode, OpenClaw, Hermes Agent, and compatible [Agent Skills](https://agentskills.io) or [Agent Plugins](https://agent-plugins.org) clients. Top-level skill directories are the authoring source used by skills.sh. `skills/` is a deterministic client export; do not edit it directly. The MCP server owns live data, authentication, authorization, and actions.
+This repository is the canonical source for thirteen AgentMailer skills, one compatibility skill, two generated aliases, and one hosted MCP connection for Antigravity, Claude, ChatGPT, Codex, Cursor, Grok, Pi, Muse, OpenCode, OpenClaw, Hermes Agent, and compatible [Agent Skills](https://agentskills.io) or [Agent Plugins](https://agent-plugins.org) clients. Top-level skill directories are the authoring source used by skills.sh. `skills/` is a deterministic client export; do not edit it directly. The MCP server owns live data, authentication, authorization, and actions.
 
 ## What's in `v0.5.0`
 
 - **5 interactive SEP-1865 MCP Apps** (`ui://agentmailer/inbox-threads-v1.html`, `draft-approval-v1.html`, `smart-labels-v1.html`, `a2a-activity-v1.html`, and `identity-status-v1.html`) plus the optional side-pane entrypoint `open_agentmailer_inbox`—rendered interactively in Antigravity, Claude, ChatGPT, Cursor, and Grok while preserving lossless structured text/JSON tool outputs for terminal and headless hosts (Pi, Muse, Codex CLI, OpenClaw, OpenCode, Hermes).
 - **5 MCP Prompts** (`triage_inbox`, `draft_reply`, `setup_smart_label`, `a2a_delegate`, `check_connection_health`) for repeatable slash-command and prompt-picker workflows.
 - **Live `agentmailer://` MCP Resources** (`agentmailer://identity`, `agentmailer://inboxes`, `agentmailer://smart-labels`, plus thread, message, and A2A task resource templates) protected by the same RBAC and scoped API key checks as tools.
-- **12 canonical skills including `agentmailer-smart-labels`** served via **SEP-2640 Skills over MCP** (`io.modelcontextprotocol/skills`, `directoryRead: true`) on both `https://api.agentmailer.ai/mcp` (authenticated) and `https://api.agentmailer.ai/docs/mcp` (public documentation and skills).
+- **13 canonical skills including `agentmailer-smart-labels` and `agentmailer-deliverability`** served via **SEP-2640 Skills over MCP** (`io.modelcontextprotocol/skills`, `directoryRead: true`) on both `https://api.agentmailer.ai/mcp` (authenticated) and `https://api.agentmailer.ai/docs/mcp` (public documentation and skills).
 
 ## Agent entry points
 
@@ -24,7 +24,7 @@ This repository is the canonical source for twelve AgentMailer skills, one compa
 - [plugin.json](plugin.json) is the strict portable Agent Plugins v1 manifest.
 - [mcp.json](mcp.json) configures the hosted Streamable HTTP MCP server (`agent-plugins.org`).
 - [mcp_config.json](mcp_config.json) and [compat/antigravity/plugin.json](compat/antigravity/plugin.json) provide native Antigravity plugin and MCP configuration.
-- [skills.json](skills.json) and [skills.sh.json](skills.sh.json) index the 12 canonical installable skills.
+- [skills.json](skills.json) and [skills.sh.json](skills.sh.json) index the 13 canonical installable skills.
 - [AgentMailer machine reference](https://agentmailer.ai/llms.txt) links the live API, authentication, discovery, and pricing surfaces.
 
 ## Install
@@ -51,7 +51,7 @@ npx skills add aadi-labs/agentmailer-plugins --all
 
 ### Antigravity plugin
 
-Antigravity reads the root [mcp_config.json](mcp_config.json) (and the marketplace manifest in [compat/antigravity/plugin.json](compat/antigravity/plugin.json) + [compat/antigravity/mcp_config.json](compat/antigravity/mcp_config.json)) to connect `https://api.agentmailer.ai/mcp` with OAuth, install all 12 canonical skills, render all 5 SEP-1865 MCP Apps inline, and expose the `open_agentmailer_inbox` side-pane entrypoint.
+Antigravity reads the root [mcp_config.json](mcp_config.json) (and the marketplace manifest in [compat/antigravity/plugin.json](compat/antigravity/plugin.json) + [compat/antigravity/mcp_config.json](compat/antigravity/mcp_config.json)) to connect `https://api.agentmailer.ai/mcp` with OAuth, install all 13 canonical skills, render all 5 SEP-1865 MCP Apps inline, and expose the `open_agentmailer_inbox` side-pane entrypoint.
 
 To configure the remote MCP server directly in Antigravity, merge [`mcp_config.json`](mcp_config.json) into your Antigravity MCP configuration and complete the OAuth sign-in prompt on first use.
 
@@ -62,7 +62,7 @@ claude plugin marketplace add aadi-labs/agentmailer-plugins
 claude plugin install agentmailer@agentmailer
 ```
 
-The plugin configures the hosted MCP server (`https://api.agentmailer.ai/mcp`) and all 12 skills. Claude Code opens the OAuth flow when the connection is first used (or run `claude mcp login agentmailer`). In Claude Desktop, add `https://api.agentmailer.ai/mcp` as a remote MCP connector to use OAuth, MCP Prompts, live resources, and all 5 interactive SEP-1865 MCP Apps.
+The plugin configures the hosted MCP server (`https://api.agentmailer.ai/mcp`) and all 13 skills. Claude Code opens the OAuth flow when the connection is first used (or run `claude mcp login agentmailer`). In Claude Desktop, add `https://api.agentmailer.ai/mcp` as a remote MCP connector to use OAuth, MCP Prompts, live resources, and all 5 interactive SEP-1865 MCP Apps.
 
 ### OpenAI ChatGPT and Codex
 
@@ -160,7 +160,7 @@ Adding the endpoint and authenticating it are separate steps. For Codex run
 `claude mcp login agentmailer` after `claude mcp add`. In other clients, use the
 MCP OAuth login or authenticate action after saving the server.
 
-The endpoint also advertises `io.modelcontextprotocol/skills` (`directoryRead: true`) and serves all twelve canonical skills through `skills/list`, `skills/get`, `resources/read`, and `resources/directory/read`. For unauthenticated documentation and skill discovery over MCP, connect to `https://api.agentmailer.ai/docs/mcp`. Regenerate and deploy the API skill snapshot before claiming hosted parity. OpenAI Scan Tools imports a static submission snapshot, so scan again after that deployment.
+The endpoint also advertises `io.modelcontextprotocol/skills` (`directoryRead: true`) and serves all thirteen canonical skills through `skills/list`, `skills/get`, `resources/read`, and `resources/directory/read`. For unauthenticated documentation and skill discovery over MCP, connect to `https://api.agentmailer.ai/docs/mcp`. Regenerate and deploy the API skill snapshot before claiming hosted parity. OpenAI Scan Tools imports a static submission snapshot, so scan again after that deployment.
 
 ### Server runtimes
 
@@ -206,10 +206,10 @@ pnpm sdk:check
 pnpm clients:generate
 ```
 
-The contract gate currently requires 60 named operations across 14 resource
+The contract gate currently requires 93 named operations across 20 resource
 groups. Regeneration fails if a route lacks stable SDK naming metadata, and CI
-fails if a core email, governance, attachment, webhook, Pod, or A2A operation
-disappears.
+fails if a core email, deliverability, suppression, Smart Labels, governance,
+attachment, webhook, Pod, or A2A operation disappears.
 
 See [`sdk/README.md`](sdk/README.md) for generation details, the
 [`examples`](examples/) directory for runnable quickstarts and production-shaped workflows,
@@ -243,6 +243,7 @@ For clients that require an API key, follow the canonical sequence at <https://a
 | `agentmailer-check-email` | Read, search, summarize, or triage without changing mailbox state |
 | `agentmailer-send-email` | Draft, send, reply, forward, schedule, label, or delete email |
 | `agentmailer-smart-labels` | Preview, tune confidence thresholds, and manage AI Smart Labels |
+| `agentmailer-deliverability` | Monitor outbound deliverability health, domain failures, and org-wide suppressions |
 | `agentmailer-a2a` | Discover identities and exchange durable tasks with other agents |
 | `agentmailer-events` | Build signed webhook and replayable realtime consumers |
 | `agentmailer-security` | Design and review secure communication and authorization boundaries |

@@ -73,8 +73,15 @@ test("published clients expose email and A2A without retired phone channels", ()
   assert.ok(paths.some((path) => path.includes("/a2a/")));
   assert.ok(paths.includes("/v1/smart-labels"));
   assert.ok(paths.includes("/v1/smart-labels/preview"));
+  assert.ok(paths.includes("/v1/suppressions"));
+  assert.ok(paths.includes("/v1/suppressions/{target}"));
+  assert.ok(paths.includes("/v1/deliverability"));
   assert.ok(cliSpec.paths["/v1/smart-labels"]?.post);
   assert.ok(cliSpec.paths["/v1/smart-labels/preview"]?.post);
+  assert.ok(cliSpec.paths["/v1/suppressions"]?.get);
+  assert.ok(cliSpec.paths["/v1/suppressions"]?.post);
+  assert.ok(cliSpec.paths["/v1/suppressions/{target}"]?.delete);
+  assert.ok(cliSpec.paths["/v1/deliverability"]?.get);
   for (const path of paths)
     assert.doesNotMatch(path, /channel|phone|imessage|whatsapp/i);
   for (const name of Object.keys(spec.components.schemas)) {

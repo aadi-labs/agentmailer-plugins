@@ -62,6 +62,10 @@ navigation:
             path: pages/generated/agentmailer-smart-labels/SKILL.mdx
           - page: "Smart Labels tool and API reference"
             path: pages/generated/agentmailer-smart-labels/references/smart-labels-tools.mdx
+          - page: "AgentMailer Deliverability & Suppressions"
+            path: pages/generated/agentmailer-deliverability/SKILL.mdx
+          - page: "Deliverability & Suppressions tool and API reference"
+            path: pages/generated/agentmailer-deliverability/references/deliverability-tools.mdx
           - page: "AgentMailer email router"
             path: pages/generated/agentmailer-email/SKILL.mdx
           - page: "Email tool reference"

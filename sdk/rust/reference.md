@@ -5222,6 +5222,349 @@ async fn main() {
 </dl>
 </details>
 
+## Suppressions
+<details><summary><code>client.suppressions.<a href="/src/api/resources/suppressions/client.rs">list</a>(reason: Option&lt;Option&lt;ListSuppressionsRequestReason&gt;&gt;, query: Option&lt;Option&lt;String&gt;&gt;, limit: Option&lt;Option&lt;i64&gt;&gt;, cursor: Option&lt;Option&lt;String&gt;&gt;) -> Result&lt;ListSuppressionsResponse, ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List organization email suppressions
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use agentmailer::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig {
+        token: Some("<token>".to_string()),
+        ..Default::default()
+    };
+    let client = AgentMailer::new(config).expect("Failed to build client");
+    client
+        .suppressions
+        .list(
+            &SuppressionsListQueryRequest {
+                ..Default::default()
+            },
+            None,
+        )
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**reason:** `Option<ListSuppressionsRequestReason>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**query:** `Option<String>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `Option<i64>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**cursor:** `Option<String>` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.suppressions.<a href="/src/api/resources/suppressions/client.rs">create</a>(request: CreateSuppressionRequest) -> Result&lt;CreateSuppressionsResponse, ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create or update a manual email suppression
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use agentmailer::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig {
+        token: Some("<token>".to_string()),
+        ..Default::default()
+    };
+    let client = AgentMailer::new(config).expect("Failed to build client");
+    client
+        .suppressions
+        .create(
+            &CreateSuppressionRequest {
+                email: "email".to_string(),
+                reason: None,
+                note: None,
+            },
+            None,
+        )
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**email:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**reason:** `Option<CreateSuppressionRequestReason>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**note:** `Option<String>` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.suppressions.<a href="/src/api/resources/suppressions/client.rs">delete</a>(target: String) -> Result&lt;(), ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete an email suppression by ID or email address
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use agentmailer::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig {
+        token: Some("<token>".to_string()),
+        ..Default::default()
+    };
+    let client = AgentMailer::new(config).expect("Failed to build client");
+    client
+        .suppressions
+        .delete(&"target".to_string(), None)
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**target:** `String` — Suppression ID (sup_...) or URL-encoded email address
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## deliverability
+<details><summary><code>client.deliverability.<a href="/src/api/resources/deliverability/client.rs">summary</a>(pod_id: Option&lt;Option&lt;String&gt;&gt;, inbox_id: Option&lt;Option&lt;String&gt;&gt;, range: Option&lt;Option&lt;SummaryDeliverabilityRequestRange&gt;&gt;) -> Result&lt;DeliverabilitySummary, ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get outbound deliverability health summary
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use agentmailer::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig {
+        token: Some("<token>".to_string()),
+        ..Default::default()
+    };
+    let client = AgentMailer::new(config).expect("Failed to build client");
+    client
+        .deliverability
+        .summary(
+            &SummaryQueryRequest {
+                ..Default::default()
+            },
+            None,
+        )
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `Option<String>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**inbox_id:** `Option<String>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**range:** `Option<SummaryDeliverabilityRequestRange>` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## events
 <details><summary><code>client.events.<a href="/src/api/resources/events/client.rs">create_ticket</a>(request: CreateTicketEventsRequest) -> Result&lt;CreateTicketEventsResponse, ApiError&gt;</code></summary>
 <dl>

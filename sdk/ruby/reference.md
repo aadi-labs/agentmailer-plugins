@@ -4934,6 +4934,312 @@ client.lists.remove_entry(list_id: "listId")
 </dl>
 </details>
 
+## Suppressions
+<details><summary><code>client.suppressions.<a href="/lib/AgentMailer/suppressions/client.rb">list</a>() -> AgentMailer::Suppressions::Types::ListSuppressionsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List organization email suppressions
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.suppressions.list
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**reason:** `AgentMailer::Suppressions::Types::ListSuppressionsRequestReason` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**query:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `Integer` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**cursor:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `AgentMailer::Suppressions::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.suppressions.<a href="/lib/AgentMailer/suppressions/client.rb">create</a>(request) -> AgentMailer::Suppressions::Types::CreateSuppressionsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create or update a manual email suppression
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.suppressions.create(email: "email")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**email:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**reason:** `AgentMailer::Suppressions::Types::CreateSuppressionRequestReason` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**note:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `AgentMailer::Suppressions::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.suppressions.<a href="/lib/AgentMailer/suppressions/client.rb">delete</a>(target:) -> </code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete an email suppression by ID or email address
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.suppressions.delete(target: "target")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**target:** `String` — Suppression ID (sup_...) or URL-encoded email address
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `AgentMailer::Suppressions::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## deliverability
+<details><summary><code>client.deliverability.<a href="/lib/AgentMailer/deliverability/client.rb">summary</a>() -> AgentMailer::Types::DeliverabilitySummary</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get outbound deliverability health summary
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.deliverability.summary
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**inbox_id:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**range:** `AgentMailer::Deliverability::Types::SummaryDeliverabilityRequestRange` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `AgentMailer::Deliverability::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## events
 <details><summary><code>client.events.<a href="/lib/AgentMailer/events/client.rb">create_ticket</a>(request) -> AgentMailer::Events::Types::CreateTicketEventsResponse</code></summary>
 <dl>

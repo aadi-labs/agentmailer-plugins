@@ -1,6 +1,6 @@
 ---
 name: agentmailer-cli
-description: Operate AgentMailer from a shell with the generated CLI for inboxes, messages, threads, drafts, attachments, AI Smart Labels, contacts, peers, conversation links, domains, webhooks, policy, events, billing, and A2A resources.
+description: Operate AgentMailer from a shell with the generated CLI for inboxes, messages, threads, drafts, attachments, AI Smart Labels, deliverability, suppressions, contacts, peers, conversation links, domains, webhooks, policy, events, billing, and A2A resources.
 ---
 
 # AgentMailer CLI
@@ -16,6 +16,8 @@ Begin with a read-only check:
 ```bash
 agentmailer inboxes list --limit 10 --format table
 agentmailer smart-labels list --format table
+agentmailer deliverability summary --range 30d --format table
+agentmailer suppressions list --format table
 ```
 
 Discover the exact current surface instead of guessing flags:

@@ -1,0 +1,13 @@
+interface:
+  display_name: "AgentMailer Deliverability"
+  short_description: "Inspect deliverability health and manage suppressions"
+  default_prompt: "Use $agentmailer-deliverability to inspect outbound bounce and complaint health, diagnose failing recipient domains, and manage organization-wide email suppressions."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "agentmailer"
+      description: "Inspect AgentMailer deliverability health and manage email suppressions"
+      transport: "streamable_http"
+      url: "https://api.agentmailer.ai/mcp"
+policy:
+  allow_implicit_invocation: true

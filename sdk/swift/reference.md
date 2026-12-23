@@ -4959,6 +4959,332 @@ try await main()
 </dl>
 </details>
 
+## Suppressions
+<details><summary><code>client.suppressions.<a href="/Sources/Resources/Suppressions/SuppressionsClient.swift">list</a>(reason: ListSuppressionsRequestReason?, query: String?, limit: Int?, cursor: String?, requestOptions: RequestOptions?) -> ListSuppressionsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List organization email suppressions
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.suppressions.list()
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**reason:** `ListSuppressionsRequestReason?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**query:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `Int?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**cursor:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.suppressions.<a href="/Sources/Resources/Suppressions/SuppressionsClient.swift">create</a>(request: Requests.CreateSuppressionRequest, requestOptions: RequestOptions?) -> CreateSuppressionsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create or update a manual email suppression
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.suppressions.create(request: .init(email: "email"))
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Requests.CreateSuppressionRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.suppressions.<a href="/Sources/Resources/Suppressions/SuppressionsClient.swift">delete</a>(target: String, requestOptions: RequestOptions?) -> Void</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete an email suppression by ID or email address
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.suppressions.delete(target: "target")
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**target:** `String` — Suppression ID (sup_...) or URL-encoded email address
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## deliverability
+<details><summary><code>client.deliverability.<a href="/Sources/Resources/Deliverability/DeliverabilityClient.swift">summary</a>(podId: String?, inboxId: String?, range: SummaryDeliverabilityRequestRange?, requestOptions: RequestOptions?) -> DeliverabilitySummary</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get outbound deliverability health summary
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.deliverability.summary()
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**podId:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**inboxId:** `String?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**range:** `SummaryDeliverabilityRequestRange?` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## events
 <details><summary><code>client.events.<a href="/Sources/Resources/Events/EventsClient.swift">createTicket</a>(request: Requests.CreateTicketEventsRequest, requestOptions: RequestOptions?) -> CreateTicketEventsResponse</code></summary>
 <dl>

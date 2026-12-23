@@ -16196,6 +16196,995 @@
       }
     },
     {
+      "id": "4051a50b-3fae-4ef3-8179-f5eb4529b2e9",
+      "name": "List organization email suppressions - default",
+      "request": {
+        "urlPathTemplate": "/v1/suppressions",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"suppressions\": [\n    {\n      \"id\": \"id\",\n      \"organizationId\": \"organizationId\",\n      \"email\": \"email\",\n      \"reason\": \"hard_bounce\",\n      \"bounceSubType\": \"bounceSubType\",\n      \"diagnosticCode\": \"diagnosticCode\",\n      \"sourceMessageId\": \"sourceMessageId\",\n      \"sourceInboxId\": \"sourceInboxId\",\n      \"note\": \"note\",\n      \"createdAt\": \"createdAt\",\n      \"updatedAt\": \"updatedAt\"\n    }\n  ],\n  \"nextCursor\": \"nextCursor\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "4051a50b-3fae-4ef3-8179-f5eb4529b2e9",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "84378518-a363-4a1a-9de3-982474da6adf",
+      "name": "List organization email suppressions - default - suppressions.list.0",
+      "request": {
+        "urlPathTemplate": "/v1/suppressions",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "suppressions.list.0"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"suppressions\": [\n    {\n      \"id\": \"id\",\n      \"organizationId\": \"organizationId\",\n      \"email\": \"email\",\n      \"reason\": \"hard_bounce\",\n      \"bounceSubType\": \"bounceSubType\",\n      \"diagnosticCode\": \"diagnosticCode\",\n      \"sourceMessageId\": \"sourceMessageId\",\n      \"sourceInboxId\": \"sourceInboxId\",\n      \"note\": \"note\",\n      \"createdAt\": \"createdAt\",\n      \"updatedAt\": \"updatedAt\"\n    }\n  ],\n  \"nextCursor\": \"nextCursor\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "84378518-a363-4a1a-9de3-982474da6adf",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "ab11cfe5-d17f-44c3-aba0-b224f8d1d18d",
+      "name": "List organization email suppressions - default - suppressions.list.1",
+      "request": {
+        "urlPathTemplate": "/v1/suppressions",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "suppressions.list.1"
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "ab11cfe5-d17f-44c3-aba0-b224f8d1d18d",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "71640619-7558-4098-9bf3-a2a8ede4f1e3",
+      "name": "List organization email suppressions - default - suppressions.list.2",
+      "request": {
+        "urlPathTemplate": "/v1/suppressions",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "suppressions.list.2"
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "71640619-7558-4098-9bf3-a2a8ede4f1e3",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "b987393b-3d51-463b-8a25-a53511fd0fbc",
+      "name": "List organization email suppressions - default - suppressions.list.3",
+      "request": {
+        "urlPathTemplate": "/v1/suppressions",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "suppressions.list.3"
+          }
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "b987393b-3d51-463b-8a25-a53511fd0fbc",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "b46f82c5-9488-47de-b098-f8ac693c62fa",
+      "name": "List organization email suppressions - default - suppressions.list.4",
+      "request": {
+        "urlPathTemplate": "/v1/suppressions",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "suppressions.list.4"
+          }
+        }
+      },
+      "response": {
+        "status": 429,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "b46f82c5-9488-47de-b098-f8ac693c62fa",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "946d4dca-484b-4cba-8d3c-ce05cdc07a98",
+      "name": "List organization email suppressions - default - suppressions.list.5",
+      "request": {
+        "urlPathTemplate": "/v1/suppressions",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "suppressions.list.5"
+          }
+        }
+      },
+      "response": {
+        "status": 500,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "946d4dca-484b-4cba-8d3c-ce05cdc07a98",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "c98582c9-1d44-4500-abfb-d230f9061272",
+      "name": "Create or update a manual email suppression - default",
+      "request": {
+        "urlPathTemplate": "/v1/suppressions",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"suppression\": {\n    \"id\": \"id\",\n    \"organizationId\": \"organizationId\",\n    \"email\": \"email\",\n    \"reason\": \"hard_bounce\",\n    \"bounceSubType\": \"bounceSubType\",\n    \"diagnosticCode\": \"diagnosticCode\",\n    \"sourceMessageId\": \"sourceMessageId\",\n    \"sourceInboxId\": \"sourceInboxId\",\n    \"note\": \"note\",\n    \"createdAt\": \"createdAt\",\n    \"updatedAt\": \"updatedAt\"\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "c98582c9-1d44-4500-abfb-d230f9061272",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "72a252b6-6fef-454c-b1a1-178766dca479",
+      "name": "Create or update a manual email suppression - default - suppressions.create.0",
+      "request": {
+        "urlPathTemplate": "/v1/suppressions",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "suppressions.create.0"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"suppression\": {\n    \"id\": \"id\",\n    \"organizationId\": \"organizationId\",\n    \"email\": \"email\",\n    \"reason\": \"hard_bounce\",\n    \"bounceSubType\": \"bounceSubType\",\n    \"diagnosticCode\": \"diagnosticCode\",\n    \"sourceMessageId\": \"sourceMessageId\",\n    \"sourceInboxId\": \"sourceInboxId\",\n    \"note\": \"note\",\n    \"createdAt\": \"createdAt\",\n    \"updatedAt\": \"updatedAt\"\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "72a252b6-6fef-454c-b1a1-178766dca479",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "247601a4-3e17-48ac-b049-535f877dcc6b",
+      "name": "Create or update a manual email suppression - default - suppressions.create.1",
+      "request": {
+        "urlPathTemplate": "/v1/suppressions",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "suppressions.create.1"
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "247601a4-3e17-48ac-b049-535f877dcc6b",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "4af8a2df-3c7c-4891-b097-881b852c2865",
+      "name": "Create or update a manual email suppression - default - suppressions.create.2",
+      "request": {
+        "urlPathTemplate": "/v1/suppressions",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "suppressions.create.2"
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "4af8a2df-3c7c-4891-b097-881b852c2865",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "99f45951-c5fe-4d51-8a71-ae0c8ec62951",
+      "name": "Create or update a manual email suppression - default - suppressions.create.3",
+      "request": {
+        "urlPathTemplate": "/v1/suppressions",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "suppressions.create.3"
+          }
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "99f45951-c5fe-4d51-8a71-ae0c8ec62951",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "cf9cbdbd-af10-467b-827b-84c359e7455c",
+      "name": "Create or update a manual email suppression - default - suppressions.create.4",
+      "request": {
+        "urlPathTemplate": "/v1/suppressions",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "suppressions.create.4"
+          }
+        }
+      },
+      "response": {
+        "status": 429,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "cf9cbdbd-af10-467b-827b-84c359e7455c",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "049f3193-b512-4816-8260-6a8f49d1662b",
+      "name": "Create or update a manual email suppression - default - suppressions.create.5",
+      "request": {
+        "urlPathTemplate": "/v1/suppressions",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "suppressions.create.5"
+          }
+        }
+      },
+      "response": {
+        "status": 500,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "049f3193-b512-4816-8260-6a8f49d1662b",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "bbd1104b-4fcf-4076-a50d-92b145faa705",
+      "name": "Delete an email suppression by ID or email address - default",
+      "request": {
+        "urlPathTemplate": "/v1/suppressions/{target}",
+        "method": "DELETE",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "target": {
+            "equalTo": "target"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "\"\"",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "bbd1104b-4fcf-4076-a50d-92b145faa705",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "476f2c6b-54c0-4c71-823a-e865c4608031",
+      "name": "Delete an email suppression by ID or email address - default - suppressions.delete.0",
+      "request": {
+        "urlPathTemplate": "/v1/suppressions/{target}",
+        "method": "DELETE",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "suppressions.delete.0"
+          }
+        },
+        "pathParameters": {
+          "target": {
+            "equalTo": "target"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "\"\"",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "476f2c6b-54c0-4c71-823a-e865c4608031",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "5d5cb209-7978-453d-9945-dceb2990cb27",
+      "name": "Delete an email suppression by ID or email address - default - suppressions.delete.1",
+      "request": {
+        "urlPathTemplate": "/v1/suppressions/{target}",
+        "method": "DELETE",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "suppressions.delete.1"
+          }
+        },
+        "pathParameters": {
+          "target": {
+            "equalTo": "target"
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "5d5cb209-7978-453d-9945-dceb2990cb27",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "7d88fe78-3212-4d6d-ba4c-b2b723e23434",
+      "name": "Delete an email suppression by ID or email address - default - suppressions.delete.2",
+      "request": {
+        "urlPathTemplate": "/v1/suppressions/{target}",
+        "method": "DELETE",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "suppressions.delete.2"
+          }
+        },
+        "pathParameters": {
+          "target": {
+            "equalTo": "target"
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "7d88fe78-3212-4d6d-ba4c-b2b723e23434",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "91a405a8-b156-4da2-93c2-281fbec0e71f",
+      "name": "Delete an email suppression by ID or email address - default - suppressions.delete.3",
+      "request": {
+        "urlPathTemplate": "/v1/suppressions/{target}",
+        "method": "DELETE",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "suppressions.delete.3"
+          }
+        },
+        "pathParameters": {
+          "target": {
+            "equalTo": "target"
+          }
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "91a405a8-b156-4da2-93c2-281fbec0e71f",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "61ebddf2-0eed-42aa-b24e-f97e1b7e662c",
+      "name": "Delete an email suppression by ID or email address - default - suppressions.delete.4",
+      "request": {
+        "urlPathTemplate": "/v1/suppressions/{target}",
+        "method": "DELETE",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "suppressions.delete.4"
+          }
+        },
+        "pathParameters": {
+          "target": {
+            "equalTo": "target"
+          }
+        }
+      },
+      "response": {
+        "status": 429,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "61ebddf2-0eed-42aa-b24e-f97e1b7e662c",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "865714fb-9ccc-436c-965a-8e30734dd9b1",
+      "name": "Delete an email suppression by ID or email address - default - suppressions.delete.5",
+      "request": {
+        "urlPathTemplate": "/v1/suppressions/{target}",
+        "method": "DELETE",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "suppressions.delete.5"
+          }
+        },
+        "pathParameters": {
+          "target": {
+            "equalTo": "target"
+          }
+        }
+      },
+      "response": {
+        "status": 500,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "865714fb-9ccc-436c-965a-8e30734dd9b1",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "087cc0fe-93f7-46ef-a15f-854a31b74b62",
+      "name": "Get outbound deliverability health summary - default",
+      "request": {
+        "urlPathTemplate": "/v1/deliverability",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"scope\": \"organization\",\n  \"range\": \"7d\",\n  \"healthStatus\": \"healthy\",\n  \"rates\": {\n    \"deliveryRate\": 1.1,\n    \"bounceRate\": 1.1,\n    \"complaintRate\": 1.1\n  },\n  \"totals\": {\n    \"outboundSent\": 1,\n    \"outboundDelivered\": 1,\n    \"bounced\": 1,\n    \"hardBounced\": 1,\n    \"softBounced\": 1,\n    \"complained\": 1,\n    \"rejected\": 1,\n    \"suppressedCount\": 1\n  },\n  \"domains\": [\n    {\n      \"domain\": \"domain\",\n      \"totalEvents\": 1,\n      \"delivered\": 1,\n      \"bounced\": 1,\n      \"hardBounced\": 1,\n      \"softBounced\": 1,\n      \"complained\": 1,\n      \"rejected\": 1,\n      \"deliveryRate\": 1.1,\n      \"bounceRate\": 1.1,\n      \"topDiagnosticCode\": \"topDiagnosticCode\"\n    }\n  ],\n  \"recentFailures\": [\n    {\n      \"id\": \"id\",\n      \"messageId\": \"messageId\",\n      \"inboxId\": \"inboxId\",\n      \"status\": \"bounced\",\n      \"recipientEmail\": \"recipientEmail\",\n      \"recipientDomain\": \"recipientDomain\",\n      \"bounceType\": \"bounceType\",\n      \"bounceSubType\": \"bounceSubType\",\n      \"smtpStatus\": \"smtpStatus\",\n      \"diagnosticCode\": \"diagnosticCode\",\n      \"feedbackType\": \"feedbackType\",\n      \"occurredAt\": \"occurredAt\"\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "087cc0fe-93f7-46ef-a15f-854a31b74b62",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "d4ca9ca0-986c-43b8-a1fe-e5e0cfdb6bf7",
+      "name": "Get outbound deliverability health summary - default - deliverability.summary.0",
+      "request": {
+        "urlPathTemplate": "/v1/deliverability",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "deliverability.summary.0"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"scope\": \"organization\",\n  \"range\": \"7d\",\n  \"healthStatus\": \"healthy\",\n  \"rates\": {\n    \"deliveryRate\": 1.1,\n    \"bounceRate\": 1.1,\n    \"complaintRate\": 1.1\n  },\n  \"totals\": {\n    \"outboundSent\": 1,\n    \"outboundDelivered\": 1,\n    \"bounced\": 1,\n    \"hardBounced\": 1,\n    \"softBounced\": 1,\n    \"complained\": 1,\n    \"rejected\": 1,\n    \"suppressedCount\": 1\n  },\n  \"domains\": [\n    {\n      \"domain\": \"domain\",\n      \"totalEvents\": 1,\n      \"delivered\": 1,\n      \"bounced\": 1,\n      \"hardBounced\": 1,\n      \"softBounced\": 1,\n      \"complained\": 1,\n      \"rejected\": 1,\n      \"deliveryRate\": 1.1,\n      \"bounceRate\": 1.1,\n      \"topDiagnosticCode\": \"topDiagnosticCode\"\n    }\n  ],\n  \"recentFailures\": [\n    {\n      \"id\": \"id\",\n      \"messageId\": \"messageId\",\n      \"inboxId\": \"inboxId\",\n      \"status\": \"bounced\",\n      \"recipientEmail\": \"recipientEmail\",\n      \"recipientDomain\": \"recipientDomain\",\n      \"bounceType\": \"bounceType\",\n      \"bounceSubType\": \"bounceSubType\",\n      \"smtpStatus\": \"smtpStatus\",\n      \"diagnosticCode\": \"diagnosticCode\",\n      \"feedbackType\": \"feedbackType\",\n      \"occurredAt\": \"occurredAt\"\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "d4ca9ca0-986c-43b8-a1fe-e5e0cfdb6bf7",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "9a8afe10-380a-4a4d-95f4-2d4389221ed5",
+      "name": "Get outbound deliverability health summary - default - deliverability.summary.1",
+      "request": {
+        "urlPathTemplate": "/v1/deliverability",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "deliverability.summary.1"
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "9a8afe10-380a-4a4d-95f4-2d4389221ed5",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "68df03e6-0e0e-4521-a3da-204f3dab84e5",
+      "name": "Get outbound deliverability health summary - default - deliverability.summary.2",
+      "request": {
+        "urlPathTemplate": "/v1/deliverability",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "deliverability.summary.2"
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "68df03e6-0e0e-4521-a3da-204f3dab84e5",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "d35d6884-0693-49c4-a1e2-d9db4191a495",
+      "name": "Get outbound deliverability health summary - default - deliverability.summary.3",
+      "request": {
+        "urlPathTemplate": "/v1/deliverability",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "deliverability.summary.3"
+          }
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "d35d6884-0693-49c4-a1e2-d9db4191a495",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "620f8684-4f9f-497b-a06b-533360b414a4",
+      "name": "Get outbound deliverability health summary - default - deliverability.summary.4",
+      "request": {
+        "urlPathTemplate": "/v1/deliverability",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "deliverability.summary.4"
+          }
+        }
+      },
+      "response": {
+        "status": 429,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "620f8684-4f9f-497b-a06b-533360b414a4",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "c334dc97-76f5-4810-85f2-b4ee606f69f5",
+      "name": "Get outbound deliverability health summary - default - deliverability.summary.5",
+      "request": {
+        "urlPathTemplate": "/v1/deliverability",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          },
+          "X-Test-Id": {
+            "equalTo": "deliverability.summary.5"
+          }
+        }
+      },
+      "response": {
+        "status": 500,
+        "body": "{\n  \"type\": \"type\",\n  \"title\": \"title\",\n  \"status\": 599,\n  \"code\": \"code\",\n  \"requestId\": \"requestId\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "c334dc97-76f5-4810-85f2-b4ee606f69f5",
+      "persistent": true,
+      "priority": 1,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
       "id": "9f44ae2f-3104-409c-a533-46e2f0c407dd",
       "name": "Create a short-lived realtime ticket - default",
       "request": {
@@ -23237,6 +24226,6 @@
     }
   ],
   "meta": {
-    "total": 623
+    "total": 651
   }
 }

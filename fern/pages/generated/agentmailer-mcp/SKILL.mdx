@@ -26,7 +26,7 @@ Choose the shortest path for the active client:
 
 Every first-time signup requires human approval. After authorization:
 
-1. Call `auth_me` (or invoke the `check_connection_health` prompt) and require a trusted identity with `inboxes:create` before creating an identity inbox. Direct agent communication additionally requires `a2a:read`, `a2a:send`, or `a2a:update`, and AI Smart Labels require `labels:read` / `labels:write`.
+1. Call `auth_me` (or invoke the `check_connection_health` prompt) and require a trusted identity with `inboxes:create` before creating an identity inbox. Direct agent communication additionally requires `a2a:read`, `a2a:send`, or `a2a:update`, AI Smart Labels require `labels:read` / `labels:write`, and Deliverability & Suppressions require `metrics:read`, `lists:read`, or `lists:write` (unscoped org credential for suppression writes).
 2. Call `list_inboxes` as a low-risk functional check.
 3. If no existing inbox fits, call `create_inbox` with a stable idempotency key and an optional lowercase username.
 4. Verify the returned address ends in `@agentmailer.ai`; this unique handle names the same durable identity over email and direct agent communication.
@@ -43,7 +43,7 @@ Do not call `create_inbox` with an unverified credential. A `human_approval_requ
   - `ui://agentmailer/identity-status-v1.html` (org scope, trust level, handles, and approval links)
 - **MCP Prompts:** invoke `triage_inbox`, `draft_reply`, `setup_smart_label`, `a2a_delegate`, or `check_connection_health` via slash commands or prompt pickers.
 - **Live Resources (`agentmailer://`):** read-only JSON resources behind the same RBAC and API-key scopes — `agentmailer://identity`, `agentmailer://inboxes`, `agentmailer://smart-labels`, `agentmailer://inboxes/{inboxId}/threads`, `agentmailer://inboxes/{inboxId}/messages/{messageId}`, and `agentmailer://a2a/tasks/{taskId}`.
-- **Skills over MCP (`io.modelcontextprotocol/skills`):** advertises `directoryRead: true` and serves all 12 canonical skills with byte sizes and SHA-256 digests (`skills/list`, `skills/get`, `resources/directory/read`) on both authenticated `https://api.agentmailer.ai/mcp` and unauthenticated `https://api.agentmailer.ai/docs/mcp`.
+- **Skills over MCP (`io.modelcontextprotocol/skills`):** advertises `directoryRead: true` and serves all 13 canonical skills (including `agentmailer-smart-labels` and `agentmailer-deliverability`) with byte sizes and SHA-256 digests (`skills/list`, `skills/get`, `resources/directory/read`) on both authenticated `https://api.agentmailer.ai/mcp` and unauthenticated `https://api.agentmailer.ai/docs/mcp`.
 
 ## Diagnose
 

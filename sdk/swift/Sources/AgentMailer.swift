@@ -14,6 +14,8 @@ public final class AgentMailer: Sendable {
     public let labels: LabelsClient
     public let smartLabels: SmartLabelsClient
     public let lists: ListsClient
+    public let suppressions: SuppressionsClient
+    public let deliverability: DeliverabilityClient
     public let events: EventsClient
     public let billing: BillingClient
     public let a2A: A2AClient
@@ -114,6 +116,8 @@ public final class AgentMailer: Sendable {
         self.labels = LabelsClient(config: config)
         self.smartLabels = SmartLabelsClient(config: config)
         self.lists = ListsClient(config: config)
+        self.suppressions = SuppressionsClient(config: config)
+        self.deliverability = DeliverabilityClient(config: config)
         self.events = EventsClient(config: config)
         self.billing = BillingClient(config: config)
         self.a2A = A2AClient(config: config)

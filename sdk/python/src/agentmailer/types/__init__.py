@@ -70,6 +70,15 @@ if typing.TYPE_CHECKING:
     from .conversation_link import ConversationLink
     from .conversation_link_a2a_context import ConversationLinkA2AContext
     from .conversation_link_thread import ConversationLinkThread
+    from .deliverability_domain_breakdown import DeliverabilityDomainBreakdown
+    from .deliverability_failure_item import DeliverabilityFailureItem
+    from .deliverability_failure_item_status import DeliverabilityFailureItemStatus
+    from .deliverability_summary import DeliverabilitySummary
+    from .deliverability_summary_health_status import DeliverabilitySummaryHealthStatus
+    from .deliverability_summary_range import DeliverabilitySummaryRange
+    from .deliverability_summary_rates import DeliverabilitySummaryRates
+    from .deliverability_summary_scope import DeliverabilitySummaryScope
+    from .deliverability_summary_totals import DeliverabilitySummaryTotals
     from .domain import Domain
     from .domain_records_item import DomainRecordsItem
     from .domain_records_item_type import DomainRecordsItemType
@@ -163,6 +172,8 @@ if typing.TYPE_CHECKING:
     from .reply_compose_to_item_address import ReplyComposeToItemAddress
     from .smart_label import SmartLabel
     from .smart_label_preview_sample import SmartLabelPreviewSample
+    from .suppression import Suppression
+    from .suppression_reason import SuppressionReason
     from .thread import Thread
     from .thread_linked_a2a_contexts_item import ThreadLinkedA2AContextsItem
     from .thread_participants_item import ThreadParticipantsItem
@@ -242,6 +253,15 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ConversationLink": ".conversation_link",
     "ConversationLinkA2AContext": ".conversation_link_a2a_context",
     "ConversationLinkThread": ".conversation_link_thread",
+    "DeliverabilityDomainBreakdown": ".deliverability_domain_breakdown",
+    "DeliverabilityFailureItem": ".deliverability_failure_item",
+    "DeliverabilityFailureItemStatus": ".deliverability_failure_item_status",
+    "DeliverabilitySummary": ".deliverability_summary",
+    "DeliverabilitySummaryHealthStatus": ".deliverability_summary_health_status",
+    "DeliverabilitySummaryRange": ".deliverability_summary_range",
+    "DeliverabilitySummaryRates": ".deliverability_summary_rates",
+    "DeliverabilitySummaryScope": ".deliverability_summary_scope",
+    "DeliverabilitySummaryTotals": ".deliverability_summary_totals",
     "Domain": ".domain",
     "DomainRecordsItem": ".domain_records_item",
     "DomainRecordsItemType": ".domain_records_item_type",
@@ -331,6 +351,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ReplyComposeToItemAddress": ".reply_compose_to_item_address",
     "SmartLabel": ".smart_label",
     "SmartLabelPreviewSample": ".smart_label_preview_sample",
+    "Suppression": ".suppression",
+    "SuppressionReason": ".suppression_reason",
     "Thread": ".thread",
     "ThreadLinkedA2AContextsItem": ".thread_linked_a2a_contexts_item",
     "ThreadParticipantsItem": ".thread_participants_item",
@@ -430,6 +452,15 @@ __all__ = [
     "ConversationLink",
     "ConversationLinkA2AContext",
     "ConversationLinkThread",
+    "DeliverabilityDomainBreakdown",
+    "DeliverabilityFailureItem",
+    "DeliverabilityFailureItemStatus",
+    "DeliverabilitySummary",
+    "DeliverabilitySummaryHealthStatus",
+    "DeliverabilitySummaryRange",
+    "DeliverabilitySummaryRates",
+    "DeliverabilitySummaryScope",
+    "DeliverabilitySummaryTotals",
     "Domain",
     "DomainRecordsItem",
     "DomainRecordsItemType",
@@ -519,6 +550,8 @@ __all__ = [
     "ReplyComposeToItemAddress",
     "SmartLabel",
     "SmartLabelPreviewSample",
+    "Suppression",
+    "SuppressionReason",
     "Thread",
     "ThreadLinkedA2AContextsItem",
     "ThreadParticipantsItem",

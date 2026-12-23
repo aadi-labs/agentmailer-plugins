@@ -10,6 +10,7 @@ Full command reference for `agentmailer`.
 - [`agentmailer billing`](#agentmailer-billing)
 - [`agentmailer contacts`](#agentmailer-contacts)
 - [`agentmailer conversation-links`](#agentmailer-conversation-links)
+- [`agentmailer deliverability`](#agentmailer-deliverability)
 - [`agentmailer domains`](#agentmailer-domains)
 - [`agentmailer drafts`](#agentmailer-drafts)
 - [`agentmailer events`](#agentmailer-events)
@@ -20,6 +21,7 @@ Full command reference for `agentmailer`.
 - [`agentmailer peers`](#agentmailer-peers)
 - [`agentmailer pods`](#agentmailer-pods)
 - [`agentmailer smart-labels`](#agentmailer-smart-labels)
+- [`agentmailer suppressions`](#agentmailer-suppressions)
 - [`agentmailer threads`](#agentmailer-threads)
 - [`agentmailer webhooks`](#agentmailer-webhooks)
 
@@ -467,6 +469,22 @@ List conversation links
 | `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
 | `--thread-id` | `string` | No |  |
 | `--context-id` | `string` | No |  |
+
+---
+
+### `agentmailer deliverability`
+
+#### `agentmailer deliverability summary`
+
+Get outbound deliverability health summary
+
+`GET /v1/deliverability`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `string` | No |  |
+| `--inbox-id` | `string` | No |  |
+| `--range` | `7d | 30d | 90d` | No |  |
 
 ---
 
@@ -1146,6 +1164,46 @@ Update an AI Smart Label
 | `--min-confidence` | `number` | No |  |
 | `--name` | `string` | No |  |
 | `--prompt` | `string` | No |  |
+
+---
+
+### `agentmailer suppressions`
+
+#### `agentmailer suppressions create`
+
+Create or update a manual email suppression
+
+`POST /v1/suppressions`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--email` | `string (email)` | Yes |  |
+| `--note` | `string` | No |  |
+| `--reason` | `string` | No |  |
+
+#### `agentmailer suppressions delete`
+
+Delete an email suppression by ID or email address
+
+`DELETE /v1/suppressions/{target}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--target` | `string` | Yes | Suppression ID (sup_...) or URL-encoded email address |
+
+#### `agentmailer suppressions list`
+
+List organization email suppressions
+
+`GET /v1/suppressions`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--reason` | `hard_bounce | complaint | manual` | No |  |
+| `--query` | `string` | No |  |
+| `--limit` | `integer` | No |  |
+| `--cursor` | `string` | No |  |
 
 ---
 

@@ -13,6 +13,7 @@ Expose capabilities by intent instead of mirroring the entire API into every mod
 
 - read-only mailbox search, thread inspection, contact lookup, and peer reachability (`resolvePeer`);
 - AI Smart Label preview and rule management (`client.smartLabels.*`) for automated inbound triage;
+- outbound deliverability health checks and org-wide suppression lookup (`client.deliverability.summary`, `client.suppressions.*`) to diagnose bounces/complaints and respect `422 recipient_suppressed`;
 - draft-first composition for human review (or the Draft Approval MCP App in UI hosts);
 - exact-recipient delivery with idempotency;
 - identity discovery, unified A2A task/context tracking, external A2A delegation, and email↔A2A conversation links;

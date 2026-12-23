@@ -22,6 +22,7 @@ MCP_SKILLS = {
     "agentmailer-check-email",
     "agentmailer-send-email",
     "agentmailer-smart-labels",
+    "agentmailer-deliverability",
     "agentmailer-email",
     "agentmailer-a2a",
     "agentmailer-manage-inboxes",
@@ -378,6 +379,7 @@ def validate() -> None:
         ("/v1/smart-labels", "post"),
         ("/v1/smart-labels/preview", "post"),
         ("/v1/smart-labels/{smartLabelId}", "patch"),
+        ("/v1/suppressions", "post"),
     ):
         assert route in paths and method in paths[route], f"missing {method.upper()} {route} in OpenAPI"
         operation = paths[route][method]
@@ -392,12 +394,25 @@ def validate() -> None:
         ["application/json"]["schema"]["properties"]["smartLabels"]["items"]["$ref"]
         == "#/components/schemas/SmartLabel"
     ), "smart labels list lost its response model"
+    assert (
+        paths["/v1/suppressions"]["get"]["responses"]["200"]["content"]
+        ["application/json"]["schema"]["properties"]["suppressions"]["items"]["$ref"]
+        == "#/components/schemas/Suppression"
+    ), "suppressions list lost its response model"
+    assert (
+        paths["/v1/deliverability"]["get"]["responses"]["200"]["content"]
+        ["application/json"]["schema"]["$ref"]
+        == "#/components/schemas/DeliverabilitySummary"
+    ), "deliverability summary lost its response model"
     assert components["Inbox"]["properties"]["id"]["type"] == "string"
     assert components["MessageCompose"]["required"] == ["to"]
     assert components["SmartLabel"]["properties"]["id"]["type"] == "string"
     assert components["CreateSmartLabelRequest"]["properties"]["name"]["type"] == "string"
     assert components["PreviewSmartLabelRequest"]["properties"]["prompt"]["type"] == "string"
     assert "samples" in components["PreviewSmartLabelResponse"]["properties"]
+    assert components["Suppression"]["properties"]["id"]["type"] == "string"
+    assert components["CreateSuppressionRequest"]["properties"]["email"]["type"] == "string"
+    assert "healthStatus" in components["DeliverabilitySummary"]["properties"]
 
     for language in ("typescript", "python", "rust", "ruby", "go", "swift"):
         sdk_readme = (ROOT / "sdk" / language / "README.md").read_text(
@@ -454,8 +469,9 @@ def validate() -> None:
     skill_catalog = load_json(ROOT / "skills.json")
     assert skill_catalog["skills"] == list(CANONICAL_SKILLS)
     assert skill_catalog["hostedSkills"] == list(HOSTED_SKILLS)
-    assert len(HOSTED_SKILLS) == 12, f"expected 12 hosted skills, got {len(HOSTED_SKILLS)}"
+    assert len(HOSTED_SKILLS) == 13, f"expected 13 hosted skills, got {len(HOSTED_SKILLS)}"
     assert "agentmailer-smart-labels" in HOSTED_SKILLS, "missing agentmailer-smart-labels in hostedSkills"
+    assert "agentmailer-deliverability" in HOSTED_SKILLS, "missing agentmailer-deliverability in hostedSkills"
     skills_sh = load_json(ROOT / "skills.sh.json")
     assert skills_sh == {"name": "agentmailer", "skills": list(CANONICAL_SKILLS)}
 

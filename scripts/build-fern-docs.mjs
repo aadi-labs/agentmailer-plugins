@@ -28,6 +28,7 @@ const sections = [
       "agentmailer-check-email",
       "agentmailer-send-email",
       "agentmailer-smart-labels",
+      "agentmailer-deliverability",
       "agentmailer-email",
     ],
   ],

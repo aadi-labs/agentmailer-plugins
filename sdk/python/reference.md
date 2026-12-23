@@ -5549,6 +5549,352 @@ client.lists.remove_entry(
 </dl>
 </details>
 
+## Suppressions
+<details><summary><code>client.suppressions.<a href="src/agentmailer/suppressions/client.py#L32-L74">list</a>(...) -> ListSuppressionsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List organization email suppressions
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.suppressions.list()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**reason:** `typing.Optional[ListSuppressionsRequestReason]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**query:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**cursor:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.suppressions.<a href="src/agentmailer/suppressions/client.py#L76-L115">create</a>(...) -> CreateSuppressionsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create or update a manual email suppression
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.suppressions.create(
+    email="email",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**email:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**reason:** `typing.Optional[CreateSuppressionRequestReason]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**note:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.suppressions.<a href="src/agentmailer/suppressions/client.py#L117-L145">delete</a>(...)</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete an email suppression by ID or email address
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.suppressions.delete(
+    target="target",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**target:** `str` — Suppression ID (sup_...) or URL-encoded email address
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## deliverability
+<details><summary><code>client.deliverability.<a href="src/agentmailer/deliverability/client.py#L27-L66">summary</a>(...) -> DeliverabilitySummary</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get outbound deliverability health summary
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.deliverability.summary()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**inbox_id:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**range:** `typing.Optional[SummaryDeliverabilityRequestRange]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## events
 <details><summary><code>client.events.<a href="src/agentmailer/events/client.py#L29-L59">create_ticket</a>(...) -> CreateTicketEventsResponse</code></summary>
 <dl>

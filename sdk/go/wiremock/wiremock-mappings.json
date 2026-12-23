@@ -2156,6 +2156,137 @@
       }
     },
     {
+      "id": "4051a50b-3fae-4ef3-8179-f5eb4529b2e9",
+      "name": "List organization email suppressions - default",
+      "request": {
+        "urlPathTemplate": "/v1/suppressions",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"suppressions\": [\n    {\n      \"id\": \"id\",\n      \"organizationId\": \"organizationId\",\n      \"email\": \"email\",\n      \"reason\": \"hard_bounce\",\n      \"bounceSubType\": \"bounceSubType\",\n      \"diagnosticCode\": \"diagnosticCode\",\n      \"sourceMessageId\": \"sourceMessageId\",\n      \"sourceInboxId\": \"sourceInboxId\",\n      \"note\": \"note\",\n      \"createdAt\": \"createdAt\",\n      \"updatedAt\": \"updatedAt\"\n    }\n  ],\n  \"nextCursor\": \"nextCursor\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "4051a50b-3fae-4ef3-8179-f5eb4529b2e9",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
+      "id": "c98582c9-1d44-4500-abfb-d230f9061272",
+      "name": "Create or update a manual email suppression - default",
+      "request": {
+        "urlPathTemplate": "/v1/suppressions",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"suppression\": {\n    \"id\": \"id\",\n    \"organizationId\": \"organizationId\",\n    \"email\": \"email\",\n    \"reason\": \"hard_bounce\",\n    \"bounceSubType\": \"bounceSubType\",\n    \"diagnosticCode\": \"diagnosticCode\",\n    \"sourceMessageId\": \"sourceMessageId\",\n    \"sourceInboxId\": \"sourceInboxId\",\n    \"note\": \"note\",\n    \"createdAt\": \"createdAt\",\n    \"updatedAt\": \"updatedAt\"\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "c98582c9-1d44-4500-abfb-d230f9061272",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "bbd1104b-4fcf-4076-a50d-92b145faa705",
+      "name": "Delete an email suppression by ID or email address - default",
+      "request": {
+        "urlPathTemplate": "/v1/suppressions/{target}",
+        "method": "DELETE",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "target": {
+            "equalTo": "target"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "\"\"",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "bbd1104b-4fcf-4076-a50d-92b145faa705",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "087cc0fe-93f7-46ef-a15f-854a31b74b62",
+      "name": "Get outbound deliverability health summary - default",
+      "request": {
+        "urlPathTemplate": "/v1/deliverability",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"scope\": \"organization\",\n  \"range\": \"7d\",\n  \"healthStatus\": \"healthy\",\n  \"rates\": {\n    \"deliveryRate\": 1.1,\n    \"bounceRate\": 1.1,\n    \"complaintRate\": 1.1\n  },\n  \"totals\": {\n    \"outboundSent\": 1,\n    \"outboundDelivered\": 1,\n    \"bounced\": 1,\n    \"hardBounced\": 1,\n    \"softBounced\": 1,\n    \"complained\": 1,\n    \"rejected\": 1,\n    \"suppressedCount\": 1\n  },\n  \"domains\": [\n    {\n      \"domain\": \"domain\",\n      \"totalEvents\": 1,\n      \"delivered\": 1,\n      \"bounced\": 1,\n      \"hardBounced\": 1,\n      \"softBounced\": 1,\n      \"complained\": 1,\n      \"rejected\": 1,\n      \"deliveryRate\": 1.1,\n      \"bounceRate\": 1.1,\n      \"topDiagnosticCode\": \"topDiagnosticCode\"\n    }\n  ],\n  \"recentFailures\": [\n    {\n      \"id\": \"id\",\n      \"messageId\": \"messageId\",\n      \"inboxId\": \"inboxId\",\n      \"status\": \"bounced\",\n      \"recipientEmail\": \"recipientEmail\",\n      \"recipientDomain\": \"recipientDomain\",\n      \"bounceType\": \"bounceType\",\n      \"bounceSubType\": \"bounceSubType\",\n      \"smtpStatus\": \"smtpStatus\",\n      \"diagnosticCode\": \"diagnosticCode\",\n      \"feedbackType\": \"feedbackType\",\n      \"occurredAt\": \"occurredAt\"\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "087cc0fe-93f7-46ef-a15f-854a31b74b62",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
       "id": "9f44ae2f-3104-409c-a533-46e2f0c407dd",
       "name": "Create a short-lived realtime ticket - default",
       "request": {
@@ -3089,6 +3220,6 @@
     }
   ],
   "meta": {
-    "total": 89
+    "total": 93
   }
 }

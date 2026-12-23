@@ -84,12 +84,14 @@ class SkillsToolingTests(unittest.TestCase):
 
         self.assertEqual(leaks, [])
 
-    def test_hosted_skills_include_all_twelve_canonical_skills(self) -> None:
+    def test_hosted_skills_include_all_thirteen_canonical_skills(self) -> None:
         catalog = json.loads((SOURCE_ROOT / "skills.json").read_text(encoding="utf-8"))
         self.assertIn("agentmailer-smart-labels", catalog["skills"])
         self.assertIn("agentmailer-smart-labels", catalog["hostedSkills"])
-        self.assertEqual(len(catalog["skills"]), 12)
-        self.assertEqual(len(catalog["hostedSkills"]), 12)
+        self.assertIn("agentmailer-deliverability", catalog["skills"])
+        self.assertIn("agentmailer-deliverability", catalog["hostedSkills"])
+        self.assertEqual(len(catalog["skills"]), 13)
+        self.assertEqual(len(catalog["hostedSkills"]), 13)
         self.assertEqual(set(catalog["hostedSkills"]), set(catalog["skills"]))
 
     def test_agentmailer_mcp_documents_mcp_apps_prompts_skills_and_cross_host_setup(
@@ -162,6 +164,43 @@ class SkillsToolingTests(unittest.TestCase):
             "update_smart_label",
             "delete_smart_label",
             "preview_smart_label",
+        ):
+            self.assertIn(tool, tools_ref)
+
+    def test_deliverability_skill_covers_suppressions_diagnostics_and_examples(self) -> None:
+        skill_dir = SOURCE_ROOT / "agentmailer-deliverability"
+        skill_md = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
+        for expected in (
+            "name: agentmailer-deliverability",
+            "recipient_suppressed",
+            "hard_bounce",
+            "complaint",
+            "get_deliverability_summary",
+            "list_suppressions",
+            "create_suppression",
+            "delete_suppression",
+            "lists:read",
+            "lists:write",
+            "metrics:read",
+            "api_key_scope_forbidden",
+            "## Examples",
+            "github.com/aadi-labs/agentmailer-plugins/tree/main/examples",
+        ):
+            self.assertIn(expected, skill_md)
+
+        openai_yaml = (skill_dir / "agents/openai.yaml").read_text(encoding="utf-8")
+        self.assertIn("$agentmailer-deliverability", openai_yaml)
+        self.assertIn('type: "mcp"', openai_yaml)
+        self.assertIn("allow_implicit_invocation: true", openai_yaml)
+
+        tools_ref = (skill_dir / "references/deliverability-tools.md").read_text(
+            encoding="utf-8"
+        )
+        for tool in (
+            "get_deliverability_summary",
+            "list_suppressions",
+            "create_suppression",
+            "delete_suppression",
         ):
             self.assertIn(tool, tools_ref)
 

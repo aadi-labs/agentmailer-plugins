@@ -85,6 +85,11 @@ require_relative "AgentMailer/lists/types/list_lists_request"
 require_relative "AgentMailer/lists/types/list_create"
 require_relative "AgentMailer/lists/types/list_entry"
 require_relative "AgentMailer/lists/types/remove_entry_lists_request"
+require_relative "AgentMailer/suppressions/client"
+require_relative "AgentMailer/suppressions/types/list_suppressions_request"
+require_relative "AgentMailer/suppressions/types/create_suppression_request"
+require_relative "AgentMailer/deliverability/client"
+require_relative "AgentMailer/deliverability/types/summary_deliverability_request"
 require_relative "AgentMailer/events/client"
 require_relative "AgentMailer/events/types/create_ticket_events_request"
 require_relative "AgentMailer/billing/client"
@@ -183,6 +188,8 @@ module AgentMailer
     autoload :ListKind, ::File.join(__dir__, "AgentMailer/types/list_kind")
     autoload :ListEntriesItem, ::File.join(__dir__, "AgentMailer/types/list_entries_item")
     autoload :List, ::File.join(__dir__, "AgentMailer/types/list")
+    autoload :SuppressionReason, ::File.join(__dir__, "AgentMailer/types/suppression_reason")
+    autoload :Suppression, ::File.join(__dir__, "AgentMailer/types/suppression")
     autoload :BillingAccountPlan, ::File.join(__dir__, "AgentMailer/types/billing_account_plan")
     autoload :BillingAccountStatus, ::File.join(__dir__, "AgentMailer/types/billing_account_status")
     autoload :BillingAccountBillingInterval, ::File.join(__dir__, "AgentMailer/types/billing_account_billing_interval")
@@ -278,6 +285,15 @@ module AgentMailer
     autoload :LabelMutation, ::File.join(__dir__, "AgentMailer/types/label_mutation")
     autoload :SmartLabelPreviewSample, ::File.join(__dir__, "AgentMailer/types/smart_label_preview_sample")
     autoload :PreviewSmartLabelResponse, ::File.join(__dir__, "AgentMailer/types/preview_smart_label_response")
+    autoload :DeliverabilityDomainBreakdown, ::File.join(__dir__, "AgentMailer/types/deliverability_domain_breakdown")
+    autoload :DeliverabilityFailureItemStatus, ::File.join(__dir__, "AgentMailer/types/deliverability_failure_item_status")
+    autoload :DeliverabilityFailureItem, ::File.join(__dir__, "AgentMailer/types/deliverability_failure_item")
+    autoload :DeliverabilitySummaryScope, ::File.join(__dir__, "AgentMailer/types/deliverability_summary_scope")
+    autoload :DeliverabilitySummaryRange, ::File.join(__dir__, "AgentMailer/types/deliverability_summary_range")
+    autoload :DeliverabilitySummaryHealthStatus, ::File.join(__dir__, "AgentMailer/types/deliverability_summary_health_status")
+    autoload :DeliverabilitySummaryRates, ::File.join(__dir__, "AgentMailer/types/deliverability_summary_rates")
+    autoload :DeliverabilitySummaryTotals, ::File.join(__dir__, "AgentMailer/types/deliverability_summary_totals")
+    autoload :DeliverabilitySummary, ::File.join(__dir__, "AgentMailer/types/deliverability_summary")
     autoload :A2AInvitationPreviewStatus, ::File.join(__dir__, "AgentMailer/types/a2a_invitation_preview_status")
     autoload :A2AInvitationPreviewPeersItemVerifiedDomain, ::File.join(__dir__, "AgentMailer/types/a2a_invitation_preview_peers_item_verified_domain")
     autoload :A2AInvitationPreviewPeersItem, ::File.join(__dir__, "AgentMailer/types/a2a_invitation_preview_peers_item")
@@ -424,6 +440,21 @@ module AgentMailer
       autoload :CreateListsResponse, ::File.join(__dir__, "AgentMailer/lists/types/create_lists_response")
       autoload :AddEntryListsResponse, ::File.join(__dir__, "AgentMailer/lists/types/add_entry_lists_response")
       autoload :RemoveEntryListsResponse, ::File.join(__dir__, "AgentMailer/lists/types/remove_entry_lists_response")
+    end
+  end
+
+  module Suppressions
+    module Types
+      autoload :ListSuppressionsRequestReason, ::File.join(__dir__, "AgentMailer/suppressions/types/list_suppressions_request_reason")
+      autoload :ListSuppressionsResponse, ::File.join(__dir__, "AgentMailer/suppressions/types/list_suppressions_response")
+      autoload :CreateSuppressionRequestReason, ::File.join(__dir__, "AgentMailer/suppressions/types/create_suppression_request_reason")
+      autoload :CreateSuppressionsResponse, ::File.join(__dir__, "AgentMailer/suppressions/types/create_suppressions_response")
+    end
+  end
+
+  module Deliverability
+    module Types
+      autoload :SummaryDeliverabilityRequestRange, ::File.join(__dir__, "AgentMailer/deliverability/types/summary_deliverability_request_range")
     end
   end
 

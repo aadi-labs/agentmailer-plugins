@@ -17,7 +17,7 @@ for (const [path, pathItem] of Object.entries(document.paths ?? {})) {
   }
 }
 
-const minimumOperations = 89;
+const minimumOperations = 93;
 if (operations.length < minimumOperations) {
   throw new Error(
     `Client surface regressed to ${operations.length} operations; expected at least ${minimumOperations}`,
@@ -56,6 +56,10 @@ const required = [
   "PATCH /v1/smart-labels/{smartLabelId}",
   "DELETE /v1/smart-labels/{smartLabelId}",
   "POST /v1/lists/{listId}/entries",
+  "GET /v1/suppressions",
+  "POST /v1/suppressions",
+  "DELETE /v1/suppressions/{target}",
+  "GET /v1/deliverability",
   "GET /a2a/{handle}/.well-known/agent-card.json",
   "POST /v1/a2a/tasks/{taskId}",
   "GET /v1/a2a/directory",
@@ -91,20 +95,32 @@ for (const operation of operations) {
   }
 }
 
-const generatedSmartLabelClients = [
+const generatedFeatureClients = [
   "../sdk/typescript/src/api/resources/smartLabels/client/Client.ts",
   "../sdk/python/src/agentmailer/smart_labels/client.py",
   "../sdk/rust/src/api/resources/smart_labels/mod.rs",
   "../sdk/ruby/lib/AgentMailer/smart_labels/client.rb",
   "../sdk/go/smartlabels/client.go",
   "../sdk/swift/Sources/Resources/SmartLabels/SmartLabelsClient.swift",
+  "../sdk/typescript/src/api/resources/suppressions/client/Client.ts",
+  "../sdk/python/src/agentmailer/suppressions/client.py",
+  "../sdk/rust/src/api/resources/suppressions/mod.rs",
+  "../sdk/ruby/lib/AgentMailer/suppressions/client.rb",
+  "../sdk/go/suppressions/client.go",
+  "../sdk/swift/Sources/Resources/Suppressions/SuppressionsClient.swift",
+  "../sdk/typescript/src/api/resources/deliverability/client/Client.ts",
+  "../sdk/python/src/agentmailer/deliverability/client.py",
+  "../sdk/rust/src/api/resources/deliverability/mod.rs",
+  "../sdk/ruby/lib/AgentMailer/deliverability/client.rb",
+  "../sdk/go/deliverability/client.go",
+  "../sdk/swift/Sources/Resources/Deliverability/DeliverabilityClient.swift",
 ];
-for (const relativePath of generatedSmartLabelClients) {
+for (const relativePath of generatedFeatureClients) {
   try {
     await access(new URL(relativePath, import.meta.url));
   } catch {
     throw new Error(
-      `Generated Smart Labels client surface missing: ${relativePath.replace(/^\.\.\//, "")}`,
+      `Generated client surface missing: ${relativePath.replace(/^\.\.\//, "")}`,
     );
   }
 }
@@ -122,6 +138,10 @@ for (const [path, method] of [
   ["/v1/smart-labels/{smartLabelId}", "get"],
   ["/v1/smart-labels/{smartLabelId}", "patch"],
   ["/v1/smart-labels/{smartLabelId}", "delete"],
+  ["/v1/suppressions", "get"],
+  ["/v1/suppressions", "post"],
+  ["/v1/suppressions/{target}", "delete"],
+  ["/v1/deliverability", "get"],
 ]) {
   if (!cliSpec.paths?.[path]?.[method]) {
     throw new Error(

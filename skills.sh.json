@@ -10,6 +10,7 @@
     "agentmailer-check-email",
     "agentmailer-inbox",
     "agentmailer-smart-labels",
+    "agentmailer-deliverability",
     "agentmailer-a2a",
     "agentmailer-events",
     "agentmailer-security"

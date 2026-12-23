@@ -80,6 +80,16 @@ module AgentMailer
       @lists ||= AgentMailer::Lists::Client.new(client: @raw_client)
     end
 
+    # @return [AgentMailer::Suppressions::Client]
+    def suppressions
+      @suppressions ||= AgentMailer::Suppressions::Client.new(client: @raw_client)
+    end
+
+    # @return [AgentMailer::Deliverability::Client]
+    def deliverability
+      @deliverability ||= AgentMailer::Deliverability::Client.new(client: @raw_client)
+    end
+
     # @return [AgentMailer::Events::Client]
     def events
       @events ||= AgentMailer::Events::Client.new(client: @raw_client)

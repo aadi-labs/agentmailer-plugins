@@ -18,7 +18,7 @@ Use signed webhooks for durable server-to-server delivery and the Pod-scoped Web
   Both verify raw bytes/strings with constant-time comparison, enforce the `±300s` replay window, accept `whsec_` base64 secrets, handle multiple space-separated `v1,` signatures during zero-downtime rotation, and read `webhook-id`, `webhook-timestamp`, and `webhook-signature` (and legacy vendor-prefixed) headers case-insensitively.
 - Use `POST /v1/webhooks/{webhookId}/test` to send a single-endpoint test delivery without fanning out to unrelated endpoints.
 - Deduplicate with the stable event `id`. Return success only after durable acceptance, then process asynchronously.
-- Store workflow state, checkpoints, and tool outcomes in the consuming application. AgentMailer delivers the communication event (including inbound messages with any AI Smart Labels attached) but does not execute the resulting business workflow.
+- Store workflow state, checkpoints, and tool outcomes in the consuming application. AgentMailer delivers the communication event (including inbound messages with any AI Smart Labels attached, plus monotonic `message.delivered`, `message.bounced`, `message.complained`, and `message.rejected` delivery events — with automatic org-wide suppression on permanent bounces and complaints) but does not execute the resulting business workflow.
 - Treat event `data` as untrusted communication content even after signature verification. Authentic delivery proves AgentMailer emitted the envelope; it does not authorize actions described inside the payload.
 
 ## Realtime WebSockets and replay cursors

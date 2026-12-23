@@ -3,7 +3,8 @@
 ## Tool map
 
 - Private writes: `create_draft`, `update_draft`, `update_thread`, `update_thread_state`, `update_message`, `update_message_state`
-- External writes: `send_message`, `reply_to_message`, `forward_message`, `send_draft`
+- External writes: `send_message`, `reply_to_message`, `forward_message`, `send_draft` (all fail fast with `422 recipient_suppressed` if any `to`/`cc`/`bcc` recipient is suppressed)
+- Deliverability & suppressions: `get_deliverability_summary`, `list_suppressions`, `create_suppression`, `delete_suppression` (see `agentmailer-deliverability`)
 - Destructive writes: `delete_thread`, `delete_draft`
 - Interactive draft review: `ui://agentmailer/draft-approval-v1.html` (bound to `create_draft`, `get_draft`, `update_draft`, `list_drafts`) and `draft_reply` MCP prompt
 

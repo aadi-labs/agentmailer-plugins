@@ -53,6 +53,10 @@
       "description": "Manage sender allow and block rules"
     },
     {
+      "name": "deliverability",
+      "description": "Manage org-wide email suppressions and inspect outbound deliverability health"
+    },
+    {
       "name": "pods",
       "description": "Manage isolated tenant workspaces"
     },
@@ -8002,6 +8006,564 @@
         ],
         "x-fern-sdk-group-name": "lists",
         "x-fern-sdk-method-name": "removeEntry"
+      }
+    },
+    "/v1/suppressions": {
+      "get": {
+        "summary": "List organization email suppressions",
+        "security": [
+          {
+            "oauth2Auth": [
+              "lists:read"
+            ]
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permission": "lists:read",
+        "parameters": [
+          {
+            "name": "reason",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "hard_bounce",
+                "complaint",
+                "manual"
+              ]
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Suppression page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "suppressions": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Suppression"
+                      }
+                    },
+                    "nextCursor": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "suppressions"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or plan limit reached",
+            "headers": {
+              "RateLimit-Policy": {
+                "description": "The enforced shared API policy in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "Current remaining quota and reset time in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying this request.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "suppressions_list",
+        "description": "List organization email suppressions",
+        "tags": [
+          "suppressions"
+        ],
+        "x-fern-sdk-group-name": "suppressions",
+        "x-fern-sdk-method-name": "list"
+      },
+      "post": {
+        "summary": "Create or update a manual email suppression",
+        "security": [
+          {
+            "oauth2Auth": [
+              "lists:write"
+            ]
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permission": "lists:write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSuppressionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Existing suppression updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "suppression": {
+                      "$ref": "#/components/schemas/Suppression"
+                    }
+                  },
+                  "required": [
+                    "suppression"
+                  ]
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Suppression created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "suppression": {
+                      "$ref": "#/components/schemas/Suppression"
+                    }
+                  },
+                  "required": [
+                    "suppression"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or plan limit reached",
+            "headers": {
+              "RateLimit-Policy": {
+                "description": "The enforced shared API policy in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "Current remaining quota and reset time in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying this request.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "suppressions_create",
+        "description": "Create or update a manual email suppression",
+        "tags": [
+          "suppressions"
+        ],
+        "x-fern-sdk-group-name": "suppressions",
+        "x-fern-sdk-method-name": "create"
+      }
+    },
+    "/v1/suppressions/{target}": {
+      "parameters": [
+        {
+          "name": "target",
+          "in": "path",
+          "required": true,
+          "description": "Suppression ID (sup_...) or URL-encoded email address",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320
+          }
+        }
+      ],
+      "delete": {
+        "summary": "Delete an email suppression by ID or email address",
+        "security": [
+          {
+            "oauth2Auth": [
+              "lists:write"
+            ]
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permission": "lists:write",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or plan limit reached",
+            "headers": {
+              "RateLimit-Policy": {
+                "description": "The enforced shared API policy in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "Current remaining quota and reset time in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying this request.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "suppressions_delete",
+        "description": "Delete an email suppression by ID or email address",
+        "tags": [
+          "suppressions"
+        ],
+        "x-fern-sdk-group-name": "suppressions",
+        "x-fern-sdk-method-name": "delete"
+      }
+    },
+    "/v1/deliverability": {
+      "get": {
+        "summary": "Get outbound deliverability health summary",
+        "security": [
+          {
+            "oauth2Auth": [
+              "messages:read"
+            ]
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permission": "messages:read",
+        "parameters": [
+          {
+            "name": "podId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^pod_"
+            }
+          },
+          {
+            "name": "inboxId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^inb_"
+            }
+          },
+          {
+            "name": "range",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "7d",
+                "30d",
+                "90d"
+              ],
+              "default": "30d"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deliverability summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliverabilitySummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or plan limit reached",
+            "headers": {
+              "RateLimit-Policy": {
+                "description": "The enforced shared API policy in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "Current remaining quota and reset time in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying this request.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "deliverability_summary",
+        "description": "Get outbound deliverability health summary",
+        "tags": [
+          "deliverability"
+        ],
+        "x-fern-sdk-group-name": "deliverability",
+        "x-fern-sdk-method-name": "summary"
       }
     },
     "/v1/events/tickets": {
@@ -20153,6 +20715,438 @@
           "entries",
           "createdAt",
           "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "Suppression": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z]{3}_[A-Za-z0-9]{6,}$"
+          },
+          "organizationId": {
+            "type": "string",
+            "pattern": "^[a-z]{3}_[A-Za-z0-9]{6,}$"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "hard_bounce",
+              "complaint",
+              "manual"
+            ]
+          },
+          "bounceSubType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "diagnosticCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceMessageId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z]{3}_[A-Za-z0-9]{6,}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceInboxId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z]{3}_[A-Za-z0-9]{6,}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "organizationId",
+          "email",
+          "reason",
+          "bounceSubType",
+          "diagnosticCode",
+          "sourceMessageId",
+          "sourceInboxId",
+          "note",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "CreateSuppressionRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 320,
+            "format": "email",
+            "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "reason": {
+            "default": "manual",
+            "type": "string",
+            "const": "manual"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "DeliverabilityDomainBreakdown": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "totalEvents": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "delivered": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "bounced": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "hardBounced": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "softBounced": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "complained": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "rejected": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "deliveryRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "bounceRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "topDiagnosticCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "domain",
+          "totalEvents",
+          "delivered",
+          "bounced",
+          "hardBounced",
+          "softBounced",
+          "complained",
+          "rejected",
+          "deliveryRate",
+          "bounceRate",
+          "topDiagnosticCode"
+        ],
+        "additionalProperties": false
+      },
+      "DeliverabilityFailureItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z]{3}_[A-Za-z0-9]{6,}$"
+          },
+          "messageId": {
+            "type": "string",
+            "pattern": "^[a-z]{3}_[A-Za-z0-9]{6,}$"
+          },
+          "inboxId": {
+            "type": "string",
+            "pattern": "^[a-z]{3}_[A-Za-z0-9]{6,}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "bounced",
+              "complained",
+              "rejected"
+            ]
+          },
+          "recipientEmail": {
+            "type": "string"
+          },
+          "recipientDomain": {
+            "type": "string"
+          },
+          "bounceType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bounceSubType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "smtpStatus": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "diagnosticCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "feedbackType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occurredAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "messageId",
+          "inboxId",
+          "status",
+          "recipientEmail",
+          "recipientDomain",
+          "bounceType",
+          "bounceSubType",
+          "smtpStatus",
+          "diagnosticCode",
+          "feedbackType",
+          "occurredAt"
+        ],
+        "additionalProperties": false
+      },
+      "DeliverabilitySummary": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "organization",
+              "pod",
+              "inbox"
+            ]
+          },
+          "range": {
+            "type": "string",
+            "enum": [
+              "7d",
+              "30d",
+              "90d"
+            ]
+          },
+          "healthStatus": {
+            "type": "string",
+            "enum": [
+              "healthy",
+              "warning",
+              "critical"
+            ]
+          },
+          "rates": {
+            "type": "object",
+            "properties": {
+              "deliveryRate": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "bounceRate": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "complaintRate": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "deliveryRate",
+              "bounceRate",
+              "complaintRate"
+            ],
+            "additionalProperties": false
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "outboundSent": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "outboundDelivered": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "bounced": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "hardBounced": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "softBounced": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "complained": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "rejected": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "suppressedCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Active suppressions (org-wide)"
+              }
+            },
+            "required": [
+              "outboundSent",
+              "outboundDelivered",
+              "bounced",
+              "hardBounced",
+              "softBounced",
+              "complained",
+              "rejected",
+              "suppressedCount"
+            ],
+            "additionalProperties": false
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeliverabilityDomainBreakdown"
+            }
+          },
+          "recentFailures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeliverabilityFailureItem"
+            }
+          }
+        },
+        "required": [
+          "scope",
+          "range",
+          "healthStatus",
+          "rates",
+          "totals",
+          "domains",
+          "recentFailures"
         ],
         "additionalProperties": false
       },

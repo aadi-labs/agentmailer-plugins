@@ -150,6 +150,28 @@
             },
             "default": "./dist/cjs/api/resources/lists/exports.js"
         },
+        "./suppressions": {
+            "import": {
+                "types": "./dist/esm/api/resources/suppressions/exports.d.mts",
+                "default": "./dist/esm/api/resources/suppressions/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/suppressions/exports.d.ts",
+                "default": "./dist/cjs/api/resources/suppressions/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/suppressions/exports.js"
+        },
+        "./deliverability": {
+            "import": {
+                "types": "./dist/esm/api/resources/deliverability/exports.d.mts",
+                "default": "./dist/esm/api/resources/deliverability/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/deliverability/exports.d.ts",
+                "default": "./dist/cjs/api/resources/deliverability/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/deliverability/exports.js"
+        },
         "./events": {
             "import": {
                 "types": "./dist/esm/api/resources/events/exports.d.mts",

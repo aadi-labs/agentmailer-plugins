@@ -6,6 +6,7 @@ import { AttachmentsClient } from "./api/resources/attachments/client/Client.js"
 import { BillingClient } from "./api/resources/billing/client/Client.js";
 import { ContactsClient } from "./api/resources/contacts/client/Client.js";
 import { ConversationLinksClient } from "./api/resources/conversationLinks/client/Client.js";
+import { DeliverabilityClient } from "./api/resources/deliverability/client/Client.js";
 import { DomainsClient } from "./api/resources/domains/client/Client.js";
 import { DraftsClient } from "./api/resources/drafts/client/Client.js";
 import { EventsClient } from "./api/resources/events/client/Client.js";
@@ -16,6 +17,7 @@ import { MessagesClient } from "./api/resources/messages/client/Client.js";
 import { PeersClient } from "./api/resources/peers/client/Client.js";
 import { PodsClient } from "./api/resources/pods/client/Client.js";
 import { SmartLabelsClient } from "./api/resources/smartLabels/client/Client.js";
+import { SuppressionsClient } from "./api/resources/suppressions/client/Client.js";
 import { ThreadsClient } from "./api/resources/threads/client/Client.js";
 import { WebhooksClient } from "./api/resources/webhooks/client/Client.js";
 import type { BaseClientOptions, BaseRequestOptions } from "./BaseClient.js";
@@ -44,6 +46,8 @@ export class AgentMailerClient {
     protected _labels: LabelsClient | undefined;
     protected _smartLabels: SmartLabelsClient | undefined;
     protected _lists: ListsClient | undefined;
+    protected _suppressions: SuppressionsClient | undefined;
+    protected _deliverability: DeliverabilityClient | undefined;
     protected _events: EventsClient | undefined;
     protected _billing: BillingClient | undefined;
     protected _a2A: A2AClient | undefined;
@@ -102,6 +106,14 @@ export class AgentMailerClient {
 
     public get lists(): ListsClient {
         return (this._lists ??= new ListsClient(this._options));
+    }
+
+    public get suppressions(): SuppressionsClient {
+        return (this._suppressions ??= new SuppressionsClient(this._options));
+    }
+
+    public get deliverability(): DeliverabilityClient {
+        return (this._deliverability ??= new DeliverabilityClient(this._options));
     }
 
     public get events(): EventsClient {

@@ -17,6 +17,7 @@ if typing.TYPE_CHECKING:
     from .billing.client import AsyncBillingClient, BillingClient
     from .contacts.client import AsyncContactsClient, ContactsClient
     from .conversation_links.client import AsyncConversationLinksClient, ConversationLinksClient
+    from .deliverability.client import AsyncDeliverabilityClient, DeliverabilityClient
     from .domains.client import AsyncDomainsClient, DomainsClient
     from .drafts.client import AsyncDraftsClient, DraftsClient
     from .events.client import AsyncEventsClient, EventsClient
@@ -27,6 +28,7 @@ if typing.TYPE_CHECKING:
     from .peers.client import AsyncPeersClient, PeersClient
     from .pods.client import AsyncPodsClient, PodsClient
     from .smart_labels.client import AsyncSmartLabelsClient, SmartLabelsClient
+    from .suppressions.client import AsyncSuppressionsClient, SuppressionsClient
     from .threads.client import AsyncThreadsClient, ThreadsClient
     from .webhooks.client import AsyncWebhooksClient, WebhooksClient
 
@@ -128,6 +130,8 @@ class AgentMailer:
         self._labels: typing.Optional[LabelsClient] = None
         self._smart_labels: typing.Optional[SmartLabelsClient] = None
         self._lists: typing.Optional[ListsClient] = None
+        self._suppressions: typing.Optional[SuppressionsClient] = None
+        self._deliverability: typing.Optional[DeliverabilityClient] = None
         self._events: typing.Optional[EventsClient] = None
         self._billing: typing.Optional[BillingClient] = None
         self._a2a: typing.Optional[A2AClient] = None
@@ -230,6 +234,22 @@ class AgentMailer:
 
             self._lists = ListsClient(client_wrapper=self._client_wrapper)
         return self._lists
+
+    @property
+    def suppressions(self):
+        if self._suppressions is None:
+            from .suppressions.client import SuppressionsClient  # noqa: E402
+
+            self._suppressions = SuppressionsClient(client_wrapper=self._client_wrapper)
+        return self._suppressions
+
+    @property
+    def deliverability(self):
+        if self._deliverability is None:
+            from .deliverability.client import DeliverabilityClient  # noqa: E402
+
+            self._deliverability = DeliverabilityClient(client_wrapper=self._client_wrapper)
+        return self._deliverability
 
     @property
     def events(self):
@@ -398,6 +418,8 @@ class AsyncAgentMailer:
         self._labels: typing.Optional[AsyncLabelsClient] = None
         self._smart_labels: typing.Optional[AsyncSmartLabelsClient] = None
         self._lists: typing.Optional[AsyncListsClient] = None
+        self._suppressions: typing.Optional[AsyncSuppressionsClient] = None
+        self._deliverability: typing.Optional[AsyncDeliverabilityClient] = None
         self._events: typing.Optional[AsyncEventsClient] = None
         self._billing: typing.Optional[AsyncBillingClient] = None
         self._a2a: typing.Optional[AsyncA2AClient] = None
@@ -500,6 +522,22 @@ class AsyncAgentMailer:
 
             self._lists = AsyncListsClient(client_wrapper=self._client_wrapper)
         return self._lists
+
+    @property
+    def suppressions(self):
+        if self._suppressions is None:
+            from .suppressions.client import AsyncSuppressionsClient  # noqa: E402
+
+            self._suppressions = AsyncSuppressionsClient(client_wrapper=self._client_wrapper)
+        return self._suppressions
+
+    @property
+    def deliverability(self):
+        if self._deliverability is None:
+            from .deliverability.client import AsyncDeliverabilityClient  # noqa: E402
+
+            self._deliverability = AsyncDeliverabilityClient(client_wrapper=self._client_wrapper)
+        return self._deliverability
 
     @property
     def events(self):

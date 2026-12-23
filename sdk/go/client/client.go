@@ -12,6 +12,7 @@ import (
 	contacts "github.com/aadi-labs/agentmailer-plugins/sdk/go/contacts"
 	conversationlinks "github.com/aadi-labs/agentmailer-plugins/sdk/go/conversationlinks"
 	core "github.com/aadi-labs/agentmailer-plugins/sdk/go/core"
+	deliverability "github.com/aadi-labs/agentmailer-plugins/sdk/go/deliverability"
 	domains "github.com/aadi-labs/agentmailer-plugins/sdk/go/domains"
 	drafts "github.com/aadi-labs/agentmailer-plugins/sdk/go/drafts"
 	events "github.com/aadi-labs/agentmailer-plugins/sdk/go/events"
@@ -24,6 +25,7 @@ import (
 	peers "github.com/aadi-labs/agentmailer-plugins/sdk/go/peers"
 	pods "github.com/aadi-labs/agentmailer-plugins/sdk/go/pods"
 	smartlabels "github.com/aadi-labs/agentmailer-plugins/sdk/go/smartlabels"
+	suppressions "github.com/aadi-labs/agentmailer-plugins/sdk/go/suppressions"
 	threads "github.com/aadi-labs/agentmailer-plugins/sdk/go/threads"
 	webhooks "github.com/aadi-labs/agentmailer-plugins/sdk/go/webhooks"
 )
@@ -41,6 +43,8 @@ type AgentMailer struct {
 	Labels            *labels.Client
 	SmartLabels       *smartlabels.Client
 	Lists             *lists.Client
+	Suppressions      *suppressions.Client
+	Deliverability    *deliverability.Client
 	Events            *events.Client
 	Billing           *billing.Client
 	A2A               *a2a.Client
@@ -71,6 +75,8 @@ func New(opts ...option.RequestOption) *AgentMailer {
 		Labels:            labels.NewClient(options),
 		SmartLabels:       smartlabels.NewClient(options),
 		Lists:             lists.NewClient(options),
+		Suppressions:      suppressions.NewClient(options),
+		Deliverability:    deliverability.NewClient(options),
 		Events:            events.NewClient(options),
 		Billing:           billing.NewClient(options),
 		A2A:               a2a.NewClient(options),
