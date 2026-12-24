@@ -106,6 +106,11 @@ def validate() -> None:
         ROOT / "sdk/go/go.mod",
         ROOT / "sdk/swift/Package.swift",
         ROOT / "cli/Cargo.toml",
+        ROOT / "toolkit/tool-manifest.json",
+        ROOT / "toolkit/typescript/package.json",
+        ROOT / "toolkit/typescript/README.md",
+        ROOT / "toolkit/python/pyproject.toml",
+        ROOT / "toolkit/python/README.md",
         ROOT / "sdk/README.md",
         ROOT / "examples/README.md",
         ROOT / "examples/tsconfig.json",
@@ -351,6 +356,7 @@ def validate() -> None:
     assert "pi install npm:@agentmailer/agentmailer" in readme
     assert "pi install git:github.com/aadi-labs/agentmailer-plugins" not in readme
     assert "sdk/typescript" in readme and "cli/" in readme
+    assert "toolkit/typescript" in readme and "toolkit/python" in readme
 
     generators = (ROOT / "fern/generators.yml").read_text(encoding="utf-8")
     for path in (
@@ -445,6 +451,8 @@ def validate() -> None:
     assert 'repository = "https://github.com/aadi-labs/agentmailer-plugins"' in cli_cargo
     assert 'name = "agentmailer"' in cli_cargo
 
+    validate_toolkits()
+
     opencode = load_json(ROOT / "compat/opencode/opencode.json")
     assert opencode["mcp"]["agentmailer"] == {
         "type": "remote",
@@ -515,6 +523,148 @@ def validate() -> None:
         text = path.read_text(encoding="utf-8", errors="ignore")
         text = text.replace("Bearer secret-token-12345", "Bearer [test-token]")
         assert not forbidden.search(text), f"possible secret in {path.relative_to(ROOT)}"
+
+
+def validate_toolkits() -> None:
+    manifest = load_json(ROOT / "toolkit/tool-manifest.json")
+    assert isinstance(manifest, dict), "toolkit/tool-manifest.json must be a JSON object"
+    assert isinstance(manifest.get("schemaVersion"), str) and manifest["schemaVersion"].strip(), (
+        "toolkit/tool-manifest.json missing schemaVersion"
+    )
+
+    expected_preset_counts = {
+        "read-only": 13,
+        "draft-first": 17,
+        "email": 23,
+        "a2a": 11,
+        "full": 28,
+    }
+    presets = manifest.get("presets")
+    assert isinstance(presets, dict), "toolkit/tool-manifest.json missing presets"
+    assert set(presets.keys()) == set(expected_preset_counts.keys()), (
+        f"unexpected toolkit presets: {sorted(presets.keys())}"
+    )
+
+    tools = manifest.get("tools")
+    assert isinstance(tools, list) and len(tools) == 28, (
+        f"expected 28 toolkit tools, got {len(tools) if isinstance(tools, list) else type(tools).__name__}"
+    )
+
+    allowed_tiers = {"read", "private_write", "external_write"}
+    tier_counts = {tier: 0 for tier in allowed_tiers}
+    tools_by_name: dict[str, dict[str, object]] = {}
+    for entry in tools:
+        assert isinstance(entry, dict), "each toolkit tool entry must be an object"
+        name = entry.get("name")
+        description = entry.get("description")
+        safety_tier = entry.get("safetyTier")
+        entry_presets = entry.get("presets")
+        input_schema = entry.get("inputSchema")
+
+        assert isinstance(name, str) and name.strip(), "toolkit tool missing name"
+        assert name not in tools_by_name, f"duplicate toolkit tool: {name}"
+        assert isinstance(description, str) and description.strip(), (
+            f"toolkit tool {name} missing description"
+        )
+        assert safety_tier in allowed_tiers, (
+            f"toolkit tool {name} has invalid safetyTier: {safety_tier}"
+        )
+        tier_counts[safety_tier] += 1
+        assert (
+            isinstance(entry_presets, list)
+            and entry_presets
+            and set(entry_presets).issubset(expected_preset_counts.keys())
+        ), f"toolkit tool {name} has invalid presets: {entry_presets}"
+        assert isinstance(input_schema, dict), f"toolkit tool {name} missing inputSchema"
+        assert input_schema.get("type") == "object", (
+            f"toolkit tool {name} inputSchema.type must be 'object'"
+        )
+        assert input_schema.get("additionalProperties") is False, (
+            f"toolkit tool {name} inputSchema must set additionalProperties: false"
+        )
+        assert isinstance(input_schema.get("properties"), dict), (
+            f"toolkit tool {name} inputSchema missing properties"
+        )
+        tools_by_name[name] = entry
+
+    assert tier_counts == {
+        "read": 14,
+        "private_write": 5,
+        "external_write": 9,
+    }, f"unexpected toolkit safetyTier counts: {tier_counts}"
+
+    for preset_name, expected_count in expected_preset_counts.items():
+        preset_tools = presets[preset_name]
+        assert isinstance(preset_tools, list) and len(preset_tools) == expected_count, (
+            f"preset {preset_name} expected {expected_count} tools, got {len(preset_tools)}"
+        )
+        assert len(set(preset_tools)) == len(preset_tools), (
+            f"preset {preset_name} contains duplicate tool names"
+        )
+        assert set(preset_tools).issubset(tools_by_name.keys()), (
+            f"preset {preset_name} references unknown tool(s): "
+            f"{sorted(set(preset_tools) - set(tools_by_name.keys()))}"
+        )
+        expected_members = {
+            tool_name
+            for tool_name, entry in tools_by_name.items()
+            if preset_name in entry["presets"]
+        }
+        assert set(preset_tools) == expected_members, (
+            f"preset {preset_name} list disagrees with tool.presets declarations"
+        )
+
+    ts_toolkit_pkg = load_json(ROOT / "toolkit/typescript/package.json")
+    assert isinstance(ts_toolkit_pkg, dict)
+    assert ts_toolkit_pkg["name"] == "@agentmailer/toolkit"
+    assert ts_toolkit_pkg["repository"]["url"].endswith("agentmailer-plugins.git")
+    assert ts_toolkit_pkg["repository"]["directory"] == "toolkit/typescript"
+    assert ts_toolkit_pkg.get("dependencies") == {}, (
+        "@agentmailer/toolkit must not declare mandatory runtime dependencies"
+    )
+    assert "@agentmailer/sdk" in ts_toolkit_pkg.get("peerDependencies", {}), (
+        "@agentmailer/toolkit must declare @agentmailer/sdk as a peerDependency"
+    )
+    ts_exports = ts_toolkit_pkg.get("exports", {})
+    for subpath in (".", "./ai-sdk", "./openai", "./anthropic", "./langchain", "./mastra"):
+        assert subpath in ts_exports, f"missing @agentmailer/toolkit export subpath: {subpath}"
+        entry = ts_exports[subpath]
+        assert isinstance(entry, dict) and "import" in entry and "require" in entry, (
+            f"@agentmailer/toolkit export {subpath} must provide dual ESM/CJS entries"
+        )
+
+    py_toolkit_pyproject = (ROOT / "toolkit/python/pyproject.toml").read_text(encoding="utf-8")
+    assert 'name = "agentmailer-toolkit"' in py_toolkit_pyproject
+    assert 'requires-python = ">=3.10"' in py_toolkit_pyproject
+    assert "agentmailer>=0.1.0" in py_toolkit_pyproject
+    for py_module in (
+        "toolkit/python/src/agentmailer_toolkit/__init__.py",
+        "toolkit/python/src/agentmailer_toolkit/adapters/openai.py",
+        "toolkit/python/src/agentmailer_toolkit/adapters/anthropic.py",
+        "toolkit/python/src/agentmailer_toolkit/adapters/langchain.py",
+        "toolkit/python/src/agentmailer_toolkit/adapters/pydantic_ai.py",
+        "toolkit/python/src/agentmailer_toolkit/adapters/crewai.py",
+    ):
+        assert (ROOT / py_module).is_file(), f"missing Python toolkit module: {py_module}"
+
+    forbidden_vendors = re.compile(
+        r"WorkOS|Svix|Amazon SES|AWS SES|PlanetScale|Stalwart|PostHog|"
+        r"Cloudflare Durable|Vercel-hosted|x-workos-permission|Create a Stripe|"
+        r"gpt-6-luna",
+        re.IGNORECASE,
+    )
+    for toolkit_doc in (
+        ROOT / "toolkit/tool-manifest.json",
+        ROOT / "toolkit/typescript/README.md",
+        ROOT / "toolkit/python/README.md",
+    ):
+        content = toolkit_doc.read_text(encoding="utf-8")
+        if toolkit_doc.suffix == ".md":
+            assert content.startswith("# "), f"{toolkit_doc.relative_to(ROOT)} must start with H1"
+        match = forbidden_vendors.search(content)
+        assert match is None, (
+            f"backend vendor term '{match.group(0)}' found in {toolkit_doc.relative_to(ROOT)}"
+        )
 
 
 if __name__ == "__main__":

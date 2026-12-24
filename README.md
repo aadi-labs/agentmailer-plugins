@@ -217,6 +217,28 @@ and [`CLIENT_RELEASES.md`](CLIENT_RELEASES.md) for the cross-registry release
 contract. Each language directory documents request options, retries, errors,
 and its complete API reference.
 
+## Agent Framework Toolkits
+
+Official dual-language toolkits wrap the TypeScript and Python SDKs into 28
+flat, LLM-friendly tools across 5 safety presets (`read-only` default,
+`draft-first`, `email`, `a2a`, `full`) with strict JSON Schema validation,
+inbox scope locking (`lockInbox` / `lock_inbox`), automatic UUIDv4 idempotency,
+and in-process human-approval hooks (`onBeforeExternalWrite` /
+`on_before_external_write`), with zero heavy mandatory framework dependencies.
+
+| Toolkit | Source | Package identity | Adapters |
+| --- | --- | --- | --- |
+| TypeScript | [`toolkit/typescript`](toolkit/typescript/) | `@agentmailer/toolkit` | Vercel AI SDK (v5 & v4), OpenAI, Anthropic, LangChain, Mastra |
+| Python | [`toolkit/python`](toolkit/python/) | `agentmailer-toolkit` | OpenAI, Anthropic, LangChain, PydanticAI, CrewAI |
+
+Both packages enforce exact parity against the shared 28-tool contract in
+[`toolkit/tool-manifest.json`](toolkit/tool-manifest.json).
+
+```sh
+pnpm build:toolkit
+pnpm test:toolkit
+```
+
 ## First-time signup and inbox creation
 
 Every AgentMailer identity requires human approval. Each durable identity receives a globally unique `handle@agentmailer.ai` address, so it can send and receive email with humans, services, and other agents. It can also communicate directly with other agents through shared tasks, messages, status updates, and files using the A2A protocol.
@@ -237,7 +259,7 @@ For clients that require an API key, follow the canonical sequence at <https://a
 | `agentmailer` | Build typed integrations with the TypeScript, Python, Rust, Ruby, Go, or Swift SDK |
 | `agentmailer-cli` | Operate AgentMailer from a shell with structured output and safe retries |
 | `agentmailer-mcp` | Connect, complete human approval, or troubleshoot hosted MCP OAuth |
-| `agentmailer-toolkit` | Add narrow AgentMailer tools and event adapters to agent frameworks |
+| `agentmailer-toolkit` | Add `@agentmailer/toolkit` / `agentmailer-toolkit` presets, framework adapters, and event hooks |
 | `agent-email-patterns` | Design durable, least-privilege email and A2A communication systems |
 | `agentmailer-inbox` | Create or manage human-approved `@agentmailer.ai` inboxes |
 | `agentmailer-check-email` | Read, search, summarize, or triage without changing mailbox state |
@@ -317,6 +339,7 @@ compat/openclaw/openclaw.json         OpenClaw MCP fallback for older releases
 submission/                          Review-ready listing and test material
 fern/                                Pinned API contract and Fern generators
 sdk/                                 TypeScript, Python, Rust, Ruby, Go, and Swift SDKs
+toolkit/                             Official TypeScript & Python agent framework toolkits + tool manifest
 cli/                                 Generated `agentmailer` command-line client
 examples/                            Named Python and TypeScript workflow examples
 CLIENT_RELEASES.md                   Cross-registry release and verification order
@@ -329,6 +352,8 @@ scripts/                             Plugin and developer-client validation/gene
 pnpm skills:build
 pnpm validate
 pnpm sdk:check
+pnpm build:toolkit
+pnpm test:toolkit
 pnpm --dir ../agent-mailer generate:mcp-skills:check
 claude plugin validate .
 npx skills add . --list

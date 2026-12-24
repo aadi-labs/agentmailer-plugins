@@ -66,6 +66,9 @@ class SkillsToolingTests(unittest.TestCase):
             SOURCE_ROOT / "fern/openapi/openapi.json",
             SOURCE_ROOT / "cli/cli/agentmailer/openapi0.json",
             SOURCE_ROOT / "cli/reference.md",
+            SOURCE_ROOT / "toolkit/tool-manifest.json",
+            SOURCE_ROOT / "toolkit/typescript/README.md",
+            SOURCE_ROOT / "toolkit/python/README.md",
         ]
         for name in (*catalog["skills"], *catalog.get("compatibilitySkills", [])):
             public_files.extend((SOURCE_ROOT / name).rglob("*.md"))
@@ -203,6 +206,55 @@ class SkillsToolingTests(unittest.TestCase):
             "delete_suppression",
         ):
             self.assertIn(tool, tools_ref)
+
+    def test_toolkit_skill_covers_packages_presets_guardrails_and_adapters(
+        self,
+    ) -> None:
+        skill_dir = SOURCE_ROOT / "agentmailer-toolkit"
+        skill_md = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
+        for expected in (
+            "name: agentmailer-toolkit",
+            "@agentmailer/toolkit",
+            "agentmailer-toolkit",
+            "read-only",
+            "draft-first",
+            "email",
+            "a2a",
+            "full",
+            "lockInbox",
+            "onBeforeExternalWrite",
+            "Vercel AI SDK",
+            "OpenAI",
+            "Anthropic",
+            "LangChain",
+            "Mastra",
+            "PydanticAI",
+            "CrewAI",
+            "## Examples",
+            "github.com/aadi-labs/agentmailer-plugins/tree/main/examples",
+        ):
+            self.assertIn(expected, skill_md)
+
+        frameworks_ref = (skill_dir / "references/frameworks.md").read_text(
+            encoding="utf-8"
+        )
+        for expected in (
+            "@agentmailer/toolkit/ai-sdk",
+            "@agentmailer/toolkit/openai",
+            "@agentmailer/toolkit/anthropic",
+            "@agentmailer/toolkit/langchain",
+            "@agentmailer/toolkit/mastra",
+            "agentmailer_toolkit.adapters.openai",
+            "agentmailer_toolkit.adapters.anthropic",
+            "agentmailer_toolkit.adapters.langchain",
+            "agentmailer_toolkit.adapters.pydantic_ai",
+            "agentmailer_toolkit.adapters.crewai",
+            "lockInbox",
+            "lock_inbox",
+            "onBeforeExternalWrite",
+            "on_before_external_write",
+        ):
+            self.assertIn(expected, frameworks_ref)
 
 
 if __name__ == "__main__":
