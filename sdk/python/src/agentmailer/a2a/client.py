@@ -17,10 +17,14 @@ from .types.a2a_task_update_message import A2ATaskUpdateMessage
 from .types.a2a_task_update_state import A2ATaskUpdateState
 from .types.call_external_a2a_response import CallExternalA2AResponse
 from .types.cancel_task_a2a_response import CancelTaskA2AResponse
+from .types.create_a2a_push_config_request_authentication import CreateA2APushConfigRequestAuthentication
+from .types.create_push_config_a2a_response import CreatePushConfigA2AResponse
 from .types.get_context_a2a_response import GetContextA2AResponse
+from .types.get_push_config_a2a_response import GetPushConfigA2AResponse
 from .types.get_task_a2a_response import GetTaskA2AResponse
 from .types.list_contexts_a2a_request_direction import ListContextsA2ARequestDirection
 from .types.list_contexts_a2a_response import ListContextsA2AResponse
+from .types.list_push_configs_a2a_response import ListPushConfigsA2AResponse
 from .types.list_tasks_a2a_request_direction import ListTasksA2ARequestDirection
 from .types.list_tasks_a2a_request_state import ListTasksA2ARequestState
 from .types.list_tasks_a2a_response import ListTasksA2AResponse
@@ -64,7 +68,7 @@ class A2AClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.Dict[str, typing.Any]:
         """
-        SendMessage and CancelTask require a2a:send. GetTask and ListTasks require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
+        SendMessage, SendStreamingMessage, CancelTask, CreateTaskPushNotificationConfig (alias SetTaskPushNotificationConfig), and DeleteTaskPushNotificationConfig require a2a:send. GetTask, ListTasks, SubscribeToTask, GetTaskPushNotificationConfig, and ListTaskPushNotificationConfigs require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
 
         Parameters
         ----------
@@ -421,6 +425,196 @@ class A2AClient:
             agent_mailer_identity=agent_mailer_identity,
             remote_authorization=remote_authorization,
             request_options=request_options,
+        )
+        return _response.data
+
+    def list_push_configs(
+        self,
+        task_id: str,
+        *,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ListPushConfigsA2AResponse:
+        """
+        List push notification configurations for an A2A task
+
+        Parameters
+        ----------
+        task_id : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ListPushConfigsA2AResponse
+            A2A task push notification configurations
+
+        Examples
+        --------
+        from agentmailer import AgentMailer
+
+        client = AgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+        client.a2a.list_push_configs(
+            task_id="taskId",
+        )
+        """
+        _response = self._raw_client.list_push_configs(
+            task_id, agent_mailer_identity=agent_mailer_identity, request_options=request_options
+        )
+        return _response.data
+
+    def create_push_config(
+        self,
+        task_id: str,
+        *,
+        url: str,
+        agent_mailer_identity: typing.Optional[str] = None,
+        id: typing.Optional[str] = OMIT,
+        token: typing.Optional[str] = OMIT,
+        authentication: typing.Optional[CreateA2APushConfigRequestAuthentication] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> CreatePushConfigA2AResponse:
+        """
+        Create a push notification configuration for an A2A task
+
+        Parameters
+        ----------
+        task_id : str
+
+        url : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        id : typing.Optional[str]
+
+        token : typing.Optional[str]
+
+        authentication : typing.Optional[CreateA2APushConfigRequestAuthentication]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CreatePushConfigA2AResponse
+            Created A2A task push notification configuration
+
+        Examples
+        --------
+        from agentmailer import AgentMailer
+
+        client = AgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+        client.a2a.create_push_config(
+            task_id="taskId",
+            url="url",
+        )
+        """
+        _response = self._raw_client.create_push_config(
+            task_id,
+            url=url,
+            agent_mailer_identity=agent_mailer_identity,
+            id=id,
+            token=token,
+            authentication=authentication,
+            request_options=request_options,
+        )
+        return _response.data
+
+    def get_push_config(
+        self,
+        task_id: str,
+        config_id: str,
+        *,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> GetPushConfigA2AResponse:
+        """
+        Get a push notification configuration for an A2A task
+
+        Parameters
+        ----------
+        task_id : str
+
+        config_id : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GetPushConfigA2AResponse
+            A2A task push notification configuration
+
+        Examples
+        --------
+        from agentmailer import AgentMailer
+
+        client = AgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+        client.a2a.get_push_config(
+            task_id="taskId",
+            config_id="configId",
+        )
+        """
+        _response = self._raw_client.get_push_config(
+            task_id, config_id, agent_mailer_identity=agent_mailer_identity, request_options=request_options
+        )
+        return _response.data
+
+    def delete_push_config(
+        self,
+        task_id: str,
+        config_id: str,
+        *,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> None:
+        """
+        Delete a push notification configuration for an A2A task
+
+        Parameters
+        ----------
+        task_id : str
+
+        config_id : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        None
+
+        Examples
+        --------
+        from agentmailer import AgentMailer
+
+        client = AgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+        client.a2a.delete_push_config(
+            task_id="taskId",
+            config_id="configId",
+        )
+        """
+        _response = self._raw_client.delete_push_config(
+            task_id, config_id, agent_mailer_identity=agent_mailer_identity, request_options=request_options
         )
         return _response.data
 
@@ -846,7 +1040,7 @@ class AsyncA2AClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.Dict[str, typing.Any]:
         """
-        SendMessage and CancelTask require a2a:send. GetTask and ListTasks require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
+        SendMessage, SendStreamingMessage, CancelTask, CreateTaskPushNotificationConfig (alias SetTaskPushNotificationConfig), and DeleteTaskPushNotificationConfig require a2a:send. GetTask, ListTasks, SubscribeToTask, GetTaskPushNotificationConfig, and ListTaskPushNotificationConfigs require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
 
         Parameters
         ----------
@@ -1259,6 +1453,228 @@ class AsyncA2AClient:
             agent_mailer_identity=agent_mailer_identity,
             remote_authorization=remote_authorization,
             request_options=request_options,
+        )
+        return _response.data
+
+    async def list_push_configs(
+        self,
+        task_id: str,
+        *,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ListPushConfigsA2AResponse:
+        """
+        List push notification configurations for an A2A task
+
+        Parameters
+        ----------
+        task_id : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ListPushConfigsA2AResponse
+            A2A task push notification configurations
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmailer import AsyncAgentMailer
+
+        client = AsyncAgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.a2a.list_push_configs(
+                task_id="taskId",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.list_push_configs(
+            task_id, agent_mailer_identity=agent_mailer_identity, request_options=request_options
+        )
+        return _response.data
+
+    async def create_push_config(
+        self,
+        task_id: str,
+        *,
+        url: str,
+        agent_mailer_identity: typing.Optional[str] = None,
+        id: typing.Optional[str] = OMIT,
+        token: typing.Optional[str] = OMIT,
+        authentication: typing.Optional[CreateA2APushConfigRequestAuthentication] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> CreatePushConfigA2AResponse:
+        """
+        Create a push notification configuration for an A2A task
+
+        Parameters
+        ----------
+        task_id : str
+
+        url : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        id : typing.Optional[str]
+
+        token : typing.Optional[str]
+
+        authentication : typing.Optional[CreateA2APushConfigRequestAuthentication]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CreatePushConfigA2AResponse
+            Created A2A task push notification configuration
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmailer import AsyncAgentMailer
+
+        client = AsyncAgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.a2a.create_push_config(
+                task_id="taskId",
+                url="url",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.create_push_config(
+            task_id,
+            url=url,
+            agent_mailer_identity=agent_mailer_identity,
+            id=id,
+            token=token,
+            authentication=authentication,
+            request_options=request_options,
+        )
+        return _response.data
+
+    async def get_push_config(
+        self,
+        task_id: str,
+        config_id: str,
+        *,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> GetPushConfigA2AResponse:
+        """
+        Get a push notification configuration for an A2A task
+
+        Parameters
+        ----------
+        task_id : str
+
+        config_id : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GetPushConfigA2AResponse
+            A2A task push notification configuration
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmailer import AsyncAgentMailer
+
+        client = AsyncAgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.a2a.get_push_config(
+                task_id="taskId",
+                config_id="configId",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.get_push_config(
+            task_id, config_id, agent_mailer_identity=agent_mailer_identity, request_options=request_options
+        )
+        return _response.data
+
+    async def delete_push_config(
+        self,
+        task_id: str,
+        config_id: str,
+        *,
+        agent_mailer_identity: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> None:
+        """
+        Delete a push notification configuration for an A2A task
+
+        Parameters
+        ----------
+        task_id : str
+
+        config_id : str
+
+        agent_mailer_identity : typing.Optional[str]
+            An owned caller handle; required when the credential owns multiple identities.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        None
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmailer import AsyncAgentMailer
+
+        client = AsyncAgentMailer(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.a2a.delete_push_config(
+                task_id="taskId",
+                config_id="configId",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.delete_push_config(
+            task_id, config_id, agent_mailer_identity=agent_mailer_identity, request_options=request_options
         )
         return _response.data
 

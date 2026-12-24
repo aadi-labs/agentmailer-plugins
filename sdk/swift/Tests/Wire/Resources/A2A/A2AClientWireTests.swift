@@ -1563,6 +1563,394 @@ import AgentMailer
         try #require(response == expectedResponse)
     }
 
+    @Test func listPushConfigs1() async throws -> Void {
+        let stub = HTTPStub()
+        stub.setResponse(
+            body: Foundation.Data(
+                #"""
+                {
+                  "pushConfigs": [
+                    {
+                      "id": "id",
+                      "taskId": "taskId",
+                      "url": "url",
+                      "hasToken": true,
+                      "authSchemes": [
+                        "Bearer"
+                      ],
+                      "enabled": true,
+                      "consecutiveFailures": 1,
+                      "lastStatusCode": 1,
+                      "lastError": "lastError",
+                      "lastDeliveredAt": "2024-01-15T09:30:00Z",
+                      "createdAt": "2024-01-15T09:30:00Z",
+                      "updatedAt": "2024-01-15T09:30:00Z"
+                    }
+                  ]
+                }
+                """#.utf8
+            )
+        )
+        let client = AgentMailer(
+            baseURL: "https://api.fern.com",
+            apiKey: "<token>",
+            urlSession: stub.urlSession
+        )
+        let expectedResponse = ListPushConfigsA2AResponse(
+            pushConfigs: [
+                A2APushConfig(
+                    id: "id",
+                    taskId: "taskId",
+                    url: "url",
+                    hasToken: true,
+                    authSchemes: [
+                        A2APushConfigAuthSchemesItem.bearer
+                    ],
+                    enabled: true,
+                    consecutiveFailures: 1,
+                    lastStatusCode: Nullable<Int>.value(1),
+                    lastError: Nullable<String>.value("lastError"),
+                    lastDeliveredAt: Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)),
+                    createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
+                    updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
+                )
+            ]
+        )
+        let response = try await client.a2A.listPushConfigs(
+            taskId: "taskId",
+            requestOptions: RequestOptions(additionalHeaders: stub.headers)
+        )
+        try #require(response == expectedResponse)
+    }
+
+    @Test func listPushConfigs2() async throws -> Void {
+        let stub = HTTPStub()
+        stub.setResponse(
+            body: Foundation.Data(
+                #"""
+                {
+                  "pushConfigs": [
+                    {
+                      "id": "id",
+                      "taskId": "x",
+                      "url": "url",
+                      "hasToken": true,
+                      "authSchemes": [
+                        "Bearer",
+                        "Bearer"
+                      ],
+                      "enabled": true,
+                      "consecutiveFailures": 1,
+                      "lastStatusCode": 599,
+                      "lastError": "lastError",
+                      "lastDeliveredAt": "2024-01-15T09:30:00Z",
+                      "createdAt": "2024-01-15T09:30:00Z",
+                      "updatedAt": "2024-01-15T09:30:00Z"
+                    },
+                    {
+                      "id": "id",
+                      "taskId": "x",
+                      "url": "url",
+                      "hasToken": true,
+                      "authSchemes": [
+                        "Bearer",
+                        "Bearer"
+                      ],
+                      "enabled": true,
+                      "consecutiveFailures": 1,
+                      "lastStatusCode": 599,
+                      "lastError": "lastError",
+                      "lastDeliveredAt": "2024-01-15T09:30:00Z",
+                      "createdAt": "2024-01-15T09:30:00Z",
+                      "updatedAt": "2024-01-15T09:30:00Z"
+                    }
+                  ]
+                }
+                """#.utf8
+            )
+        )
+        let client = AgentMailer(
+            baseURL: "https://api.fern.com",
+            apiKey: "<token>",
+            urlSession: stub.urlSession
+        )
+        let expectedResponse = ListPushConfigsA2AResponse(
+            pushConfigs: [
+                A2APushConfig(
+                    id: "id",
+                    taskId: "x",
+                    url: "url",
+                    hasToken: true,
+                    authSchemes: [
+                        A2APushConfigAuthSchemesItem.bearer,
+                        A2APushConfigAuthSchemesItem.bearer
+                    ],
+                    enabled: true,
+                    consecutiveFailures: 1,
+                    lastStatusCode: Nullable<Int>.value(599),
+                    lastError: Nullable<String>.value("lastError"),
+                    lastDeliveredAt: Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)),
+                    createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
+                    updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
+                ),
+                A2APushConfig(
+                    id: "id",
+                    taskId: "x",
+                    url: "url",
+                    hasToken: true,
+                    authSchemes: [
+                        A2APushConfigAuthSchemesItem.bearer,
+                        A2APushConfigAuthSchemesItem.bearer
+                    ],
+                    enabled: true,
+                    consecutiveFailures: 1,
+                    lastStatusCode: Nullable<Int>.value(599),
+                    lastError: Nullable<String>.value("lastError"),
+                    lastDeliveredAt: Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)),
+                    createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
+                    updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
+                )
+            ]
+        )
+        let response = try await client.a2A.listPushConfigs(
+            taskId: "taskId",
+            requestOptions: RequestOptions(additionalHeaders: stub.headers)
+        )
+        try #require(response == expectedResponse)
+    }
+
+    @Test func createPushConfig1() async throws -> Void {
+        let stub = HTTPStub()
+        stub.setResponse(
+            body: Foundation.Data(
+                #"""
+                {
+                  "pushConfig": {
+                    "id": "id",
+                    "taskId": "taskId",
+                    "url": "url",
+                    "hasToken": true,
+                    "authSchemes": [
+                      "Bearer"
+                    ],
+                    "enabled": true,
+                    "consecutiveFailures": 1,
+                    "lastStatusCode": 1,
+                    "lastError": "lastError",
+                    "lastDeliveredAt": "2024-01-15T09:30:00Z",
+                    "createdAt": "2024-01-15T09:30:00Z",
+                    "updatedAt": "2024-01-15T09:30:00Z"
+                  }
+                }
+                """#.utf8
+            )
+        )
+        let client = AgentMailer(
+            baseURL: "https://api.fern.com",
+            apiKey: "<token>",
+            urlSession: stub.urlSession
+        )
+        let expectedResponse = CreatePushConfigA2AResponse(
+            pushConfig: A2APushConfig(
+                id: "id",
+                taskId: "taskId",
+                url: "url",
+                hasToken: true,
+                authSchemes: [
+                    A2APushConfigAuthSchemesItem.bearer
+                ],
+                enabled: true,
+                consecutiveFailures: 1,
+                lastStatusCode: Nullable<Int>.value(1),
+                lastError: Nullable<String>.value("lastError"),
+                lastDeliveredAt: Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)),
+                createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
+                updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
+            )
+        )
+        let response = try await client.a2A.createPushConfig(
+            taskId: "taskId",
+            request: .init(url: "url"),
+            requestOptions: RequestOptions(additionalHeaders: stub.headers)
+        )
+        try #require(response == expectedResponse)
+    }
+
+    @Test func createPushConfig2() async throws -> Void {
+        let stub = HTTPStub()
+        stub.setResponse(
+            body: Foundation.Data(
+                #"""
+                {
+                  "pushConfig": {
+                    "id": "id",
+                    "taskId": "x",
+                    "url": "url",
+                    "hasToken": true,
+                    "authSchemes": [
+                      "Bearer",
+                      "Bearer"
+                    ],
+                    "enabled": true,
+                    "consecutiveFailures": 1,
+                    "lastStatusCode": 599,
+                    "lastError": "lastError",
+                    "lastDeliveredAt": "2024-01-15T09:30:00Z",
+                    "createdAt": "2024-01-15T09:30:00Z",
+                    "updatedAt": "2024-01-15T09:30:00Z"
+                  }
+                }
+                """#.utf8
+            )
+        )
+        let client = AgentMailer(
+            baseURL: "https://api.fern.com",
+            apiKey: "<token>",
+            urlSession: stub.urlSession
+        )
+        let expectedResponse = CreatePushConfigA2AResponse(
+            pushConfig: A2APushConfig(
+                id: "id",
+                taskId: "x",
+                url: "url",
+                hasToken: true,
+                authSchemes: [
+                    A2APushConfigAuthSchemesItem.bearer,
+                    A2APushConfigAuthSchemesItem.bearer
+                ],
+                enabled: true,
+                consecutiveFailures: 1,
+                lastStatusCode: Nullable<Int>.value(599),
+                lastError: Nullable<String>.value("lastError"),
+                lastDeliveredAt: Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)),
+                createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
+                updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
+            )
+        )
+        let response = try await client.a2A.createPushConfig(
+            taskId: "taskId",
+            request: .init(url: "x"),
+            requestOptions: RequestOptions(additionalHeaders: stub.headers)
+        )
+        try #require(response == expectedResponse)
+    }
+
+    @Test func getPushConfig1() async throws -> Void {
+        let stub = HTTPStub()
+        stub.setResponse(
+            body: Foundation.Data(
+                #"""
+                {
+                  "pushConfig": {
+                    "id": "id",
+                    "taskId": "taskId",
+                    "url": "url",
+                    "hasToken": true,
+                    "authSchemes": [
+                      "Bearer"
+                    ],
+                    "enabled": true,
+                    "consecutiveFailures": 1,
+                    "lastStatusCode": 1,
+                    "lastError": "lastError",
+                    "lastDeliveredAt": "2024-01-15T09:30:00Z",
+                    "createdAt": "2024-01-15T09:30:00Z",
+                    "updatedAt": "2024-01-15T09:30:00Z"
+                  }
+                }
+                """#.utf8
+            )
+        )
+        let client = AgentMailer(
+            baseURL: "https://api.fern.com",
+            apiKey: "<token>",
+            urlSession: stub.urlSession
+        )
+        let expectedResponse = GetPushConfigA2AResponse(
+            pushConfig: A2APushConfig(
+                id: "id",
+                taskId: "taskId",
+                url: "url",
+                hasToken: true,
+                authSchemes: [
+                    A2APushConfigAuthSchemesItem.bearer
+                ],
+                enabled: true,
+                consecutiveFailures: 1,
+                lastStatusCode: Nullable<Int>.value(1),
+                lastError: Nullable<String>.value("lastError"),
+                lastDeliveredAt: Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)),
+                createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
+                updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
+            )
+        )
+        let response = try await client.a2A.getPushConfig(
+            taskId: "taskId",
+            configId: "configId",
+            requestOptions: RequestOptions(additionalHeaders: stub.headers)
+        )
+        try #require(response == expectedResponse)
+    }
+
+    @Test func getPushConfig2() async throws -> Void {
+        let stub = HTTPStub()
+        stub.setResponse(
+            body: Foundation.Data(
+                #"""
+                {
+                  "pushConfig": {
+                    "id": "id",
+                    "taskId": "x",
+                    "url": "url",
+                    "hasToken": true,
+                    "authSchemes": [
+                      "Bearer",
+                      "Bearer"
+                    ],
+                    "enabled": true,
+                    "consecutiveFailures": 1,
+                    "lastStatusCode": 599,
+                    "lastError": "lastError",
+                    "lastDeliveredAt": "2024-01-15T09:30:00Z",
+                    "createdAt": "2024-01-15T09:30:00Z",
+                    "updatedAt": "2024-01-15T09:30:00Z"
+                  }
+                }
+                """#.utf8
+            )
+        )
+        let client = AgentMailer(
+            baseURL: "https://api.fern.com",
+            apiKey: "<token>",
+            urlSession: stub.urlSession
+        )
+        let expectedResponse = GetPushConfigA2AResponse(
+            pushConfig: A2APushConfig(
+                id: "id",
+                taskId: "x",
+                url: "url",
+                hasToken: true,
+                authSchemes: [
+                    A2APushConfigAuthSchemesItem.bearer,
+                    A2APushConfigAuthSchemesItem.bearer
+                ],
+                enabled: true,
+                consecutiveFailures: 1,
+                lastStatusCode: Nullable<Int>.value(599),
+                lastError: Nullable<String>.value("lastError"),
+                lastDeliveredAt: Nullable<Date>.value(try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)),
+                createdAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601),
+                updatedAt: try! Date("2024-01-15T09:30:00Z", strategy: .iso8601)
+            )
+        )
+        let response = try await client.a2A.getPushConfig(
+            taskId: "taskId",
+            configId: "configId",
+            requestOptions: RequestOptions(additionalHeaders: stub.headers)
+        )
+        try #require(response == expectedResponse)
+    }
+
     @Test func searchMessages1() async throws -> Void {
         let stub = HTTPStub()
         stub.setResponse(

@@ -1082,6 +1082,652 @@ class A2aWireTest < WireMockTestCase
     )
   end
 
+  def test_a2a_list_push_configs_with_wiremock
+    test_id = "a2a.list_push_configs.0"
+
+    result = @client.a2a.list_push_configs(
+      task_id: "taskId",
+      request_options: {
+        additional_headers: {
+          "X-Test-Id" => "a2a.list_push_configs.0"
+        }
+      }
+    )
+
+    verify_request_count(
+      test_id: test_id,
+      method: "GET",
+      url_path: "/v1/a2a/tasks/taskId/push-configs",
+      query_params: nil,
+      expected: 1
+    )
+
+    verify_response_numbers(
+      actual: result,
+      expected: {
+        "/pushConfigs/0/consecutiveFailures" => 1,
+        "/pushConfigs/0/lastStatusCode" => 1
+      }
+    )
+  end
+
+  def test_a2a_list_push_configs_throws_bad_request_error_with_wiremock
+    test_id = "a2a.list_push_configs.1"
+
+    error = assert_raises(AgentMailer::Errors::ClientError) do
+      @client.a2a.list_push_configs(
+        task_id: "taskId",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "a2a.list_push_configs.1"
+          }
+        }
+      )
+    end
+
+    assert_equal 400, error.code
+    assert_equal JSON.parse('{"type":"type","title":"title","status":599,"code":"code","requestId":"requestId"}'), JSON.parse(error.message)
+
+    verify_request_count(
+      test_id: test_id,
+      method: "GET",
+      url_path: "/v1/a2a/tasks/taskId/push-configs",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_a2a_list_push_configs_throws_unauthorized_error_with_wiremock
+    test_id = "a2a.list_push_configs.2"
+
+    error = assert_raises(AgentMailer::Errors::UnauthorizedError) do
+      @client.a2a.list_push_configs(
+        task_id: "taskId",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "a2a.list_push_configs.2"
+          }
+        }
+      )
+    end
+
+    assert_equal 401, error.code
+    assert_equal JSON.parse('{"type":"type","title":"title","status":599,"code":"code","requestId":"requestId"}'), JSON.parse(error.message)
+
+    verify_request_count(
+      test_id: test_id,
+      method: "GET",
+      url_path: "/v1/a2a/tasks/taskId/push-configs",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_a2a_list_push_configs_throws_forbidden_error_with_wiremock
+    test_id = "a2a.list_push_configs.3"
+
+    error = assert_raises(AgentMailer::Errors::ForbiddenError) do
+      @client.a2a.list_push_configs(
+        task_id: "taskId",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "a2a.list_push_configs.3"
+          }
+        }
+      )
+    end
+
+    assert_equal 403, error.code
+    assert_equal JSON.parse('{"type":"type","title":"title","status":599,"code":"code","requestId":"requestId"}'), JSON.parse(error.message)
+
+    verify_request_count(
+      test_id: test_id,
+      method: "GET",
+      url_path: "/v1/a2a/tasks/taskId/push-configs",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_a2a_list_push_configs_throws_too_many_requests_error_with_wiremock
+    test_id = "a2a.list_push_configs.4"
+
+    error = assert_raises(AgentMailer::Errors::ClientError) do
+      @client.a2a.list_push_configs(
+        task_id: "taskId",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "a2a.list_push_configs.4"
+          }
+        }
+      )
+    end
+
+    assert_equal 429, error.code
+    assert_equal JSON.parse('{"type":"type","title":"title","status":599,"code":"code","requestId":"requestId"}'), JSON.parse(error.message)
+
+    verify_request_count(
+      test_id: test_id,
+      method: "GET",
+      url_path: "/v1/a2a/tasks/taskId/push-configs",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_a2a_list_push_configs_throws_internal_server_error_with_wiremock
+    test_id = "a2a.list_push_configs.5"
+
+    error = assert_raises(AgentMailer::Errors::ServerError) do
+      @client.a2a.list_push_configs(
+        task_id: "taskId",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "a2a.list_push_configs.5"
+          }
+        }
+      )
+    end
+
+    assert_equal 500, error.code
+    assert_equal JSON.parse('{"type":"type","title":"title","status":599,"code":"code","requestId":"requestId"}'), JSON.parse(error.message)
+
+    verify_request_count(
+      test_id: test_id,
+      method: "GET",
+      url_path: "/v1/a2a/tasks/taskId/push-configs",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_a2a_create_push_config_with_wiremock
+    test_id = "a2a.create_push_config.0"
+
+    result = @client.a2a.create_push_config(
+      task_id: "taskId",
+      url: "url",
+      request_options: {
+        additional_headers: {
+          "X-Test-Id" => "a2a.create_push_config.0"
+        }
+      }
+    )
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/v1/a2a/tasks/taskId/push-configs",
+      query_params: nil,
+      expected: 1
+    )
+
+    verify_response_numbers(
+      actual: result,
+      expected: {
+        "/pushConfig/consecutiveFailures" => 1,
+        "/pushConfig/lastStatusCode" => 1
+      }
+    )
+  end
+
+  def test_a2a_create_push_config_throws_bad_request_error_with_wiremock
+    test_id = "a2a.create_push_config.1"
+
+    error = assert_raises(AgentMailer::Errors::ClientError) do
+      @client.a2a.create_push_config(
+        task_id: "taskId",
+        url: "x",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "a2a.create_push_config.1"
+          }
+        }
+      )
+    end
+
+    assert_equal 400, error.code
+    assert_equal JSON.parse('{"type":"type","title":"title","status":599,"code":"code","requestId":"requestId"}'), JSON.parse(error.message)
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/v1/a2a/tasks/taskId/push-configs",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_a2a_create_push_config_throws_unauthorized_error_with_wiremock
+    test_id = "a2a.create_push_config.2"
+
+    error = assert_raises(AgentMailer::Errors::UnauthorizedError) do
+      @client.a2a.create_push_config(
+        task_id: "taskId",
+        url: "x",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "a2a.create_push_config.2"
+          }
+        }
+      )
+    end
+
+    assert_equal 401, error.code
+    assert_equal JSON.parse('{"type":"type","title":"title","status":599,"code":"code","requestId":"requestId"}'), JSON.parse(error.message)
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/v1/a2a/tasks/taskId/push-configs",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_a2a_create_push_config_throws_forbidden_error_with_wiremock
+    test_id = "a2a.create_push_config.3"
+
+    error = assert_raises(AgentMailer::Errors::ForbiddenError) do
+      @client.a2a.create_push_config(
+        task_id: "taskId",
+        url: "x",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "a2a.create_push_config.3"
+          }
+        }
+      )
+    end
+
+    assert_equal 403, error.code
+    assert_equal JSON.parse('{"type":"type","title":"title","status":599,"code":"code","requestId":"requestId"}'), JSON.parse(error.message)
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/v1/a2a/tasks/taskId/push-configs",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_a2a_create_push_config_throws_too_many_requests_error_with_wiremock
+    test_id = "a2a.create_push_config.4"
+
+    error = assert_raises(AgentMailer::Errors::ClientError) do
+      @client.a2a.create_push_config(
+        task_id: "taskId",
+        url: "x",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "a2a.create_push_config.4"
+          }
+        }
+      )
+    end
+
+    assert_equal 429, error.code
+    assert_equal JSON.parse('{"type":"type","title":"title","status":599,"code":"code","requestId":"requestId"}'), JSON.parse(error.message)
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/v1/a2a/tasks/taskId/push-configs",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_a2a_create_push_config_throws_internal_server_error_with_wiremock
+    test_id = "a2a.create_push_config.5"
+
+    error = assert_raises(AgentMailer::Errors::ServerError) do
+      @client.a2a.create_push_config(
+        task_id: "taskId",
+        url: "x",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "a2a.create_push_config.5"
+          }
+        }
+      )
+    end
+
+    assert_equal 500, error.code
+    assert_equal JSON.parse('{"type":"type","title":"title","status":599,"code":"code","requestId":"requestId"}'), JSON.parse(error.message)
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/v1/a2a/tasks/taskId/push-configs",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_a2a_get_push_config_with_wiremock
+    test_id = "a2a.get_push_config.0"
+
+    result = @client.a2a.get_push_config(
+      task_id: "taskId",
+      config_id: "configId",
+      request_options: {
+        additional_headers: {
+          "X-Test-Id" => "a2a.get_push_config.0"
+        }
+      }
+    )
+
+    verify_request_count(
+      test_id: test_id,
+      method: "GET",
+      url_path: "/v1/a2a/tasks/taskId/push-configs/configId",
+      query_params: nil,
+      expected: 1
+    )
+
+    verify_response_numbers(
+      actual: result,
+      expected: {
+        "/pushConfig/consecutiveFailures" => 1,
+        "/pushConfig/lastStatusCode" => 1
+      }
+    )
+  end
+
+  def test_a2a_get_push_config_throws_bad_request_error_with_wiremock
+    test_id = "a2a.get_push_config.1"
+
+    error = assert_raises(AgentMailer::Errors::ClientError) do
+      @client.a2a.get_push_config(
+        task_id: "taskId",
+        config_id: "configId",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "a2a.get_push_config.1"
+          }
+        }
+      )
+    end
+
+    assert_equal 400, error.code
+    assert_equal JSON.parse('{"type":"type","title":"title","status":599,"code":"code","requestId":"requestId"}'), JSON.parse(error.message)
+
+    verify_request_count(
+      test_id: test_id,
+      method: "GET",
+      url_path: "/v1/a2a/tasks/taskId/push-configs/configId",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_a2a_get_push_config_throws_unauthorized_error_with_wiremock
+    test_id = "a2a.get_push_config.2"
+
+    error = assert_raises(AgentMailer::Errors::UnauthorizedError) do
+      @client.a2a.get_push_config(
+        task_id: "taskId",
+        config_id: "configId",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "a2a.get_push_config.2"
+          }
+        }
+      )
+    end
+
+    assert_equal 401, error.code
+    assert_equal JSON.parse('{"type":"type","title":"title","status":599,"code":"code","requestId":"requestId"}'), JSON.parse(error.message)
+
+    verify_request_count(
+      test_id: test_id,
+      method: "GET",
+      url_path: "/v1/a2a/tasks/taskId/push-configs/configId",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_a2a_get_push_config_throws_forbidden_error_with_wiremock
+    test_id = "a2a.get_push_config.3"
+
+    error = assert_raises(AgentMailer::Errors::ForbiddenError) do
+      @client.a2a.get_push_config(
+        task_id: "taskId",
+        config_id: "configId",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "a2a.get_push_config.3"
+          }
+        }
+      )
+    end
+
+    assert_equal 403, error.code
+    assert_equal JSON.parse('{"type":"type","title":"title","status":599,"code":"code","requestId":"requestId"}'), JSON.parse(error.message)
+
+    verify_request_count(
+      test_id: test_id,
+      method: "GET",
+      url_path: "/v1/a2a/tasks/taskId/push-configs/configId",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_a2a_get_push_config_throws_too_many_requests_error_with_wiremock
+    test_id = "a2a.get_push_config.4"
+
+    error = assert_raises(AgentMailer::Errors::ClientError) do
+      @client.a2a.get_push_config(
+        task_id: "taskId",
+        config_id: "configId",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "a2a.get_push_config.4"
+          }
+        }
+      )
+    end
+
+    assert_equal 429, error.code
+    assert_equal JSON.parse('{"type":"type","title":"title","status":599,"code":"code","requestId":"requestId"}'), JSON.parse(error.message)
+
+    verify_request_count(
+      test_id: test_id,
+      method: "GET",
+      url_path: "/v1/a2a/tasks/taskId/push-configs/configId",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_a2a_get_push_config_throws_internal_server_error_with_wiremock
+    test_id = "a2a.get_push_config.5"
+
+    error = assert_raises(AgentMailer::Errors::ServerError) do
+      @client.a2a.get_push_config(
+        task_id: "taskId",
+        config_id: "configId",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "a2a.get_push_config.5"
+          }
+        }
+      )
+    end
+
+    assert_equal 500, error.code
+    assert_equal JSON.parse('{"type":"type","title":"title","status":599,"code":"code","requestId":"requestId"}'), JSON.parse(error.message)
+
+    verify_request_count(
+      test_id: test_id,
+      method: "GET",
+      url_path: "/v1/a2a/tasks/taskId/push-configs/configId",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_a2a_delete_push_config_with_wiremock
+    test_id = "a2a.delete_push_config.0"
+
+    @client.a2a.delete_push_config(
+      task_id: "taskId",
+      config_id: "configId",
+      request_options: {
+        additional_headers: {
+          "X-Test-Id" => "a2a.delete_push_config.0"
+        }
+      }
+    )
+
+    verify_request_count(
+      test_id: test_id,
+      method: "DELETE",
+      url_path: "/v1/a2a/tasks/taskId/push-configs/configId",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_a2a_delete_push_config_throws_bad_request_error_with_wiremock
+    test_id = "a2a.delete_push_config.1"
+
+    error = assert_raises(AgentMailer::Errors::ClientError) do
+      @client.a2a.delete_push_config(
+        task_id: "taskId",
+        config_id: "configId",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "a2a.delete_push_config.1"
+          }
+        }
+      )
+    end
+
+    assert_equal 400, error.code
+    assert_equal JSON.parse('{"type":"type","title":"title","status":599,"code":"code","requestId":"requestId"}'), JSON.parse(error.message)
+
+    verify_request_count(
+      test_id: test_id,
+      method: "DELETE",
+      url_path: "/v1/a2a/tasks/taskId/push-configs/configId",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_a2a_delete_push_config_throws_unauthorized_error_with_wiremock
+    test_id = "a2a.delete_push_config.2"
+
+    error = assert_raises(AgentMailer::Errors::UnauthorizedError) do
+      @client.a2a.delete_push_config(
+        task_id: "taskId",
+        config_id: "configId",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "a2a.delete_push_config.2"
+          }
+        }
+      )
+    end
+
+    assert_equal 401, error.code
+    assert_equal JSON.parse('{"type":"type","title":"title","status":599,"code":"code","requestId":"requestId"}'), JSON.parse(error.message)
+
+    verify_request_count(
+      test_id: test_id,
+      method: "DELETE",
+      url_path: "/v1/a2a/tasks/taskId/push-configs/configId",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_a2a_delete_push_config_throws_forbidden_error_with_wiremock
+    test_id = "a2a.delete_push_config.3"
+
+    error = assert_raises(AgentMailer::Errors::ForbiddenError) do
+      @client.a2a.delete_push_config(
+        task_id: "taskId",
+        config_id: "configId",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "a2a.delete_push_config.3"
+          }
+        }
+      )
+    end
+
+    assert_equal 403, error.code
+    assert_equal JSON.parse('{"type":"type","title":"title","status":599,"code":"code","requestId":"requestId"}'), JSON.parse(error.message)
+
+    verify_request_count(
+      test_id: test_id,
+      method: "DELETE",
+      url_path: "/v1/a2a/tasks/taskId/push-configs/configId",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_a2a_delete_push_config_throws_too_many_requests_error_with_wiremock
+    test_id = "a2a.delete_push_config.4"
+
+    error = assert_raises(AgentMailer::Errors::ClientError) do
+      @client.a2a.delete_push_config(
+        task_id: "taskId",
+        config_id: "configId",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "a2a.delete_push_config.4"
+          }
+        }
+      )
+    end
+
+    assert_equal 429, error.code
+    assert_equal JSON.parse('{"type":"type","title":"title","status":599,"code":"code","requestId":"requestId"}'), JSON.parse(error.message)
+
+    verify_request_count(
+      test_id: test_id,
+      method: "DELETE",
+      url_path: "/v1/a2a/tasks/taskId/push-configs/configId",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_a2a_delete_push_config_throws_internal_server_error_with_wiremock
+    test_id = "a2a.delete_push_config.5"
+
+    error = assert_raises(AgentMailer::Errors::ServerError) do
+      @client.a2a.delete_push_config(
+        task_id: "taskId",
+        config_id: "configId",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "a2a.delete_push_config.5"
+          }
+        }
+      )
+    end
+
+    assert_equal 500, error.code
+    assert_equal JSON.parse('{"type":"type","title":"title","status":599,"code":"code","requestId":"requestId"}'), JSON.parse(error.message)
+
+    verify_request_count(
+      test_id: test_id,
+      method: "DELETE",
+      url_path: "/v1/a2a/tasks/taskId/push-configs/configId",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
   def test_a2a_search_messages_with_wiremock
     test_id = "a2a.search_messages.0"
 

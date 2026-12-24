@@ -9087,12 +9087,19 @@
           }
         ],
         "x-required-permission": "method-specific",
-        "description": "SendMessage and CancelTask require a2a:send. GetTask and ListTasks require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.",
+        "description": "SendMessage, SendStreamingMessage, CancelTask, CreateTaskPushNotificationConfig (alias SetTaskPushNotificationConfig), and DeleteTaskPushNotificationConfig require a2a:send. GetTask, ListTasks, SubscribeToTask, GetTaskPushNotificationConfig, and ListTaskPushNotificationConfigs require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.",
         "x-method-permissions": {
           "SendMessage": "a2a:send",
+          "SendStreamingMessage": "a2a:send",
           "CancelTask": "a2a:send",
+          "CreateTaskPushNotificationConfig": "a2a:send",
+          "SetTaskPushNotificationConfig": "a2a:send",
+          "DeleteTaskPushNotificationConfig": "a2a:send",
           "GetTask": "a2a:read",
-          "ListTasks": "a2a:read"
+          "ListTasks": "a2a:read",
+          "SubscribeToTask": "a2a:read",
+          "GetTaskPushNotificationConfig": "a2a:read",
+          "ListTaskPushNotificationConfigs": "a2a:read"
         },
         "parameters": [
           {
@@ -10130,6 +10137,531 @@
         ],
         "x-fern-sdk-group-name": "a2a",
         "x-fern-sdk-method-name": "cancelTask"
+      }
+    },
+    "/v1/a2a/tasks/{taskId}/push-configs": {
+      "parameters": [
+        {
+          "name": "taskId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^tsk_"
+          }
+        }
+      ],
+      "get": {
+        "summary": "List push notification configurations for an A2A task",
+        "security": [
+          {
+            "oauth2Auth": [
+              "a2a:read"
+            ]
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permission": "a2a:read",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "AgentMailer-Identity",
+            "required": false,
+            "description": "An owned caller handle; required when the credential owns multiple identities.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A2A task push notification configurations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pushConfigs": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/A2APushConfig"
+                      }
+                    }
+                  },
+                  "required": [
+                    "pushConfigs"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or plan limit reached",
+            "headers": {
+              "RateLimit-Policy": {
+                "description": "The enforced shared API policy in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "Current remaining quota and reset time in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying this request.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "a2a_listPushConfigs",
+        "description": "List push notification configurations for an A2A task",
+        "tags": [
+          "a2a"
+        ],
+        "x-fern-sdk-group-name": "a2a",
+        "x-fern-sdk-method-name": "listPushConfigs"
+      },
+      "post": {
+        "summary": "Create a push notification configuration for an A2A task",
+        "security": [
+          {
+            "oauth2Auth": [
+              "a2a:send"
+            ]
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permission": "a2a:send",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "AgentMailer-Identity",
+            "required": false,
+            "description": "An owned caller handle; required when the credential owns multiple identities.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateA2APushConfigRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created A2A task push notification configuration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pushConfig": {
+                      "$ref": "#/components/schemas/A2APushConfig"
+                    }
+                  },
+                  "required": [
+                    "pushConfig"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or plan limit reached",
+            "headers": {
+              "RateLimit-Policy": {
+                "description": "The enforced shared API policy in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "Current remaining quota and reset time in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying this request.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "a2a_createPushConfig",
+        "description": "Create a push notification configuration for an A2A task",
+        "tags": [
+          "a2a"
+        ],
+        "x-fern-sdk-group-name": "a2a",
+        "x-fern-sdk-method-name": "createPushConfig"
+      }
+    },
+    "/v1/a2a/tasks/{taskId}/push-configs/{configId}": {
+      "parameters": [
+        {
+          "name": "taskId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^tsk_"
+          }
+        },
+        {
+          "name": "configId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^apc_"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Get a push notification configuration for an A2A task",
+        "security": [
+          {
+            "oauth2Auth": [
+              "a2a:read"
+            ]
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permission": "a2a:read",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "AgentMailer-Identity",
+            "required": false,
+            "description": "An owned caller handle; required when the credential owns multiple identities.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A2A task push notification configuration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pushConfig": {
+                      "$ref": "#/components/schemas/A2APushConfig"
+                    }
+                  },
+                  "required": [
+                    "pushConfig"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or plan limit reached",
+            "headers": {
+              "RateLimit-Policy": {
+                "description": "The enforced shared API policy in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "Current remaining quota and reset time in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying this request.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "a2a_getPushConfig",
+        "description": "Get a push notification configuration for an A2A task",
+        "tags": [
+          "a2a"
+        ],
+        "x-fern-sdk-group-name": "a2a",
+        "x-fern-sdk-method-name": "getPushConfig"
+      },
+      "delete": {
+        "summary": "Delete a push notification configuration for an A2A task",
+        "security": [
+          {
+            "oauth2Auth": [
+              "a2a:send"
+            ]
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-permission": "a2a:send",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "AgentMailer-Identity",
+            "required": false,
+            "description": "An owned caller handle; required when the credential owns multiple identities.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or plan limit reached",
+            "headers": {
+              "RateLimit-Policy": {
+                "description": "The enforced shared API policy in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "Current remaining quota and reset time in RateLimit structured-field syntax.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying this request.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "a2a_deletePushConfig",
+        "description": "Delete a push notification configuration for an A2A task",
+        "tags": [
+          "a2a"
+        ],
+        "x-fern-sdk-group-name": "a2a",
+        "x-fern-sdk-method-name": "deletePushConfig"
       }
     },
     "/v1/a2a/messages": {
@@ -22001,6 +22533,152 @@
             "maxLength": 4096
           }
         },
+        "additionalProperties": false
+      },
+      "A2APushConfig": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z]{3}_[A-Za-z0-9]{6,}$"
+          },
+          "taskId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "hasToken": {
+            "type": "boolean"
+          },
+          "authSchemes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "Bearer",
+                "Basic"
+              ]
+            }
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "consecutiveFailures": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "lastStatusCode": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 599
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastError": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastDeliveredAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          }
+        },
+        "required": [
+          "id",
+          "taskId",
+          "url",
+          "hasToken",
+          "authSchemes",
+          "enabled",
+          "consecutiveFailures",
+          "lastStatusCode",
+          "lastError",
+          "lastDeliveredAt",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "CreateA2APushConfigRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z]{3}_[A-Za-z0-9]{6,}$"
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "authentication": {
+            "type": "object",
+            "properties": {
+              "schemes": {
+                "minItems": 1,
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer",
+                    "Basic"
+                  ]
+                }
+              },
+              "credentials": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "schemes"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "url"
+        ],
         "additionalProperties": false
       },
       "A2AUnifiedTask": {

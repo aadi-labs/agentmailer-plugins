@@ -104,6 +104,16 @@ const operations = {
   "POST /v1/a2a/tasks/{taskId}": ["a2a", "updateTask"],
   "POST /v1/a2a/tasks/{taskId}/sync": ["a2a", "syncExternalTask"],
   "POST /v1/a2a/tasks/{taskId}/cancel": ["a2a", "cancelTask"],
+  "GET /v1/a2a/tasks/{taskId}/push-configs": ["a2a", "listPushConfigs"],
+  "POST /v1/a2a/tasks/{taskId}/push-configs": ["a2a", "createPushConfig"],
+  "GET /v1/a2a/tasks/{taskId}/push-configs/{configId}": [
+    "a2a",
+    "getPushConfig",
+  ],
+  "DELETE /v1/a2a/tasks/{taskId}/push-configs/{configId}": [
+    "a2a",
+    "deletePushConfig",
+  ],
   "GET /v1/a2a/messages": ["a2a", "searchMessages"],
   "GET /v1/a2a/contexts": ["a2a", "listContexts"],
   "GET /v1/a2a/contexts/{contextId}": ["a2a", "getContext"],

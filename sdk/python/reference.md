@@ -6192,7 +6192,7 @@ client.billing.create_portal()
 </details>
 
 ## a2a
-<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L54-L118">send_task</a>(...) -> typing.Dict[str, typing.Any]</code></summary>
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L58-L122">send_task</a>(...) -> typing.Dict[str, typing.Any]</code></summary>
 <dl>
 <dd>
 
@@ -6204,7 +6204,7 @@ client.billing.create_portal()
 <dl>
 <dd>
 
-SendMessage and CancelTask require a2a:send. GetTask and ListTasks require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
+SendMessage, SendStreamingMessage, CancelTask, CreateTaskPushNotificationConfig (alias SetTaskPushNotificationConfig), and DeleteTaskPushNotificationConfig require a2a:send. GetTask, ListTasks, SubscribeToTask, GetTaskPushNotificationConfig, and ListTaskPushNotificationConfigs require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
 </dd>
 </dl>
 </dd>
@@ -6317,7 +6317,7 @@ client.a2a.send_task(
 </dl>
 </details>
 
-<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L120-L159">get_agent_card</a>(...) -> A2AAgentCard</code></summary>
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L124-L163">get_agent_card</a>(...) -> A2AAgentCard</code></summary>
 <dl>
 <dd>
 
@@ -6398,7 +6398,7 @@ client.a2a.get_agent_card(
 </dl>
 </details>
 
-<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L161-L224">list_tasks</a>(...) -> ListTasksA2AResponse</code></summary>
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L165-L228">list_tasks</a>(...) -> ListTasksA2AResponse</code></summary>
 <dl>
 <dd>
 
@@ -6525,7 +6525,7 @@ client.a2a.list_tasks()
 </dl>
 </details>
 
-<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L226-L271">get_task</a>(...) -> GetTaskA2AResponse</code></summary>
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L230-L275">get_task</a>(...) -> GetTaskA2AResponse</code></summary>
 <dl>
 <dd>
 
@@ -6614,7 +6614,7 @@ client.a2a.get_task(
 </dl>
 </details>
 
-<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L273-L327">update_task</a>(...) -> UpdateTaskA2AResponse</code></summary>
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L277-L331">update_task</a>(...) -> UpdateTaskA2AResponse</code></summary>
 <dl>
 <dd>
 
@@ -6720,7 +6720,7 @@ client.a2a.update_task(
 </dl>
 </details>
 
-<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L329-L378">sync_external_task</a>(...) -> SyncExternalTaskA2AResponse</code></summary>
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L333-L382">sync_external_task</a>(...) -> SyncExternalTaskA2AResponse</code></summary>
 <dl>
 <dd>
 
@@ -6817,7 +6817,7 @@ client.a2a.sync_external_task(
 </dl>
 </details>
 
-<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L380-L425">cancel_task</a>(...) -> CancelTaskA2AResponse</code></summary>
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L384-L429">cancel_task</a>(...) -> CancelTaskA2AResponse</code></summary>
 <dl>
 <dd>
 
@@ -6906,7 +6906,382 @@ client.a2a.cancel_task(
 </dl>
 </details>
 
-<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L427-L482">search_messages</a>(...) -> SearchMessagesA2AResponse</code></summary>
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L431-L470">list_push_configs</a>(...) -> ListPushConfigsA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List push notification configurations for an A2A task
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.a2a.list_push_configs(
+    task_id="taskId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**task_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agent_mailer_identity:** `typing.Optional[str]` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L472-L530">create_push_config</a>(...) -> CreatePushConfigA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a push notification configuration for an A2A task
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.a2a.create_push_config(
+    task_id="taskId",
+    url="url",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**task_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**url:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agent_mailer_identity:** `typing.Optional[str]` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**id:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**token:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**authentication:** `typing.Optional[CreateA2APushConfigRequestAuthentication]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L532-L575">get_push_config</a>(...) -> GetPushConfigA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a push notification configuration for an A2A task
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.a2a.get_push_config(
+    task_id="taskId",
+    config_id="configId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**task_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**config_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agent_mailer_identity:** `typing.Optional[str]` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L577-L619">delete_push_config</a>(...)</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a push notification configuration for an A2A task
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmailer import AgentMailer
+from agentmailer.environment import AgentMailerEnvironment
+
+client = AgentMailer(
+    api_key="<token>",
+    environment=AgentMailerEnvironment.DEFAULT,
+)
+
+client.a2a.delete_push_config(
+    task_id="taskId",
+    config_id="configId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**task_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**config_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agent_mailer_identity:** `typing.Optional[str]` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L621-L676">search_messages</a>(...) -> SearchMessagesA2AResponse</code></summary>
 <dl>
 <dd>
 
@@ -7017,7 +7392,7 @@ client.a2a.search_messages()
 </dl>
 </details>
 
-<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L484-L531">list_contexts</a>(...) -> ListContextsA2AResponse</code></summary>
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L678-L725">list_contexts</a>(...) -> ListContextsA2AResponse</code></summary>
 <dl>
 <dd>
 
@@ -7112,7 +7487,7 @@ client.a2a.list_contexts()
 </dl>
 </details>
 
-<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L533-L572">get_context</a>(...) -> GetContextA2AResponse</code></summary>
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L727-L766">get_context</a>(...) -> GetContextA2AResponse</code></summary>
 <dl>
 <dd>
 
@@ -7193,7 +7568,7 @@ client.a2a.get_context(
 </dl>
 </details>
 
-<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L574-L617">rename_context</a>(...) -> RenameContextA2AResponse</code></summary>
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L768-L811">rename_context</a>(...) -> RenameContextA2AResponse</code></summary>
 <dl>
 <dd>
 
@@ -7283,7 +7658,7 @@ client.a2a.rename_context(
 </dl>
 </details>
 
-<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L619-L669">search_directory</a>(...) -> SearchDirectoryA2AResponse</code></summary>
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L813-L863">search_directory</a>(...) -> SearchDirectoryA2AResponse</code></summary>
 <dl>
 <dd>
 
@@ -7386,7 +7761,7 @@ client.a2a.search_directory()
 </dl>
 </details>
 
-<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L671-L737">call_external</a>(...) -> CallExternalA2AResponse</code></summary>
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L865-L931">call_external</a>(...) -> CallExternalA2AResponse</code></summary>
 <dl>
 <dd>
 
@@ -7507,7 +7882,7 @@ client.a2a.call_external(
 </dl>
 </details>
 
-<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L739-L769">preview_invitation</a>(...) -> A2AInvitationPreview</code></summary>
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L933-L963">preview_invitation</a>(...) -> A2AInvitationPreview</code></summary>
 <dl>
 <dd>
 
@@ -7580,7 +7955,7 @@ client.a2a.preview_invitation(
 </dl>
 </details>
 
-<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L771-L818">update_identity</a>(...) -> typing.Dict[str, typing.Any]</code></summary>
+<details><summary><code>client.a2a.<a href="src/agentmailer/a2a/client.py#L965-L1012">update_identity</a>(...) -> typing.Dict[str, typing.Any]</code></summary>
 <dl>
 <dd>
 

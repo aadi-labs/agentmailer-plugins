@@ -5511,7 +5511,7 @@ client.billing.create_portal
 <dl>
 <dd>
 
-SendMessage and CancelTask require a2a:send. GetTask and ListTasks require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
+SendMessage, SendStreamingMessage, CancelTask, CreateTaskPushNotificationConfig (alias SetTaskPushNotificationConfig), and DeleteTaskPushNotificationConfig require a2a:send. GetTask, ListTasks, SubscribeToTask, GetTaskPushNotificationConfig, and ListTaskPushNotificationConfigs require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
 </dd>
 </dl>
 </dd>
@@ -6123,6 +6123,343 @@ client.a2a.cancel_task(task_id: "taskId")
 <dd>
 
 **remote_authorization:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `AgentMailer::A2A::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2a.<a href="/lib/AgentMailer/a2a/client.rb">list_push_configs</a>(task_id:) -> AgentMailer::A2A::Types::ListPushConfigsA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List push notification configurations for an A2A task
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.a2a.list_push_configs(task_id: "taskId")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**task_id:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agent_mailer_identity:** `String` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `AgentMailer::A2A::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2a.<a href="/lib/AgentMailer/a2a/client.rb">create_push_config</a>(task_id:, request) -> AgentMailer::A2A::Types::CreatePushConfigA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a push notification configuration for an A2A task
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.a2a.create_push_config(
+  task_id: "taskId",
+  url: "url"
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**task_id:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agent_mailer_identity:** `String` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**id:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**url:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**token:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**authentication:** `AgentMailer::A2A::Types::CreateA2APushConfigRequestAuthentication` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `AgentMailer::A2A::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2a.<a href="/lib/AgentMailer/a2a/client.rb">get_push_config</a>(task_id:, config_id:) -> AgentMailer::A2A::Types::GetPushConfigA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a push notification configuration for an A2A task
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.a2a.get_push_config(
+  task_id: "taskId",
+  config_id: "configId"
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**task_id:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**config_id:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agent_mailer_identity:** `String` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `AgentMailer::A2A::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2a.<a href="/lib/AgentMailer/a2a/client.rb">delete_push_config</a>(task_id:, config_id:) -> </code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a push notification configuration for an A2A task
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.a2a.delete_push_config(
+  task_id: "taskId",
+  config_id: "configId"
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**task_id:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**config_id:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agent_mailer_identity:** `String` — An owned caller handle; required when the credential owns multiple identities.
     
 </dd>
 </dl>

@@ -380,6 +380,7 @@ def validate() -> None:
         ("/v1/smart-labels/preview", "post"),
         ("/v1/smart-labels/{smartLabelId}", "patch"),
         ("/v1/suppressions", "post"),
+        ("/v1/a2a/tasks/{taskId}/push-configs", "post"),
     ):
         assert route in paths and method in paths[route], f"missing {method.upper()} {route} in OpenAPI"
         operation = paths[route][method]
@@ -404,6 +405,11 @@ def validate() -> None:
         ["application/json"]["schema"]["$ref"]
         == "#/components/schemas/DeliverabilitySummary"
     ), "deliverability summary lost its response model"
+    assert (
+        paths["/v1/a2a/tasks/{taskId}/push-configs"]["get"]["responses"]["200"]["content"]
+        ["application/json"]["schema"]["properties"]["pushConfigs"]["items"]["$ref"]
+        == "#/components/schemas/A2APushConfig"
+    ), "a2a push configs list lost its response model"
     assert components["Inbox"]["properties"]["id"]["type"] == "string"
     assert components["MessageCompose"]["required"] == ["to"]
     assert components["SmartLabel"]["properties"]["id"]["type"] == "string"
@@ -413,6 +419,8 @@ def validate() -> None:
     assert components["Suppression"]["properties"]["id"]["type"] == "string"
     assert components["CreateSuppressionRequest"]["properties"]["email"]["type"] == "string"
     assert "healthStatus" in components["DeliverabilitySummary"]["properties"]
+    assert components["A2APushConfig"]["properties"]["id"]["type"] == "string"
+    assert components["CreateA2APushConfigRequest"]["properties"]["url"]["type"] == "string"
 
     for language in ("typescript", "python", "rust", "ruby", "go", "swift"):
         sdk_readme = (ROOT / "sdk" / language / "README.md").read_text(
@@ -495,7 +503,7 @@ def validate() -> None:
         assert not path.exists(), f"obsolete duplicate package path: {path.relative_to(ROOT)}"
 
     forbidden = re.compile(
-        r"(?:gho" + r"_[A-Za-z0-9]{20,}|\bsk-[A-Za-z0-9_-]{16,}|Bearer\s+[A-Za-z0-9._-]{32,})"
+        r"(?:gho" + r"_[A-Za-z0-9]{20,}|\bsk-[A-Za-z0-9_-]{16,}|\bBearer\s+[A-Za-z0-9._-]{32,})"
     )
     for path in ROOT.rglob("*"):
         if (

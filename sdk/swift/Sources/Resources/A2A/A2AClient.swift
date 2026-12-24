@@ -7,7 +7,7 @@ public final class A2AClient: Sendable {
         self.httpClient = HTTPClient(config: config)
     }
 
-    /// SendMessage and CancelTask require a2a:send. GetTask and ListTasks require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
+    /// SendMessage, SendStreamingMessage, CancelTask, CreateTaskPushNotificationConfig (alias SetTaskPushNotificationConfig), and DeleteTaskPushNotificationConfig require a2a:send. GetTask, ListTasks, SubscribeToTask, GetTaskPushNotificationConfig, and ListTaskPushNotificationConfigs require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
     ///
     /// ```swift
     /// import Foundation
@@ -242,6 +242,131 @@ public final class A2AClient: Sendable {
             body: request,
             requestOptions: requestOptions,
             responseType: CancelTaskA2AResponse.self
+        )
+    }
+
+    /// List push notification configurations for an A2A task
+    ///
+    /// ```swift
+    /// import Foundation
+    /// import AgentMailer
+    ///
+    /// private func main() async throws {
+    ///     let client = AgentMailer(apiKey: "<token>")
+    ///
+    ///     _ = try await client.a2A.listPushConfigs(taskId: "taskId")
+    /// }
+    ///
+    /// try await main()
+    /// ```
+    ///
+    /// - Parameter agentMailerIdentity: An owned caller handle; required when the credential owns multiple identities.
+    /// - Parameter requestOptions: Additional options for configuring the request, such as custom headers or timeout settings.
+    public func listPushConfigs(taskId: String, agentMailerIdentity: String? = nil, requestOptions: RequestOptions? = nil) async throws -> ListPushConfigsA2AResponse {
+        return try await httpClient.performRequest(
+            method: .get,
+            path: "/v1/a2a/tasks/\(taskId)/push-configs",
+            headers: [
+                "AgentMailer-Identity": agentMailerIdentity
+            ],
+            requestOptions: requestOptions,
+            responseType: ListPushConfigsA2AResponse.self
+        )
+    }
+
+    /// Create a push notification configuration for an A2A task
+    ///
+    /// ```swift
+    /// import Foundation
+    /// import AgentMailer
+    ///
+    /// private func main() async throws {
+    ///     let client = AgentMailer(apiKey: "<token>")
+    ///
+    ///     _ = try await client.a2A.createPushConfig(
+    ///         taskId: "taskId",
+    ///         request: .init(url: "url")
+    ///     )
+    /// }
+    ///
+    /// try await main()
+    /// ```
+    ///
+    /// - Parameter agentMailerIdentity: An owned caller handle; required when the credential owns multiple identities.
+    /// - Parameter requestOptions: Additional options for configuring the request, such as custom headers or timeout settings.
+    public func createPushConfig(taskId: String, agentMailerIdentity: String? = nil, request: Requests.CreateA2APushConfigRequest, requestOptions: RequestOptions? = nil) async throws -> CreatePushConfigA2AResponse {
+        return try await httpClient.performRequest(
+            method: .post,
+            path: "/v1/a2a/tasks/\(taskId)/push-configs",
+            headers: [
+                "AgentMailer-Identity": agentMailerIdentity
+            ],
+            body: request,
+            requestOptions: requestOptions,
+            responseType: CreatePushConfigA2AResponse.self
+        )
+    }
+
+    /// Get a push notification configuration for an A2A task
+    ///
+    /// ```swift
+    /// import Foundation
+    /// import AgentMailer
+    ///
+    /// private func main() async throws {
+    ///     let client = AgentMailer(apiKey: "<token>")
+    ///
+    ///     _ = try await client.a2A.getPushConfig(
+    ///         taskId: "taskId",
+    ///         configId: "configId"
+    ///     )
+    /// }
+    ///
+    /// try await main()
+    /// ```
+    ///
+    /// - Parameter agentMailerIdentity: An owned caller handle; required when the credential owns multiple identities.
+    /// - Parameter requestOptions: Additional options for configuring the request, such as custom headers or timeout settings.
+    public func getPushConfig(taskId: String, configId: String, agentMailerIdentity: String? = nil, requestOptions: RequestOptions? = nil) async throws -> GetPushConfigA2AResponse {
+        return try await httpClient.performRequest(
+            method: .get,
+            path: "/v1/a2a/tasks/\(taskId)/push-configs/\(configId)",
+            headers: [
+                "AgentMailer-Identity": agentMailerIdentity
+            ],
+            requestOptions: requestOptions,
+            responseType: GetPushConfigA2AResponse.self
+        )
+    }
+
+    /// Delete a push notification configuration for an A2A task
+    ///
+    /// ```swift
+    /// import Foundation
+    /// import AgentMailer
+    ///
+    /// private func main() async throws {
+    ///     let client = AgentMailer(apiKey: "<token>")
+    ///
+    ///     _ = try await client.a2A.deletePushConfig(
+    ///         taskId: "taskId",
+    ///         configId: "configId"
+    ///     )
+    /// }
+    ///
+    /// try await main()
+    /// ```
+    ///
+    /// - Parameter agentMailerIdentity: An owned caller handle; required when the credential owns multiple identities.
+    /// - Parameter requestOptions: Additional options for configuring the request, such as custom headers or timeout settings.
+    public func deletePushConfig(taskId: String, configId: String, agentMailerIdentity: String? = nil, requestOptions: RequestOptions? = nil) async throws -> Void {
+        return try await httpClient.performRequest(
+            method: .delete,
+            path: "/v1/a2a/tasks/\(taskId)/push-configs/\(configId)",
+            headers: [
+                "AgentMailer-Identity": agentMailerIdentity
+            ],
+            requestOptions: requestOptions
         )
     }
 

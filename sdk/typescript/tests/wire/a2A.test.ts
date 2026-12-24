@@ -848,6 +848,463 @@ describe("A2AClient", () => {
             }).rejects.toThrow(AgentMailer.InternalServerError);
     });
           
+    test("listPushConfigs (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new AgentMailerClient({ "maxRetries" : 0 , "apiKey" : "test" , "environment" : server.baseUrl });
+        
+        const rawResponseBody = { "pushConfigs" : [ { "id" : "id" , "taskId" : "taskId" , "url" : "url" , "hasToken" : true , "authSchemes" : [ "Bearer" ] , "enabled" : true , "consecutiveFailures" : 1 , "lastStatusCode" : 1 , "lastError" : "lastError" , "lastDeliveredAt" : "2024-01-15T09:30:00Z" , "createdAt" : "2024-01-15T09:30:00Z" , "updatedAt" : "2024-01-15T09:30:00Z" } ] };
+        
+        server
+            .mockEndpoint()
+            .get("/v1/a2a/tasks/taskId/push-configs").respondWith()
+            .statusCode(200).jsonBody(rawResponseBody)
+                .build();
+
+        
+                        
+                                const response = await client.a2A.listPushConfigs("taskId");
+                                expect(response).toEqual(rawResponseBody);
+                              
+                    
+    });
+          
+    test("listPushConfigs (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new AgentMailerClient({ "maxRetries" : 0 , "apiKey" : "test" , "environment" : server.baseUrl });
+        
+        const rawResponseBody = { "type" : "type" , "title" : "title" , "status" : 599 , "code" : "code" , "requestId" : "requestId" };
+        
+        server
+            .mockEndpoint()
+            .get("/v1/a2a/tasks/taskId/push-configs").respondWith()
+            .statusCode(400).jsonBody(rawResponseBody)
+                .build();
+
+        
+            await expect(async () => {
+                return await client.a2A.listPushConfigs("taskId")
+            }).rejects.toThrow(AgentMailer.BadRequestError);
+    });
+          
+    test("listPushConfigs (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new AgentMailerClient({ "maxRetries" : 0 , "apiKey" : "test" , "environment" : server.baseUrl });
+        
+        const rawResponseBody = { "type" : "type" , "title" : "title" , "status" : 599 , "code" : "code" , "requestId" : "requestId" };
+        
+        server
+            .mockEndpoint()
+            .get("/v1/a2a/tasks/taskId/push-configs").respondWith()
+            .statusCode(401).jsonBody(rawResponseBody)
+                .build();
+
+        
+            await expect(async () => {
+                return await client.a2A.listPushConfigs("taskId")
+            }).rejects.toThrow(AgentMailer.UnauthorizedError);
+    });
+          
+    test("listPushConfigs (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new AgentMailerClient({ "maxRetries" : 0 , "apiKey" : "test" , "environment" : server.baseUrl });
+        
+        const rawResponseBody = { "type" : "type" , "title" : "title" , "status" : 599 , "code" : "code" , "requestId" : "requestId" };
+        
+        server
+            .mockEndpoint()
+            .get("/v1/a2a/tasks/taskId/push-configs").respondWith()
+            .statusCode(403).jsonBody(rawResponseBody)
+                .build();
+
+        
+            await expect(async () => {
+                return await client.a2A.listPushConfigs("taskId")
+            }).rejects.toThrow(AgentMailer.ForbiddenError);
+    });
+          
+    test("listPushConfigs (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new AgentMailerClient({ "maxRetries" : 0 , "apiKey" : "test" , "environment" : server.baseUrl });
+        
+        const rawResponseBody = { "type" : "type" , "title" : "title" , "status" : 599 , "code" : "code" , "requestId" : "requestId" };
+        
+        server
+            .mockEndpoint()
+            .get("/v1/a2a/tasks/taskId/push-configs").respondWith()
+            .statusCode(429).jsonBody(rawResponseBody)
+                .build();
+
+        
+            await expect(async () => {
+                return await client.a2A.listPushConfigs("taskId")
+            }).rejects.toThrow(AgentMailer.TooManyRequestsError);
+    });
+          
+    test("listPushConfigs (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new AgentMailerClient({ "maxRetries" : 0 , "apiKey" : "test" , "environment" : server.baseUrl });
+        
+        const rawResponseBody = { "type" : "type" , "title" : "title" , "status" : 599 , "code" : "code" , "requestId" : "requestId" };
+        
+        server
+            .mockEndpoint()
+            .get("/v1/a2a/tasks/taskId/push-configs").respondWith()
+            .statusCode(500).jsonBody(rawResponseBody)
+                .build();
+
+        
+            await expect(async () => {
+                return await client.a2A.listPushConfigs("taskId")
+            }).rejects.toThrow(AgentMailer.InternalServerError);
+    });
+          
+    test("createPushConfig (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new AgentMailerClient({ "maxRetries" : 0 , "apiKey" : "test" , "environment" : server.baseUrl });
+        const rawRequestBody = { "url" : "url" };
+        const rawResponseBody = { "pushConfig" : { "id" : "id" , "taskId" : "taskId" , "url" : "url" , "hasToken" : true , "authSchemes" : [ "Bearer" ] , "enabled" : true , "consecutiveFailures" : 1 , "lastStatusCode" : 1 , "lastError" : "lastError" , "lastDeliveredAt" : "2024-01-15T09:30:00Z" , "createdAt" : "2024-01-15T09:30:00Z" , "updatedAt" : "2024-01-15T09:30:00Z" } };
+        
+        server
+            .mockEndpoint()
+            .post("/v1/a2a/tasks/taskId/push-configs").jsonBody(rawRequestBody)
+                .respondWith()
+            .statusCode(200).jsonBody(rawResponseBody)
+                .build();
+
+        
+                        
+                                const response = await client.a2A.createPushConfig("taskId", {
+    url: "url"
+});
+                                expect(response).toEqual(rawResponseBody);
+                              
+                    
+    });
+          
+    test("createPushConfig (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new AgentMailerClient({ "maxRetries" : 0 , "apiKey" : "test" , "environment" : server.baseUrl });
+        const rawRequestBody = { "url" : "x" };
+        const rawResponseBody = { "type" : "type" , "title" : "title" , "status" : 599 , "code" : "code" , "requestId" : "requestId" };
+        
+        server
+            .mockEndpoint()
+            .post("/v1/a2a/tasks/taskId/push-configs").jsonBody(rawRequestBody)
+                .respondWith()
+            .statusCode(400).jsonBody(rawResponseBody)
+                .build();
+
+        
+            await expect(async () => {
+                return await client.a2A.createPushConfig("taskId", {
+    url: "x"
+})
+            }).rejects.toThrow(AgentMailer.BadRequestError);
+    });
+          
+    test("createPushConfig (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new AgentMailerClient({ "maxRetries" : 0 , "apiKey" : "test" , "environment" : server.baseUrl });
+        const rawRequestBody = { "url" : "x" };
+        const rawResponseBody = { "type" : "type" , "title" : "title" , "status" : 599 , "code" : "code" , "requestId" : "requestId" };
+        
+        server
+            .mockEndpoint()
+            .post("/v1/a2a/tasks/taskId/push-configs").jsonBody(rawRequestBody)
+                .respondWith()
+            .statusCode(401).jsonBody(rawResponseBody)
+                .build();
+
+        
+            await expect(async () => {
+                return await client.a2A.createPushConfig("taskId", {
+    url: "x"
+})
+            }).rejects.toThrow(AgentMailer.UnauthorizedError);
+    });
+          
+    test("createPushConfig (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new AgentMailerClient({ "maxRetries" : 0 , "apiKey" : "test" , "environment" : server.baseUrl });
+        const rawRequestBody = { "url" : "x" };
+        const rawResponseBody = { "type" : "type" , "title" : "title" , "status" : 599 , "code" : "code" , "requestId" : "requestId" };
+        
+        server
+            .mockEndpoint()
+            .post("/v1/a2a/tasks/taskId/push-configs").jsonBody(rawRequestBody)
+                .respondWith()
+            .statusCode(403).jsonBody(rawResponseBody)
+                .build();
+
+        
+            await expect(async () => {
+                return await client.a2A.createPushConfig("taskId", {
+    url: "x"
+})
+            }).rejects.toThrow(AgentMailer.ForbiddenError);
+    });
+          
+    test("createPushConfig (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new AgentMailerClient({ "maxRetries" : 0 , "apiKey" : "test" , "environment" : server.baseUrl });
+        const rawRequestBody = { "url" : "x" };
+        const rawResponseBody = { "type" : "type" , "title" : "title" , "status" : 599 , "code" : "code" , "requestId" : "requestId" };
+        
+        server
+            .mockEndpoint()
+            .post("/v1/a2a/tasks/taskId/push-configs").jsonBody(rawRequestBody)
+                .respondWith()
+            .statusCode(429).jsonBody(rawResponseBody)
+                .build();
+
+        
+            await expect(async () => {
+                return await client.a2A.createPushConfig("taskId", {
+    url: "x"
+})
+            }).rejects.toThrow(AgentMailer.TooManyRequestsError);
+    });
+          
+    test("createPushConfig (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new AgentMailerClient({ "maxRetries" : 0 , "apiKey" : "test" , "environment" : server.baseUrl });
+        const rawRequestBody = { "url" : "x" };
+        const rawResponseBody = { "type" : "type" , "title" : "title" , "status" : 599 , "code" : "code" , "requestId" : "requestId" };
+        
+        server
+            .mockEndpoint()
+            .post("/v1/a2a/tasks/taskId/push-configs").jsonBody(rawRequestBody)
+                .respondWith()
+            .statusCode(500).jsonBody(rawResponseBody)
+                .build();
+
+        
+            await expect(async () => {
+                return await client.a2A.createPushConfig("taskId", {
+    url: "x"
+})
+            }).rejects.toThrow(AgentMailer.InternalServerError);
+    });
+          
+    test("getPushConfig (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new AgentMailerClient({ "maxRetries" : 0 , "apiKey" : "test" , "environment" : server.baseUrl });
+        
+        const rawResponseBody = { "pushConfig" : { "id" : "id" , "taskId" : "taskId" , "url" : "url" , "hasToken" : true , "authSchemes" : [ "Bearer" ] , "enabled" : true , "consecutiveFailures" : 1 , "lastStatusCode" : 1 , "lastError" : "lastError" , "lastDeliveredAt" : "2024-01-15T09:30:00Z" , "createdAt" : "2024-01-15T09:30:00Z" , "updatedAt" : "2024-01-15T09:30:00Z" } };
+        
+        server
+            .mockEndpoint()
+            .get("/v1/a2a/tasks/taskId/push-configs/configId").respondWith()
+            .statusCode(200).jsonBody(rawResponseBody)
+                .build();
+
+        
+                        
+                                const response = await client.a2A.getPushConfig("taskId", "configId");
+                                expect(response).toEqual(rawResponseBody);
+                              
+                    
+    });
+          
+    test("getPushConfig (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new AgentMailerClient({ "maxRetries" : 0 , "apiKey" : "test" , "environment" : server.baseUrl });
+        
+        const rawResponseBody = { "type" : "type" , "title" : "title" , "status" : 599 , "code" : "code" , "requestId" : "requestId" };
+        
+        server
+            .mockEndpoint()
+            .get("/v1/a2a/tasks/taskId/push-configs/configId").respondWith()
+            .statusCode(400).jsonBody(rawResponseBody)
+                .build();
+
+        
+            await expect(async () => {
+                return await client.a2A.getPushConfig("taskId", "configId")
+            }).rejects.toThrow(AgentMailer.BadRequestError);
+    });
+          
+    test("getPushConfig (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new AgentMailerClient({ "maxRetries" : 0 , "apiKey" : "test" , "environment" : server.baseUrl });
+        
+        const rawResponseBody = { "type" : "type" , "title" : "title" , "status" : 599 , "code" : "code" , "requestId" : "requestId" };
+        
+        server
+            .mockEndpoint()
+            .get("/v1/a2a/tasks/taskId/push-configs/configId").respondWith()
+            .statusCode(401).jsonBody(rawResponseBody)
+                .build();
+
+        
+            await expect(async () => {
+                return await client.a2A.getPushConfig("taskId", "configId")
+            }).rejects.toThrow(AgentMailer.UnauthorizedError);
+    });
+          
+    test("getPushConfig (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new AgentMailerClient({ "maxRetries" : 0 , "apiKey" : "test" , "environment" : server.baseUrl });
+        
+        const rawResponseBody = { "type" : "type" , "title" : "title" , "status" : 599 , "code" : "code" , "requestId" : "requestId" };
+        
+        server
+            .mockEndpoint()
+            .get("/v1/a2a/tasks/taskId/push-configs/configId").respondWith()
+            .statusCode(403).jsonBody(rawResponseBody)
+                .build();
+
+        
+            await expect(async () => {
+                return await client.a2A.getPushConfig("taskId", "configId")
+            }).rejects.toThrow(AgentMailer.ForbiddenError);
+    });
+          
+    test("getPushConfig (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new AgentMailerClient({ "maxRetries" : 0 , "apiKey" : "test" , "environment" : server.baseUrl });
+        
+        const rawResponseBody = { "type" : "type" , "title" : "title" , "status" : 599 , "code" : "code" , "requestId" : "requestId" };
+        
+        server
+            .mockEndpoint()
+            .get("/v1/a2a/tasks/taskId/push-configs/configId").respondWith()
+            .statusCode(429).jsonBody(rawResponseBody)
+                .build();
+
+        
+            await expect(async () => {
+                return await client.a2A.getPushConfig("taskId", "configId")
+            }).rejects.toThrow(AgentMailer.TooManyRequestsError);
+    });
+          
+    test("getPushConfig (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new AgentMailerClient({ "maxRetries" : 0 , "apiKey" : "test" , "environment" : server.baseUrl });
+        
+        const rawResponseBody = { "type" : "type" , "title" : "title" , "status" : 599 , "code" : "code" , "requestId" : "requestId" };
+        
+        server
+            .mockEndpoint()
+            .get("/v1/a2a/tasks/taskId/push-configs/configId").respondWith()
+            .statusCode(500).jsonBody(rawResponseBody)
+                .build();
+
+        
+            await expect(async () => {
+                return await client.a2A.getPushConfig("taskId", "configId")
+            }).rejects.toThrow(AgentMailer.InternalServerError);
+    });
+          
+    test("deletePushConfig (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new AgentMailerClient({ "maxRetries" : 0 , "apiKey" : "test" , "environment" : server.baseUrl });
+        
+        
+        
+        server
+            .mockEndpoint()
+            .delete("/v1/a2a/tasks/taskId/push-configs/configId").respondWith()
+            .statusCode(200).build();
+
+        
+                        
+                                const response = await client.a2A.deletePushConfig("taskId", "configId");
+                                expect(response).toEqual(undefined);
+                              
+                    
+    });
+          
+    test("deletePushConfig (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new AgentMailerClient({ "maxRetries" : 0 , "apiKey" : "test" , "environment" : server.baseUrl });
+        
+        const rawResponseBody = { "type" : "type" , "title" : "title" , "status" : 599 , "code" : "code" , "requestId" : "requestId" };
+        
+        server
+            .mockEndpoint()
+            .delete("/v1/a2a/tasks/taskId/push-configs/configId").respondWith()
+            .statusCode(400).jsonBody(rawResponseBody)
+                .build();
+
+        
+            await expect(async () => {
+                return await client.a2A.deletePushConfig("taskId", "configId")
+            }).rejects.toThrow(AgentMailer.BadRequestError);
+    });
+          
+    test("deletePushConfig (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new AgentMailerClient({ "maxRetries" : 0 , "apiKey" : "test" , "environment" : server.baseUrl });
+        
+        const rawResponseBody = { "type" : "type" , "title" : "title" , "status" : 599 , "code" : "code" , "requestId" : "requestId" };
+        
+        server
+            .mockEndpoint()
+            .delete("/v1/a2a/tasks/taskId/push-configs/configId").respondWith()
+            .statusCode(401).jsonBody(rawResponseBody)
+                .build();
+
+        
+            await expect(async () => {
+                return await client.a2A.deletePushConfig("taskId", "configId")
+            }).rejects.toThrow(AgentMailer.UnauthorizedError);
+    });
+          
+    test("deletePushConfig (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new AgentMailerClient({ "maxRetries" : 0 , "apiKey" : "test" , "environment" : server.baseUrl });
+        
+        const rawResponseBody = { "type" : "type" , "title" : "title" , "status" : 599 , "code" : "code" , "requestId" : "requestId" };
+        
+        server
+            .mockEndpoint()
+            .delete("/v1/a2a/tasks/taskId/push-configs/configId").respondWith()
+            .statusCode(403).jsonBody(rawResponseBody)
+                .build();
+
+        
+            await expect(async () => {
+                return await client.a2A.deletePushConfig("taskId", "configId")
+            }).rejects.toThrow(AgentMailer.ForbiddenError);
+    });
+          
+    test("deletePushConfig (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new AgentMailerClient({ "maxRetries" : 0 , "apiKey" : "test" , "environment" : server.baseUrl });
+        
+        const rawResponseBody = { "type" : "type" , "title" : "title" , "status" : 599 , "code" : "code" , "requestId" : "requestId" };
+        
+        server
+            .mockEndpoint()
+            .delete("/v1/a2a/tasks/taskId/push-configs/configId").respondWith()
+            .statusCode(429).jsonBody(rawResponseBody)
+                .build();
+
+        
+            await expect(async () => {
+                return await client.a2A.deletePushConfig("taskId", "configId")
+            }).rejects.toThrow(AgentMailer.TooManyRequestsError);
+    });
+          
+    test("deletePushConfig (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new AgentMailerClient({ "maxRetries" : 0 , "apiKey" : "test" , "environment" : server.baseUrl });
+        
+        const rawResponseBody = { "type" : "type" , "title" : "title" , "status" : 599 , "code" : "code" , "requestId" : "requestId" };
+        
+        server
+            .mockEndpoint()
+            .delete("/v1/a2a/tasks/taskId/push-configs/configId").respondWith()
+            .statusCode(500).jsonBody(rawResponseBody)
+                .build();
+
+        
+            await expect(async () => {
+                return await client.a2A.deletePushConfig("taskId", "configId")
+            }).rejects.toThrow(AgentMailer.InternalServerError);
+    });
+          
     test("searchMessages (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new AgentMailerClient({ "maxRetries" : 0 , "apiKey" : "test" , "environment" : server.baseUrl });

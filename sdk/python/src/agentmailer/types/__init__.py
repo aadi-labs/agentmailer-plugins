@@ -30,6 +30,8 @@ if typing.TYPE_CHECKING:
     from .a2a_invitation_preview_status import A2AInvitationPreviewStatus
     from .a2a_message_search_hit import A2AMessageSearchHit
     from .a2a_message_search_hit_role import A2AMessageSearchHitRole
+    from .a2a_push_config import A2APushConfig
+    from .a2a_push_config_auth_schemes_item import A2APushConfigAuthSchemesItem
     from .a2a_task import A2ATask
     from .a2a_task_artifacts_item import A2ATaskArtifactsItem
     from .a2a_task_artifacts_item_parts_item import A2ATaskArtifactsItemPartsItem
@@ -213,6 +215,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "A2AInvitationPreviewStatus": ".a2a_invitation_preview_status",
     "A2AMessageSearchHit": ".a2a_message_search_hit",
     "A2AMessageSearchHitRole": ".a2a_message_search_hit_role",
+    "A2APushConfig": ".a2a_push_config",
+    "A2APushConfigAuthSchemesItem": ".a2a_push_config_auth_schemes_item",
     "A2ATask": ".a2a_task",
     "A2ATaskArtifactsItem": ".a2a_task_artifacts_item",
     "A2ATaskArtifactsItemPartsItem": ".a2a_task_artifacts_item_parts_item",
@@ -412,6 +416,8 @@ __all__ = [
     "A2AInvitationPreviewStatus",
     "A2AMessageSearchHit",
     "A2AMessageSearchHitRole",
+    "A2APushConfig",
+    "A2APushConfigAuthSchemesItem",
     "A2ATask",
     "A2ATaskArtifactsItem",
     "A2ATaskArtifactsItemPartsItem",

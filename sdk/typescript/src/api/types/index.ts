@@ -5,6 +5,7 @@ export * from "./A2ADirectoryEntry.js";
 export * from "./A2AExternalCallSchema0.js";
 export * from "./A2AInvitationPreview.js";
 export * from "./A2AMessageSearchHit.js";
+export * from "./A2APushConfig.js";
 export * from "./A2ATask.js";
 export * from "./A2ATaskSchema0.js";
 export * from "./A2ATaskUpdateSchema0.js";

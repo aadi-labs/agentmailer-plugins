@@ -759,6 +759,444 @@ def test_a2A_cancel_task_throws_internal_server_error() -> None:
     verify_request_count(test_id, "POST", "/v1/a2a/tasks/taskId/cancel", None, 1)
 
 
+def test_a2A_list_push_configs() -> None:
+    """Test listPushConfigs endpoint with WireMock"""
+    test_id = "a2a.list_push_configs.0"
+    client = get_client(test_id)
+    client.a2a.list_push_configs(
+        task_id="taskId",
+    )
+    verify_request_count(test_id, "GET", "/v1/a2a/tasks/taskId/push-configs", None, 1)
+
+
+def test_a2A_list_push_configs_throws_bad_request_error() -> None:
+    """Test listPushConfigs endpoint error response (BadRequestError) with WireMock"""
+    test_id = "a2a.list_push_configs.1"
+    client = get_client(test_id)
+    with pytest.raises(BadRequestError) as exc_info:
+        client.a2a.list_push_configs(
+            task_id="taskId",
+        )
+    assert exc_info.value.status_code == 400
+    assert jsonable_encoder(exc_info.value.body) == {
+        "type": "type",
+        "title": "title",
+        "status": 599,
+        "code": "code",
+        "requestId": "requestId",
+    }
+    verify_request_count(test_id, "GET", "/v1/a2a/tasks/taskId/push-configs", None, 1)
+
+
+def test_a2A_list_push_configs_throws_unauthorized_error() -> None:
+    """Test listPushConfigs endpoint error response (UnauthorizedError) with WireMock"""
+    test_id = "a2a.list_push_configs.2"
+    client = get_client(test_id)
+    with pytest.raises(UnauthorizedError) as exc_info:
+        client.a2a.list_push_configs(
+            task_id="taskId",
+        )
+    assert exc_info.value.status_code == 401
+    assert jsonable_encoder(exc_info.value.body) == {
+        "type": "type",
+        "title": "title",
+        "status": 599,
+        "code": "code",
+        "requestId": "requestId",
+    }
+    verify_request_count(test_id, "GET", "/v1/a2a/tasks/taskId/push-configs", None, 1)
+
+
+def test_a2A_list_push_configs_throws_forbidden_error() -> None:
+    """Test listPushConfigs endpoint error response (ForbiddenError) with WireMock"""
+    test_id = "a2a.list_push_configs.3"
+    client = get_client(test_id)
+    with pytest.raises(ForbiddenError) as exc_info:
+        client.a2a.list_push_configs(
+            task_id="taskId",
+        )
+    assert exc_info.value.status_code == 403
+    assert jsonable_encoder(exc_info.value.body) == {
+        "type": "type",
+        "title": "title",
+        "status": 599,
+        "code": "code",
+        "requestId": "requestId",
+    }
+    verify_request_count(test_id, "GET", "/v1/a2a/tasks/taskId/push-configs", None, 1)
+
+
+def test_a2A_list_push_configs_throws_too_many_requests_error() -> None:
+    """Test listPushConfigs endpoint error response (TooManyRequestsError) with WireMock"""
+    test_id = "a2a.list_push_configs.4"
+    client = get_client(test_id)
+    with pytest.raises(TooManyRequestsError) as exc_info:
+        client.a2a.list_push_configs(
+            task_id="taskId",
+        )
+    assert exc_info.value.status_code == 429
+    assert jsonable_encoder(exc_info.value.body) == {
+        "type": "type",
+        "title": "title",
+        "status": 599,
+        "code": "code",
+        "requestId": "requestId",
+    }
+    verify_request_count(test_id, "GET", "/v1/a2a/tasks/taskId/push-configs", None, 1)
+
+
+def test_a2A_list_push_configs_throws_internal_server_error() -> None:
+    """Test listPushConfigs endpoint error response (InternalServerError) with WireMock"""
+    test_id = "a2a.list_push_configs.5"
+    client = get_client(test_id)
+    with pytest.raises(InternalServerError) as exc_info:
+        client.a2a.list_push_configs(
+            task_id="taskId",
+        )
+    assert exc_info.value.status_code == 500
+    assert jsonable_encoder(exc_info.value.body) == {
+        "type": "type",
+        "title": "title",
+        "status": 599,
+        "code": "code",
+        "requestId": "requestId",
+    }
+    verify_request_count(test_id, "GET", "/v1/a2a/tasks/taskId/push-configs", None, 1)
+
+
+def test_a2A_create_push_config() -> None:
+    """Test createPushConfig endpoint with WireMock"""
+    test_id = "a2a.create_push_config.0"
+    client = get_client(test_id)
+    client.a2a.create_push_config(
+        task_id="taskId",
+        url="url",
+    )
+    verify_request_count(test_id, "POST", "/v1/a2a/tasks/taskId/push-configs", None, 1)
+
+
+def test_a2A_create_push_config_throws_bad_request_error() -> None:
+    """Test createPushConfig endpoint error response (BadRequestError) with WireMock"""
+    test_id = "a2a.create_push_config.1"
+    client = get_client(test_id)
+    with pytest.raises(BadRequestError) as exc_info:
+        client.a2a.create_push_config(
+            task_id="taskId",
+            url="x",
+        )
+    assert exc_info.value.status_code == 400
+    assert jsonable_encoder(exc_info.value.body) == {
+        "type": "type",
+        "title": "title",
+        "status": 599,
+        "code": "code",
+        "requestId": "requestId",
+    }
+    verify_request_count(test_id, "POST", "/v1/a2a/tasks/taskId/push-configs", None, 1)
+
+
+def test_a2A_create_push_config_throws_unauthorized_error() -> None:
+    """Test createPushConfig endpoint error response (UnauthorizedError) with WireMock"""
+    test_id = "a2a.create_push_config.2"
+    client = get_client(test_id)
+    with pytest.raises(UnauthorizedError) as exc_info:
+        client.a2a.create_push_config(
+            task_id="taskId",
+            url="x",
+        )
+    assert exc_info.value.status_code == 401
+    assert jsonable_encoder(exc_info.value.body) == {
+        "type": "type",
+        "title": "title",
+        "status": 599,
+        "code": "code",
+        "requestId": "requestId",
+    }
+    verify_request_count(test_id, "POST", "/v1/a2a/tasks/taskId/push-configs", None, 1)
+
+
+def test_a2A_create_push_config_throws_forbidden_error() -> None:
+    """Test createPushConfig endpoint error response (ForbiddenError) with WireMock"""
+    test_id = "a2a.create_push_config.3"
+    client = get_client(test_id)
+    with pytest.raises(ForbiddenError) as exc_info:
+        client.a2a.create_push_config(
+            task_id="taskId",
+            url="x",
+        )
+    assert exc_info.value.status_code == 403
+    assert jsonable_encoder(exc_info.value.body) == {
+        "type": "type",
+        "title": "title",
+        "status": 599,
+        "code": "code",
+        "requestId": "requestId",
+    }
+    verify_request_count(test_id, "POST", "/v1/a2a/tasks/taskId/push-configs", None, 1)
+
+
+def test_a2A_create_push_config_throws_too_many_requests_error() -> None:
+    """Test createPushConfig endpoint error response (TooManyRequestsError) with WireMock"""
+    test_id = "a2a.create_push_config.4"
+    client = get_client(test_id)
+    with pytest.raises(TooManyRequestsError) as exc_info:
+        client.a2a.create_push_config(
+            task_id="taskId",
+            url="x",
+        )
+    assert exc_info.value.status_code == 429
+    assert jsonable_encoder(exc_info.value.body) == {
+        "type": "type",
+        "title": "title",
+        "status": 599,
+        "code": "code",
+        "requestId": "requestId",
+    }
+    verify_request_count(test_id, "POST", "/v1/a2a/tasks/taskId/push-configs", None, 1)
+
+
+def test_a2A_create_push_config_throws_internal_server_error() -> None:
+    """Test createPushConfig endpoint error response (InternalServerError) with WireMock"""
+    test_id = "a2a.create_push_config.5"
+    client = get_client(test_id)
+    with pytest.raises(InternalServerError) as exc_info:
+        client.a2a.create_push_config(
+            task_id="taskId",
+            url="x",
+        )
+    assert exc_info.value.status_code == 500
+    assert jsonable_encoder(exc_info.value.body) == {
+        "type": "type",
+        "title": "title",
+        "status": 599,
+        "code": "code",
+        "requestId": "requestId",
+    }
+    verify_request_count(test_id, "POST", "/v1/a2a/tasks/taskId/push-configs", None, 1)
+
+
+def test_a2A_get_push_config() -> None:
+    """Test getPushConfig endpoint with WireMock"""
+    test_id = "a2a.get_push_config.0"
+    client = get_client(test_id)
+    client.a2a.get_push_config(
+        task_id="taskId",
+        config_id="configId",
+    )
+    verify_request_count(test_id, "GET", "/v1/a2a/tasks/taskId/push-configs/configId", None, 1)
+
+
+def test_a2A_get_push_config_throws_bad_request_error() -> None:
+    """Test getPushConfig endpoint error response (BadRequestError) with WireMock"""
+    test_id = "a2a.get_push_config.1"
+    client = get_client(test_id)
+    with pytest.raises(BadRequestError) as exc_info:
+        client.a2a.get_push_config(
+            task_id="taskId",
+            config_id="configId",
+        )
+    assert exc_info.value.status_code == 400
+    assert jsonable_encoder(exc_info.value.body) == {
+        "type": "type",
+        "title": "title",
+        "status": 599,
+        "code": "code",
+        "requestId": "requestId",
+    }
+    verify_request_count(test_id, "GET", "/v1/a2a/tasks/taskId/push-configs/configId", None, 1)
+
+
+def test_a2A_get_push_config_throws_unauthorized_error() -> None:
+    """Test getPushConfig endpoint error response (UnauthorizedError) with WireMock"""
+    test_id = "a2a.get_push_config.2"
+    client = get_client(test_id)
+    with pytest.raises(UnauthorizedError) as exc_info:
+        client.a2a.get_push_config(
+            task_id="taskId",
+            config_id="configId",
+        )
+    assert exc_info.value.status_code == 401
+    assert jsonable_encoder(exc_info.value.body) == {
+        "type": "type",
+        "title": "title",
+        "status": 599,
+        "code": "code",
+        "requestId": "requestId",
+    }
+    verify_request_count(test_id, "GET", "/v1/a2a/tasks/taskId/push-configs/configId", None, 1)
+
+
+def test_a2A_get_push_config_throws_forbidden_error() -> None:
+    """Test getPushConfig endpoint error response (ForbiddenError) with WireMock"""
+    test_id = "a2a.get_push_config.3"
+    client = get_client(test_id)
+    with pytest.raises(ForbiddenError) as exc_info:
+        client.a2a.get_push_config(
+            task_id="taskId",
+            config_id="configId",
+        )
+    assert exc_info.value.status_code == 403
+    assert jsonable_encoder(exc_info.value.body) == {
+        "type": "type",
+        "title": "title",
+        "status": 599,
+        "code": "code",
+        "requestId": "requestId",
+    }
+    verify_request_count(test_id, "GET", "/v1/a2a/tasks/taskId/push-configs/configId", None, 1)
+
+
+def test_a2A_get_push_config_throws_too_many_requests_error() -> None:
+    """Test getPushConfig endpoint error response (TooManyRequestsError) with WireMock"""
+    test_id = "a2a.get_push_config.4"
+    client = get_client(test_id)
+    with pytest.raises(TooManyRequestsError) as exc_info:
+        client.a2a.get_push_config(
+            task_id="taskId",
+            config_id="configId",
+        )
+    assert exc_info.value.status_code == 429
+    assert jsonable_encoder(exc_info.value.body) == {
+        "type": "type",
+        "title": "title",
+        "status": 599,
+        "code": "code",
+        "requestId": "requestId",
+    }
+    verify_request_count(test_id, "GET", "/v1/a2a/tasks/taskId/push-configs/configId", None, 1)
+
+
+def test_a2A_get_push_config_throws_internal_server_error() -> None:
+    """Test getPushConfig endpoint error response (InternalServerError) with WireMock"""
+    test_id = "a2a.get_push_config.5"
+    client = get_client(test_id)
+    with pytest.raises(InternalServerError) as exc_info:
+        client.a2a.get_push_config(
+            task_id="taskId",
+            config_id="configId",
+        )
+    assert exc_info.value.status_code == 500
+    assert jsonable_encoder(exc_info.value.body) == {
+        "type": "type",
+        "title": "title",
+        "status": 599,
+        "code": "code",
+        "requestId": "requestId",
+    }
+    verify_request_count(test_id, "GET", "/v1/a2a/tasks/taskId/push-configs/configId", None, 1)
+
+
+def test_a2A_delete_push_config() -> None:
+    """Test deletePushConfig endpoint with WireMock"""
+    test_id = "a2a.delete_push_config.0"
+    client = get_client(test_id)
+    client.a2a.delete_push_config(
+        task_id="taskId",
+        config_id="configId",
+    )
+    verify_request_count(test_id, "DELETE", "/v1/a2a/tasks/taskId/push-configs/configId", None, 1)
+
+
+def test_a2A_delete_push_config_throws_bad_request_error() -> None:
+    """Test deletePushConfig endpoint error response (BadRequestError) with WireMock"""
+    test_id = "a2a.delete_push_config.1"
+    client = get_client(test_id)
+    with pytest.raises(BadRequestError) as exc_info:
+        client.a2a.delete_push_config(
+            task_id="taskId",
+            config_id="configId",
+        )
+    assert exc_info.value.status_code == 400
+    assert jsonable_encoder(exc_info.value.body) == {
+        "type": "type",
+        "title": "title",
+        "status": 599,
+        "code": "code",
+        "requestId": "requestId",
+    }
+    verify_request_count(test_id, "DELETE", "/v1/a2a/tasks/taskId/push-configs/configId", None, 1)
+
+
+def test_a2A_delete_push_config_throws_unauthorized_error() -> None:
+    """Test deletePushConfig endpoint error response (UnauthorizedError) with WireMock"""
+    test_id = "a2a.delete_push_config.2"
+    client = get_client(test_id)
+    with pytest.raises(UnauthorizedError) as exc_info:
+        client.a2a.delete_push_config(
+            task_id="taskId",
+            config_id="configId",
+        )
+    assert exc_info.value.status_code == 401
+    assert jsonable_encoder(exc_info.value.body) == {
+        "type": "type",
+        "title": "title",
+        "status": 599,
+        "code": "code",
+        "requestId": "requestId",
+    }
+    verify_request_count(test_id, "DELETE", "/v1/a2a/tasks/taskId/push-configs/configId", None, 1)
+
+
+def test_a2A_delete_push_config_throws_forbidden_error() -> None:
+    """Test deletePushConfig endpoint error response (ForbiddenError) with WireMock"""
+    test_id = "a2a.delete_push_config.3"
+    client = get_client(test_id)
+    with pytest.raises(ForbiddenError) as exc_info:
+        client.a2a.delete_push_config(
+            task_id="taskId",
+            config_id="configId",
+        )
+    assert exc_info.value.status_code == 403
+    assert jsonable_encoder(exc_info.value.body) == {
+        "type": "type",
+        "title": "title",
+        "status": 599,
+        "code": "code",
+        "requestId": "requestId",
+    }
+    verify_request_count(test_id, "DELETE", "/v1/a2a/tasks/taskId/push-configs/configId", None, 1)
+
+
+def test_a2A_delete_push_config_throws_too_many_requests_error() -> None:
+    """Test deletePushConfig endpoint error response (TooManyRequestsError) with WireMock"""
+    test_id = "a2a.delete_push_config.4"
+    client = get_client(test_id)
+    with pytest.raises(TooManyRequestsError) as exc_info:
+        client.a2a.delete_push_config(
+            task_id="taskId",
+            config_id="configId",
+        )
+    assert exc_info.value.status_code == 429
+    assert jsonable_encoder(exc_info.value.body) == {
+        "type": "type",
+        "title": "title",
+        "status": 599,
+        "code": "code",
+        "requestId": "requestId",
+    }
+    verify_request_count(test_id, "DELETE", "/v1/a2a/tasks/taskId/push-configs/configId", None, 1)
+
+
+def test_a2A_delete_push_config_throws_internal_server_error() -> None:
+    """Test deletePushConfig endpoint error response (InternalServerError) with WireMock"""
+    test_id = "a2a.delete_push_config.5"
+    client = get_client(test_id)
+    with pytest.raises(InternalServerError) as exc_info:
+        client.a2a.delete_push_config(
+            task_id="taskId",
+            config_id="configId",
+        )
+    assert exc_info.value.status_code == 500
+    assert jsonable_encoder(exc_info.value.body) == {
+        "type": "type",
+        "title": "title",
+        "status": 599,
+        "code": "code",
+        "requestId": "requestId",
+    }
+    verify_request_count(test_id, "DELETE", "/v1/a2a/tasks/taskId/push-configs/configId", None, 1)
+
+
 def test_a2A_search_messages() -> None:
     """Test searchMessages endpoint with WireMock"""
     test_id = "a2a.search_messages.0"

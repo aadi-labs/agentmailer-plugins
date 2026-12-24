@@ -17,7 +17,7 @@ for (const [path, pathItem] of Object.entries(document.paths ?? {})) {
   }
 }
 
-const minimumOperations = 93;
+const minimumOperations = 97;
 if (operations.length < minimumOperations) {
   throw new Error(
     `Client surface regressed to ${operations.length} operations; expected at least ${minimumOperations}`,
@@ -71,6 +71,10 @@ const required = [
   "GET /v1/a2a/tasks/{taskId}",
   "POST /v1/a2a/tasks/{taskId}/sync",
   "POST /v1/a2a/tasks/{taskId}/cancel",
+  "GET /v1/a2a/tasks/{taskId}/push-configs",
+  "POST /v1/a2a/tasks/{taskId}/push-configs",
+  "GET /v1/a2a/tasks/{taskId}/push-configs/{configId}",
+  "DELETE /v1/a2a/tasks/{taskId}/push-configs/{configId}",
   "GET /v1/a2a/messages",
   "GET /v1/a2a/invitations/{token}",
   "GET /v1/contacts",
@@ -142,6 +146,10 @@ for (const [path, method] of [
   ["/v1/suppressions", "post"],
   ["/v1/suppressions/{target}", "delete"],
   ["/v1/deliverability", "get"],
+  ["/v1/a2a/tasks/{taskId}/push-configs", "get"],
+  ["/v1/a2a/tasks/{taskId}/push-configs", "post"],
+  ["/v1/a2a/tasks/{taskId}/push-configs/{configId}", "get"],
+  ["/v1/a2a/tasks/{taskId}/push-configs/{configId}", "delete"],
 ]) {
   if (!cliSpec.paths?.[path]?.[method]) {
     throw new Error(

@@ -5568,7 +5568,7 @@ try await main()
 <dl>
 <dd>
 
-SendMessage and CancelTask require a2a:send. GetTask and ListTasks require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
+SendMessage, SendStreamingMessage, CancelTask, CreateTaskPushNotificationConfig (alias SetTaskPushNotificationConfig), and DeleteTaskPushNotificationConfig require a2a:send. GetTask, ListTasks, SubscribeToTask, GetTaskPushNotificationConfig, and ListTaskPushNotificationConfigs require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
 </dd>
 </dl>
 </dd>
@@ -6202,6 +6202,355 @@ try await main()
 <dd>
 
 **request:** `Requests.A2ATaskCancel` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2A.<a href="/Sources/Resources/A2A/A2AClient.swift">listPushConfigs</a>(taskId: String, agentMailerIdentity: String?, requestOptions: RequestOptions?) -> ListPushConfigsA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List push notification configurations for an A2A task
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.a2A.listPushConfigs(taskId: "taskId")
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**taskId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `String?` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2A.<a href="/Sources/Resources/A2A/A2AClient.swift">createPushConfig</a>(taskId: String, agentMailerIdentity: String?, request: Requests.CreateA2APushConfigRequest, requestOptions: RequestOptions?) -> CreatePushConfigA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a push notification configuration for an A2A task
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.a2A.createPushConfig(
+        taskId: "taskId",
+        request: .init(url: "url")
+    )
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**taskId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `String?` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Requests.CreateA2APushConfigRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2A.<a href="/Sources/Resources/A2A/A2AClient.swift">getPushConfig</a>(taskId: String, configId: String, agentMailerIdentity: String?, requestOptions: RequestOptions?) -> GetPushConfigA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a push notification configuration for an A2A task
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.a2A.getPushConfig(
+        taskId: "taskId",
+        configId: "configId"
+    )
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**taskId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**configId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `String?` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RequestOptions?` — Additional options for configuring the request, such as custom headers or timeout settings.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.a2A.<a href="/Sources/Resources/A2A/A2AClient.swift">deletePushConfig</a>(taskId: String, configId: String, agentMailerIdentity: String?, requestOptions: RequestOptions?) -> Void</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a push notification configuration for an A2A task
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```swift
+import Foundation
+import AgentMailer
+
+private func main() async throws {
+    let client = AgentMailer(apiKey: "<token>")
+
+    _ = try await client.a2A.deletePushConfig(
+        taskId: "taskId",
+        configId: "configId"
+    )
+}
+
+try await main()
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**taskId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**configId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `String?` — An owned caller handle; required when the credential owns multiple identities.
     
 </dd>
 </dl>

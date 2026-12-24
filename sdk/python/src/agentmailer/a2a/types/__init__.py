@@ -20,10 +20,17 @@ if typing.TYPE_CHECKING:
     from .a2a_task_update_state import A2ATaskUpdateState
     from .call_external_a2a_response import CallExternalA2AResponse
     from .cancel_task_a2a_response import CancelTaskA2AResponse
+    from .create_a2a_push_config_request_authentication import CreateA2APushConfigRequestAuthentication
+    from .create_a2a_push_config_request_authentication_schemes_item import (
+        CreateA2APushConfigRequestAuthenticationSchemesItem,
+    )
+    from .create_push_config_a2a_response import CreatePushConfigA2AResponse
     from .get_context_a2a_response import GetContextA2AResponse
+    from .get_push_config_a2a_response import GetPushConfigA2AResponse
     from .get_task_a2a_response import GetTaskA2AResponse
     from .list_contexts_a2a_request_direction import ListContextsA2ARequestDirection
     from .list_contexts_a2a_response import ListContextsA2AResponse
+    from .list_push_configs_a2a_response import ListPushConfigsA2AResponse
     from .list_tasks_a2a_request_direction import ListTasksA2ARequestDirection
     from .list_tasks_a2a_request_state import ListTasksA2ARequestState
     from .list_tasks_a2a_response import ListTasksA2AResponse
@@ -49,10 +56,15 @@ _dynamic_imports: typing.Dict[str, str] = {
     "A2ATaskUpdateState": ".a2a_task_update_state",
     "CallExternalA2AResponse": ".call_external_a2a_response",
     "CancelTaskA2AResponse": ".cancel_task_a2a_response",
+    "CreateA2APushConfigRequestAuthentication": ".create_a2a_push_config_request_authentication",
+    "CreateA2APushConfigRequestAuthenticationSchemesItem": ".create_a2a_push_config_request_authentication_schemes_item",
+    "CreatePushConfigA2AResponse": ".create_push_config_a2a_response",
     "GetContextA2AResponse": ".get_context_a2a_response",
+    "GetPushConfigA2AResponse": ".get_push_config_a2a_response",
     "GetTaskA2AResponse": ".get_task_a2a_response",
     "ListContextsA2ARequestDirection": ".list_contexts_a2a_request_direction",
     "ListContextsA2AResponse": ".list_contexts_a2a_response",
+    "ListPushConfigsA2AResponse": ".list_push_configs_a2a_response",
     "ListTasksA2ARequestDirection": ".list_tasks_a2a_request_direction",
     "ListTasksA2ARequestState": ".list_tasks_a2a_request_state",
     "ListTasksA2AResponse": ".list_tasks_a2a_response",
@@ -102,10 +114,15 @@ __all__ = [
     "A2ATaskUpdateState",
     "CallExternalA2AResponse",
     "CancelTaskA2AResponse",
+    "CreateA2APushConfigRequestAuthentication",
+    "CreateA2APushConfigRequestAuthenticationSchemesItem",
+    "CreatePushConfigA2AResponse",
     "GetContextA2AResponse",
+    "GetPushConfigA2AResponse",
     "GetTaskA2AResponse",
     "ListContextsA2ARequestDirection",
     "ListContextsA2AResponse",
+    "ListPushConfigsA2AResponse",
     "ListTasksA2ARequestDirection",
     "ListTasksA2ARequestState",
     "ListTasksA2AResponse",

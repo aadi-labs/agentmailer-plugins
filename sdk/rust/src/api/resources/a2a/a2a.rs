@@ -14,7 +14,7 @@ impl A2AClient {
         })
     }
 
-    /// SendMessage and CancelTask require a2a:send. GetTask and ListTasks require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
+    /// SendMessage, SendStreamingMessage, CancelTask, CreateTaskPushNotificationConfig (alias SetTaskPushNotificationConfig), and DeleteTaskPushNotificationConfig require a2a:send. GetTask, ListTasks, SubscribeToTask, GetTaskPushNotificationConfig, and ListTaskPushNotificationConfigs require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
     ///
     /// # Arguments
     ///
@@ -370,6 +370,194 @@ impl A2AClient {
                 Method::POST,
                 &format!("v1/a2a/tasks/{}/cancel", task_id),
                 Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
+                None,
+                options,
+            )
+            .await
+    }
+
+    /// List push notification configurations for an A2A task
+    ///
+    /// # Arguments
+    ///
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use agentmailer::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         token: Some("<token>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = AgentMailer::new(config).expect("Failed to build client");
+    ///     client
+    ///         .a2a
+    ///         .list_push_configs(&"taskId".to_string(), None)
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn list_push_configs(
+        &self,
+        task_id: &str,
+        options: Option<RequestOptions>,
+    ) -> Result<ListPushConfigsA2AResponse, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::GET,
+                &format!("v1/a2a/tasks/{}/push-configs", task_id),
+                None,
+                None,
+                options,
+            )
+            .await
+    }
+
+    /// Create a push notification configuration for an A2A task
+    ///
+    /// # Arguments
+    ///
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use agentmailer::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         token: Some("<token>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = AgentMailer::new(config).expect("Failed to build client");
+    ///     client
+    ///         .a2a
+    ///         .create_push_config(
+    ///             &"taskId".to_string(),
+    ///             &CreateA2APushConfigRequest {
+    ///                 url: "url".to_string(),
+    ///                 id: None,
+    ///                 token: None,
+    ///                 authentication: None,
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn create_push_config(
+        &self,
+        task_id: &str,
+        request: &CreateA2APushConfigRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<CreatePushConfigA2AResponse, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::POST,
+                &format!("v1/a2a/tasks/{}/push-configs", task_id),
+                Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
+                None,
+                options,
+            )
+            .await
+    }
+
+    /// Get a push notification configuration for an A2A task
+    ///
+    /// # Arguments
+    ///
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use agentmailer::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         token: Some("<token>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = AgentMailer::new(config).expect("Failed to build client");
+    ///     client
+    ///         .a2a
+    ///         .get_push_config(&"taskId".to_string(), &"configId".to_string(), None)
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn get_push_config(
+        &self,
+        task_id: &str,
+        config_id: &str,
+        options: Option<RequestOptions>,
+    ) -> Result<GetPushConfigA2AResponse, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::GET,
+                &format!("v1/a2a/tasks/{}/push-configs/{}", task_id, config_id),
+                None,
+                None,
+                options,
+            )
+            .await
+    }
+
+    /// Delete a push notification configuration for an A2A task
+    ///
+    /// # Arguments
+    ///
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// Empty response
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use agentmailer::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         token: Some("<token>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = AgentMailer::new(config).expect("Failed to build client");
+    ///     client
+    ///         .a2a
+    ///         .delete_push_config(&"taskId".to_string(), &"configId".to_string(), None)
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn delete_push_config(
+        &self,
+        task_id: &str,
+        config_id: &str,
+        options: Option<RequestOptions>,
+    ) -> Result<(), ApiError> {
+        self.http_client
+            .execute_request(
+                Method::DELETE,
+                &format!("v1/a2a/tasks/{}/push-configs/{}", task_id, config_id),
+                None,
                 None,
                 options,
             )

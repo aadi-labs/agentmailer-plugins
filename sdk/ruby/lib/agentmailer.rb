@@ -102,6 +102,10 @@ require_relative "AgentMailer/a2a/types/get_task_a2a_request"
 require_relative "AgentMailer/a2a/types/a2a_task_update"
 require_relative "AgentMailer/a2a/types/a2a_task_sync"
 require_relative "AgentMailer/a2a/types/a2a_task_cancel"
+require_relative "AgentMailer/a2a/types/list_push_configs_a2a_request"
+require_relative "AgentMailer/a2a/types/create_a2a_push_config_request"
+require_relative "AgentMailer/a2a/types/get_push_config_a2a_request"
+require_relative "AgentMailer/a2a/types/delete_push_config_a2a_request"
 require_relative "AgentMailer/a2a/types/search_messages_a2a_request"
 require_relative "AgentMailer/a2a/types/list_contexts_a2a_request"
 require_relative "AgentMailer/a2a/types/get_context_a2a_request"
@@ -209,6 +213,8 @@ module AgentMailer
     autoload :A2ATaskHistoryItemPartsItem, ::File.join(__dir__, "AgentMailer/types/a2a_task_history_item_parts_item")
     autoload :A2ATaskHistoryItem, ::File.join(__dir__, "AgentMailer/types/a2a_task_history_item")
     autoload :A2ATask, ::File.join(__dir__, "AgentMailer/types/a2a_task")
+    autoload :A2APushConfigAuthSchemesItem, ::File.join(__dir__, "AgentMailer/types/a2a_push_config_auth_schemes_item")
+    autoload :A2APushConfig, ::File.join(__dir__, "AgentMailer/types/a2a_push_config")
     autoload :A2AMessageSearchHitRole, ::File.join(__dir__, "AgentMailer/types/a2a_message_search_hit_role")
     autoload :A2AMessageSearchHit, ::File.join(__dir__, "AgentMailer/types/a2a_message_search_hit")
     autoload :A2AContextSummary, ::File.join(__dir__, "AgentMailer/types/a2a_context_summary")
@@ -491,6 +497,11 @@ module AgentMailer
       autoload :UpdateTaskA2AResponse, ::File.join(__dir__, "AgentMailer/a2a/types/update_task_a2a_response")
       autoload :SyncExternalTaskA2AResponse, ::File.join(__dir__, "AgentMailer/a2a/types/sync_external_task_a2a_response")
       autoload :CancelTaskA2AResponse, ::File.join(__dir__, "AgentMailer/a2a/types/cancel_task_a2a_response")
+      autoload :ListPushConfigsA2AResponse, ::File.join(__dir__, "AgentMailer/a2a/types/list_push_configs_a2a_response")
+      autoload :CreateA2APushConfigRequestAuthenticationSchemesItem, ::File.join(__dir__, "AgentMailer/a2a/types/create_a2a_push_config_request_authentication_schemes_item")
+      autoload :CreateA2APushConfigRequestAuthentication, ::File.join(__dir__, "AgentMailer/a2a/types/create_a2a_push_config_request_authentication")
+      autoload :CreatePushConfigA2AResponse, ::File.join(__dir__, "AgentMailer/a2a/types/create_push_config_a2a_response")
+      autoload :GetPushConfigA2AResponse, ::File.join(__dir__, "AgentMailer/a2a/types/get_push_config_a2a_response")
       autoload :SearchMessagesA2AResponse, ::File.join(__dir__, "AgentMailer/a2a/types/search_messages_a2a_response")
       autoload :ListContextsA2ARequestDirection, ::File.join(__dir__, "AgentMailer/a2a/types/list_contexts_a2a_request_direction")
       autoload :ListContextsA2AResponse, ::File.join(__dir__, "AgentMailer/a2a/types/list_contexts_a2a_response")

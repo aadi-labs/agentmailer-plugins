@@ -30,7 +30,7 @@ export class A2AClient {
     }
 
     /**
-     * SendMessage and CancelTask require a2a:send. GetTask and ListTasks require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
+     * SendMessage, SendStreamingMessage, CancelTask, CreateTaskPushNotificationConfig (alias SetTaskPushNotificationConfig), and DeleteTaskPushNotificationConfig require a2a:send. GetTask, ListTasks, SubscribeToTask, GetTaskPushNotificationConfig, and ListTaskPushNotificationConfigs require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
      *
      * @param {string} handle
      * @param {AgentMailer.A2AJsonRpcRequest} request
@@ -473,6 +473,249 @@ export class A2AClient {
         }
 
         return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/v1/a2a/tasks/{taskId}/cancel");
+    }
+
+    /**
+     * List push notification configurations for an A2A task
+     *
+     * @param {string} taskId
+     * @param {AgentMailer.ListPushConfigsA2ARequest} request
+     * @param {A2AClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link AgentMailer.BadRequestError}
+     * @throws {@link AgentMailer.UnauthorizedError}
+     * @throws {@link AgentMailer.ForbiddenError}
+     * @throws {@link AgentMailer.TooManyRequestsError}
+     * @throws {@link AgentMailer.InternalServerError}
+     * @throws {@link errors.AgentMailerError}
+     * @throws {@link errors.AgentMailerTimeoutError}
+     *
+     * @example
+     *     await client.a2A.listPushConfigs("taskId")
+     */
+    public listPushConfigs(taskId: string, request: AgentMailer.ListPushConfigsA2ARequest = {}, requestOptions?: A2AClient.RequestOptions): core.HttpResponsePromise<AgentMailer.ListPushConfigsA2AResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__listPushConfigs(taskId, request, requestOptions));
+    }
+
+    private async __listPushConfigs(taskId: string, request: AgentMailer.ListPushConfigsA2ARequest = {}, requestOptions?: A2AClient.RequestOptions): Promise<core.WithRawResponse<AgentMailer.ListPushConfigsA2AResponse>> {
+        const { "AgentMailer-Identity": agentMailerIdentity } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        let _headers: core.Fetcher.Args["headers"] = mergeHeaders(_authRequest.headers, this._options?.headers, mergeOnlyDefinedHeaders({ "AgentMailer-Identity": agentMailerIdentity }), requestOptions?.headers);
+        const _response = await core.fetcher({
+            url: core.url.join(await core.Supplier.get(this._options.baseUrl) ?? (await core.Supplier.get(this._options.environment) ?? environments.AgentMailerEnvironment.Default), `v1/a2a/tasks/${core.url.encodePathParam(taskId, errors.AgentMailerError)}/push-configs`),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging
+        });
+        if (_response.ok) {
+            return { data: _response.body as AgentMailer.ListPushConfigsA2AResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400: throw new AgentMailer.BadRequestError(_response.error.body as AgentMailer.Error_, _response.rawResponse);
+                case 401: throw new AgentMailer.UnauthorizedError(_response.error.body as AgentMailer.Error_, _response.rawResponse);
+                case 403: throw new AgentMailer.ForbiddenError(_response.error.body as AgentMailer.Error_, _response.rawResponse);
+                case 429: throw new AgentMailer.TooManyRequestsError(_response.error.body as AgentMailer.Error_, _response.rawResponse);
+                case 500: throw new AgentMailer.InternalServerError(_response.error.body as AgentMailer.Error_, _response.rawResponse);
+                default: throw new errors.AgentMailerError({
+                    statusCode: _response.error.statusCode,
+                    body: _response.error.body,
+                    rawResponse: _response.rawResponse
+                });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/v1/a2a/tasks/{taskId}/push-configs");
+    }
+
+    /**
+     * Create a push notification configuration for an A2A task
+     *
+     * @param {string} taskId
+     * @param {AgentMailer.CreateA2APushConfigRequest} request
+     * @param {A2AClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link AgentMailer.BadRequestError}
+     * @throws {@link AgentMailer.UnauthorizedError}
+     * @throws {@link AgentMailer.ForbiddenError}
+     * @throws {@link AgentMailer.TooManyRequestsError}
+     * @throws {@link AgentMailer.InternalServerError}
+     * @throws {@link errors.AgentMailerError}
+     * @throws {@link errors.AgentMailerTimeoutError}
+     *
+     * @example
+     *     await client.a2A.createPushConfig("taskId", {
+     *         url: "url"
+     *     })
+     */
+    public createPushConfig(taskId: string, request: AgentMailer.CreateA2APushConfigRequest, requestOptions?: A2AClient.RequestOptions): core.HttpResponsePromise<AgentMailer.CreatePushConfigA2AResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__createPushConfig(taskId, request, requestOptions));
+    }
+
+    private async __createPushConfig(taskId: string, request: AgentMailer.CreateA2APushConfigRequest, requestOptions?: A2AClient.RequestOptions): Promise<core.WithRawResponse<AgentMailer.CreatePushConfigA2AResponse>> {
+        const { "AgentMailer-Identity": agentMailerIdentity, ..._body } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        let _headers: core.Fetcher.Args["headers"] = mergeHeaders(_authRequest.headers, this._options?.headers, getIdempotencyHeaders(), mergeOnlyDefinedHeaders({ "AgentMailer-Identity": agentMailerIdentity }), requestOptions?.headers);
+        const _response = await core.fetcher({
+            url: core.url.join(await core.Supplier.get(this._options.baseUrl) ?? (await core.Supplier.get(this._options.environment) ?? environments.AgentMailerEnvironment.Default), `v1/a2a/tasks/${core.url.encodePathParam(taskId, errors.AgentMailerError)}/push-configs`),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(_body, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging
+        });
+        if (_response.ok) {
+            return { data: _response.body as AgentMailer.CreatePushConfigA2AResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400: throw new AgentMailer.BadRequestError(_response.error.body as AgentMailer.Error_, _response.rawResponse);
+                case 401: throw new AgentMailer.UnauthorizedError(_response.error.body as AgentMailer.Error_, _response.rawResponse);
+                case 403: throw new AgentMailer.ForbiddenError(_response.error.body as AgentMailer.Error_, _response.rawResponse);
+                case 429: throw new AgentMailer.TooManyRequestsError(_response.error.body as AgentMailer.Error_, _response.rawResponse);
+                case 500: throw new AgentMailer.InternalServerError(_response.error.body as AgentMailer.Error_, _response.rawResponse);
+                default: throw new errors.AgentMailerError({
+                    statusCode: _response.error.statusCode,
+                    body: _response.error.body,
+                    rawResponse: _response.rawResponse
+                });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/v1/a2a/tasks/{taskId}/push-configs");
+    }
+
+    /**
+     * Get a push notification configuration for an A2A task
+     *
+     * @param {string} taskId
+     * @param {string} configId
+     * @param {AgentMailer.GetPushConfigA2ARequest} request
+     * @param {A2AClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link AgentMailer.BadRequestError}
+     * @throws {@link AgentMailer.UnauthorizedError}
+     * @throws {@link AgentMailer.ForbiddenError}
+     * @throws {@link AgentMailer.TooManyRequestsError}
+     * @throws {@link AgentMailer.InternalServerError}
+     * @throws {@link errors.AgentMailerError}
+     * @throws {@link errors.AgentMailerTimeoutError}
+     *
+     * @example
+     *     await client.a2A.getPushConfig("taskId", "configId")
+     */
+    public getPushConfig(taskId: string, configId: string, request: AgentMailer.GetPushConfigA2ARequest = {}, requestOptions?: A2AClient.RequestOptions): core.HttpResponsePromise<AgentMailer.GetPushConfigA2AResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__getPushConfig(taskId, configId, request, requestOptions));
+    }
+
+    private async __getPushConfig(taskId: string, configId: string, request: AgentMailer.GetPushConfigA2ARequest = {}, requestOptions?: A2AClient.RequestOptions): Promise<core.WithRawResponse<AgentMailer.GetPushConfigA2AResponse>> {
+        const { "AgentMailer-Identity": agentMailerIdentity } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        let _headers: core.Fetcher.Args["headers"] = mergeHeaders(_authRequest.headers, this._options?.headers, mergeOnlyDefinedHeaders({ "AgentMailer-Identity": agentMailerIdentity }), requestOptions?.headers);
+        const _response = await core.fetcher({
+            url: core.url.join(await core.Supplier.get(this._options.baseUrl) ?? (await core.Supplier.get(this._options.environment) ?? environments.AgentMailerEnvironment.Default), `v1/a2a/tasks/${core.url.encodePathParam(taskId, errors.AgentMailerError)}/push-configs/${core.url.encodePathParam(configId, errors.AgentMailerError)}`),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging
+        });
+        if (_response.ok) {
+            return { data: _response.body as AgentMailer.GetPushConfigA2AResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400: throw new AgentMailer.BadRequestError(_response.error.body as AgentMailer.Error_, _response.rawResponse);
+                case 401: throw new AgentMailer.UnauthorizedError(_response.error.body as AgentMailer.Error_, _response.rawResponse);
+                case 403: throw new AgentMailer.ForbiddenError(_response.error.body as AgentMailer.Error_, _response.rawResponse);
+                case 429: throw new AgentMailer.TooManyRequestsError(_response.error.body as AgentMailer.Error_, _response.rawResponse);
+                case 500: throw new AgentMailer.InternalServerError(_response.error.body as AgentMailer.Error_, _response.rawResponse);
+                default: throw new errors.AgentMailerError({
+                    statusCode: _response.error.statusCode,
+                    body: _response.error.body,
+                    rawResponse: _response.rawResponse
+                });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/v1/a2a/tasks/{taskId}/push-configs/{configId}");
+    }
+
+    /**
+     * Delete a push notification configuration for an A2A task
+     *
+     * @param {string} taskId
+     * @param {string} configId
+     * @param {AgentMailer.DeletePushConfigA2ARequest} request
+     * @param {A2AClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link AgentMailer.BadRequestError}
+     * @throws {@link AgentMailer.UnauthorizedError}
+     * @throws {@link AgentMailer.ForbiddenError}
+     * @throws {@link AgentMailer.TooManyRequestsError}
+     * @throws {@link AgentMailer.InternalServerError}
+     * @throws {@link errors.AgentMailerError}
+     * @throws {@link errors.AgentMailerTimeoutError}
+     *
+     * @example
+     *     await client.a2A.deletePushConfig("taskId", "configId")
+     */
+    public deletePushConfig(taskId: string, configId: string, request: AgentMailer.DeletePushConfigA2ARequest = {}, requestOptions?: A2AClient.RequestOptions): core.HttpResponsePromise<void> {
+        return core.HttpResponsePromise.fromPromise(this.__deletePushConfig(taskId, configId, request, requestOptions));
+    }
+
+    private async __deletePushConfig(taskId: string, configId: string, request: AgentMailer.DeletePushConfigA2ARequest = {}, requestOptions?: A2AClient.RequestOptions): Promise<core.WithRawResponse<void>> {
+        const { "AgentMailer-Identity": agentMailerIdentity } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        let _headers: core.Fetcher.Args["headers"] = mergeHeaders(_authRequest.headers, this._options?.headers, mergeOnlyDefinedHeaders({ "AgentMailer-Identity": agentMailerIdentity }), requestOptions?.headers);
+        const _response = await core.fetcher({
+            url: core.url.join(await core.Supplier.get(this._options.baseUrl) ?? (await core.Supplier.get(this._options.environment) ?? environments.AgentMailerEnvironment.Default), `v1/a2a/tasks/${core.url.encodePathParam(taskId, errors.AgentMailerError)}/push-configs/${core.url.encodePathParam(configId, errors.AgentMailerError)}`),
+            method: "DELETE",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging
+        });
+        if (_response.ok) {
+            return { data: undefined, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400: throw new AgentMailer.BadRequestError(_response.error.body as AgentMailer.Error_, _response.rawResponse);
+                case 401: throw new AgentMailer.UnauthorizedError(_response.error.body as AgentMailer.Error_, _response.rawResponse);
+                case 403: throw new AgentMailer.ForbiddenError(_response.error.body as AgentMailer.Error_, _response.rawResponse);
+                case 429: throw new AgentMailer.TooManyRequestsError(_response.error.body as AgentMailer.Error_, _response.rawResponse);
+                case 500: throw new AgentMailer.InternalServerError(_response.error.body as AgentMailer.Error_, _response.rawResponse);
+                default: throw new errors.AgentMailerError({
+                    statusCode: _response.error.statusCode,
+                    body: _response.error.body,
+                    rawResponse: _response.rawResponse
+                });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "DELETE", "/v1/a2a/tasks/{taskId}/push-configs/{configId}");
     }
 
     /**

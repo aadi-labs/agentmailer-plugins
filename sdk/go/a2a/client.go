@@ -38,7 +38,7 @@ func NewClient(options *core.RequestOptions) *Client {
 	}
 }
 
-// SendMessage and CancelTask require a2a:send. GetTask and ListTasks require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
+// SendMessage, SendStreamingMessage, CancelTask, CreateTaskPushNotificationConfig (alias SetTaskPushNotificationConfig), and DeleteTaskPushNotificationConfig require a2a:send. GetTask, ListTasks, SubscribeToTask, GetTaskPushNotificationConfig, and ListTaskPushNotificationConfigs require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
 //
 // Example:
 //
@@ -235,6 +235,126 @@ func (c *Client) CancelTask(
 		return nil, err
 	}
 	return response.Body, nil
+}
+
+// List push notification configurations for an A2A task
+//
+// Example:
+//
+//	request := &_go.ListPushConfigsA2ARequest{}
+//	_, err := client.A2A.ListPushConfigs(
+//	    context.TODO(),
+//	    "taskId",
+//	    request,
+//	)
+func (c *Client) ListPushConfigs(
+	ctx context.Context,
+	taskID string,
+	request *_go.ListPushConfigsA2ARequest,
+	opts ...option.RequestOption,
+) (*_go.ListPushConfigsA2AResponse, error) {
+	response, err := c.WithRawResponse.ListPushConfigs(
+		ctx,
+		taskID,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Create a push notification configuration for an A2A task
+//
+// Example:
+//
+//	request := &_go.CreateA2APushConfigRequest{
+//	    URL: "url",
+//	}
+//	_, err := client.A2A.CreatePushConfig(
+//	    context.TODO(),
+//	    "taskId",
+//	    request,
+//	)
+func (c *Client) CreatePushConfig(
+	ctx context.Context,
+	taskID string,
+	request *_go.CreateA2APushConfigRequest,
+	opts ...option.RequestOption,
+) (*_go.CreatePushConfigA2AResponse, error) {
+	response, err := c.WithRawResponse.CreatePushConfig(
+		ctx,
+		taskID,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Get a push notification configuration for an A2A task
+//
+// Example:
+//
+//	request := &_go.GetPushConfigA2ARequest{}
+//	_, err := client.A2A.GetPushConfig(
+//	    context.TODO(),
+//	    "taskId",
+//	    "configId",
+//	    request,
+//	)
+func (c *Client) GetPushConfig(
+	ctx context.Context,
+	taskID string,
+	configID string,
+	request *_go.GetPushConfigA2ARequest,
+	opts ...option.RequestOption,
+) (*_go.GetPushConfigA2AResponse, error) {
+	response, err := c.WithRawResponse.GetPushConfig(
+		ctx,
+		taskID,
+		configID,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Delete a push notification configuration for an A2A task
+//
+// Example:
+//
+//	request := &_go.DeletePushConfigA2ARequest{}
+//	err := client.A2A.DeletePushConfig(
+//	    context.TODO(),
+//	    "taskId",
+//	    "configId",
+//	    request,
+//	)
+func (c *Client) DeletePushConfig(
+	ctx context.Context,
+	taskID string,
+	configID string,
+	request *_go.DeletePushConfigA2ARequest,
+	opts ...option.RequestOption,
+) error {
+	_, err := c.WithRawResponse.DeletePushConfig(
+		ctx,
+		taskID,
+		configID,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return err
+	}
+	return nil
 }
 
 // Search A2A message history

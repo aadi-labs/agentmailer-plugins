@@ -2660,6 +2660,156 @@
       }
     },
     {
+      "id": "bb00bb66-c3e5-4bc3-a89a-e13462d18940",
+      "name": "List push notification configurations for an A2A task - default",
+      "request": {
+        "urlPathTemplate": "/v1/a2a/tasks/{taskId}/push-configs",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "taskId": {
+            "equalTo": "taskId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"pushConfigs\": [\n    {\n      \"id\": \"id\",\n      \"taskId\": \"taskId\",\n      \"url\": \"url\",\n      \"hasToken\": true,\n      \"authSchemes\": [\n        \"Bearer\"\n      ],\n      \"enabled\": true,\n      \"consecutiveFailures\": 1,\n      \"lastStatusCode\": 1,\n      \"lastError\": \"lastError\",\n      \"lastDeliveredAt\": \"2024-01-15T09:30:00Z\",\n      \"createdAt\": \"2024-01-15T09:30:00Z\",\n      \"updatedAt\": \"2024-01-15T09:30:00Z\"\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "bb00bb66-c3e5-4bc3-a89a-e13462d18940",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "f04b9b25-ecdd-42eb-a82a-34ffa998637c",
+      "name": "Create a push notification configuration for an A2A task - default",
+      "request": {
+        "urlPathTemplate": "/v1/a2a/tasks/{taskId}/push-configs",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "taskId": {
+            "equalTo": "taskId"
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": "{\n  \"pushConfig\": {\n    \"id\": \"id\",\n    \"taskId\": \"taskId\",\n    \"url\": \"url\",\n    \"hasToken\": true,\n    \"authSchemes\": [\n      \"Bearer\"\n    ],\n    \"enabled\": true,\n    \"consecutiveFailures\": 1,\n    \"lastStatusCode\": 1,\n    \"lastError\": \"lastError\",\n    \"lastDeliveredAt\": \"2024-01-15T09:30:00Z\",\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "f04b9b25-ecdd-42eb-a82a-34ffa998637c",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "1da84d77-804b-4afe-95fa-8c95398f319a",
+      "name": "Get a push notification configuration for an A2A task - default",
+      "request": {
+        "urlPathTemplate": "/v1/a2a/tasks/{taskId}/push-configs/{configId}",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "taskId": {
+            "equalTo": "taskId"
+          },
+          "configId": {
+            "equalTo": "configId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"pushConfig\": {\n    \"id\": \"id\",\n    \"taskId\": \"taskId\",\n    \"url\": \"url\",\n    \"hasToken\": true,\n    \"authSchemes\": [\n      \"Bearer\"\n    ],\n    \"enabled\": true,\n    \"consecutiveFailures\": 1,\n    \"lastStatusCode\": 1,\n    \"lastError\": \"lastError\",\n    \"lastDeliveredAt\": \"2024-01-15T09:30:00Z\",\n    \"createdAt\": \"2024-01-15T09:30:00Z\",\n    \"updatedAt\": \"2024-01-15T09:30:00Z\"\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "1da84d77-804b-4afe-95fa-8c95398f319a",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "de02e263-6687-4629-a4bf-7cde0de831c7",
+      "name": "Delete a push notification configuration for an A2A task - default",
+      "request": {
+        "urlPathTemplate": "/v1/a2a/tasks/{taskId}/push-configs/{configId}",
+        "method": "DELETE",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "taskId": {
+            "equalTo": "taskId"
+          },
+          "configId": {
+            "equalTo": "configId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "null",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "de02e263-6687-4629-a4bf-7cde0de831c7",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
       "id": "254546ef-417f-471e-9b9b-7786118160dd",
       "name": "Search A2A message history - default",
       "request": {
@@ -3220,6 +3370,6 @@
     }
   ],
   "meta": {
-    "total": 93
+    "total": 97
   }
 }

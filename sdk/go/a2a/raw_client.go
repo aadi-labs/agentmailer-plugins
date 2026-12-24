@@ -412,6 +412,211 @@ func (r *RawClient) CancelTask(
 	}, nil
 }
 
+func (r *RawClient) ListPushConfigs(
+	ctx context.Context,
+	taskID string,
+	request *_go.ListPushConfigsA2ARequest,
+	opts ...option.RequestOption,
+) (*core.Response[*_go.ListPushConfigsA2AResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.agentmailer.ai",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v1/a2a/tasks/%v/push-configs",
+		taskID,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	if request.AgentMailerIdentity != nil {
+		headers.Add("AgentMailer-Identity", *request.AgentMailerIdentity)
+	}
+
+	var response *_go.ListPushConfigsA2AResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodGet,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(_go.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*_go.ListPushConfigsA2AResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) CreatePushConfig(
+	ctx context.Context,
+	taskID string,
+	request *_go.CreateA2APushConfigRequest,
+	opts ...option.RequestOption,
+) (*core.Response[*_go.CreatePushConfigA2AResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.agentmailer.ai",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v1/a2a/tasks/%v/push-configs",
+		taskID,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	if request.AgentMailerIdentity != nil {
+		headers.Add("AgentMailer-Identity", *request.AgentMailerIdentity)
+	}
+	headers.Add("Content-Type", "application/json")
+	core.SetIdempotencyKeyHeader(headers)
+
+	var response *_go.CreatePushConfigA2AResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodPost,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Request:         request,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(_go.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*_go.CreatePushConfigA2AResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) GetPushConfig(
+	ctx context.Context,
+	taskID string,
+	configID string,
+	request *_go.GetPushConfigA2ARequest,
+	opts ...option.RequestOption,
+) (*core.Response[*_go.GetPushConfigA2AResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.agentmailer.ai",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v1/a2a/tasks/%v/push-configs/%v",
+		taskID,
+		configID,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	if request.AgentMailerIdentity != nil {
+		headers.Add("AgentMailer-Identity", *request.AgentMailerIdentity)
+	}
+
+	var response *_go.GetPushConfigA2AResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodGet,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(_go.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*_go.GetPushConfigA2AResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) DeletePushConfig(
+	ctx context.Context,
+	taskID string,
+	configID string,
+	request *_go.DeletePushConfigA2ARequest,
+	opts ...option.RequestOption,
+) (*core.Response[any], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.agentmailer.ai",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v1/a2a/tasks/%v/push-configs/%v",
+		taskID,
+		configID,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	if request.AgentMailerIdentity != nil {
+		headers.Add("AgentMailer-Identity", *request.AgentMailerIdentity)
+	}
+
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodDelete,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			ErrorDecoder:    internal.NewErrorDecoder(_go.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[any]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       nil,
+	}, nil
+}
+
 func (r *RawClient) SearchMessages(
 	ctx context.Context,
 	request *_go.SearchMessagesA2ARequest,

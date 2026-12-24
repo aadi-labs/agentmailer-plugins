@@ -163,6 +163,119 @@ func (a *A2ATaskCancel) MarshalJSON() ([]byte, error) {
 }
 
 var (
+	createA2APushConfigRequestFieldAgentMailerIdentity = big.NewInt(1 << 0)
+	createA2APushConfigRequestFieldID                  = big.NewInt(1 << 1)
+	createA2APushConfigRequestFieldURL                 = big.NewInt(1 << 2)
+	createA2APushConfigRequestFieldToken               = big.NewInt(1 << 3)
+	createA2APushConfigRequestFieldAuthentication      = big.NewInt(1 << 4)
+)
+
+type CreateA2APushConfigRequest struct {
+	// An owned caller handle; required when the credential owns multiple identities.
+	AgentMailerIdentity *string                                   `json:"-" url:"-"`
+	ID                  *string                                   `json:"id,omitempty" url:"-"`
+	URL                 string                                    `json:"url" url:"-"`
+	Token               *string                                   `json:"token,omitempty" url:"-"`
+	Authentication      *CreateA2APushConfigRequestAuthentication `json:"authentication,omitempty" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (c *CreateA2APushConfigRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetAgentMailerIdentity sets the AgentMailerIdentity field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateA2APushConfigRequest) SetAgentMailerIdentity(agentMailerIdentity *string) {
+	c.AgentMailerIdentity = agentMailerIdentity
+	c.require(createA2APushConfigRequestFieldAgentMailerIdentity)
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateA2APushConfigRequest) SetID(id *string) {
+	c.ID = id
+	c.require(createA2APushConfigRequestFieldID)
+}
+
+// SetURL sets the URL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateA2APushConfigRequest) SetURL(url string) {
+	c.URL = url
+	c.require(createA2APushConfigRequestFieldURL)
+}
+
+// SetToken sets the Token field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateA2APushConfigRequest) SetToken(token *string) {
+	c.Token = token
+	c.require(createA2APushConfigRequestFieldToken)
+}
+
+// SetAuthentication sets the Authentication field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateA2APushConfigRequest) SetAuthentication(authentication *CreateA2APushConfigRequestAuthentication) {
+	c.Authentication = authentication
+	c.require(createA2APushConfigRequestFieldAuthentication)
+}
+
+func (c *CreateA2APushConfigRequest) UnmarshalJSON(data []byte) error {
+	type unmarshaler CreateA2APushConfigRequest
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*c = CreateA2APushConfigRequest(body)
+	return nil
+}
+
+func (c *CreateA2APushConfigRequest) MarshalJSON() ([]byte, error) {
+	type embed CreateA2APushConfigRequest
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
+	deletePushConfigA2ARequestFieldAgentMailerIdentity = big.NewInt(1 << 0)
+)
+
+type DeletePushConfigA2ARequest struct {
+	// An owned caller handle; required when the credential owns multiple identities.
+	AgentMailerIdentity *string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (d *DeletePushConfigA2ARequest) require(field *big.Int) {
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
+	}
+	next.Or(next, field)
+	d.explicitFields = next
+}
+
+// SetAgentMailerIdentity sets the AgentMailerIdentity field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DeletePushConfigA2ARequest) SetAgentMailerIdentity(agentMailerIdentity *string) {
+	d.AgentMailerIdentity = agentMailerIdentity
+	d.require(deletePushConfigA2ARequestFieldAgentMailerIdentity)
+}
+
+var (
 	getAgentCardA2ARequestFieldAgentMailerIdentity = big.NewInt(1 << 0)
 )
 
@@ -216,6 +329,34 @@ func (g *GetContextA2ARequest) require(field *big.Int) {
 func (g *GetContextA2ARequest) SetAgentMailerIdentity(agentMailerIdentity *string) {
 	g.AgentMailerIdentity = agentMailerIdentity
 	g.require(getContextA2ARequestFieldAgentMailerIdentity)
+}
+
+var (
+	getPushConfigA2ARequestFieldAgentMailerIdentity = big.NewInt(1 << 0)
+)
+
+type GetPushConfigA2ARequest struct {
+	// An owned caller handle; required when the credential owns multiple identities.
+	AgentMailerIdentity *string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (g *GetPushConfigA2ARequest) require(field *big.Int) {
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
+	}
+	next.Or(next, field)
+	g.explicitFields = next
+}
+
+// SetAgentMailerIdentity sets the AgentMailerIdentity field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetPushConfigA2ARequest) SetAgentMailerIdentity(agentMailerIdentity *string) {
+	g.AgentMailerIdentity = agentMailerIdentity
+	g.require(getPushConfigA2ARequestFieldAgentMailerIdentity)
 }
 
 var (
@@ -308,6 +449,34 @@ func (l *ListContextsA2ARequest) SetLimit(limit *int) {
 func (l *ListContextsA2ARequest) SetPageToken(pageToken *string) {
 	l.PageToken = pageToken
 	l.require(listContextsA2ARequestFieldPageToken)
+}
+
+var (
+	listPushConfigsA2ARequestFieldAgentMailerIdentity = big.NewInt(1 << 0)
+)
+
+type ListPushConfigsA2ARequest struct {
+	// An owned caller handle; required when the credential owns multiple identities.
+	AgentMailerIdentity *string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (l *ListPushConfigsA2ARequest) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetAgentMailerIdentity sets the AgentMailerIdentity field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListPushConfigsA2ARequest) SetAgentMailerIdentity(agentMailerIdentity *string) {
+	l.AgentMailerIdentity = agentMailerIdentity
+	l.require(listPushConfigsA2ARequestFieldAgentMailerIdentity)
 }
 
 var (
@@ -3391,6 +3560,320 @@ func NewA2AMessageSearchHitRoleFromString(s string) (A2AMessageSearchHitRole, er
 }
 
 func (a A2AMessageSearchHitRole) Ptr() *A2AMessageSearchHitRole {
+	return &a
+}
+
+var (
+	a2APushConfigFieldID                  = big.NewInt(1 << 0)
+	a2APushConfigFieldTaskID              = big.NewInt(1 << 1)
+	a2APushConfigFieldURL                 = big.NewInt(1 << 2)
+	a2APushConfigFieldHasToken            = big.NewInt(1 << 3)
+	a2APushConfigFieldAuthSchemes         = big.NewInt(1 << 4)
+	a2APushConfigFieldEnabled             = big.NewInt(1 << 5)
+	a2APushConfigFieldConsecutiveFailures = big.NewInt(1 << 6)
+	a2APushConfigFieldLastStatusCode      = big.NewInt(1 << 7)
+	a2APushConfigFieldLastError           = big.NewInt(1 << 8)
+	a2APushConfigFieldLastDeliveredAt     = big.NewInt(1 << 9)
+	a2APushConfigFieldCreatedAt           = big.NewInt(1 << 10)
+	a2APushConfigFieldUpdatedAt           = big.NewInt(1 << 11)
+)
+
+// a2APushConfigNullableFields maps the wire names of A2APushConfig's nullable fields (required or optional) to their field bits.
+var a2APushConfigNullableFields = map[string]*big.Int{
+	"lastStatusCode":  a2APushConfigFieldLastStatusCode,
+	"lastError":       a2APushConfigFieldLastError,
+	"lastDeliveredAt": a2APushConfigFieldLastDeliveredAt,
+}
+
+type A2APushConfig struct {
+	ID                  string                         `json:"id" url:"id"`
+	TaskID              string                         `json:"taskId" url:"taskId"`
+	URL                 string                         `json:"url" url:"url"`
+	HasToken            bool                           `json:"hasToken" url:"hasToken"`
+	AuthSchemes         []A2APushConfigAuthSchemesItem `json:"authSchemes" url:"authSchemes"`
+	Enabled             bool                           `json:"enabled" url:"enabled"`
+	ConsecutiveFailures int                            `json:"consecutiveFailures" url:"consecutiveFailures"`
+	LastStatusCode      *int                           `json:"lastStatusCode,omitempty" url:"lastStatusCode,omitempty"`
+	LastError           *string                        `json:"lastError,omitempty" url:"lastError,omitempty"`
+	LastDeliveredAt     *time.Time                     `json:"lastDeliveredAt,omitempty" url:"lastDeliveredAt,omitempty"`
+	CreatedAt           time.Time                      `json:"createdAt" url:"createdAt"`
+	UpdatedAt           time.Time                      `json:"updatedAt" url:"updatedAt"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *A2APushConfig) GetID() string {
+	if a == nil {
+		return ""
+	}
+	return a.ID
+}
+
+func (a *A2APushConfig) GetTaskID() string {
+	if a == nil {
+		return ""
+	}
+	return a.TaskID
+}
+
+func (a *A2APushConfig) GetURL() string {
+	if a == nil {
+		return ""
+	}
+	return a.URL
+}
+
+func (a *A2APushConfig) GetHasToken() bool {
+	if a == nil {
+		return false
+	}
+	return a.HasToken
+}
+
+func (a *A2APushConfig) GetAuthSchemes() []A2APushConfigAuthSchemesItem {
+	if a == nil {
+		return nil
+	}
+	return a.AuthSchemes
+}
+
+func (a *A2APushConfig) GetEnabled() bool {
+	if a == nil {
+		return false
+	}
+	return a.Enabled
+}
+
+func (a *A2APushConfig) GetConsecutiveFailures() int {
+	if a == nil {
+		return 0
+	}
+	return a.ConsecutiveFailures
+}
+
+func (a *A2APushConfig) GetLastStatusCode() *int {
+	if a == nil {
+		return nil
+	}
+	return a.LastStatusCode
+}
+
+func (a *A2APushConfig) GetLastError() *string {
+	if a == nil {
+		return nil
+	}
+	return a.LastError
+}
+
+func (a *A2APushConfig) GetLastDeliveredAt() *time.Time {
+	if a == nil {
+		return nil
+	}
+	return a.LastDeliveredAt
+}
+
+func (a *A2APushConfig) GetCreatedAt() time.Time {
+	if a == nil {
+		return time.Time{}
+	}
+	return a.CreatedAt
+}
+
+func (a *A2APushConfig) GetUpdatedAt() time.Time {
+	if a == nil {
+		return time.Time{}
+	}
+	return a.UpdatedAt
+}
+
+func (a *A2APushConfig) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *A2APushConfig) require(field *big.Int) {
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
+	}
+	next.Or(next, field)
+	a.explicitFields = next
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2APushConfig) SetID(id string) {
+	a.ID = id
+	a.require(a2APushConfigFieldID)
+}
+
+// SetTaskID sets the TaskID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2APushConfig) SetTaskID(taskID string) {
+	a.TaskID = taskID
+	a.require(a2APushConfigFieldTaskID)
+}
+
+// SetURL sets the URL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2APushConfig) SetURL(url string) {
+	a.URL = url
+	a.require(a2APushConfigFieldURL)
+}
+
+// SetHasToken sets the HasToken field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2APushConfig) SetHasToken(hasToken bool) {
+	a.HasToken = hasToken
+	a.require(a2APushConfigFieldHasToken)
+}
+
+// SetAuthSchemes sets the AuthSchemes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2APushConfig) SetAuthSchemes(authSchemes []A2APushConfigAuthSchemesItem) {
+	a.AuthSchemes = authSchemes
+	a.require(a2APushConfigFieldAuthSchemes)
+}
+
+// SetEnabled sets the Enabled field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2APushConfig) SetEnabled(enabled bool) {
+	a.Enabled = enabled
+	a.require(a2APushConfigFieldEnabled)
+}
+
+// SetConsecutiveFailures sets the ConsecutiveFailures field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2APushConfig) SetConsecutiveFailures(consecutiveFailures int) {
+	a.ConsecutiveFailures = consecutiveFailures
+	a.require(a2APushConfigFieldConsecutiveFailures)
+}
+
+// SetLastStatusCode sets the LastStatusCode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2APushConfig) SetLastStatusCode(lastStatusCode *int) {
+	a.LastStatusCode = lastStatusCode
+	a.require(a2APushConfigFieldLastStatusCode)
+}
+
+// SetLastError sets the LastError field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2APushConfig) SetLastError(lastError *string) {
+	a.LastError = lastError
+	a.require(a2APushConfigFieldLastError)
+}
+
+// SetLastDeliveredAt sets the LastDeliveredAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2APushConfig) SetLastDeliveredAt(lastDeliveredAt *time.Time) {
+	a.LastDeliveredAt = lastDeliveredAt
+	a.require(a2APushConfigFieldLastDeliveredAt)
+}
+
+// SetCreatedAt sets the CreatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2APushConfig) SetCreatedAt(createdAt time.Time) {
+	a.CreatedAt = createdAt
+	a.require(a2APushConfigFieldCreatedAt)
+}
+
+// SetUpdatedAt sets the UpdatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *A2APushConfig) SetUpdatedAt(updatedAt time.Time) {
+	a.UpdatedAt = updatedAt
+	a.require(a2APushConfigFieldUpdatedAt)
+}
+
+func (a *A2APushConfig) UnmarshalJSON(data []byte) error {
+	type embed A2APushConfig
+	var unmarshaler = struct {
+		embed
+		LastDeliveredAt *internal.DateTime `json:"lastDeliveredAt,omitempty"`
+		CreatedAt       *internal.DateTime `json:"createdAt"`
+		UpdatedAt       *internal.DateTime `json:"updatedAt"`
+	}{
+		embed: embed(*a),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*a = A2APushConfig(unmarshaler.embed)
+	a.LastDeliveredAt = unmarshaler.LastDeliveredAt.TimePtr()
+	a.CreatedAt = unmarshaler.CreatedAt.Time()
+	a.UpdatedAt = unmarshaler.UpdatedAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, a2APushConfigNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		a.require(presentFields)
+	}
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *A2APushConfig) MarshalJSON() ([]byte, error) {
+	type embed A2APushConfig
+	var marshaler = struct {
+		embed
+		LastDeliveredAt *internal.DateTime `json:"lastDeliveredAt,omitempty"`
+		CreatedAt       *internal.DateTime `json:"createdAt"`
+		UpdatedAt       *internal.DateTime `json:"updatedAt"`
+	}{
+		embed:           embed(*a),
+		LastDeliveredAt: internal.NewOptionalDateTime(a.LastDeliveredAt),
+		CreatedAt:       internal.NewDateTime(a.CreatedAt),
+		UpdatedAt:       internal.NewDateTime(a.UpdatedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *A2APushConfig) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+type A2APushConfigAuthSchemesItem string
+
+const (
+	A2APushConfigAuthSchemesItemBearer A2APushConfigAuthSchemesItem = "Bearer"
+	A2APushConfigAuthSchemesItemBasic  A2APushConfigAuthSchemesItem = "Basic"
+)
+
+func NewA2APushConfigAuthSchemesItemFromString(s string) (A2APushConfigAuthSchemesItem, error) {
+	switch s {
+	case "Bearer":
+		return A2APushConfigAuthSchemesItemBearer, nil
+	case "Basic":
+		return A2APushConfigAuthSchemesItemBasic, nil
+	}
+	var t A2APushConfigAuthSchemesItem
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (a A2APushConfigAuthSchemesItem) Ptr() *A2APushConfigAuthSchemesItem {
 	return &a
 }
 
@@ -7227,6 +7710,216 @@ func (c *CancelTaskA2AResponse) String() string {
 }
 
 var (
+	createA2APushConfigRequestAuthenticationFieldSchemes     = big.NewInt(1 << 0)
+	createA2APushConfigRequestAuthenticationFieldCredentials = big.NewInt(1 << 1)
+)
+
+type CreateA2APushConfigRequestAuthentication struct {
+	Schemes     []CreateA2APushConfigRequestAuthenticationSchemesItem `json:"schemes" url:"schemes"`
+	Credentials *string                                               `json:"credentials,omitempty" url:"credentials,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CreateA2APushConfigRequestAuthentication) GetSchemes() []CreateA2APushConfigRequestAuthenticationSchemesItem {
+	if c == nil {
+		return nil
+	}
+	return c.Schemes
+}
+
+func (c *CreateA2APushConfigRequestAuthentication) GetCredentials() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Credentials
+}
+
+func (c *CreateA2APushConfigRequestAuthentication) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CreateA2APushConfigRequestAuthentication) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetSchemes sets the Schemes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateA2APushConfigRequestAuthentication) SetSchemes(schemes []CreateA2APushConfigRequestAuthenticationSchemesItem) {
+	c.Schemes = schemes
+	c.require(createA2APushConfigRequestAuthenticationFieldSchemes)
+}
+
+// SetCredentials sets the Credentials field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateA2APushConfigRequestAuthentication) SetCredentials(credentials *string) {
+	c.Credentials = credentials
+	c.require(createA2APushConfigRequestAuthenticationFieldCredentials)
+}
+
+func (c *CreateA2APushConfigRequestAuthentication) UnmarshalJSON(data []byte) error {
+	type unmarshaler CreateA2APushConfigRequestAuthentication
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CreateA2APushConfigRequestAuthentication(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CreateA2APushConfigRequestAuthentication) MarshalJSON() ([]byte, error) {
+	type embed CreateA2APushConfigRequestAuthentication
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CreateA2APushConfigRequestAuthentication) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+type CreateA2APushConfigRequestAuthenticationSchemesItem string
+
+const (
+	CreateA2APushConfigRequestAuthenticationSchemesItemBearer CreateA2APushConfigRequestAuthenticationSchemesItem = "Bearer"
+	CreateA2APushConfigRequestAuthenticationSchemesItemBasic  CreateA2APushConfigRequestAuthenticationSchemesItem = "Basic"
+)
+
+func NewCreateA2APushConfigRequestAuthenticationSchemesItemFromString(s string) (CreateA2APushConfigRequestAuthenticationSchemesItem, error) {
+	switch s {
+	case "Bearer":
+		return CreateA2APushConfigRequestAuthenticationSchemesItemBearer, nil
+	case "Basic":
+		return CreateA2APushConfigRequestAuthenticationSchemesItemBasic, nil
+	}
+	var t CreateA2APushConfigRequestAuthenticationSchemesItem
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CreateA2APushConfigRequestAuthenticationSchemesItem) Ptr() *CreateA2APushConfigRequestAuthenticationSchemesItem {
+	return &c
+}
+
+var (
+	createPushConfigA2AResponseFieldPushConfig = big.NewInt(1 << 0)
+)
+
+type CreatePushConfigA2AResponse struct {
+	PushConfig *A2APushConfig `json:"pushConfig" url:"pushConfig"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CreatePushConfigA2AResponse) GetPushConfig() *A2APushConfig {
+	if c == nil {
+		return nil
+	}
+	return c.PushConfig
+}
+
+func (c *CreatePushConfigA2AResponse) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CreatePushConfigA2AResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetPushConfig sets the PushConfig field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreatePushConfigA2AResponse) SetPushConfig(pushConfig *A2APushConfig) {
+	c.PushConfig = pushConfig
+	c.require(createPushConfigA2AResponseFieldPushConfig)
+}
+
+func (c *CreatePushConfigA2AResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler CreatePushConfigA2AResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CreatePushConfigA2AResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CreatePushConfigA2AResponse) MarshalJSON() ([]byte, error) {
+	type embed CreatePushConfigA2AResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CreatePushConfigA2AResponse) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	getContextA2AResponseFieldContext = big.NewInt(1 << 0)
 )
 
@@ -7298,6 +7991,92 @@ func (g *GetContextA2AResponse) MarshalJSON() ([]byte, error) {
 }
 
 func (g *GetContextA2AResponse) String() string {
+	if g == nil {
+		return "<nil>"
+	}
+	if len(g.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(g.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(g); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", g)
+}
+
+var (
+	getPushConfigA2AResponseFieldPushConfig = big.NewInt(1 << 0)
+)
+
+type GetPushConfigA2AResponse struct {
+	PushConfig *A2APushConfig `json:"pushConfig" url:"pushConfig"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (g *GetPushConfigA2AResponse) GetPushConfig() *A2APushConfig {
+	if g == nil {
+		return nil
+	}
+	return g.PushConfig
+}
+
+func (g *GetPushConfigA2AResponse) GetExtraProperties() map[string]interface{} {
+	if g == nil {
+		return nil
+	}
+	return g.extraProperties
+}
+
+func (g *GetPushConfigA2AResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
+	}
+	next.Or(next, field)
+	g.explicitFields = next
+}
+
+// SetPushConfig sets the PushConfig field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetPushConfigA2AResponse) SetPushConfig(pushConfig *A2APushConfig) {
+	g.PushConfig = pushConfig
+	g.require(getPushConfigA2AResponseFieldPushConfig)
+}
+
+func (g *GetPushConfigA2AResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler GetPushConfigA2AResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*g = GetPushConfigA2AResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *g)
+	if err != nil {
+		return err
+	}
+	g.extraProperties = extraProperties
+	g.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (g *GetPushConfigA2AResponse) MarshalJSON() ([]byte, error) {
+	type embed GetPushConfigA2AResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*g),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, g.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (g *GetPushConfigA2AResponse) String() string {
 	if g == nil {
 		return "<nil>"
 	}
@@ -7511,6 +8290,92 @@ func (l *ListContextsA2AResponse) MarshalJSON() ([]byte, error) {
 }
 
 func (l *ListContextsA2AResponse) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+var (
+	listPushConfigsA2AResponseFieldPushConfigs = big.NewInt(1 << 0)
+)
+
+type ListPushConfigsA2AResponse struct {
+	PushConfigs []*A2APushConfig `json:"pushConfigs" url:"pushConfigs"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *ListPushConfigsA2AResponse) GetPushConfigs() []*A2APushConfig {
+	if l == nil {
+		return nil
+	}
+	return l.PushConfigs
+}
+
+func (l *ListPushConfigsA2AResponse) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *ListPushConfigsA2AResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetPushConfigs sets the PushConfigs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListPushConfigsA2AResponse) SetPushConfigs(pushConfigs []*A2APushConfig) {
+	l.PushConfigs = pushConfigs
+	l.require(listPushConfigsA2AResponseFieldPushConfigs)
+}
+
+func (l *ListPushConfigsA2AResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ListPushConfigsA2AResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = ListPushConfigsA2AResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *ListPushConfigsA2AResponse) MarshalJSON() ([]byte, error) {
+	type embed ListPushConfigsA2AResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *ListPushConfigsA2AResponse) String() string {
 	if l == nil {
 		return "<nil>"
 	}

@@ -257,6 +257,110 @@ func TestA2ACancelTaskWithWireMock(
 	VerifyRequestCount(t, "TestA2ACancelTaskWithWireMock", "POST", "/v1/a2a/tasks/taskId/cancel", nil, 1)
 }
 
+func TestA2AListPushConfigsWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.New(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithAPIKey("test-token"),
+	)
+	request := &_go.ListPushConfigsA2ARequest{}
+	_, invocationErr := client.A2A.ListPushConfigs(
+		context.TODO(),
+		"taskId",
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestA2AListPushConfigsWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestA2AListPushConfigsWithWireMock", "GET", "/v1/a2a/tasks/taskId/push-configs", nil, 1)
+}
+
+func TestA2ACreatePushConfigWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.New(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithAPIKey("test-token"),
+	)
+	request := &_go.CreateA2APushConfigRequest{
+		URL: "url",
+	}
+	_, invocationErr := client.A2A.CreatePushConfig(
+		context.TODO(),
+		"taskId",
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestA2ACreatePushConfigWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestA2ACreatePushConfigWithWireMock", "POST", "/v1/a2a/tasks/taskId/push-configs", nil, 1)
+}
+
+func TestA2AGetPushConfigWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.New(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithAPIKey("test-token"),
+	)
+	request := &_go.GetPushConfigA2ARequest{}
+	_, invocationErr := client.A2A.GetPushConfig(
+		context.TODO(),
+		"taskId",
+		"configId",
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestA2AGetPushConfigWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestA2AGetPushConfigWithWireMock", "GET", "/v1/a2a/tasks/taskId/push-configs/configId", nil, 1)
+}
+
+func TestA2ADeletePushConfigWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.New(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithAPIKey("test-token"),
+	)
+	request := &_go.DeletePushConfigA2ARequest{}
+	invocationErr := client.A2A.DeletePushConfig(
+		context.TODO(),
+		"taskId",
+		"configId",
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestA2ADeletePushConfigWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestA2ADeletePushConfigWithWireMock", "DELETE", "/v1/a2a/tasks/taskId/push-configs/configId", nil, 1)
+}
+
 func TestA2ASearchMessagesWithWireMock(
 	t *testing.T,
 ) {

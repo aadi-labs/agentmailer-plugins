@@ -10,8 +10,10 @@ module AgentMailer
         @client = client
       end
 
-      # SendMessage and CancelTask require a2a:send. GetTask and ListTasks require a2a:read. Negotiate A2A-Version: 1.0
-      # on every request. AgentMailer-Identity selects an owned caller identity when needed.
+      # SendMessage, SendStreamingMessage, CancelTask, CreateTaskPushNotificationConfig (alias
+      # SetTaskPushNotificationConfig), and DeleteTaskPushNotificationConfig require a2a:send. GetTask, ListTasks,
+      # SubscribeToTask, GetTaskPushNotificationConfig, and ListTaskPushNotificationConfigs require a2a:read. Negotiate
+      # A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
       #
       # @param request_options [Hash]
       # @param params [AgentMailer::A2A::Types::A2AJsonRpcRequest]
@@ -421,6 +423,221 @@ module AgentMailer
           error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
           raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
         end
+      end
+
+      # List push notification configurations for an A2A task
+      #
+      # @param request_options [Hash]
+      # @param params [Hash]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      # @option params [String] :task_id
+      # @option params [String, nil] :agent_mailer_identity
+      #
+      # @example
+      #   client.a2a.list_push_configs(task_id: "taskId")
+      #
+      # @return [AgentMailer::A2A::Types::ListPushConfigsA2AResponse]
+      def list_push_configs(request_options: {}, **params)
+        params = AgentMailer::Internal::Types::Utils.normalize_keys(params)
+        headers = {}
+        headers["AgentMailer-Identity"] = params[:agent_mailer_identity] unless params[:agent_mailer_identity].nil?
+
+        request = AgentMailer::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "GET",
+          path: "v1/a2a/tasks/#{URI.encode_uri_component(params[:task_id].to_s)}/push-configs",
+          headers: headers,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise AgentMailer::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          (response.body.to_s.empty? ? nil : AgentMailer::A2A::Types::ListPushConfigsA2AResponse.load(response.body))
+        else
+          error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
+          error_types = {
+            400 => AgentMailer::Types::Error,
+            401 => AgentMailer::Types::Error,
+            403 => AgentMailer::Types::Error,
+            429 => AgentMailer::Types::Error,
+            500 => AgentMailer::Types::Error
+          }
+          error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
+        end
+      end
+
+      # Create a push notification configuration for an A2A task
+      #
+      # @param request_options [Hash]
+      # @param params [AgentMailer::A2A::Types::CreateA2APushConfigRequest]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      # @option params [String] :task_id
+      # @option params [String, nil] :agent_mailer_identity
+      #
+      # @example
+      #   client.a2a.create_push_config(
+      #     task_id: "taskId",
+      #     url: "url"
+      #   )
+      #
+      # @return [AgentMailer::A2A::Types::CreatePushConfigA2AResponse]
+      def create_push_config(request_options: {}, **params)
+        params = AgentMailer::Internal::Types::Utils.normalize_keys(params)
+        request_data = AgentMailer::A2A::Types::CreateA2APushConfigRequest.new(params).to_h
+        non_body_param_names = %w[taskId AgentMailer-Identity]
+        body = request_data.except(*non_body_param_names)
+
+        headers = {}
+        headers["AgentMailer-Identity"] = params[:agent_mailer_identity] unless params[:agent_mailer_identity].nil?
+
+        headers["Idempotency-Key"] = AgentMailer::Internal::IdempotencyKey.generate
+        request = AgentMailer::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "POST",
+          path: "v1/a2a/tasks/#{URI.encode_uri_component(params[:task_id].to_s)}/push-configs",
+          headers: headers,
+          body: body,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise AgentMailer::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          (response.body.to_s.empty? ? nil : AgentMailer::A2A::Types::CreatePushConfigA2AResponse.load(response.body))
+        else
+          error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
+          error_types = {
+            400 => AgentMailer::Types::Error,
+            401 => AgentMailer::Types::Error,
+            403 => AgentMailer::Types::Error,
+            429 => AgentMailer::Types::Error,
+            500 => AgentMailer::Types::Error
+          }
+          error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
+        end
+      end
+
+      # Get a push notification configuration for an A2A task
+      #
+      # @param request_options [Hash]
+      # @param params [Hash]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      # @option params [String] :task_id
+      # @option params [String] :config_id
+      # @option params [String, nil] :agent_mailer_identity
+      #
+      # @example
+      #   client.a2a.get_push_config(
+      #     task_id: "taskId",
+      #     config_id: "configId"
+      #   )
+      #
+      # @return [AgentMailer::A2A::Types::GetPushConfigA2AResponse]
+      def get_push_config(request_options: {}, **params)
+        params = AgentMailer::Internal::Types::Utils.normalize_keys(params)
+        headers = {}
+        headers["AgentMailer-Identity"] = params[:agent_mailer_identity] unless params[:agent_mailer_identity].nil?
+
+        request = AgentMailer::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "GET",
+          path: "v1/a2a/tasks/#{URI.encode_uri_component(params[:task_id].to_s)}/push-configs/#{URI.encode_uri_component(params[:config_id].to_s)}",
+          headers: headers,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise AgentMailer::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          (response.body.to_s.empty? ? nil : AgentMailer::A2A::Types::GetPushConfigA2AResponse.load(response.body))
+        else
+          error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
+          error_types = {
+            400 => AgentMailer::Types::Error,
+            401 => AgentMailer::Types::Error,
+            403 => AgentMailer::Types::Error,
+            429 => AgentMailer::Types::Error,
+            500 => AgentMailer::Types::Error
+          }
+          error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
+        end
+      end
+
+      # Delete a push notification configuration for an A2A task
+      #
+      # @param request_options [Hash]
+      # @param params [Hash]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      # @option params [String] :task_id
+      # @option params [String] :config_id
+      # @option params [String, nil] :agent_mailer_identity
+      #
+      # @example
+      #   client.a2a.delete_push_config(
+      #     task_id: "taskId",
+      #     config_id: "configId"
+      #   )
+      #
+      # @return [untyped]
+      def delete_push_config(request_options: {}, **params)
+        params = AgentMailer::Internal::Types::Utils.normalize_keys(params)
+        headers = {}
+        headers["AgentMailer-Identity"] = params[:agent_mailer_identity] unless params[:agent_mailer_identity].nil?
+
+        request = AgentMailer::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "DELETE",
+          path: "v1/a2a/tasks/#{URI.encode_uri_component(params[:task_id].to_s)}/push-configs/#{URI.encode_uri_component(params[:config_id].to_s)}",
+          headers: headers,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise AgentMailer::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        return if code.between?(200, 299)
+
+        error_class = AgentMailer::Errors::ResponseError.subclass_for_code(code)
+        error_types = {
+          400 => AgentMailer::Types::Error,
+          401 => AgentMailer::Types::Error,
+          403 => AgentMailer::Types::Error,
+          429 => AgentMailer::Types::Error,
+          500 => AgentMailer::Types::Error
+        }
+        error_body = AgentMailer::Errors::ResponseError.load_error_body(code, response.body, error_types)
+        raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
       end
 
       # Search A2A message history

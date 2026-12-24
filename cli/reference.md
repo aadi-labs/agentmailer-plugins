@@ -66,6 +66,36 @@ Cancel an internal or external A2A task
 | `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
 | `--remote-authorization` | `string` | No |  |
 
+#### `agentmailer a2a createPushConfig`
+
+Create a push notification configuration for an A2A task
+
+`POST /v1/a2a/tasks/{taskId}/push-configs`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--task-id` | `string` | Yes |  |
+| `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
+| `--json` | `JSON|-` | No | Request body as JSON (or `-` to read from stdin) |
+| `--authentication` | `object` | No |  |
+| `--authentication.credentials` | `string` | No |  |
+| `--authentication.schemes` | `Bearer | Basic[]` | No |  |
+| `--id` | `string` | No |  |
+| `--token` | `string` | No |  |
+| `--url` | `string` | Yes |  |
+
+#### `agentmailer a2a deletePushConfig`
+
+Delete a push notification configuration for an A2A task
+
+`DELETE /v1/a2a/tasks/{taskId}/push-configs/{configId}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--task-id` | `string` | Yes |  |
+| `--config-id` | `string` | Yes |  |
+| `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
+
 #### `agentmailer a2a getAgentCard`
 
 Public identities serve unauthenticated with public caching. Private identities require an admitted Bearer credential and return 404 otherwise.
@@ -86,6 +116,18 @@ Get a named A2A context and its tasks
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
 | `--context-id` | `string` | Yes |  |
+| `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
+
+#### `agentmailer a2a getPushConfig`
+
+Get a push notification configuration for an A2A task
+
+`GET /v1/a2a/tasks/{taskId}/push-configs/{configId}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--task-id` | `string` | Yes |  |
+| `--config-id` | `string` | Yes |  |
 | `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
 
 #### `agentmailer a2a getTask`
@@ -112,6 +154,17 @@ List named A2A contexts
 | `--direction` | `inbound | outbound | both` | No |  |
 | `--limit` | `integer` | No |  |
 | `--page-token` | `string` | No |  |
+
+#### `agentmailer a2a listPushConfigs`
+
+List push notification configurations for an A2A task
+
+`GET /v1/a2a/tasks/{taskId}/push-configs`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--task-id` | `string` | Yes |  |
+| `--agent-mailer-identity` | `string` | No | An owned caller handle; required when the credential owns multiple identities. |
 
 #### `agentmailer a2a listTasks`
 
@@ -184,7 +237,7 @@ Search A2A message history
 
 #### `agentmailer a2a sendTask`
 
-SendMessage and CancelTask require a2a:send. GetTask and ListTasks require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
+SendMessage, SendStreamingMessage, CancelTask, CreateTaskPushNotificationConfig (alias SetTaskPushNotificationConfig), and DeleteTaskPushNotificationConfig require a2a:send. GetTask, ListTasks, SubscribeToTask, GetTaskPushNotificationConfig, and ListTaskPushNotificationConfigs require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
 
 `POST /a2a/{handle}`
 

@@ -5187,7 +5187,7 @@ _, err := client.Billing.CreatePortal(
 <dl>
 <dd>
 
-SendMessage and CancelTask require a2a:send. GetTask and ListTasks require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
+SendMessage, SendStreamingMessage, CancelTask, CreateTaskPushNotificationConfig (alias SetTaskPushNotificationConfig), and DeleteTaskPushNotificationConfig require a2a:send. GetTask, ListTasks, SubscribeToTask, GetTaskPushNotificationConfig, and ListTaskPushNotificationConfigs require a2a:read. Negotiate A2A-Version: 1.0 on every request. AgentMailer-Identity selects an owned caller identity when needed.
 </dd>
 </dl>
 </dd>
@@ -5782,6 +5782,326 @@ _, err := client.A2A.CancelTask(
 <dd>
 
 **remoteAuthorization:** `*string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.A2A.ListPushConfigs(TaskID) -> *_go.ListPushConfigsA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List push notification configurations for an A2A task
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.ListPushConfigsA2ARequest{}
+_, err := client.A2A.ListPushConfigs(
+    context.TODO(),
+    "taskId",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**taskID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `*string` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.A2A.CreatePushConfig(TaskID, request) -> *_go.CreatePushConfigA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a push notification configuration for an A2A task
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.CreateA2APushConfigRequest{
+    URL: "url",
+}
+_, err := client.A2A.CreatePushConfig(
+    context.TODO(),
+    "taskId",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**taskID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `*string` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**id:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**url:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**token:** `*string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**authentication:** `*_go.CreateA2APushConfigRequestAuthentication` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.A2A.GetPushConfig(TaskID, ConfigID) -> *_go.GetPushConfigA2AResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a push notification configuration for an A2A task
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.GetPushConfigA2ARequest{}
+_, err := client.A2A.GetPushConfig(
+    context.TODO(),
+    "taskId",
+    "configId",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**taskID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**configID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `*string` — An owned caller handle; required when the credential owns multiple identities.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.A2A.DeletePushConfig(TaskID, ConfigID) -> error</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a push notification configuration for an A2A task
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &_go.DeletePushConfigA2ARequest{}
+err := client.A2A.DeletePushConfig(
+    context.TODO(),
+    "taskId",
+    "configId",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**taskID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**configID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**agentMailerIdentity:** `*string` — An owned caller handle; required when the credential owns multiple identities.
     
 </dd>
 </dl>

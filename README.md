@@ -206,7 +206,7 @@ pnpm sdk:check
 pnpm clients:generate
 ```
 
-The contract gate currently requires 93 named operations across 20 resource
+The contract gate currently requires 97 named operations across 20 resource
 groups. Regeneration fails if a route lacks stable SDK naming metadata, and CI
 fails if a core email, deliverability, suppression, Smart Labels, governance,
 attachment, webhook, Pod, or A2A operation disappears.
