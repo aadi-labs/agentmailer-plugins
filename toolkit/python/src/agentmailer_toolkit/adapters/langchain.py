@@ -100,7 +100,7 @@ def to_langchain_tools(
     *,
     tool_factory: Callable[[dict[str, Any]], Any] | None = None,
 ) -> list[Any]:
-    """Build LangChain `StructuredTool` instances (or lightweight fallback wrappers)."""
+    """Build LangChain `StructuredTool` instances (requires `langchain-core>=0.3.0` for JSON Schema dict `args_schema`) or lightweight fallback wrappers."""
     structured_tool_cls: Any = None
     if tool_factory is None:
         try:

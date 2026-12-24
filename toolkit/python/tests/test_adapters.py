@@ -6,6 +6,7 @@ import json
 import sys
 import types
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 from unittest.mock import patch
@@ -26,6 +27,11 @@ from agentmailer_toolkit.adapters.openai import (
     to_openai_tools,
 )
 from agentmailer_toolkit.adapters.pydantic_ai import to_pydantic_ai_tools
+
+_TESTS_DIR = str(Path(__file__).resolve().parent)
+if _TESTS_DIR not in sys.path:
+    sys.path.insert(0, _TESTS_DIR)
+
 from test_toolkit import make_async_mock_client, make_sync_mock_client
 
 
@@ -317,23 +323,37 @@ class TestPydanticAIAdapter(unittest.TestCase):
 class TestCrewAIAdapter(unittest.TestCase):
     def test_fallback_factory_and_injected_crewai(self) -> None:
         client = make_sync_mock_client()
-        tk = AgentMailerToolkit(client=client, preset="read-only", default_inbox_id="inb_1")
+        async_client = make_async_mock_client()
+        tk = AgentMailerToolkit(
+            client=client,
+            async_client=async_client,
+            preset="full",
+            default_inbox_id="inb_1",
+        )
 
+        # Fallback wrapper when neither crewai nor pydantic is installed
         tools = to_crewai_tools(tk)
-        self.assertEqual(len(tools), 13)
+        self.assertEqual(len(tools), 28)
         get_msg = next(t for t in tools if t.name == "get_message")
         res_str = get_msg.run(messageId="msg_7")
         self.assertTrue(json.loads(res_str)["ok"])
         client.messages.get.assert_called_once_with("inb_1", "msg_7")
 
+        # Ensure passing `_name` kwarg cannot hijack which tool executes
+        hijack = json.loads(get_msg.run(_name="send_email", messageId="msg_7"))
+        self.assertFalse(hijack["ok"])
+        self.assertEqual(hijack["tool"], "get_message")
+        self.assertEqual(hijack["error"]["code"], "invalid_arguments")
+
         # Custom tool_factory
         custom = to_crewai_tools(tk, tool_factory=lambda spec: spec["name"])
         self.assertEqual(custom[0], "list_inboxes")
 
-        # Injected mock crewai.tools.BaseTool
+        # Injected mock crewai.tools.BaseTool + mock pydantic (create_model + Field + ConfigDict)
         class MockBaseTool:
             name: str = ""
             description: str = ""
+            args_schema: Any = None
 
             def __init__(self, **kwargs: Any) -> None:
                 for k, v in kwargs.items():
@@ -342,24 +362,82 @@ class TestCrewAIAdapter(unittest.TestCase):
             def run(self, **kwargs: Any) -> Any:
                 return self._run(**kwargs)  # type: ignore[attr-defined]
 
+            async def arun(self, **kwargs: Any) -> Any:
+                return await self._arun(**kwargs)  # type: ignore[attr-defined]
+
+        def mock_field(default: Any = ..., **kwargs: Any) -> dict[str, Any]:
+            return {"default": default, **kwargs}
+
+        def mock_config_dict(**kwargs: Any) -> dict[str, Any]:
+            return dict(kwargs)
+
+        def mock_create_model(model_name: str, **fields: Any) -> type:
+            config = fields.pop("__config__", None)
+            return type(
+                model_name,
+                (),
+                {
+                    "__pydantic_fields__": fields,
+                    "__pydantic_config__": config,
+                },
+            )
+
         fake_crewai = types.ModuleType("crewai")
         fake_crewai_tools = types.ModuleType("crewai.tools")
         fake_crewai_tools.BaseTool = MockBaseTool  # type: ignore[attr-defined]
+        fake_pydantic = types.ModuleType("pydantic")
+        fake_pydantic.create_model = mock_create_model  # type: ignore[attr-defined]
+        fake_pydantic.Field = mock_field  # type: ignore[attr-defined]
+        fake_pydantic.ConfigDict = mock_config_dict  # type: ignore[attr-defined]
+
         with patch.dict(
             sys.modules,
-            {"crewai": fake_crewai, "crewai.tools": fake_crewai_tools},
+            {
+                "crewai": fake_crewai,
+                "crewai.tools": fake_crewai_tools,
+                "pydantic": fake_pydantic,
+            },
         ):
             sdk_tools = to_crewai_tools(tk)
-        self.assertIsInstance(sdk_tools[0], MockBaseTool)
-        self.assertEqual(sdk_tools[0].name, "list_inboxes")
-        out = sdk_tools[0].run(limit=1)
-        self.assertTrue(json.loads(out)["ok"])
 
-        # Ensure passing `_name` kwarg cannot hijack which tool executes
-        hijack = json.loads(get_msg.run(_name="send_email", messageId="msg_7"))
-        self.assertFalse(hijack["ok"])
-        self.assertEqual(hijack["tool"], "get_message")
-        self.assertEqual(hijack["error"]["code"], "invalid_arguments")
+        self.assertEqual(len(sdk_tools), 28)
+        list_inboxes_tool = sdk_tools[0]
+        self.assertIsInstance(list_inboxes_tool, MockBaseTool)
+        self.assertEqual(list_inboxes_tool.name, "list_inboxes")
+        self.assertIsNotNone(list_inboxes_tool.args_schema)
+        self.assertEqual(list_inboxes_tool.args_schema.__name__, "ListInboxesInput")
+        self.assertEqual(list_inboxes_tool.args_schema.__pydantic_config__, {"extra": "forbid"})
+
+        # Inspect generated args_schema on a tool with required + optional + enum + list fields
+        send_email_tool = next(t for t in sdk_tools if t.name == "send_email")
+        send_fields = send_email_tool.args_schema.__pydantic_fields__
+        # Required `to: list[str]` with Ellipsis default and description
+        to_type, to_meta = send_fields["to"]
+        self.assertEqual(to_type, list[str])
+        self.assertIs(to_meta["default"], ...)
+        self.assertIn("Recipient", to_meta["description"])
+        # Optional `subject: Optional[str]` with default=None and description
+        subj_type, subj_meta = send_fields["subject"]
+        self.assertEqual(subj_type, str | None)
+        self.assertIsNone(subj_meta["default"])
+        self.assertIn("subject", subj_meta["description"].lower())
+
+        # Inspect enum field on list_threads
+        list_threads_tool = next(t for t in sdk_tools if t.name == "list_threads")
+        dir_type, dir_meta = list_threads_tool.args_schema.__pydantic_fields__["direction"]
+        self.assertIn("inbound", str(dir_type))
+        self.assertIn("outbound", str(dir_type))
+        self.assertIsNone(dir_meta["default"])
+
+        # Sync `_run` works and cleanly strips optional None defaults supplied by Pydantic
+        sync_out = list_threads_tool.run(limit=5, pageToken=None, label=None)
+        self.assertTrue(json.loads(sync_out)["ok"])
+        client.threads.list.assert_called_once_with("inb_1", limit=5)
+
+        # Async `_arun` is wired and natively awaits async_client
+        async_out = asyncio.run(list_threads_tool.arun(limit=8, pageToken=None))
+        self.assertTrue(json.loads(async_out)["ok"])
+        async_client.threads.list.assert_awaited_once_with("inb_1", limit=8)
 
 
 if __name__ == "__main__":
