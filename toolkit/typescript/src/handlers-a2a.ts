@@ -1,16 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { AgentMailer } from "@agentmailer/sdk";
-import type { ToolHandler } from "./handlers-email.js";
-
-function compact<T extends Record<string, unknown>>(obj: T): T {
-  const result: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(obj)) {
-    if (value !== undefined) {
-      result[key] = value;
-    }
-  }
-  return result as T;
-}
+import { compact, type ToolHandler } from "./handlers-email.js";
+import type { ValidationIssue } from "./types.js";
 
 export class InvalidHandlerArgumentsError extends Error {
   public readonly path: string;
@@ -20,6 +11,36 @@ export class InvalidHandlerArgumentsError extends Error {
     this.name = "InvalidHandlerArgumentsError";
     this.path = path;
   }
+}
+
+export function validateCrossFieldArguments(
+  toolName: string,
+  args: Readonly<Record<string, unknown>>,
+): readonly ValidationIssue[] {
+  if (toolName === "send_a2a_message" || toolName === "call_external_a2a_agent") {
+    const hasText = typeof args.text === "string" && args.text.length > 0;
+    const hasParts = Array.isArray(args.parts) && args.parts.length > 0;
+    if (!hasText && !hasParts) {
+      return [
+        {
+          path: "text",
+          message: `${toolName} requires either "text" or non-empty "parts"`,
+        },
+      ];
+    }
+  } else if (toolName === "create_a2a_push_config") {
+    const hasCredentials = args.authCredentials !== undefined;
+    const hasSchemes = Array.isArray(args.authSchemes) && args.authSchemes.length > 0;
+    if (hasCredentials && !hasSchemes) {
+      return [
+        {
+          path: "authSchemes",
+          message: '"authSchemes" is required when "authCredentials" is provided',
+        },
+      ];
+    }
+  }
+  return [];
 }
 
 type A2APartInput = Record<string, unknown>;

@@ -7,8 +7,23 @@ import type {
   ValidationResult,
 } from "./types.js";
 
+const DANGEROUS_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function setSafeProperty(target: Record<string, unknown>, key: string, value: unknown): void {
+  Object.defineProperty(target, key, {
+    value,
+    enumerable: true,
+    writable: true,
+    configurable: true,
+  });
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function matchesType(value: unknown, expected: JsonSchemaType): boolean {
@@ -127,20 +142,27 @@ function validateNode(
       if (rawChild === undefined) {
         continue;
       }
+
+      const childPath = path ? `${path}.${key}` : key;
+      if (DANGEROUS_KEYS.has(key)) {
+        issues.push({
+          path: childPath,
+          message: `Property "${key}" is not allowed`,
+        });
+        continue;
+      }
+
       if (stripNullOptionals && rawChild === null && !requiredSet.has(key)) {
         if (Object.prototype.hasOwnProperty.call(props, key)) {
           continue;
         }
       }
 
-      const childPath = path ? `${path}.${key}` : key;
       if (Object.prototype.hasOwnProperty.call(props, key)) {
-        normalized[key] = validateNode(
-          props[key],
-          rawChild,
-          childPath,
-          issues,
-          stripNullOptionals,
+        setSafeProperty(
+          normalized,
+          key,
+          validateNode(props[key], rawChild, childPath, issues, stripNullOptionals),
         );
       } else if (schema.additionalProperties === false) {
         issues.push({
@@ -151,15 +173,19 @@ function validateNode(
         typeof schema.additionalProperties === "object" &&
         schema.additionalProperties !== null
       ) {
-        normalized[key] = validateNode(
-          schema.additionalProperties,
-          rawChild,
-          childPath,
-          issues,
-          stripNullOptionals,
+        setSafeProperty(
+          normalized,
+          key,
+          validateNode(
+            schema.additionalProperties,
+            rawChild,
+            childPath,
+            issues,
+            stripNullOptionals,
+          ),
         );
       } else {
-        normalized[key] = rawChild;
+        setSafeProperty(normalized, key, rawChild);
       }
     }
 
@@ -216,16 +242,37 @@ export function validateToolArguments(
 }
 
 /**
- * Redacts API keys, Bearer tokens, Authorization headers, and x-api-key values
+ * Redacts API keys, Bearer/Basic/Token credentials, Authorization headers,
+ * x-api-key values, webhook signing secrets, and any caller-supplied literal secrets
  * before returning error text to an agent or log sink.
  */
-export function redactSecrets(input: string): string {
-  return input
-    .replace(/\bBearer\s+[A-Za-z0-9._~+/=-]{4,}/gi, "Bearer [REDACTED]")
-    .replace(/\bBasic\s+[A-Za-z0-9+/=]{4,}/gi, "Basic [REDACTED]")
+export function redactSecrets(input: string, extraSecrets?: readonly string[]): string {
+  let output = input;
+
+  if (extraSecrets && extraSecrets.length > 0) {
+    const uniqueSecrets = Array.from(
+      new Set(extraSecrets.map((s) => s.trim()).filter((s) => s.length > 0)),
+    ).sort((a, b) => b.length - a.length);
+    for (const secret of uniqueSecrets) {
+      output = output.replace(new RegExp(escapeRegExp(secret), "g"), "[REDACTED]");
+    }
+  }
+
+  return output
+    .replace(/\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{4,}/gi, "$1 [REDACTED]")
     .replace(
-      /("?(?:authorization|x-api-key|remoteAuthorization|apiKey|api_key)"?\s*[:=]\s*["']?)([^\s,"'}\]\\;]+)/gi,
+      /("?(?:authorization|x-api-key|remoteAuthorization|apiKey|api_key)"?\s*[:=]\s*)(["'])[^"']+\2/gi,
+      "$1$2[REDACTED]$2",
+    )
+    .replace(
+      /\b((?:authorization|remoteAuthorization)\s*[:=]\s*)(?:[A-Za-z][A-Za-z0-9._-]*\s+)?[^\s,"'}\]\\;]+/gi,
       "$1[REDACTED]",
     )
-    .replace(/\bam_[A-Za-z0-9_-]{8,}\b/g, "[REDACTED_API_KEY]");
+    .replace(
+      /\b((?:x-api-key|apiKey|api_key)\s*[:=]\s*)[^\s,"'}\]\\;]+/gi,
+      "$1[REDACTED]",
+    )
+    .replace(/\bam_[A-Za-z0-9_-]{8,}\b/g, "[REDACTED_API_KEY]")
+    .replace(/\bsk[-_][A-Za-z0-9_-]{8,}\b/g, "[REDACTED_API_KEY]")
+    .replace(/\bwhsec_[A-Za-z0-9_-]{8,}\b/g, "[REDACTED_SECRET]");
 }

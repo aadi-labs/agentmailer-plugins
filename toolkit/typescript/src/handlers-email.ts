@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { AgentMailer } from "@agentmailer/sdk";
 import type { AgentMailerClientLike } from "./types.js";
 
-function compact<T extends Record<string, unknown>>(obj: T): T {
+export function compact<T extends Record<string, unknown>>(obj: T): T {
   const result: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(obj)) {
     if (value !== undefined) {

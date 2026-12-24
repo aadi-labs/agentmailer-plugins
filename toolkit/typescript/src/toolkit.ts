@@ -9,7 +9,11 @@ import {
   TOOL_DEFINITIONS,
   TOOL_PRESETS,
 } from "./definitions.js";
-import { A2A_HANDLERS, InvalidHandlerArgumentsError } from "./handlers-a2a.js";
+import {
+  A2A_HANDLERS,
+  InvalidHandlerArgumentsError,
+  validateCrossFieldArguments,
+} from "./handlers-a2a.js";
 import { EMAIL_HANDLERS, type ToolHandler } from "./handlers-email.js";
 import { redactSecrets, validateToolArguments } from "./schema-validator.js";
 import type {
@@ -40,12 +44,12 @@ function extractStatusCode(error: unknown): number | undefined {
   return undefined;
 }
 
-function extractErrorMessage(error: unknown): string {
+function extractErrorMessage(error: unknown, extraSecrets?: readonly string[]): string {
   if (error instanceof Error && error.message) {
-    return redactSecrets(error.message);
+    return redactSecrets(error.message, extraSecrets);
   }
   if (typeof error === "string" && error.length > 0) {
-    return redactSecrets(error);
+    return redactSecrets(error, extraSecrets);
   }
   return "Unexpected AgentMailer SDK error";
 }
@@ -55,7 +59,7 @@ function verifyThreadResponseOwnership(
   expectedInboxId: string,
   expectedThreadId: string,
 ): boolean {
-  if (response == null || typeof response !== "object") {
+  if (response == null || typeof response !== "object" || Array.isArray(response)) {
     return false;
   }
   const record = response as Record<string, unknown>;
@@ -64,18 +68,16 @@ function verifyThreadResponseOwnership(
   }
   const thread = record.thread;
   if (thread !== undefined) {
-    if (thread === null || typeof thread !== "object") {
+    if (thread === null || typeof thread !== "object" || Array.isArray(thread)) {
       return false;
     }
     const threadRecord = thread as Record<string, unknown>;
     if (typeof threadRecord.inboxId === "string" && threadRecord.inboxId !== expectedInboxId) {
       return false;
     }
-    if (typeof threadRecord.id === "string" && threadRecord.id !== expectedThreadId) {
-      return false;
-    }
+    return typeof threadRecord.id === "string" && threadRecord.id === expectedThreadId;
   }
-  return true;
+  return typeof record.id === "string" && record.id === expectedThreadId;
 }
 
 export class AgentMailerToolkit {
@@ -89,6 +91,7 @@ export class AgentMailerToolkit {
   private readonly enabledTools: readonly ToolkitTool[];
   private readonly enabledToolMap: ReadonlyMap<string, ToolkitTool>;
   private readonly onBeforeExternalWrite?: ToolkitOptions["onBeforeExternalWrite"];
+  private readonly secretValues: readonly string[];
 
   constructor(options: ToolkitOptions = {}) {
     const preset = options.preset ?? "read-only";
@@ -102,15 +105,24 @@ export class AgentMailerToolkit {
       throw new Error("lockInbox requires defaultInboxId to be configured");
     }
 
+    const secrets: string[] = [];
+    const configuredApiKey = options.apiKey?.trim();
+    if (configuredApiKey) {
+      secrets.push(configuredApiKey);
+    }
+
     let client: AgentMailerClientLike;
     if (options.client) {
       client = options.client;
     } else {
-      const apiKey = (options.apiKey ?? process.env.AGENTMAILER_API_KEY)?.trim();
+      const apiKey = configuredApiKey || process.env.AGENTMAILER_API_KEY?.trim();
       if (!apiKey) {
         throw new Error(
           "AgentMailerToolkit requires options.client, options.apiKey, or AGENTMAILER_API_KEY",
         );
+      }
+      if (!secrets.includes(apiKey)) {
+        secrets.push(apiKey);
       }
       client = new AgentMailerClient({
         apiKey,
@@ -140,6 +152,7 @@ export class AgentMailerToolkit {
     this.callerHandle = options.callerHandle?.trim() || undefined;
     this.client = client;
     this.onBeforeExternalWrite = options.onBeforeExternalWrite;
+    this.secretValues = secrets;
     this.enabledTools = TOOL_DEFINITIONS.filter((tool) => selected.has(tool.name));
     this.enabledToolMap = new Map(this.enabledTools.map((tool) => [tool.name, tool]));
   }
@@ -178,7 +191,7 @@ export class AgentMailerToolkit {
       };
     }
 
-    // Step 2: Strict schema validation
+    // Step 2: Strict schema + cross-field semantic validation (before approval hook)
     const validation = validateToolArguments(tool.inputSchema, rawArgs, {
       stripNullOptionals: options?.stripNullOptionals === true,
     });
@@ -192,6 +205,21 @@ export class AgentMailerToolkit {
             .map((issue) => (issue.path ? `${issue.path}: ${issue.message}` : issue.message))
             .join("; ")}`,
           details: validation.issues,
+        },
+      };
+    }
+
+    const crossFieldIssues = validateCrossFieldArguments(toolName, validation.value);
+    if (crossFieldIssues.length > 0) {
+      return {
+        ok: false,
+        tool: toolName,
+        error: {
+          code: "invalid_arguments",
+          message: `Invalid arguments for "${toolName}": ${crossFieldIssues
+            .map((issue) => (issue.path ? `${issue.path}: ${issue.message}` : issue.message))
+            .join("; ")}`,
+          details: crossFieldIssues,
         },
       };
     }
@@ -294,7 +322,7 @@ export class AgentMailerToolkit {
             error: {
               code: "approval_denied",
               message: decision?.reason
-                ? redactSecrets(decision.reason)
+                ? redactSecrets(decision.reason, this.secretValues)
                 : `External write "${toolName}" was denied by onBeforeExternalWrite.`,
             },
           };
@@ -305,7 +333,10 @@ export class AgentMailerToolkit {
           tool: toolName,
           error: {
             code: "approval_denied",
-            message: `Approval hook failed for "${toolName}": ${extractErrorMessage(error)}`,
+            message: `Approval hook failed for "${toolName}": ${extractErrorMessage(
+              error,
+              this.secretValues,
+            )}`,
           },
         };
       }
@@ -333,13 +364,14 @@ export class AgentMailerToolkit {
       };
     } catch (error) {
       if (error instanceof InvalidHandlerArgumentsError) {
+        const sanitized = redactSecrets(error.message, this.secretValues);
         return {
           ok: false,
           tool: toolName,
           error: {
             code: "invalid_arguments",
-            message: redactSecrets(error.message),
-            details: [{ path: error.path, message: redactSecrets(error.message) }],
+            message: sanitized,
+            details: [{ path: error.path, message: sanitized }],
           },
         };
       }
@@ -349,7 +381,7 @@ export class AgentMailerToolkit {
         tool: toolName,
         error: {
           code: "sdk_error",
-          message: extractErrorMessage(error),
+          message: extractErrorMessage(error, this.secretValues),
           ...(statusCode !== undefined ? { statusCode } : {}),
         },
       };

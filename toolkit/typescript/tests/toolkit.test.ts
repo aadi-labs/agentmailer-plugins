@@ -963,20 +963,30 @@ describe("AgentMailerToolkit core", () => {
   });
 
   describe("9. Secret redaction in caught SDK errors", () => {
-    it("redacts Bearer tokens, x-api-key values, and am_live_ keys from error messages", async () => {
+    it("redacts Bearer tokens, x-api-key, am_live_, sk-, whsec_, raw apiKey, and multi-token Authorization headers", async () => {
       const fakeBearer = ["Bearer", "tok_" + "a".repeat(36)].join(" ");
       const fakeApiKey = ["am", "live", "x".repeat(24)].join("_");
+      const fakeSkDash = ["sk", "prod" + "9".repeat(20)].join("-");
+      const fakeSkUnder = ["sk", "test" + "8".repeat(20)].join("_");
+      const fakeWhsec = ["whsec", "w".repeat(24)].join("_");
+      const fakeMultiAuth = ["Authorization:", "Token", "mysecret" + "7".repeat(12)].join(" ");
+      const fakeQuotedAuth = `"authorization": "${["ApiKey", "qsecret" + "5".repeat(12)].join(" ")}"`;
       const fakeHeader = ["x-api-key:", "key_" + "b".repeat(20)].join(" ");
+      const customRawKey = "custom_raw_tenant_secret_" + "z".repeat(12);
 
       const client = createMockClient();
       client.inboxes.list.mockRejectedValueOnce(
         Object.assign(
-          new Error(`Auth failed for ${fakeBearer}, ${fakeHeader}, key=${fakeApiKey}`),
+          new Error(
+            `Auth failed for ${fakeBearer}, ${fakeHeader}, key=${fakeApiKey}, ` +
+              `${fakeSkDash}, ${fakeSkUnder}, ${fakeWhsec}, ${fakeMultiAuth}, ` +
+              `${fakeQuotedAuth}, raw=${customRawKey}`,
+          ),
           { statusCode: 401 },
         ),
       );
 
-      const toolkit = createAgentMailerToolkit({ client });
+      const toolkit = createAgentMailerToolkit({ client, apiKey: customRawKey });
       const res = await toolkit.execute("list_inboxes", {});
       expect(res.ok).toBe(false);
       if (!res.ok) {
@@ -984,13 +994,25 @@ describe("AgentMailerToolkit core", () => {
         expect(res.error.message).not.toContain("tok_" + "a".repeat(10));
         expect(res.error.message).not.toContain("key_" + "b".repeat(10));
         expect(res.error.message).not.toContain(fakeApiKey);
+        expect(res.error.message).not.toContain("prod" + "9".repeat(10));
+        expect(res.error.message).not.toContain("test" + "8".repeat(10));
+        expect(res.error.message).not.toContain("w".repeat(12));
+        expect(res.error.message).not.toContain("mysecret" + "7".repeat(8));
+        expect(res.error.message).not.toContain("qsecret" + "5".repeat(8));
+        expect(res.error.message).not.toContain(customRawKey);
         expect(res.error.message).toContain("[REDACTED");
       }
 
-      const direct = redactSecrets(`Authorization: ${fakeBearer}; ${fakeHeader}; ${fakeApiKey}`);
-      expect(direct).not.toContain("tok_" + "a".repeat(10));
+      const direct = redactSecrets(
+        `${fakeMultiAuth}; ${fakeHeader}; ${fakeApiKey}; ${fakeSkDash}; ${fakeWhsec}; ${customRawKey}`,
+        [customRawKey],
+      );
+      expect(direct).not.toContain("mysecret" + "7".repeat(8));
       expect(direct).not.toContain("key_" + "b".repeat(10));
       expect(direct).not.toContain(fakeApiKey);
+      expect(direct).not.toContain("prod" + "9".repeat(10));
+      expect(direct).not.toContain("w".repeat(12));
+      expect(direct).not.toContain(customRawKey);
     });
   });
 
@@ -1007,9 +1029,14 @@ describe("AgentMailerToolkit core", () => {
       }
     });
 
-    it("enforces handler-level invariants for A2A messages and push config auth", async () => {
+    it("enforces handler-level cross-field invariants BEFORE invoking onBeforeExternalWrite", async () => {
       const client = createMockClient();
-      const toolkit = createAgentMailerToolkit({ client, preset: "a2a" });
+      const approvalHook = vi.fn(() => ({ approved: true }));
+      const toolkit = createAgentMailerToolkit({
+        client,
+        preset: "a2a",
+        onBeforeExternalWrite: approvalHook,
+      });
 
       const emptySend = await toolkit.execute("send_a2a_message", { handle: "peer-1" });
       expect(emptySend.ok).toBe(false);
@@ -1029,15 +1056,60 @@ describe("AgentMailerToolkit core", () => {
       expect(badPush.ok).toBe(false);
       if (!badPush.ok) expect(badPush.error.code).toBe("invalid_arguments");
 
+      // None of the invalid cross-field calls may invoke the external-write approval hook
+      expect(approvalHook).not.toHaveBeenCalled();
+
       // update_a2a_task without text/parts omits message cleanly
       const statusOnly = await toolkit.execute("update_a2a_task", {
         taskId: "tsk_1",
         state: "TASK_STATE_WORKING",
       });
       expect(statusOnly.ok).toBe(true);
+      expect(approvalHook).toHaveBeenCalledTimes(1);
       expect(client.a2A.updateTask).toHaveBeenCalledWith("tsk_1", {
         state: "TASK_STATE_WORKING",
       });
+    });
+
+    it("rejects empty or array thread responses during lockInbox ownership checks and blocks prototype-pollution keys", async () => {
+      const client = createMockClient();
+      const toolkit = createAgentMailerToolkit({
+        client,
+        preset: "full",
+        defaultInboxId: "inb_locked",
+        lockInbox: true,
+      });
+
+      client.threads.get.mockResolvedValueOnce({} as never);
+      const emptyObjRes = await toolkit.execute("update_thread_labels", {
+        threadId: "thr_empty",
+        add: ["vip"],
+      });
+      expect(emptyObjRes.ok).toBe(false);
+      if (!emptyObjRes.ok) expect(emptyObjRes.error.code).toBe("inbox_scope_violation");
+
+      client.threads.get.mockResolvedValueOnce([] as never);
+      const arrayRes = await toolkit.execute("update_thread_labels", {
+        threadId: "thr_arr",
+        add: ["vip"],
+      });
+      expect(arrayRes.ok).toBe(false);
+      if (!arrayRes.ok) expect(arrayRes.error.code).toBe("inbox_scope_violation");
+
+      const parsedPolluted = JSON.parse('{"__proto__":{"polluted":true},"metadata":{"constructor":"bad"}}') as Record<
+        string,
+        unknown
+      >;
+      const openSchema: JsonSchemaObject = {
+        type: "object",
+        additionalProperties: true,
+        properties: {
+          metadata: { type: "object", additionalProperties: true },
+        },
+        required: [],
+      };
+      const pollutedResult = validateToolArguments(openSchema, parsedPolluted);
+      expect(pollutedResult.valid).toBe(false);
     });
 
     it("triggers onBeforeExternalWrite on all 9 external_write tools", async () => {
