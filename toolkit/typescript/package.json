@@ -1,0 +1,64 @@
+{
+  "name": "@agentmailer/toolkit",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Official TypeScript Agent Framework Toolkit for AgentMailer (email, drafts, AI Smart Labels, deliverability, contacts, and A2A 1.0).",
+  "type": "commonjs",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.mjs",
+  "types": "./dist/cjs/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.mts",
+        "default": "./dist/esm/index.mjs"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      },
+      "default": "./dist/cjs/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "pnpm build:cjs && pnpm build:esm",
+    "build:cjs": "tsc --project ./tsconfig.cjs.json",
+    "build:esm": "tsc --project ./tsconfig.esm.json && node scripts/rename-to-esm-files.js dist/esm",
+    "typecheck": "tsc --project ./tsconfig.cjs.json --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@agentmailer/sdk": ">=0.1.0"
+  },
+  "devDependencies": {
+    "@agentmailer/sdk": "workspace:*",
+    "@types/node": "^20.0.0",
+    "typescript": "~5.9.3",
+    "vitest": "^4.1.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "sideEffects": false,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aadi-labs/agentmailer-plugins.git",
+    "directory": "toolkit/typescript"
+  },
+  "author": {
+    "name": "Aadi Labs",
+    "email": "support@agentmailer.ai",
+    "url": "https://agentmailer.ai"
+  },
+  "homepage": "https://agentmailer.ai/docs",
+  "bugs": {
+    "url": "https://github.com/aadi-labs/agentmailer-plugins/issues"
+  }
+}
