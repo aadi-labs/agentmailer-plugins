@@ -19,6 +19,61 @@
       },
       "default": "./dist/cjs/index.js"
     },
+    "./ai-sdk": {
+      "import": {
+        "types": "./dist/esm/adapters/ai-sdk.d.mts",
+        "default": "./dist/esm/adapters/ai-sdk.mjs"
+      },
+      "require": {
+        "types": "./dist/cjs/adapters/ai-sdk.d.ts",
+        "default": "./dist/cjs/adapters/ai-sdk.js"
+      },
+      "default": "./dist/cjs/adapters/ai-sdk.js"
+    },
+    "./openai": {
+      "import": {
+        "types": "./dist/esm/adapters/openai.d.mts",
+        "default": "./dist/esm/adapters/openai.mjs"
+      },
+      "require": {
+        "types": "./dist/cjs/adapters/openai.d.ts",
+        "default": "./dist/cjs/adapters/openai.js"
+      },
+      "default": "./dist/cjs/adapters/openai.js"
+    },
+    "./anthropic": {
+      "import": {
+        "types": "./dist/esm/adapters/anthropic.d.mts",
+        "default": "./dist/esm/adapters/anthropic.mjs"
+      },
+      "require": {
+        "types": "./dist/cjs/adapters/anthropic.d.ts",
+        "default": "./dist/cjs/adapters/anthropic.js"
+      },
+      "default": "./dist/cjs/adapters/anthropic.js"
+    },
+    "./langchain": {
+      "import": {
+        "types": "./dist/esm/adapters/langchain.d.mts",
+        "default": "./dist/esm/adapters/langchain.mjs"
+      },
+      "require": {
+        "types": "./dist/cjs/adapters/langchain.d.ts",
+        "default": "./dist/cjs/adapters/langchain.js"
+      },
+      "default": "./dist/cjs/adapters/langchain.js"
+    },
+    "./mastra": {
+      "import": {
+        "types": "./dist/esm/adapters/mastra.d.mts",
+        "default": "./dist/esm/adapters/mastra.mjs"
+      },
+      "require": {
+        "types": "./dist/cjs/adapters/mastra.d.ts",
+        "default": "./dist/cjs/adapters/mastra.js"
+      },
+      "default": "./dist/cjs/adapters/mastra.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -33,6 +88,7 @@
     "typecheck": "tsc --project ./tsconfig.cjs.json --noEmit",
     "test": "vitest run"
   },
+  "dependencies": {},
   "peerDependencies": {
     "@agentmailer/sdk": ">=0.1.0"
   },
