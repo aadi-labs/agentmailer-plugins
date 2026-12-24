@@ -93,8 +93,8 @@ function transformStrictProperty(
   if (prop.description !== undefined) out.description = prop.description;
   if (prop.minimum !== undefined) out.minimum = prop.minimum;
   if (prop.maximum !== undefined) out.maximum = prop.maximum;
-  if (prop.minLength !== undefined) out.minLength = prop.minLength;
-  if (prop.maxLength !== undefined) out.maxLength = prop.maxLength;
+  // OpenAI Structured Outputs (`strict: true`) forbids `minLength` / `maxLength`;
+  // `AgentMailerToolkit.execute()` enforces them against the canonical schema at runtime.
   if (prop.minItems !== undefined) out.minItems = prop.minItems;
   if (prop.maxItems !== undefined) out.maxItems = prop.maxItems;
   if (prop.enum !== undefined) out.enum = [...prop.enum];
@@ -126,6 +126,10 @@ function transformStrictProperty(
   } else {
     if (prop.type !== undefined) {
       out.type = Array.isArray(prop.type) ? [...prop.type] : prop.type;
+    } else if (prop.enum === undefined) {
+      // Untyped `{}` schemas (e.g. A2A Part `data`) require an explicit `type`
+      // under OpenAI Structured Outputs (`strict: true`).
+      out.type = ["string", "number", "boolean"];
     }
     if (prop.items !== undefined) {
       out.items = transformStrictProperty(prop.items, false);

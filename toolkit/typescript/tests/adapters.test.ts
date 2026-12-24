@@ -90,6 +90,9 @@ function assertStrictObjectInvariants(
   original: JsonSchemaProperty,
   pathLabel: string,
 ): void {
+  expect(node.minLength, `${pathLabel}.minLength must be stripped in strict mode`).toBeUndefined();
+  expect(node.maxLength, `${pathLabel}.maxLength must be stripped in strict mode`).toBeUndefined();
+
   const isObjectNode =
     node.type === "object" ||
     (Array.isArray(node.type) && node.type.includes("object")) ||
@@ -107,13 +110,12 @@ function assertStrictObjectInvariants(
       const child = node.properties![key];
       const origChild = origProps[key];
       const childPath = `${pathLabel}.${key}`;
+      expect(child.type, `${childPath}.type must be explicitly defined`).toBeDefined();
       if (!origRequired.has(key)) {
-        if (origChild?.type !== undefined) {
-          expect(
-            Array.isArray(child.type) && child.type.includes("null"),
-            `${childPath} should allow null`,
-          ).toBe(true);
-        }
+        expect(
+          Array.isArray(child.type) && child.type.includes("null"),
+          `${childPath} should allow null`,
+        ).toBe(true);
         if (origChild?.enum !== undefined) {
           expect(child.enum, `${childPath}.enum should allow null`).toContain(null);
         }
@@ -205,6 +207,25 @@ describe("Framework adapters", () => {
         expect(strictSchema.type).toBe("object");
         assertStrictObjectInvariants(strictSchema, tool.inputSchema, tool.name);
       }
+
+      // Verify untyped `{}` A2A part `data` gets an explicit nullable type
+      const sendA2a = TOOL_DEFINITIONS.find((t) => t.name === "send_a2a_message")!;
+      const strictA2a = toOpenAiStrictSchema(sendA2a.inputSchema);
+      expect(sendA2a.inputSchema.properties.parts.items?.properties?.data).toEqual({});
+      expect(strictA2a.properties.parts.items?.properties?.data.type).toEqual([
+        "string",
+        "number",
+        "boolean",
+        "null",
+      ]);
+
+      // Verify minLength/maxLength are stripped in strict mode but preserved on canonical schema
+      const getThread = TOOL_DEFINITIONS.find((t) => t.name === "get_thread")!;
+      expect(getThread.inputSchema.properties.threadId.minLength).toBe(1);
+      const strictGetThread = toOpenAiStrictSchema(getThread.inputSchema);
+      expect("minLength" in strictGetThread.properties.threadId).toBe(false);
+      expect("maxLength" in strictGetThread.properties.threadId).toBe(false);
+      expect(getThread.inputSchema.properties.threadId.minLength).toBe(1);
     });
 
     it("recursively transforms nested objects and array item objects (authentication & attachments)", () => {
@@ -231,7 +252,7 @@ describe("Framework adapters", () => {
               type: "object",
               additionalProperties: true,
               properties: {
-                filename: { type: "string" },
+                filename: { type: "string", minLength: 1, maxLength: 64 },
                 contentType: { type: "string" },
                 disposition: { type: "string", enum: ["attachment", "inline"] },
               },
