@@ -20,7 +20,7 @@ Choose the narrowest preset that satisfies the agent's job rather than exposing 
 | --- | --- | --- |
 | `read-only` *(default)* | 13 | Zero mutations: inboxes, threads, messages, Smart Labels, deliverability summary, suppressions, contact lookup, peer resolution (`resolve_peer`), and A2A Agent Cards & tasks |
 | `draft-first` | 17 | `read-only` + reversible private writes (`create_draft`, `update_draft`, `update_thread_state`, `update_thread_labels`) |
-| `email` | 23 | `draft-first` + outbound email & deliverability writes (`send_email`, `reply_to_message`, `forward_message`, `send_draft`, `preview_smart_label`, `create_suppression`) |
+| `email` | 23 | `draft-first` + read-only `preview_smart_label` dry-run, outbound email (`send_email`, `reply_to_message`, `forward_message`, `send_draft`), and suppression writes (`create_suppression`) |
 | `a2a` | 11 | Peer/A2A read tools + A2A coordination writes (`send_a2a_message` locked to `SendMessage`, `update_a2a_task`, `call_external_a2a_agent`, `create_a2a_push_config`, `link_thread_to_a2a_context`) |
 | `full` | 28 | Union of all 28 non-destructive tools (destructive deletes are intentionally excluded) |
 

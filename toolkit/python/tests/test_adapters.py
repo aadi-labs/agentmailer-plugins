@@ -182,6 +182,15 @@ class TestOpenAIAdapter(unittest.TestCase):
         self.assertTrue(json.loads(out)["ok"])
         async_client.threads.list.assert_awaited_once_with("inb_1", limit=3)
 
+        # ainvoke must NOT coerce falsy non-None arguments ([], False, 0) to {}
+        for bad_arg in ([], False, 0):
+            sync_bad = json.loads(list_threads_tool.invoke(bad_arg))
+            async_bad = json.loads(asyncio.run(list_threads_tool.ainvoke(bad_arg)))
+            self.assertFalse(sync_bad["ok"], f"sync invoke({bad_arg!r}) must fail")
+            self.assertEqual(sync_bad["error"]["code"], "invalid_arguments")
+            self.assertFalse(async_bad["ok"], f"async ainvoke({bad_arg!r}) must fail")
+            self.assertEqual(async_bad["error"]["code"], "invalid_arguments")
+
         # Custom tool_factory
         factory_tools = to_openai_agents_tools(
             tk,
@@ -438,6 +447,79 @@ class TestCrewAIAdapter(unittest.TestCase):
         async_out = asyncio.run(list_threads_tool.arun(limit=8, pageToken=None))
         self.assertTrue(json.loads(async_out)["ok"])
         async_client.threads.list.assert_awaited_once_with("inb_1", limit=8)
+
+        # Nested Pydantic BaseModel instances (v2 model_dump & v1 dict) in parts/artifacts
+        class MockPydanticV2Model:
+            def __init__(self, **data: Any) -> None:
+                self._data = data
+
+            def model_dump(self, *, exclude_none: bool = False) -> dict[str, Any]:
+                if exclude_none:
+                    return {k: v for k, v in self._data.items() if v is not None}
+                return dict(self._data)
+
+        class MockPydanticV1Model:
+            def __init__(self, **data: Any) -> None:
+                self._data = data
+
+            def dict(self, *, exclude_none: bool = False) -> dict[str, Any]:
+                if exclude_none:
+                    return {k: v for k, v in self._data.items() if v is not None}
+                return dict(self._data)
+
+        send_a2a_tool = next(t for t in sdk_tools if t.name == "send_a2a_message")
+        v2_part = MockPydanticV2Model(text="Hello from CrewAI", url=None, mediaType="text/plain")
+        sync_a2a = json.loads(
+            send_a2a_tool.run(
+                handle="peer-agent",
+                text=None,
+                parts=[v2_part],
+                messageId="crew-msg-1",
+            )
+        )
+        self.assertTrue(sync_a2a["ok"], sync_a2a)
+        client.a2a.send_task.assert_called_once()
+        self.assertEqual(
+            client.a2a.send_task.call_args.kwargs["params"]["message"]["parts"],
+            [{"text": "Hello from CrewAI", "mediaType": "text/plain"}],
+        )
+
+        update_a2a_tool = next(t for t in sdk_tools if t.name == "update_a2a_task")
+        nested_artifact = MockPydanticV2Model(
+            artifactId="art_99",
+            name="Summary",
+            description=None,
+            parts=(MockPydanticV1Model(text="Result body", mediaType="text/markdown", raw=None),),
+        )
+        async_a2a = json.loads(
+            asyncio.run(
+                update_a2a_tool.arun(
+                    taskId="tsk_99",
+                    state="TASK_STATE_COMPLETED",
+                    text=None,
+                    parts=[MockPydanticV1Model(text="Finished", url=None)],
+                    artifacts=[nested_artifact],
+                    messageId="crew-upd-1",
+                )
+            )
+        )
+        self.assertTrue(async_a2a["ok"], async_a2a)
+        async_client.a2a.update_task.assert_awaited_once_with(
+            "tsk_99",
+            state="TASK_STATE_COMPLETED",
+            message={
+                "message_id": "crew-upd-1",
+                "role": "ROLE_AGENT",
+                "parts": [{"text": "Finished"}],
+            },
+            artifacts=[
+                {
+                    "artifact_id": "art_99",
+                    "name": "Summary",
+                    "parts": [{"text": "Result body", "media_type": "text/markdown"}],
+                }
+            ],
+        )
 
 
 if __name__ == "__main__":

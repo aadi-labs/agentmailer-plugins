@@ -37,6 +37,23 @@ class CrewAIToolWrapper:
         return await self._async_run(**kwargs)
 
 
+def _normalize_crewai_value(value: Any) -> Any:
+    """Recursively convert nested Pydantic model instances into plain JSON-compatible structures."""
+    if not isinstance(value, type):
+        model_dump = getattr(value, "model_dump", None)
+        if callable(model_dump):
+            return _normalize_crewai_value(model_dump(exclude_none=True))
+        if not isinstance(value, Mapping):
+            legacy_dict = getattr(value, "dict", None)
+            if callable(legacy_dict):
+                return _normalize_crewai_value(legacy_dict(exclude_none=True))
+    if isinstance(value, dict):
+        return {k: _normalize_crewai_value(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_normalize_crewai_value(item) for item in value]
+    return value
+
+
 def _make_crewai_handlers(
     toolkit: AgentMailerToolkit,
     tool_name: str,
@@ -44,13 +61,15 @@ def _make_crewai_handlers(
     strip_null_optionals: bool = False,
 ) -> tuple[Callable[..., str], Callable[..., Awaitable[str]]]:
     def _sync_run(**kwargs: Any) -> str:
+        normalized = _normalize_crewai_value(kwargs)
         return serialize_result(
-            toolkit.execute(tool_name, kwargs, strip_null_optionals=strip_null_optionals)
+            toolkit.execute(tool_name, normalized, strip_null_optionals=strip_null_optionals)
         )
 
     async def _async_run(**kwargs: Any) -> str:
+        normalized = _normalize_crewai_value(kwargs)
         return serialize_result(
-            await toolkit.aexecute(tool_name, kwargs, strip_null_optionals=strip_null_optionals)
+            await toolkit.aexecute(tool_name, normalized, strip_null_optionals=strip_null_optionals)
         )
 
     return _sync_run, _async_run

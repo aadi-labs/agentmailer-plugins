@@ -12,6 +12,51 @@ export function compact<T extends Record<string, unknown>>(obj: T): T {
   return result as T;
 }
 
+const ISO_8601_RE =
+  /^(\d{4})-(\d{2})-(\d{2})(?:[Tt ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?(?:[Zz]|([+-])(\d{2}):?(\d{2}))?)?$/;
+
+export function isValidIsoTimestamp(value: string): boolean {
+  const trimmed = value.trim();
+  const match = ISO_8601_RE.exec(trimmed);
+  if (!match) {
+    return false;
+  }
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) {
+    return false;
+  }
+
+  const checkDate = new Date(Date.UTC(year, month - 1, day));
+  if (
+    checkDate.getUTCFullYear() !== year ||
+    checkDate.getUTCMonth() !== month - 1 ||
+    checkDate.getUTCDate() !== day
+  ) {
+    return false;
+  }
+
+  if (match[4] !== undefined) {
+    const hour = Number(match[4]);
+    const minute = Number(match[5]);
+    const second = match[6] !== undefined ? Number(match[6]) : 0;
+    if (hour > 23 || minute > 59 || second > 59) {
+      return false;
+    }
+    if (match[8] !== undefined) {
+      const tzHour = Number(match[9]);
+      const tzMinute = Number(match[10]);
+      if (tzHour > 23 || tzMinute > 59) {
+        return false;
+      }
+    }
+  }
+
+  return true;
+}
+
 export type ToolHandler = (
   client: AgentMailerClientLike,
   args: Record<string, unknown>,

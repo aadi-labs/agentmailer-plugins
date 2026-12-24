@@ -192,6 +192,78 @@ describe("Framework adapters", () => {
         wrappedV5: toolkit.getTool("get_a2a_agent_card")?.inputSchema,
       });
     });
+
+    it("accepts a Vercel AI SDK mutable JSONSchema7-typed jsonSchema helper without casting", () => {
+      type JSONSchema7TypeName =
+        | "string"
+        | "number"
+        | "integer"
+        | "boolean"
+        | "object"
+        | "array"
+        | "null";
+      type JSONSchema7Type =
+        | string
+        | number
+        | boolean
+        | { [key: string]: JSONSchema7Type }
+        | JSONSchema7Type[]
+        | null;
+      type JSONSchema7Definition = SimulatedJSONSchema7 | boolean;
+      interface SimulatedJSONSchema7 {
+        type?: JSONSchema7TypeName | JSONSchema7TypeName[];
+        description?: string;
+        enum?: JSONSchema7Type[];
+        minimum?: number;
+        maximum?: number;
+        minLength?: number;
+        maxLength?: number;
+        minItems?: number;
+        maxItems?: number;
+        items?: JSONSchema7Definition | JSONSchema7Definition[];
+        properties?: { [key: string]: JSONSchema7Definition };
+        required?: string[];
+        additionalProperties?: JSONSchema7Definition;
+      }
+
+      interface SimulatedAiSdkSchema<T = unknown> {
+        readonly jsonSchema: SimulatedJSONSchema7;
+        readonly _type?: T;
+      }
+
+      function simulatedVercelJsonSchema<PARAMETERS = unknown>(
+        schema: SimulatedJSONSchema7,
+        _options?: { validate?: (value: unknown) => { success: true; value: PARAMETERS } },
+      ): SimulatedAiSdkSchema<PARAMETERS> {
+        return { jsonSchema: schema };
+      }
+
+      function simplifiedMutableWrapper(schema: {
+        type?: string | string[];
+        required?: string[];
+        properties?: Record<string, unknown>;
+        additionalProperties?: boolean;
+      }): { wrapped: true; type?: string | string[] } {
+        return { wrapped: true, type: schema.type };
+      }
+
+      const client = createMockClient();
+      const toolkit = createAgentMailerToolkit({ client, preset: "read-only" });
+
+      // Both helpers must be directly assignable with zero casts under strict TypeScript
+      const v5Tools = toAiSdkTools(toolkit, { jsonSchema: simulatedVercelJsonSchema });
+      expect(v5Tools.list_inboxes.inputSchema.jsonSchema.type).toBe("object");
+      expect(v5Tools.list_inboxes.inputSchema.jsonSchema.additionalProperties).toBe(false);
+
+      const v4Tools = toAiSdkTools(toolkit, {
+        version: 4,
+        jsonSchema: simulatedVercelJsonSchema,
+      });
+      expect(v4Tools.get_thread.parameters.jsonSchema.required).toEqual(["threadId"]);
+
+      const simplifiedTools = toAiSdkTools(toolkit, { jsonSchema: simplifiedMutableWrapper });
+      expect(simplifiedTools.list_inboxes.inputSchema).toEqual({ wrapped: true, type: "object" });
+    });
   });
 
   describe("2. @agentmailer/toolkit/openai", () => {

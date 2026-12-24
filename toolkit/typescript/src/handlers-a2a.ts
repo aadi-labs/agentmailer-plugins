@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { AgentMailer } from "@agentmailer/sdk";
-import { compact, type ToolHandler } from "./handlers-email.js";
+import { compact, isValidIsoTimestamp, type ToolHandler } from "./handlers-email.js";
 import type { ValidationIssue } from "./types.js";
 
 export class InvalidHandlerArgumentsError extends Error {
@@ -13,34 +13,95 @@ export class InvalidHandlerArgumentsError extends Error {
   }
 }
 
+function isValidHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return (
+      (parsed.protocol === "http:" || parsed.protocol === "https:") &&
+      parsed.hostname.length > 0
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function validateCrossFieldArguments(
   toolName: string,
   args: Readonly<Record<string, unknown>>,
 ): readonly ValidationIssue[] {
+  const issues: ValidationIssue[] = [];
+
   if (toolName === "send_a2a_message" || toolName === "call_external_a2a_agent") {
     const hasText = typeof args.text === "string" && args.text.length > 0;
     const hasParts = Array.isArray(args.parts) && args.parts.length > 0;
     if (!hasText && !hasParts) {
-      return [
-        {
-          path: "text",
-          message: `${toolName} requires either "text" or non-empty "parts"`,
-        },
-      ];
+      issues.push({
+        path: "text",
+        message: `${toolName} requires either "text" or non-empty "parts"`,
+      });
+    }
+    if (toolName === "call_external_a2a_agent") {
+      if (typeof args.targetCardUrl === "string" && !isValidHttpUrl(args.targetCardUrl)) {
+        issues.push({
+          path: "targetCardUrl",
+          message: '"targetCardUrl" must be a valid http:// or https:// URL',
+        });
+      }
     }
   } else if (toolName === "create_a2a_push_config") {
+    if (typeof args.url === "string" && !isValidHttpUrl(args.url)) {
+      issues.push({
+        path: "url",
+        message: '"url" must be a valid http:// or https:// URL',
+      });
+    }
     const hasCredentials = args.authCredentials !== undefined;
     const hasSchemes = Array.isArray(args.authSchemes) && args.authSchemes.length > 0;
     if (hasCredentials && !hasSchemes) {
-      return [
-        {
-          path: "authSchemes",
-          message: '"authSchemes" is required when "authCredentials" is provided',
-        },
-      ];
+      issues.push({
+        path: "authSchemes",
+        message: '"authSchemes" is required when "authCredentials" is provided',
+      });
+    }
+  } else if (toolName === "update_a2a_task") {
+    const hasMessageContent =
+      (typeof args.text === "string" && args.text.length > 0) ||
+      (Array.isArray(args.parts) && args.parts.length > 0);
+    if (!hasMessageContent) {
+      if (args.role !== undefined) {
+        issues.push({
+          path: "role",
+          message: '"role" requires "text" or non-empty "parts" to attach a status message',
+        });
+      }
+      if (args.messageId !== undefined) {
+        issues.push({
+          path: "messageId",
+          message: '"messageId" requires "text" or non-empty "parts" to attach a status message',
+        });
+      }
+    }
+  } else if (toolName === "list_threads" || toolName === "list_messages") {
+    for (const dtField of ["before", "after"] as const) {
+      const raw = args[dtField];
+      if (typeof raw === "string" && !isValidIsoTimestamp(raw)) {
+        issues.push({
+          path: dtField,
+          message: `"${dtField}" must be a valid ISO 8601 timestamp: ${raw}`,
+        });
+      }
+    }
+  } else if (toolName === "create_draft" || toolName === "update_draft") {
+    const raw = args.sendAt;
+    if (typeof raw === "string" && !isValidIsoTimestamp(raw)) {
+      issues.push({
+        path: "sendAt",
+        message: `"sendAt" must be a valid ISO 8601 timestamp: ${raw}`,
+      });
     }
   }
-  return [];
+
+  return issues;
 }
 
 type A2APartInput = Record<string, unknown>;

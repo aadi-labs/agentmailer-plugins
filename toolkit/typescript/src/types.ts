@@ -43,6 +43,29 @@ export interface JsonSchemaObject extends JsonSchemaProperty {
   required?: readonly string[];
 }
 
+export interface MutableJsonSchemaProperty {
+  type?: JsonSchemaType | JsonSchemaType[];
+  description?: string;
+  enum?: (string | number | boolean | null)[];
+  minimum?: number;
+  maximum?: number;
+  minLength?: number;
+  maxLength?: number;
+  minItems?: number;
+  maxItems?: number;
+  items?: MutableJsonSchemaProperty;
+  properties?: Record<string, MutableJsonSchemaProperty>;
+  required?: string[];
+  additionalProperties?: boolean | MutableJsonSchemaProperty;
+}
+
+export interface MutableJsonSchemaObject extends MutableJsonSchemaProperty {
+  type: "object";
+  additionalProperties: boolean;
+  properties: Record<string, MutableJsonSchemaProperty>;
+  required?: string[];
+}
+
 export interface ToolkitTool {
   readonly name: string;
   readonly description: string;

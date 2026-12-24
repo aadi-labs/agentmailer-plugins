@@ -259,13 +259,13 @@ export function redactSecrets(input: string, extraSecrets?: readonly string[]): 
   }
 
   return output
-    .replace(/\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{4,}/gi, "$1 [REDACTED]")
+    .replace(/\b(Bearer|Basic|Token)\s+[A-Za-z0-9._~+/=-]{4,}/gi, "$1 [REDACTED]")
     .replace(
-      /("?(?:authorization|x-api-key|remoteAuthorization|apiKey|api_key)"?\s*[:=]\s*)(["'])[^"']+\2/gi,
+      /(['"]?(?:authorization|x-api-key|remoteAuthorization|remote_authorization|apiKey|api_key)['"]?\s*[:=]\s*)(["'])[^"']+\2/gi,
       "$1$2[REDACTED]$2",
     )
     .replace(
-      /\b((?:authorization|remoteAuthorization)\s*[:=]\s*)(?:[A-Za-z][A-Za-z0-9._-]*\s+)?[^\s,"'}\]\\;]+/gi,
+      /\b((?:authorization|remoteAuthorization|remote_authorization)\s*[:=]\s*)(?:[A-Za-z][A-Za-z0-9._-]*\s+)?[^\s,"'}\]\\;]+/gi,
       "$1[REDACTED]",
     )
     .replace(

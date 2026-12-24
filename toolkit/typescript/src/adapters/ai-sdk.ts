@@ -1,10 +1,18 @@
 import type { AgentMailerToolkit } from "../toolkit.js";
-import type { JsonSchemaObject, ToolExecutionResult } from "../types.js";
+import type {
+  JsonSchemaObject,
+  MutableJsonSchemaObject,
+  ToolExecutionResult,
+} from "../types.js";
 import { cloneSchemaObject } from "./_schema.js";
+
+export type { MutableJsonSchemaObject, MutableJsonSchemaProperty } from "../types.js";
 
 export type AiSdkVersion = 4 | 5;
 
-export type AiSdkSchemaWrapper<TSchema = unknown> = (schema: JsonSchemaObject) => TSchema;
+export type AiSdkSchemaWrapper<TSchema = unknown> = (
+  schema: MutableJsonSchemaObject,
+) => TSchema;
 
 export interface AiSdkToolsOptions<TSchema = JsonSchemaObject> {
   /**
@@ -63,7 +71,7 @@ export function toAiSdkTools<TSchema = JsonSchemaObject>(
     throw new Error(`Unsupported Vercel AI SDK version: ${String(version)}. Expected 4 or 5.`);
   }
 
-  const wrapSchema: (schema: JsonSchemaObject) => TSchema = options.jsonSchema
+  const wrapSchema: (schema: MutableJsonSchemaObject) => TSchema = options.jsonSchema
     ? options.jsonSchema
     : (schema) => schema as unknown as TSchema;
 

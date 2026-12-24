@@ -1,10 +1,15 @@
-import type { JsonSchemaObject, JsonSchemaProperty } from "../types.js";
+import type {
+  JsonSchemaObject,
+  JsonSchemaProperty,
+  MutableJsonSchemaObject,
+  MutableJsonSchemaProperty,
+} from "../types.js";
 
 export function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-export function cloneSchemaProperty(prop: JsonSchemaProperty): JsonSchemaProperty {
+export function cloneSchemaProperty(prop: JsonSchemaProperty): MutableJsonSchemaProperty {
   const cloned: Record<string, unknown> = {};
 
   if (prop.type !== undefined) {
@@ -20,7 +25,7 @@ export function cloneSchemaProperty(prop: JsonSchemaProperty): JsonSchemaPropert
   if (prop.maxItems !== undefined) cloned.maxItems = prop.maxItems;
   if (prop.items !== undefined) cloned.items = cloneSchemaProperty(prop.items);
   if (prop.properties !== undefined) {
-    const nextProps: Record<string, JsonSchemaProperty> = {};
+    const nextProps: Record<string, MutableJsonSchemaProperty> = {};
     for (const [key, child] of Object.entries(prop.properties)) {
       nextProps[key] = cloneSchemaProperty(child);
     }
@@ -34,9 +39,9 @@ export function cloneSchemaProperty(prop: JsonSchemaProperty): JsonSchemaPropert
         : cloneSchemaProperty(prop.additionalProperties);
   }
 
-  return cloned as JsonSchemaProperty;
+  return cloned as MutableJsonSchemaProperty;
 }
 
-export function cloneSchemaObject(schema: JsonSchemaObject): JsonSchemaObject {
-  return cloneSchemaProperty(schema) as JsonSchemaObject;
+export function cloneSchemaObject(schema: JsonSchemaObject): MutableJsonSchemaObject {
+  return cloneSchemaProperty(schema) as MutableJsonSchemaObject;
 }

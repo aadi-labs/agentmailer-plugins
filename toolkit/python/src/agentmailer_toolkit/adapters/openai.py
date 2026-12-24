@@ -207,7 +207,11 @@ class OpenAIAgentsTool:
         return self._sync_invoke(arguments)
 
     async def ainvoke(self, arguments: Any = None) -> str:
-        raw = arguments if isinstance(arguments, str) else json.dumps(arguments or {})
+        raw = (
+            arguments
+            if isinstance(arguments, str)
+            else json.dumps({} if arguments is None else arguments)
+        )
         return await self.on_invoke_tool(None, raw)
 
 

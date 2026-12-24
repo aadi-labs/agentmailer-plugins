@@ -400,7 +400,10 @@ describe("AgentMailerToolkit core", () => {
       });
       expect(res.ok).toBe(true);
       expect(client.a2A.sendTask).toHaveBeenCalledTimes(1);
-      const [handle, payload] = client.a2A.sendTask.mock.calls[0] as [string, Record<string, unknown>];
+      const [handle, payload] = client.a2A.sendTask.mock.calls[0] as unknown as [
+        string,
+        Record<string, unknown>,
+      ];
       expect(handle).toBe("peer-bot");
       expect(payload["A2A-Version"]).toBe("1.0");
       expect(payload["AgentMailer-Identity"]).toBe("sender-bot");
@@ -1014,6 +1017,80 @@ describe("AgentMailerToolkit core", () => {
       expect(direct).not.toContain("w".repeat(12));
       expect(direct).not.toContain(customRawKey);
     });
+
+    it("redacts Token scheme, remote_authorization/remoteAuthorization, and per-call opaque credentials", async () => {
+      const tokVal = "tokval_" + "t".repeat(16);
+      const remoteSnake = "rem_snake_" + "r".repeat(14);
+      const remoteCamel = "rem_camel_" + "c".repeat(14);
+      const direct = redactSecrets(
+        `Token ${tokVal}; remote_authorization=${remoteSnake}; 'remote_authorization': '${remoteSnake}'; remoteAuthorization: ${remoteCamel}`,
+      );
+      expect(direct).not.toContain(tokVal);
+      expect(direct).not.toContain(remoteSnake);
+      expect(direct).not.toContain(remoteCamel);
+
+      const opaqueRemote = "opaque_remote_cred_" + "x".repeat(12);
+      const opaquePushCred = "opaque_push_cred_" + "y".repeat(12);
+      const opaquePushTok = "opaque_push_tok_" + "z".repeat(12);
+
+      const client = createMockClient();
+      client.a2A.callExternal.mockRejectedValueOnce(
+        new Error(`Remote server rejected credential ${opaqueRemote}`),
+      );
+      client.a2A.createPushConfig.mockRejectedValueOnce(
+        new Error(`Push webhook failed with ${opaquePushCred} and ${opaquePushTok}`),
+      );
+
+      const toolkit = createAgentMailerToolkit({ client, preset: "a2a" });
+
+      const extRes = await toolkit.execute("call_external_a2a_agent", {
+        targetCardUrl: "https://remote.example.com/.well-known/agent-card.json",
+        text: "hello",
+        remoteAuthorization: opaqueRemote,
+      });
+      expect(extRes.ok).toBe(false);
+      if (!extRes.ok) {
+        expect(extRes.error.code).toBe("sdk_error");
+        expect(extRes.error.message).not.toContain(opaqueRemote);
+        expect(extRes.error.message).toContain("[REDACTED]");
+      }
+
+      const pushRes = await toolkit.execute("create_a2a_push_config", {
+        taskId: "tsk_1",
+        url: "https://hooks.example.com/a2a",
+        token: opaquePushTok,
+        authSchemes: ["Bearer"],
+        authCredentials: opaquePushCred,
+      });
+      expect(pushRes.ok).toBe(false);
+      if (!pushRes.ok) {
+        expect(pushRes.error.code).toBe("sdk_error");
+        expect(pushRes.error.message).not.toContain(opaquePushCred);
+        expect(pushRes.error.message).not.toContain(opaquePushTok);
+        expect(pushRes.error.message).toContain("[REDACTED]");
+      }
+
+      // Also verify approval hook denial/error messages redact per-call opaque credentials
+      const hookToolkit = createAgentMailerToolkit({
+        client,
+        preset: "a2a",
+        onBeforeExternalWrite: () => ({
+          approved: false,
+          reason: `Denied credential ${opaqueRemote}`,
+        }),
+      });
+      const deniedRes = await hookToolkit.execute("call_external_a2a_agent", {
+        targetCardUrl: "https://remote.example.com/.well-known/agent-card.json",
+        text: "hello",
+        remoteAuthorization: opaqueRemote,
+      });
+      expect(deniedRes.ok).toBe(false);
+      if (!deniedRes.ok) {
+        expect(deniedRes.error.code).toBe("approval_denied");
+        expect(deniedRes.error.message).not.toContain(opaqueRemote);
+        expect(deniedRes.error.message).toContain("[REDACTED]");
+      }
+    });
   });
 
   describe("10. Edge-case validation & safety invariants", () => {
@@ -1056,6 +1133,50 @@ describe("AgentMailerToolkit core", () => {
       expect(badPush.ok).toBe(false);
       if (!badPush.ok) expect(badPush.error.code).toBe("invalid_arguments");
 
+      // Invalid targetCardUrl / push url schemes fail fast before approval hook
+      const badExternalUrl = await toolkit.execute("call_external_a2a_agent", {
+        targetCardUrl: "ftp://bad.example.com/card.json",
+        text: "hi",
+      });
+      expect(badExternalUrl.ok).toBe(false);
+      if (!badExternalUrl.ok) {
+        expect(badExternalUrl.error.code).toBe("invalid_arguments");
+        expect(badExternalUrl.error.details?.[0]?.path).toBe("targetCardUrl");
+      }
+
+      const badPushUrl = await toolkit.execute("create_a2a_push_config", {
+        taskId: "tsk_1",
+        url: "javascript:alert(1)",
+      });
+      expect(badPushUrl.ok).toBe(false);
+      if (!badPushUrl.ok) {
+        expect(badPushUrl.error.code).toBe("invalid_arguments");
+        expect(badPushUrl.error.details?.[0]?.path).toBe("url");
+      }
+
+      // update_a2a_task rejects orphaned role or messageId when text/parts are omitted
+      const orphanedRole = await toolkit.execute("update_a2a_task", {
+        taskId: "tsk_1",
+        state: "TASK_STATE_WORKING",
+        role: "ROLE_AGENT",
+      });
+      expect(orphanedRole.ok).toBe(false);
+      if (!orphanedRole.ok) {
+        expect(orphanedRole.error.code).toBe("invalid_arguments");
+        expect(orphanedRole.error.details?.[0]?.path).toBe("role");
+      }
+
+      const orphanedMsgId = await toolkit.execute("update_a2a_task", {
+        taskId: "tsk_1",
+        state: "TASK_STATE_WORKING",
+        messageId: "msg_orphan",
+      });
+      expect(orphanedMsgId.ok).toBe(false);
+      if (!orphanedMsgId.ok) {
+        expect(orphanedMsgId.error.code).toBe("invalid_arguments");
+        expect(orphanedMsgId.error.details?.[0]?.path).toBe("messageId");
+      }
+
       // None of the invalid cross-field calls may invoke the external-write approval hook
       expect(approvalHook).not.toHaveBeenCalled();
 
@@ -1069,6 +1190,50 @@ describe("AgentMailerToolkit core", () => {
       expect(client.a2A.updateTask).toHaveBeenCalledWith("tsk_1", {
         state: "TASK_STATE_WORKING",
       });
+    });
+
+    it("validates ISO 8601 timestamps on before, after, and sendAt in Step 2", async () => {
+      const client = createMockClient();
+      const toolkit = createAgentMailerToolkit({
+        client,
+        preset: "draft-first",
+        defaultInboxId: "inb_1",
+      });
+
+      for (const [toolName, args, expectedPath] of [
+        ["list_threads", { before: "not-a-timestamp" }, "before"],
+        ["list_threads", { after: "2026-02-30T00:00:00Z" }, "after"],
+        ["list_messages", { before: "12/01/2026" }, "before"],
+        ["list_messages", { after: "2026-01-01T25:00:00Z" }, "after"],
+        ["create_draft", { sendAt: "tomorrow" }, "sendAt"],
+        ["update_draft", { draftId: "drf_1", sendAt: "2026-13-01T00:00:00Z" }, "sendAt"],
+      ] as const) {
+        const res = await toolkit.execute(toolName, args);
+        expect(res.ok, `${toolName} with ${JSON.stringify(args)} should fail`).toBe(false);
+        if (!res.ok) {
+          expect(res.error.code).toBe("invalid_arguments");
+          expect(res.error.details?.[0]?.path).toBe(expectedPath);
+        }
+      }
+
+      expect(client.threads.list).not.toHaveBeenCalled();
+      expect(client.messages.list).not.toHaveBeenCalled();
+      expect(client.drafts.create).not.toHaveBeenCalled();
+      expect(client.drafts.update).not.toHaveBeenCalled();
+
+      // Valid ISO 8601 timestamps succeed
+      await expect(
+        toolkit.execute("list_threads", {
+          before: "2026-12-01T00:00:00Z",
+          after: "2026-01-15T09:30:00+05:30",
+        }),
+      ).resolves.toMatchObject({ ok: true });
+      await expect(
+        toolkit.execute("create_draft", {
+          to: ["user@example.com"],
+          sendAt: "2026-12-25T09:00:00Z",
+        }),
+      ).resolves.toMatchObject({ ok: true });
     });
 
     it("rejects empty or array thread responses during lockInbox ownership checks and blocks prototype-pollution keys", async () => {

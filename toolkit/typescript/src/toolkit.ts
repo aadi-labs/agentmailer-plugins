@@ -30,6 +30,22 @@ const ALL_HANDLERS: Readonly<Record<string, ToolHandler>> = {
   ...A2A_HANDLERS,
 };
 
+const SENSITIVE_ARG_KEYS = ["remoteAuthorization", "authCredentials", "token"] as const;
+
+function extractCallSecrets(
+  baseSecrets: readonly string[],
+  resolvedArgs: Readonly<Record<string, unknown>>,
+): readonly string[] {
+  const extra = [...baseSecrets];
+  for (const key of SENSITIVE_ARG_KEYS) {
+    const val = resolvedArgs[key];
+    if (typeof val === "string" && val.trim().length > 0 && !extra.includes(val)) {
+      extra.push(val);
+    }
+  }
+  return extra;
+}
+
 function isValidPreset(value: string): value is ToolkitPreset {
   return Object.prototype.hasOwnProperty.call(TOOL_PRESETS, value);
 }
@@ -308,6 +324,7 @@ export class AgentMailerToolkit {
     }
 
     // Step 4: External-write approval hook
+    const callSecrets = extractCallSecrets(this.secretValues, resolvedArgs);
     if (tool.safetyTier === "external_write" && this.onBeforeExternalWrite) {
       try {
         const decision = await this.onBeforeExternalWrite({
@@ -322,7 +339,7 @@ export class AgentMailerToolkit {
             error: {
               code: "approval_denied",
               message: decision?.reason
-                ? redactSecrets(decision.reason, this.secretValues)
+                ? redactSecrets(decision.reason, callSecrets)
                 : `External write "${toolName}" was denied by onBeforeExternalWrite.`,
             },
           };
@@ -335,7 +352,7 @@ export class AgentMailerToolkit {
             code: "approval_denied",
             message: `Approval hook failed for "${toolName}": ${extractErrorMessage(
               error,
-              this.secretValues,
+              callSecrets,
             )}`,
           },
         };
@@ -364,7 +381,7 @@ export class AgentMailerToolkit {
       };
     } catch (error) {
       if (error instanceof InvalidHandlerArgumentsError) {
-        const sanitized = redactSecrets(error.message, this.secretValues);
+        const sanitized = redactSecrets(error.message, callSecrets);
         return {
           ok: false,
           tool: toolName,
@@ -381,7 +398,7 @@ export class AgentMailerToolkit {
         tool: toolName,
         error: {
           code: "sdk_error",
-          message: extractErrorMessage(error, this.secretValues),
+          message: extractErrorMessage(error, callSecrets),
           ...(statusCode !== undefined ? { statusCode } : {}),
         },
       };

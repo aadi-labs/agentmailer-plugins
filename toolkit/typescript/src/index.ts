@@ -8,6 +8,8 @@ export type {
   JsonSchemaObject,
   JsonSchemaProperty,
   JsonSchemaType,
+  MutableJsonSchemaObject,
+  MutableJsonSchemaProperty,
   ToolErrorCode,
   ToolExecuteOptions,
   ToolExecutionError,

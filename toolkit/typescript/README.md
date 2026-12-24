@@ -34,7 +34,7 @@ const toolkit = createAgentMailerToolkit({
 |---|---|---|
 | `read-only` *(default)* | 13 | Inboxes, threads, messages, Smart Labels, deliverability, suppressions, contacts, peer resolution, A2A Agent Cards & tasks (zero mutations) |
 | `draft-first` | 17 | `read-only` + reversible private writes (`create_draft`, `update_draft`, `update_thread_state`, `update_thread_labels`) |
-| `email` | 23 | `draft-first` + outbound email & deliverability writes (`send_email`, `reply_to_message`, `forward_message`, `send_draft`, `preview_smart_label`, `create_suppression`) |
+| `email` | 23 | `draft-first` + read-only `preview_smart_label` dry-run, outbound email (`send_email`, `reply_to_message`, `forward_message`, `send_draft`), and suppression writes (`create_suppression`) |
 | `a2a` | 11 | A2A/peer read tools + `send_a2a_message` (locked to `SendMessage`), `update_a2a_task`, `call_external_a2a_agent`, `create_a2a_push_config`, `link_thread_to_a2a_context` |
 | `full` | 28 | Union of all 28 non-destructive tools (excludes destructive deletes by design) |
 
@@ -46,7 +46,7 @@ Use `includeTools` (additive on top of `preset`) and `excludeTools` (subtractive
 - **Inbox scope locking (`lockInbox: true`):** Locks required-inbox tools, pins optional-inbox tools (`list_smart_labels`, `preview_smart_label`, `get_deliverability_summary`, `resolve_peer`), and verifies thread ownership before thread-ID-only mutations (`update_thread_labels`, `link_thread_to_a2a_context`).
 - **Automatic idempotency:** Injects UUIDv4 `idempotencyKey` (for email/draft sends) and `messageId` (for A2A sends/updates) when omitted while preserving caller-supplied values for retries.
 - **Approval hook (`onBeforeExternalWrite`):** Runs before any `external_write` tool executes; returning `{ approved: false, reason }` blocks the call with `approval_denied`.
-- **Credential redaction:** Strips API keys, `Bearer`/`Basic` credentials, and auth headers from error messages.
+- **Credential redaction:** Strips API keys, `Bearer`/`Basic`/`Token` credentials, per-call A2A credentials, and auth headers from error messages.
 
 ## Framework Adapters
 
