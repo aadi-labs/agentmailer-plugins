@@ -259,3 +259,7 @@ redirects:
     destination: https://github.com/aadi-labs/agentmailer-plugins/releases
   - source: /api-reference
     destination: /api-reference/agent-mailer-api/inboxes/list
+  - source: /guides/events-and-channels/agent-mailer-events
+    destination: /guides/events/agent-mailer-events
+  - source: /guides/events-and-channels/event-api-reference
+    destination: /guides/events/event-api-reference
