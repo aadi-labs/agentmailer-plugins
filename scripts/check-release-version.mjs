@@ -7,7 +7,9 @@ if (!expected || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(expected)) {
 
 const files = [
   ["sdk/typescript/package.json", /"version":\s*"([^"]+)"/],
+  ["toolkit/typescript/package.json", /"version":\s*"([^"]+)"/],
   ["sdk/python/pyproject.toml", /^version = "([^"]+)"/m],
+  ["toolkit/python/pyproject.toml", /^version = "([^"]+)"/m],
   ["sdk/rust/Cargo.toml", /^version = "([^"]+)"/m],
   ["sdk/ruby/lib/AgentMailer/version.rb", /VERSION = "([^"]+)"/],
   ["cli/Cargo.toml", /^version = "([^"]+)"/m],

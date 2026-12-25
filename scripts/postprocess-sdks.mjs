@@ -16,6 +16,12 @@ const languages = ["typescript", "python", "rust", "ruby", "go", "swift"];
 for (const sdk of languages) {
   await writeFile(resolve(`sdk/${sdk}/LICENSE`), license);
 }
+if (await pathExists(resolve("toolkit/typescript"))) {
+  await writeFile(resolve("toolkit/typescript/LICENSE"), license);
+}
+if (await pathExists(resolve("toolkit/python"))) {
+  await writeFile(resolve("toolkit/python/LICENSE"), license);
+}
 
 await copyFile(
   resolve("client-extensions/typescript/workflows.ts"),
@@ -114,6 +120,29 @@ if (missingAllEntries.length > 0) {
   );
 }
 await writeFile(pythonIndexPath, pythonIndex);
+
+// Pydantic 2.14 raises RecursionError when evaluating implicit self-recursive
+// typing.Union aliases emitted for recursive JSON values (e.g. A2ATaskSchema0).
+// Relax recursive list/dict element annotations to typing.Any while keeping
+// the outer JSON-value union intact.
+const pythonTypesDir = resolve("sdk/python/src/agentmailer/types");
+for (const entry of await readdir(pythonTypesDir, { withFileTypes: true })) {
+  if (!entry.isFile() || !entry.name.endsWith(".py")) continue;
+  const typePath = resolve(pythonTypesDir, entry.name);
+  const source = await readFile(typePath, "utf8");
+  const aliasMatch = source.match(/^([A-Z][A-Za-z0-9_]+)\s*=\s*typing\.Union\[/m);
+  if (!aliasMatch) continue;
+  const aliasName = aliasMatch[1];
+  const selfRefList = `typing.List[typing.Optional["${aliasName}"]]`;
+  const selfRefDict = `typing.Dict[str, typing.Optional["${aliasName}"]]`;
+  if (!source.includes(selfRefList) && !source.includes(selfRefDict)) continue;
+  const rewritten = source
+    .replaceAll(selfRefList, "typing.List[typing.Any]")
+    .replaceAll(selfRefDict, "typing.Dict[str, typing.Any]");
+  if (rewritten !== source) {
+    await writeFile(typePath, rewritten);
+  }
+}
 
 const displayNames = {
   typescript: "TypeScript",

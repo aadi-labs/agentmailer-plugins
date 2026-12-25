@@ -9,8 +9,8 @@ importers:
   .:
     devDependencies:
       fern-api:
-        specifier: 5.255.0
-        version: 5.255.0
+        specifier: 5.258.0
+        version: 5.258.0
 
   examples/agentmailer-a2a-delegation/typescript:
     dependencies:
@@ -1300,8 +1300,8 @@ packages:
       picomatch:
         optional: true
 
-  fern-api@5.255.0:
-    resolution: {integrity: sha512-ckS08UoWlYXaqJ46Gr0rY70rEnyVbU/n9kHXDM7okZ2oOwFHBSAAMxMocgArsW5xLdNMUKTjXsiXsVwE9fAi6Q==}
+  fern-api@5.258.0:
+    resolution: {integrity: sha512-BbZtuzamudqJYyGtKnkgSs2YGKAFJ5oaCrENBGCJKyncP/57Wt2jIXMOb3pOqALXE10qdbaxT/V3w80TgUYOrQ==}
     hasBin: true
 
   fsevents@2.3.2:
@@ -2355,7 +2355,7 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.7
 
-  fern-api@5.255.0:
+  fern-api@5.258.0:
     optionalDependencies:
       '@boundaryml/baml': 0.219.0
 

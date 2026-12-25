@@ -13,9 +13,10 @@ if (process.env.SEND_A2A_EXAMPLE === "1") {
     throw new Error(`${handle} does not advertise skill ${requestedSkill}`);
   }
   const response = await client.a2A.sendTask(handle, {
+    "A2A-Version": "1.0",
     jsonrpc: "2.0",
     id: randomUUID(),
-    method: "message/send",
+    method: "SendMessage",
     params: { message: { messageId: randomUUID(), role: "ROLE_USER", parts: [
       { text: required("AGENTMAILER_TASK_TEXT"), metadata: { requestedSkill } },
     ] } },

@@ -24,9 +24,10 @@ if os.environ.get("SEND_A2A_EXAMPLE") == "1":
         raise RuntimeError(f"{handle} does not advertise skill {requested_skill}")
     response = client.a2a.send_task(
         handle,
+        a2a_version="1.0",
         jsonrpc="2.0",
         id=str(uuid.uuid4()),
-        method="message/send",
+        method="SendMessage",
         params={"message": {
             "messageId": str(uuid.uuid4()),
             "role": "ROLE_USER",

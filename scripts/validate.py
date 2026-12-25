@@ -187,7 +187,7 @@ def validate() -> None:
     assert isinstance(portable_manifest, dict)
     assert isinstance(cursor_manifest, dict)
     assert claude_manifest["name"] == codex_manifest["name"] == cursor_manifest["name"] == portable_manifest["name"] == "agentmailer"
-    assert claude_manifest["version"] == codex_manifest["version"] == cursor_manifest["version"] == portable_manifest["version"] == "0.5.0"
+    assert claude_manifest["version"] == codex_manifest["version"] == cursor_manifest["version"] == portable_manifest["version"] == "0.6.0"
     assert portable_manifest["$schema"] == PLUGIN_SCHEMA
     assert set(portable_manifest.keys()).issubset(AGENT_PLUGINS_ALLOWED_KEYS), (
         f"root plugin.json has non-standard keys: {sorted(set(portable_manifest.keys()) - AGENT_PLUGINS_ALLOWED_KEYS)}"
@@ -339,7 +339,8 @@ def validate() -> None:
     assert pi_package["type"] == "module"
     assert pi_package["openclaw"]["extensions"] == ["./openclaw/index.js"]
     assert pi_package["packageManager"] == "pnpm@11.23.0"
-    assert pi_package["devDependencies"]["fern-api"] == "5.255.0"
+    fern_config = load_json(ROOT / "fern/fern.config.json")
+    assert pi_package["devDependencies"]["fern-api"] == fern_config["version"] == "5.258.0"
     assert pi_package["peerDependencies"]["openclaw"].startswith(">=")
     assert pi_package["peerDependenciesMeta"]["openclaw"]["optional"] is True
     for packaged_path in (

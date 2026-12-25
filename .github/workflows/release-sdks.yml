@@ -49,11 +49,18 @@ jobs:
           registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @agentmailer/sdk test:unit -- --run
-      - run: pnpm --filter @agentmailer/sdk build
+      - run: pnpm build:toolkit
+      - run: pnpm test:toolkit:ts
       - run: pnpm --filter @agentmailer/sdk pack --pack-destination /tmp
+      - run: pnpm --filter @agentmailer/toolkit pack --pack-destination /tmp
       - if: ${{ inputs.publish }}
         run: npm publish --provenance --access public
         working-directory: sdk/typescript
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - if: ${{ inputs.publish }}
+        run: npm publish --provenance --access public
+        working-directory: toolkit/typescript
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
@@ -68,10 +75,16 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install --upgrade build
       - run: python -m build sdk/python
+      - run: PYTHONPATH=toolkit/python/src python -m unittest discover -s toolkit/python/tests -v
+      - run: python -m build toolkit/python
       - if: ${{ inputs.publish }}
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: sdk/python/dist/
+      - if: ${{ inputs.publish }}
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: toolkit/python/dist/
 
   crates:
     needs: validate

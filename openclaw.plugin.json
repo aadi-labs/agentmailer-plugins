@@ -1,8 +1,8 @@
 {
   "id": "agentmailer",
   "name": "AgentMailer",
-  "description": "Email inboxes, AI Smart Labels, interactive MCP Apps, and persistent identities for AI agents with human-approved email and agent-to-agent communication through MCP.",
-  "version": "0.5.0",
+  "description": "Email inboxes, deliverability guardrails, AI Smart Labels, interactive MCP Apps, official agent toolkits, and A2A 1.0 streaming for AI agents through MCP.",
+  "version": "0.6.0",
   "icon": "https://raw.githubusercontent.com/aadi-labs/agentmailer-plugins/main/plugins/agentmailer/assets/agentmailer-icon-512.png",
   "skills": ["./skills"],
   "activation": {

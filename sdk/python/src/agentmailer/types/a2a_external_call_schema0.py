@@ -8,6 +8,6 @@ A2AExternalCallSchema0 = typing.Union[
     str,
     float,
     bool,
-    typing.List[typing.Optional["A2AExternalCallSchema0"]],
-    typing.Dict[str, typing.Optional["A2AExternalCallSchema0"]],
+    typing.List[typing.Any],
+    typing.Dict[str, typing.Any],
 ]

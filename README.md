@@ -9,12 +9,12 @@ business approvals.
 
 This repository is the canonical source for thirteen AgentMailer skills, one compatibility skill, two generated aliases, and one hosted MCP connection for Antigravity, Claude, ChatGPT, Codex, Cursor, Grok, Pi, Muse, OpenCode, OpenClaw, Hermes Agent, and compatible [Agent Skills](https://agentskills.io) or [Agent Plugins](https://agent-plugins.org) clients. Top-level skill directories are the authoring source used by skills.sh. `skills/` is a deterministic client export; do not edit it directly. The MCP server owns live data, authentication, authorization, and actions.
 
-## What's in `v0.5.0`
+## What's in `v0.6.0`
 
-- **5 interactive SEP-1865 MCP Apps** (`ui://agentmailer/inbox-threads-v1.html`, `draft-approval-v1.html`, `smart-labels-v1.html`, `a2a-activity-v1.html`, and `identity-status-v1.html`) plus the optional side-pane entrypoint `open_agentmailer_inbox`—rendered interactively in Antigravity, Claude, ChatGPT, Cursor, and Grok while preserving lossless structured text/JSON tool outputs for terminal and headless hosts (Pi, Muse, Codex CLI, OpenClaw, OpenCode, Hermes).
-- **5 MCP Prompts** (`triage_inbox`, `draft_reply`, `setup_smart_label`, `a2a_delegate`, `check_connection_health`) for repeatable slash-command and prompt-picker workflows.
-- **Live `agentmailer://` MCP Resources** (`agentmailer://identity`, `agentmailer://inboxes`, `agentmailer://smart-labels`, plus thread, message, and A2A task resource templates) protected by the same RBAC and scoped API key checks as tools.
-- **13 canonical skills including `agentmailer-smart-labels` and `agentmailer-deliverability`** served via **SEP-2640 Skills over MCP** (`io.modelcontextprotocol/skills`, `directoryRead: true`) on both `https://api.agentmailer.ai/mcp` (authenticated) and `https://api.agentmailer.ai/docs/mcp` (public documentation and skills).
+- **Official Agent Framework Toolkits (`@agentmailer/toolkit` TypeScript & `agentmailer-toolkit` Python)** — 28 canonical Email, Smart Labels, Deliverability/Suppressions, Contacts/Peers, and A2A 1.0 tools across 5 safety presets (`read-only` default, `draft-first`, `email`, `a2a`, `full`) with zero heavy mandatory dependencies, air-tight `lockInbox` / `lock_inbox`, human-in-the-loop `onBeforeExternalWrite` approval hooks, and adapters for Vercel AI SDK, OpenAI / Agents, Anthropic, LangChain, Mastra, PydanticAI, and CrewAI.
+- **Email Deliverability & Suppression Guardrails** — structured delivery event ledger, org-wide auto-suppression (`422 recipient_suppressed`), domain health diagnostics, and the `agentmailer-deliverability` skill.
+- **A2A 1.0 Real-Time Streaming & Push Notifications** — edge SSE streaming (`SendStreamingMessage`, `SubscribeToTask`), SSRF-hardened encrypted push webhooks (`Create`/`Get`/`List`/`DeleteTaskPushNotificationConfig`), and 97 typed client operations across 6 SDKs + Rust CLI.
+- **5 interactive SEP-1865 MCP Apps, 5 MCP Prompts, and live `agentmailer://` MCP Resources** (`inbox-threads-v1`, `draft-approval-v1`, `smart-labels-v1`, `a2a-activity-v1`, `identity-status-v1`) plus **13 canonical skills** served via **SEP-2640 Skills over MCP** on `https://api.agentmailer.ai/mcp` and `https://api.agentmailer.ai/docs/mcp`.
 
 ## Agent entry points
 

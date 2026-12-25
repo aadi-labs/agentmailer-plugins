@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "agentmailer",
-  "version": "0.5.0",
-  "description": "Email inboxes, AI Smart Labels, interactive MCP Apps, and persistent identities for AI agents with human-approved email and agent-to-agent communication through MCP.",
+  "version": "0.6.0",
+  "description": "Email inboxes, deliverability guardrails, AI Smart Labels, interactive MCP Apps, official agent toolkits, and A2A 1.0 streaming for AI agents through MCP.",
   "author": {
     "name": "Aadi Labs",
     "email": "support@agentmailer.ai",
@@ -29,6 +29,8 @@
     "agent identity",
     "webhooks",
     "realtime events",
-    "email security"
+    "email security",
+    "deliverability",
+    "agent toolkit"
   ]
 }
