@@ -28,16 +28,10 @@ aliases:
     - typescript-sdk
     - python-sdk
     - rust-sdk
-    - ruby-sdk
-    - go-sdk
-    - swift-sdk
   all:
     - typescript-sdk
     - python-sdk
     - rust-sdk
-    - ruby-sdk
-    - go-sdk
-    - swift-sdk
     - cli
 groups:
   typescript-sdk:
@@ -95,41 +89,6 @@ groups:
           packageDescription: Official Rust SDK for the AgentMailer API.
           packageLicense: MIT
           packageRepository: https://github.com/aadi-labs/agentmailer-plugins
-  ruby-sdk:
-    generators:
-      - name: fern-ruby-sdk
-        version: 1.45.4
-        output:
-          location: local-file-system
-          path: ../sdk/ruby
-        config:
-          moduleName: AgentMailer
-          enableWireTests: true
-  go-sdk:
-    generators:
-      - name: fern-go-sdk
-        version: 1.72.3
-        output:
-          location: local-file-system
-          path: ../sdk/go
-        config:
-          module:
-            path: github.com/aadi-labs/agentmailer-plugins/sdk/go
-          clientName: AgentMailer
-          clientConstructorName: New
-          enableWireTests: true
-  swift-sdk:
-    generators:
-      - name: fern-swift-sdk
-        version: 0.37.7
-        output:
-          location: local-file-system
-          path: ../sdk/swift
-        config:
-          clientClassName: AgentMailer
-          environmentEnumName: AgentMailerEnvironment
-          moduleName: AgentMailer
-          enableWireTests: true
   cli:
     generators:
       - name: fern-cli-generator

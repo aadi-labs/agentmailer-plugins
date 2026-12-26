@@ -25,8 +25,8 @@ depend on deployment timing.
 
 Configure `AGENTMAILER_SMOKE_API_KEY` in the protected `client-smoke` GitHub environment. The credential should be restricted to `inboxes:read` in an isolated smoke-test workspace. These workflows never create inboxes or send email.
 
-Go and Swift are released from signed repository tags. Rust, Ruby, and the CLI require their registry or GitHub release workflows before they can be described as published. Do not replace the exact-version registry checks with source installs.
+Rust and the CLI require their registry or GitHub release workflows before they can be described as published. Do not replace the exact-version registry checks with source installs.
 
-`release-sdks.yml` is deliberately manual and defaults to a dry run. Public publishing additionally requires approval in the protected `client-release` environment. It publishes npm and PyPI with provenance or trusted publishing and uses scoped registry credentials for crates.io and RubyGems. Go uses the `sdk/go/vX.Y.Z` module tag; Swift uses the root `vX.Y.Z` tag and the repository-level `Package.swift` manifest.
+`release-sdks.yml` is deliberately manual and defaults to a dry run. Public publishing additionally requires approval in the protected `client-release` environment. It publishes npm and PyPI with provenance or trusted publishing and uses scoped registry credentials for crates.io.
 
 Generated files should not be hand-edited. Put durable metadata and documentation changes in `fern/generators.yml` or the deterministic post-processors under `scripts/`.

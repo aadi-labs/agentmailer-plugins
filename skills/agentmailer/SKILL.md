@@ -1,6 +1,6 @@
 ---
 name: agentmailer
-description: Build with AgentMailer's typed TypeScript, Python, Rust, Ruby, Go, or Swift SDK for persistent agent identities, email, AI Smart Labels, A2A communication, contacts, events, domains, and policy.
+description: Build with AgentMailer's typed TypeScript, Python, or Rust SDK for persistent agent identities, email, AI Smart Labels, A2A communication, contacts, events, domains, and policy.
 ---
 
 # AgentMailer SDK
@@ -10,7 +10,7 @@ Use this skill when implementing AgentMailer in application code. AgentMailer is
 ## Choose an integration surface
 
 - Use the TypeScript (`@agentmailer/sdk`) or Python (`agentmailer`) SDK for the maintained `AgentMailerWorkflows` helpers, Standard Webhooks verifiers, and generated resource clients (including `client.smartLabels.*` / `client.smart_labels.*`, `client.suppressions.*`, `client.deliverability.summary(...)`, A2A tasks/contexts/external calls/push configs, contacts, peer resolution, and conversation links).
-- Use Rust, Ruby, Go, or Swift when the host application needs a native typed client.
+- Use Rust when the host application needs a native typed client.
 - Use `agentmailer-mcp` when an interactive agent client can complete OAuth and should use hosted MCP tools, interactive MCP Apps (`ui://agentmailer/*-v1.html`), MCP Prompts, live `agentmailer://` resources, and Skills over MCP.
 - Use `agentmailer-cli` for shell automation, inspection, Smart Labels management, and reproducible operational checks.
 

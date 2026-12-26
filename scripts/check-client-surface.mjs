@@ -103,21 +103,12 @@ const generatedFeatureClients = [
   "../sdk/typescript/src/api/resources/smartLabels/client/Client.ts",
   "../sdk/python/src/agentmailer/smart_labels/client.py",
   "../sdk/rust/src/api/resources/smart_labels/mod.rs",
-  "../sdk/ruby/lib/AgentMailer/smart_labels/client.rb",
-  "../sdk/go/smartlabels/client.go",
-  "../sdk/swift/Sources/Resources/SmartLabels/SmartLabelsClient.swift",
   "../sdk/typescript/src/api/resources/suppressions/client/Client.ts",
   "../sdk/python/src/agentmailer/suppressions/client.py",
   "../sdk/rust/src/api/resources/suppressions/mod.rs",
-  "../sdk/ruby/lib/AgentMailer/suppressions/client.rb",
-  "../sdk/go/suppressions/client.go",
-  "../sdk/swift/Sources/Resources/Suppressions/SuppressionsClient.swift",
   "../sdk/typescript/src/api/resources/deliverability/client/Client.ts",
   "../sdk/python/src/agentmailer/deliverability/client.py",
   "../sdk/rust/src/api/resources/deliverability/mod.rs",
-  "../sdk/ruby/lib/AgentMailer/deliverability/client.rb",
-  "../sdk/go/deliverability/client.go",
-  "../sdk/swift/Sources/Resources/Deliverability/DeliverabilityClient.swift",
 ];
 for (const relativePath of generatedFeatureClients) {
   try {

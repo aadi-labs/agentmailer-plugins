@@ -186,9 +186,6 @@ OAuth-first agent integration described above.
 | TypeScript | [`sdk/typescript`](sdk/typescript/) | `@agentmailer/sdk` |
 | Python | [`sdk/python`](sdk/python/) | `agentmailer` |
 | Rust | [`sdk/rust`](sdk/rust/) | `agentmailer` |
-| Ruby | [`sdk/ruby`](sdk/ruby/) | `agentmailer` |
-| Go | [`sdk/go`](sdk/go/) | `github.com/aadi-labs/agentmailer-plugins/sdk/go` |
-| Swift | [`sdk/swift`](sdk/swift/) | `AgentMailer` |
 | CLI | [`cli`](cli/) | `agentmailer` binary |
 
 All clients accept `AGENTMAILER_API_KEY` and default to
@@ -256,7 +253,7 @@ For clients that require an API key, follow the canonical sequence at <https://a
 
 | Skill | Use it for |
 | --- | --- |
-| `agentmailer` | Build typed integrations with the TypeScript, Python, Rust, Ruby, Go, or Swift SDK |
+| `agentmailer` | Build typed integrations with the TypeScript, Python, or Rust SDK |
 | `agentmailer-cli` | Operate AgentMailer from a shell with structured output and safe retries |
 | `agentmailer-mcp` | Connect, complete human approval, or troubleshoot hosted MCP OAuth |
 | `agentmailer-toolkit` | Add `@agentmailer/toolkit` / `agentmailer-toolkit` presets, framework adapters, and event hooks |
@@ -338,7 +335,7 @@ compat/hermes/config.yaml             Hermes OAuth MCP config template
 compat/openclaw/openclaw.json         OpenClaw MCP fallback for older releases
 submission/                          Review-ready listing and test material
 fern/                                Pinned API contract and Fern generators
-sdk/                                 TypeScript, Python, Rust, Ruby, Go, and Swift SDKs
+sdk/                                 TypeScript, Python, and Rust SDKs
 toolkit/                             Official TypeScript & Python agent framework toolkits + tool manifest
 cli/                                 Generated `agentmailer` command-line client
 examples/                            Named Python and TypeScript workflow examples

@@ -17,7 +17,6 @@ on:
       - scripts/postprocess-*.mjs
       - scripts/sync-openapi.mjs
       - scripts/test-*.sh
-      - scripts/tidy-go.sh
       - package.json
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
@@ -96,40 +95,11 @@ jobs:
           /tmp/agentmailer-python-consumer/bin/pip install sdk/python/dist/*.whl
           /tmp/agentmailer-python-consumer/bin/python -c 'from agentmailer import AgentMailer; client = AgentMailer(api_key="test"); assert client.inboxes and client.a2a'
 
-  ruby:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: sdk/ruby
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.3"
-      - run: find lib -name '*.rb' -exec ruby -c {} \;
-      - run: gem build AgentMailer.gemspec
-      - name: Smoke test the built Ruby gem
-        run: |
-          gem install --install-dir /tmp/agentmailer-ruby-consumer --no-document agentmailer-*.gem
-          ruby -e 'gem_path = Dir["/tmp/agentmailer-ruby-consumer/gems/agentmailer-*/lib"].first or raise "installed gem not found"; $LOAD_PATH.unshift(gem_path); require "agentmailer"; raise "missing client" unless defined?(AgentMailer::Client)'
-
-  go:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: sh scripts/test-go.sh
-
   rust:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: sh scripts/test-rust.sh
-
-  swift:
-    runs-on: macos-15
-    steps:
-      - uses: actions/checkout@v4
-      - run: swift test
 
   cli:
     runs-on: ubuntu-latest

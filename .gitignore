@@ -32,15 +32,10 @@ node_modules/
 **/fern-dist/
 **/.build/
 **/target/
-**/*.gem
 coverage/
 .cache/
 .vite/
 *.tsbuildinfo
-
-# Swift package and Xcode output
-.swiftpm/
-DerivedData/
 
 # Local environment files
 .env

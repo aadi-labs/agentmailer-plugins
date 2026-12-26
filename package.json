@@ -45,7 +45,7 @@
     "examples:generate": "node scripts/generate-examples.mjs",
     "sdk:sync": "node scripts/sync-openapi.mjs && pnpm docs:build",
     "sdk:sync:check": "node scripts/sync-openapi.mjs --check",
-    "sdk:postprocess": "node scripts/postprocess-sdks.mjs && node scripts/clean-generated-dependencies.mjs && sh scripts/tidy-go.sh",
+    "sdk:postprocess": "node scripts/postprocess-sdks.mjs && node scripts/clean-generated-dependencies.mjs",
     "sdk:generate": "pnpm sdk:generate:local",
     "sdk:generate:local": "pnpm sdk:sync && sh scripts/generate-local.sh all-sdks && pnpm sdk:postprocess && pnpm install --frozen-lockfile",
     "cli:generate": "pnpm cli:generate:local",
@@ -57,9 +57,7 @@
     "test:toolkit:py": "PYTHONPATH=toolkit/python/src python3 -m unittest discover -s toolkit/python/tests -v",
     "test:toolkit": "pnpm test:toolkit:ts && pnpm test:toolkit:py",
     "test:typescript": "pnpm --filter @agentmailer/sdk test:unit -- --run",
-    "test:go": "sh scripts/test-go.sh",
-    "test:rust": "sh scripts/test-rust.sh",
-    "test:swift": "swift test --package-path sdk/swift"
+    "test:rust": "sh scripts/test-rust.sh"
   },
   "keywords": [
     "pi-package",

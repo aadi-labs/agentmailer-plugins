@@ -102,9 +102,6 @@ def validate() -> None:
         ROOT / "sdk/typescript/package.json",
         ROOT / "sdk/python/pyproject.toml",
         ROOT / "sdk/rust/Cargo.toml",
-        ROOT / "sdk/ruby/AgentMailer.gemspec",
-        ROOT / "sdk/go/go.mod",
-        ROOT / "sdk/swift/Package.swift",
         ROOT / "cli/Cargo.toml",
         ROOT / "toolkit/tool-manifest.json",
         ROOT / "toolkit/typescript/package.json",
@@ -364,9 +361,6 @@ def validate() -> None:
         "../sdk/typescript",
         "../sdk/python",
         "../sdk/rust",
-        "../sdk/ruby",
-        "../sdk/go",
-        "../sdk/swift",
         "../cli",
     ):
         assert f"path: {path}" in generators, f"missing Fern output path {path}"
@@ -429,14 +423,13 @@ def validate() -> None:
     assert components["A2APushConfig"]["properties"]["id"]["type"] == "string"
     assert components["CreateA2APushConfigRequest"]["properties"]["url"]["type"] == "string"
 
-    for language in ("typescript", "python", "rust", "ruby", "go", "swift"):
+    for language in ("typescript", "python", "rust"):
         sdk_readme = (ROOT / "sdk" / language / "README.md").read_text(
             encoding="utf-8"
         )
         assert sdk_readme.startswith("# AgentMailer ")
         assert "AadiLabs" not in sdk_readme
         assert "<git-url>" not in sdk_readme
-    assert (ROOT / "sdk/ruby/lib/agentmailer.rb").is_file()
     assert (ROOT / "examples/clients/typescript.ts").is_file()
     assert (ROOT / "examples/clients/python.py").is_file()
     assert (ROOT / "examples/clients/cli.sh").is_file()

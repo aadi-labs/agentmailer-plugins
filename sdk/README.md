@@ -2,7 +2,7 @@
 
 The source-of-truth Fern project and generated SDK monorepo for AgentMailer.
 One annotated snapshot of the public OpenAPI contract generates consistent
-clients for TypeScript, Python, Rust, Ruby, Go, and Swift.
+clients for TypeScript, Python, and Rust.
 
 ## Repository layout
 
@@ -12,9 +12,6 @@ clients for TypeScript, Python, Rust, Ruby, Go, and Swift.
 typescript/            Generated TypeScript SDK
 python/                Generated Python SDK
 rust/                  Generated Rust SDK
-ruby/                  Generated Ruby SDK
-go/                    Generated Go SDK
-swift/                 Generated Swift SDK
 ```
 
 The sibling [`../cli`](../cli/) directory is emitted from the same Fern project,

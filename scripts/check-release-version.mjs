@@ -11,7 +11,6 @@ const files = [
   ["sdk/python/pyproject.toml", /^version = "([^"]+)"/m],
   ["toolkit/python/pyproject.toml", /^version = "([^"]+)"/m],
   ["sdk/rust/Cargo.toml", /^version = "([^"]+)"/m],
-  ["sdk/ruby/lib/AgentMailer/version.rb", /VERSION = "([^"]+)"/],
   ["cli/Cargo.toml", /^version = "([^"]+)"/m],
 ];
 

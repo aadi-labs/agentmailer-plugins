@@ -19,7 +19,7 @@
   "aliases": {
     "agentmailer-sdk": {
       "target": "agentmailer",
-      "description": "Compatibility alias for the AgentMailer SDK skill. Use it to build typed AgentMailer integrations in TypeScript, Python, Rust, Ruby, Go, or Swift."
+      "description": "Compatibility alias for the AgentMailer SDK skill. Use it to build typed AgentMailer integrations in TypeScript, Python, or Rust."
     },
     "agentmailer-manage-inboxes": {
       "target": "agentmailer-inbox",
