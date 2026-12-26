@@ -110,9 +110,15 @@ jobs:
       - run: sh scripts/test-rust.sh
       - run: cargo package --manifest-path sdk/rust/Cargo.toml
       - if: ${{ inputs.publish }}
-        run: cargo publish --manifest-path sdk/rust/Cargo.toml --token "$CARGO_REGISTRY_TOKEN"
+        name: Publish agentmailer crate
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          if curl -fsS -A "agentmailer-release/1.0" "https://crates.io/api/v1/crates/agentmailer/${{ inputs.version }}" >/dev/null 2>&1; then
+            echo "agentmailer@${{ inputs.version }} is already published on crates.io; skipping."
+          else
+            cargo publish --manifest-path sdk/rust/Cargo.toml
+          fi
 
   rubygems:
     needs: validate
@@ -128,10 +134,15 @@ jobs:
           ruby-version: "3.3"
       - run: gem build AgentMailer.gemspec
       - if: ${{ inputs.publish }}
+        uses: rubygems/configure-rubygems-credentials@v2
+        with:
+          owner: "259783"
+      - if: ${{ inputs.publish }}
+        name: Publish agentmailer gem
         run: |
-          mkdir -p ~/.gem
-          printf -- '---\n:rubygems_api_key: %s\n' "$RUBYGEMS_API_KEY" > ~/.gem/credentials
-          chmod 0600 ~/.gem/credentials
-          gem push agentmailer-${{ inputs.version }}.gem
-        env:
-          RUBYGEMS_API_KEY: ${{ secrets.RUBYGEMS_API_KEY }}
+          if curl -fsS "https://rubygems.org/api/v1/versions/agentmailer.json" 2>/dev/null \
+            | ruby -rjson -e 'exit(JSON.parse(STDIN.read).any? { |v| v["number"] == ARGV[0] } ? 0 : 1)' "${{ inputs.version }}"; then
+            echo "agentmailer@${{ inputs.version }} is already published on RubyGems; skipping."
+          else
+            gem push "agentmailer-${{ inputs.version }}.gem"
+          fi
