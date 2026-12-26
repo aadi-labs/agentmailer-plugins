@@ -119,3 +119,23 @@ jobs:
           else
             cargo publish --manifest-path sdk/rust/Cargo.toml
           fi
+
+  cli:
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: client-release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --manifest-path cli/Cargo.toml --locked
+      - run: cargo package --manifest-path cli/Cargo.toml --locked
+      - if: ${{ inputs.publish }}
+        name: Publish agentmailer-cli crate
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          if curl -fsS -A "agentmailer-release/1.0" "https://crates.io/api/v1/crates/agentmailer-cli/${{ inputs.version }}" >/dev/null 2>&1; then
+            echo "agentmailer-cli@${{ inputs.version }} is already published on crates.io; skipping."
+          else
+            cargo publish --manifest-path cli/Cargo.toml --locked
+          fi
