@@ -23,6 +23,7 @@
     "openclaw.plugin.json",
     "openclaw",
     ".mcp.json",
+    ".antigravity-plugin",
     ".claude-plugin",
     ".codex-plugin",
     ".cursor-plugin",

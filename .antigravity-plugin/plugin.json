@@ -1,0 +1,43 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "agentmailer",
+  "displayName": "AgentMailer",
+  "version": "0.6.0",
+  "description": "Email inboxes, deliverability guardrails, AI Smart Labels, interactive MCP Apps, official agent toolkits, and A2A 1.0 streaming for AI agents through MCP.",
+  "logo": "plugins/agentmailer/assets/agentmailer-icon-512.png",
+  "suggestedPrompts": [
+    "Show my AgentMailer inboxes and triage unread threads",
+    "Preview a Smart Label for invoices and tune its confidence threshold",
+    "Discover an A2A agent card and delegate a tracked task"
+  ],
+  "author": {
+    "name": "Aadi Labs",
+    "email": "support@agentmailer.ai",
+    "url": "https://agentmailer.ai"
+  },
+  "homepage": "https://agentmailer.ai/docs",
+  "repository": "https://github.com/aadi-labs/agentmailer-plugins",
+  "license": "MIT",
+  "keywords": [
+    "agentmailer",
+    "email",
+    "email inbox",
+    "agent mail",
+    "agent email",
+    "agent inbox",
+    "AI agents",
+    "agent-to-agent communication",
+    "agent communication",
+    "A2A",
+    "mcp",
+    "mcp apps",
+    "smart labels",
+    "ai labeling",
+    "agent identity",
+    "webhooks",
+    "realtime events",
+    "email security",
+    "deliverability",
+    "agent toolkit"
+  ]
+}
