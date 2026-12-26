@@ -134,7 +134,7 @@ jobs:
           ruby-version: "3.3"
       - run: gem build AgentMailer.gemspec
       - if: ${{ inputs.publish }}
-        uses: rubygems/configure-rubygems-credentials@v2
+        uses: rubygems/configure-rubygems-credentials@v2.2.0
         with:
           owner: "259783"
       - if: ${{ inputs.publish }}
