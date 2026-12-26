@@ -54,15 +54,27 @@ jobs:
       - run: pnpm --filter @agentmailer/sdk pack --pack-destination /tmp
       - run: pnpm --filter @agentmailer/toolkit pack --pack-destination /tmp
       - if: ${{ inputs.publish }}
-        run: npm publish --provenance --access public
+        name: Publish @agentmailer/sdk
         working-directory: sdk/typescript
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if npm view "@agentmailer/sdk@${{ inputs.version }}" version >/dev/null 2>&1; then
+            echo "@agentmailer/sdk@${{ inputs.version }} is already published; skipping."
+          else
+            npm publish --provenance --access public
+          fi
       - if: ${{ inputs.publish }}
-        run: npm publish --provenance --access public
+        name: Publish @agentmailer/toolkit
         working-directory: toolkit/typescript
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if npm view "@agentmailer/toolkit@${{ inputs.version }}" version >/dev/null 2>&1; then
+            echo "@agentmailer/toolkit@${{ inputs.version }} is already published; skipping."
+          else
+            pnpm publish --provenance --access public --no-git-checks
+          fi
 
   pypi:
     needs: validate
@@ -81,10 +93,12 @@ jobs:
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: sdk/python/dist/
+          skip-existing: true
       - if: ${{ inputs.publish }}
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: toolkit/python/dist/
+          skip-existing: true
 
   crates:
     needs: validate
